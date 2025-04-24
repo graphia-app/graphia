@@ -25,8 +25,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
-
-import Qt.labs.platform as Labs
+import QtQuick.Dialogs
 
 import Graphia
 import Graphia.Controls
@@ -91,7 +90,7 @@ ApplicationWindow
 
     Application { id: application }
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: noUpdatesMessageDialog
         title: qsTr("No Updates")
@@ -411,16 +410,17 @@ ApplicationWindow
         return currentTab.document.selectByAttributeValue(attributeName, value);
     }
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: errorOpeningFileMessageDialog
         title: qsTr("Error Opening File")
         modality: Qt.ApplicationModal
 
-        onAccepted:
+        onVisibleChanged:
         {
             // Even if a file failed to load, there may be more to process
-            mainWindow.processOnePendingArgument();
+            if(!visible)
+                mainWindow.processOnePendingArgument();
         }
     }
 
@@ -1856,7 +1856,7 @@ ApplicationWindow
         onTriggered: { mainWindow.restart(); }
     }
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: commandLineArgumentsMessageDialog
         title: qsTr("Command Line Arguments")

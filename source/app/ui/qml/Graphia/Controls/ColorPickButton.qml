@@ -18,9 +18,8 @@
  */
 
 import QtQuick
+import QtQuick.Dialogs
 import QtQml
-
-import Qt.labs.platform as Labs
 
 import Graphia.Utils
 
@@ -34,13 +33,13 @@ Item
     property string color: "#FF00FF" // Obvious default colour
     property string dialogTitle: qsTr("Select a Colour")
 
-    Labs.ColorDialog
+    ColorDialog
     {
         id: colorDialog
         title: root.dialogTitle
         modality: Qt.ApplicationModal
 
-        onColorChanged: { root.color = color; }
+        onAccepted: { root.color = selectedColor; }
     }
 
     Rectangle
@@ -73,7 +72,7 @@ Item
 
             onClicked: (mouse) =>
             {
-                colorDialog.color = root.color;
+                colorDialog.selectedColor = root.color;
                 colorDialog.open();
             }
         }

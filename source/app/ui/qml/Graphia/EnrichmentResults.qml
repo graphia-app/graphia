@@ -21,11 +21,10 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 import Graphia.Controls
 import Graphia.Utils
-
-import Qt.labs.platform as Labs
 
 ApplicationWindow
 {
@@ -51,16 +50,19 @@ ApplicationWindow
     width: 1200
     height: 600
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: confirmDelete
         title: qsTr("Delete Enrichment Results?")
         text: qsTr("Are you sure you want to delete this enrichment result?")
-        buttons: Labs.MessageDialog.Yes | Labs.MessageDialog.Cancel
+        buttons: MessageDialog.Yes | MessageDialog.Cancel
         modality: Qt.ApplicationModal
 
-        onYesClicked:
+        onButtonClicked: (button, role) =>
         {
+            if(button !== MessageDialog.Yes)
+                return;
+
             root.removeResults(tabBar.currentIndex);
         }
     }

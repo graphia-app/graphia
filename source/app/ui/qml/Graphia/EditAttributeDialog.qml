@@ -25,8 +25,7 @@ import QtQuick.Layouts
 import QtQuick.Window
 import Qt.labs.qmlmodels
 import QtQuick.Shapes
-
-import Qt.labs.platform as Labs
+import QtQuick.Dialogs
 
 import Graphia.Controls
 import Graphia.SharedTypes
@@ -177,12 +176,12 @@ Window
         }
     }
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: confirmDiscard
         title: qsTr("Discard Edits")
         text: qsTr("Are you sure you want to discard existing edits?")
-        buttons: Labs.MessageDialog.Yes | Labs.MessageDialog.Cancel
+        buttons: MessageDialog.Yes | MessageDialog.Cancel
         modality: Qt.ApplicationModal
 
         property var _yesFn: null
@@ -195,16 +194,22 @@ Window
             this.close();
         }
 
-        onYesClicked:
+        onButtonClicked: (button, role) =>
         {
+            if(button !== MessageDialog.Yes)
+                return;
+
             this._yesFn();
             resetAndClose();
         }
 
-        onCancelClicked:
+        onVisibleChanged:
         {
-            this._cancelFn();
-            resetAndClose();
+            if(!visible && this._cancelFn !== null)
+            {
+                this._cancelFn();
+                resetAndClose();
+            }
         }
 
         function confirm(yesFn, cancelFn)

@@ -25,8 +25,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
-
-import Qt.labs.platform as Labs
+import QtQuick.Dialogs
 
 import Graphia
 import Graphia.Controls
@@ -318,7 +317,7 @@ Item
             saveAsNamedFile(root.savedFileUrl, savedFileSaver);
     }
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: saveConfirmDialog
 
@@ -327,29 +326,38 @@ Item
 
         title: qsTr("File Changed")
         text: Utils.format(qsTr("Do you want to save changes to '{0}'?"), root.baseFileName)
-        buttons: Labs.MessageDialog.Save | Labs.MessageDialog.Discard | Labs.MessageDialog.Cancel
+        buttons: MessageDialog.Save | MessageDialog.Discard | MessageDialog.Cancel
         modality: Qt.ApplicationModal
 
-        onSaveClicked:
+        onButtonClicked: (button, role) =>
         {
-            // Capture onSaveConfirmedFunction so that it doesn't get overwritten before
-            // we use it (though in theory that can't happen)
-            const onSaveConfirmed = onSaveConfirmedFunction;
-            let proxyFn = () =>
+            switch(button)
             {
-                _document.saveComplete.disconnect(proxyFn);
-                onSaveConfirmed();
-            };
-            onSaveConfirmedFunction = null;
+            case MessageDialog.Save:
+            {
+                // Capture onSaveConfirmedFunction so that it doesn't get overwritten before
+                // we use it (though in theory that can't happen)
+                const onSaveConfirmed = onSaveConfirmedFunction;
+                let proxyFn = () =>
+                {
+                    _document.saveComplete.disconnect(proxyFn);
+                    onSaveConfirmed();
+                };
+                onSaveConfirmedFunction = null;
 
-            _document.saveComplete.connect(proxyFn);
-            root.saveFile();
-        }
+                _document.saveComplete.connect(proxyFn);
+                root.saveFile();
+                break;
+            }
 
-        onDiscardClicked:
-        {
-            onSaveConfirmedFunction();
-            onSaveConfirmedFunction = null;
+            case MessageDialog.Discard:
+                onSaveConfirmedFunction();
+                onSaveConfirmedFunction = null;
+                break;
+
+            default:
+                break;
+            }
         }
     }
 
@@ -567,15 +575,15 @@ Item
         }
     }
 
-    Labs.ColorDialog
+    ColorDialog
     {
         id: backgroundColorDialog
         title: qsTr("Select a Colour")
         modality: Qt.ApplicationModal
 
-        onColorChanged:
+        onAccepted:
         {
-            visuals.backgroundColor = color;
+            visuals.backgroundColor = selectedColor;
         }
     }
 
@@ -841,7 +849,7 @@ Item
                         Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => !contextMenu.nodeWasClicked); }
                         onTriggered:
                         {
-                            backgroundColorDialog.color = visuals.backgroundColor;
+                            backgroundColorDialog.selectedColor = visuals.backgroundColor;
                             backgroundColorDialog.open();
                         }
                     }
@@ -1763,7 +1771,7 @@ Item
         layoutSettings.toggle();
     }
 
-    Labs.MessageDialog
+    MessageDialog
     {
         id: errorSavingFileMessageDialog
         title: qsTr("Error Saving File")

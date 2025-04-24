@@ -21,8 +21,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Window
-
-import Qt.labs.platform as Labs
+import QtQuick.Dialogs
 
 import Graphia.Controls
 
@@ -328,7 +327,7 @@ Item
                             if(mouse.button & Qt.LeftButton)
                             {
                                 picker.selected = marker;
-                                colorDialog.color = picker.selected.color;
+                                colorDialog.selectedColor = picker.selected.color;
                                 colorDialog.visible = true;
                                 toolTip.visible = false;
                             }
@@ -383,7 +382,7 @@ Item
         }
     }
 
-    Labs.ColorDialog
+    ColorDialog
     {
         id: colorDialog
         title: qsTr("Select a Colour")
@@ -391,7 +390,7 @@ Item
 
         onAccepted:
         {
-            picker.selected.setColor(colorDialog.color);
+            picker.selected.setColor(colorDialog.selectedColor);
         }
     }
 }
