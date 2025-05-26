@@ -31,6 +31,7 @@
 #include "shared/loading/iparserthread.h"
 #include "shared/loading/jsongraphparser.h"
 #include "shared/loading/pairwisefileparser.h"
+#include "shared/loading/xgmmlparser.h"
 #include "shared/plugins/basegenericplugin.h"
 #include "app/transform/graphtransformconfigparser.h"
 
@@ -170,7 +171,7 @@ private slots:
         QCOMPARE(_plugin.parametersQmlType(u"GML"_s), QString());
         QVERIFY(_plugin.editable());
 
-        QCOMPARE(_plugin.loadableUrlTypeNames().size(), 17);
+        QCOMPARE(_plugin.loadableUrlTypeNames().size(), 18);
         QVERIFY(_plugin.loadableUrlTypeNames().contains(u"MatrixMatLab"_s));
         QCOMPARE(_plugin.extensionsForUrlTypeName(u"CX"_s), (QStringList{u"cx"_s, u"cx2"_s}));
     }
@@ -192,6 +193,7 @@ private slots:
         {
             {u"GML"_s,          is(static_cast<GmlFileParser*>(nullptr))},
             {u"GraphML"_s,      is(static_cast<GraphMLParser*>(nullptr))},
+            {u"XGMML"_s,        is(static_cast<XgmmlParser*>(nullptr))},
             {u"DOT"_s,          is(static_cast<DotFileParser*>(nullptr))},
             {u"PairwiseCSV"_s,  is(static_cast<PairwiseCSVFileParser*>(nullptr))},
             {u"PairwiseSSV"_s,  is(static_cast<PairwiseSSVFileParser*>(nullptr))},

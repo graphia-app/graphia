@@ -3039,6 +3039,14 @@ Supported data types: %2</translation>
         <translation>GraphML Files</translation>
     </message>
     <message>
+        <source>XGMML File</source>
+        <translation>XGMML File</translation>
+    </message>
+    <message>
+        <source>XGMML Files</source>
+        <translation>XGMML Files</translation>
+    </message>
+    <message>
         <source>DOT File</source>
         <translation>DOT File</translation>
     </message>
@@ -4667,6 +4675,14 @@ Supported data types: %2</translation>
     <message>
         <source>The attribute will be visualised by varying the size of the component text.</source>
         <translation>The attribute will be visualized by varying the size of the component text.</translation>
+    </message>
+    <message>
+        <source>graph header not found.</source>
+        <translation>graph header not found.</translation>
+    </message>
+    <message>
+        <source>Edge Label</source>
+        <translation>Edge Label</translation>
     </message>
 </context>
 <context>

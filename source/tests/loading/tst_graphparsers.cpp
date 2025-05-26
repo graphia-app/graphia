@@ -30,6 +30,7 @@
 #include "shared/loading/jsongraphparser.h"
 #include "shared/loading/matlabfileparser.h"
 #include "shared/loading/pairwisefileparser.h"
+#include "shared/loading/xgmmlparser.h"
 
 #include <QTest>
 #include <QByteArray>
@@ -188,6 +189,7 @@ std::unique_ptr<TestGraphModel> parse(const QString& format, const QByteArray& c
     if(format == u"PairwiseTXT"_s)  return parseWithType(static_cast<PairwiseTXTFileParser*>(nullptr));
     if(format == u"GML"_s)          return parseWithType(static_cast<GmlFileParser*>(nullptr));
     if(format == u"GraphML"_s)      return parseWithType(static_cast<GraphMLParser*>(nullptr));
+    if(format == u"XGMML"_s)        return parseWithType(static_cast<XgmmlParser*>(nullptr));
     if(format == u"DOT"_s)          return parseWithType(static_cast<DotFileParser*>(nullptr));
     if(format == u"JSONGraph"_s)    return parseWithType(static_cast<JsonGraphParser*>(nullptr));
     if(format == u"CX"_s)           return parseWithType(static_cast<CxParser*>(nullptr));
@@ -384,6 +386,40 @@ private slots:
             "</graph></graphml>") <<
             QStringList{u"a"_s, u"b"_s, u"c"_s, u"g"_s} << QStringList{u"a-b"_s, u"c-a"_s, u"g-c"_s} <<
             QStringList{u"color|g|red"_s, u"color|a|green"_s, u"weight|a|b|2"_s};
+
+        // XGMML
+        QTest::newRow("XGMML") << u"XGMML"_s << QByteArray(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<graph label=\"G\" xmlns=\"http://www.cs.rpi.edu/XGMML\" directed=\"1\">\n"
+            "<att name=\"networkMetadata\"><att name=\"title\" value=\"G\"/></att>\n"
+            "<node id=\"1\" label=\"A\"><att name=\"score\" value=\"0.5\" type=\"real\"/>"
+            "<att name=\"aliases\" type=\"list\"><att name=\"aliases\" value=\"x\"/><att name=\"aliases\" value=\"y\"/></att></node>\n"
+            "<node id=\"2\" label=\"B\"><att name=\"kind\" value=\"gene\"/></node>\n"
+            "<node id=\"3\"/>\n"
+            "<edge id=\"e1\" label=\"A (pp) B\" source=\"1\" target=\"2\" weight=\"0.8\">"
+            "<att name=\"interaction\" value=\"pp\"/></edge>\n"
+            "<edge source=\"2\" target=\"3\"/>\n"
+            "</graph>\n") <<
+            QStringList{u"3"_s, u"A"_s, u"B"_s} <<
+            QStringList{u"A-B"_s, u"B-3"_s} <<
+            QStringList{u"NodeName|A|A"_s, u"score|A|0.5"_s, u"aliases|A|[\"x\",\"y\"]"_s, u"kind|B|gene"_s,
+                u"EdgeName|A|B|e1"_s, u"EdgeLabel|A|B|A (pp) B"_s, u"EdgeWeight|A|B|0.8"_s, u"interaction|A|B|pp"_s};
+
+        QTest::newRow("XGMML edges first") << u"XGMML"_s << QByteArray(
+            "<graph><edge id=\"e\" source=\"a\" target=\"b\" weight=\"2\"><att name=\"note\" value=\"x\"/></edge>"
+            "<edge source=\"a\" target=\"z\"/><node id=\"a\"/><node id=\"b\"/>"
+            "</graph>") <<
+            QStringList{u"a"_s, u"b"_s} << QStringList{u"a-b"_s} <<
+            QStringList{u"EdgeWeight|a|b|2"_s, u"EdgeName|a|b|e"_s, u"note|a|b|x"_s};
+
+        QTest::newRow("XGMML nested") << u"XGMML"_s << QByteArray(
+            "<graph><node id=\"c\"><att name=\"network\" value=\"none\"/></node>"
+            "<node id=\"g\"><att name=\"color\" value=\"red\"/><att name=\"network\"><graph>"
+            "<node id=\"a\"><att name=\"color\" value=\"green\"/></node><edge source=\"a\" target=\"c\"/>"
+            "</graph></att></node><edge source=\"c\" target=\"g\"/>"
+            "</graph>") <<
+            QStringList{u"c"_s, u"g"_s} << QStringList{u"c-g"_s} <<
+            QStringList{u"color|g|red"_s, u"network|c|none"_s, u"network|g|"_s};
 
         // DOT
         QTest::newRow("DOT") << u"DOT"_s << QByteArray(
@@ -624,6 +660,14 @@ private slots:
             "</graph></graphml>") <<
             QStringList{u"a"_s, u"b"_s} << QStringList{u"a-b"_s} << QStringList{u"EdgeName|a|b|e"_s,
                 u"%1|a|b|x"_s.arg(userAttributeName(u"EdgeName"_s))};
+        QTest::newRow("XGMML declared names") << u"XGMML"_s << QByteArray(
+            "<graph><node id=\"a\"><att name=\"NodeName\" value=\"x\"/></node><node id=\"b\"/>"
+            "<edge source=\"a\" target=\"b\"><att name=\"EdgeWeight\" value=\"y\"/></edge>"
+            "<edge source=\"b\" target=\"a\" weight=\"2\"/>"
+            "</graph>") <<
+            QStringList{u"a"_s, u"b"_s} << QStringList{u"a-b"_s, u"b-a"_s} <<
+            QStringList{u"NodeName|a|a"_s, u"%1|a|x"_s.arg(userAttributeName(u"NodeName"_s)),
+                u"EdgeWeight|b|a|2"_s, u"%1|a|b|y"_s.arg(userAttributeName(u"EdgeWeight"_s))};
         QTest::newRow("DOT declared name") << u"DOT"_s <<
             QByteArray("digraph { a [NodeName=\"x\"] }") <<
             QStringList{u"a"_s} << QStringList{} << QStringList{u"NodeName|a|a"_s,
@@ -1013,9 +1057,17 @@ private slots:
             translated("Node and edge both active: %1 %2").arg(0).arg(0);
         QTest::newRow("GraphML truncated") << u"GraphML"_s << QByteArray(graphml + "<node id=\"a\"/>") <<
             translated("XML parse error: %1").arg(translated("Premature end of document."));
+
+        QTest::newRow("XGMML not XGMML") << u"XGMML"_s << QByteArray("<foo/>") <<
+            translated("graph header not found.");
+        QTest::newRow("XGMML node without id") << u"XGMML"_s <<
+            QByteArray("<graph><node/></graph>") << translated("Node has no id.");
+        QTest::newRow("XGMML edge within a node") << u"XGMML"_s <<
+            QByteArray(R"(<graph><node id="a"><edge source="a" target="a"/></node></graph>)") <<
+            translated("Node and edge both active: %1 %2").arg(0).arg(0);
     }
 
-    // The reasons given for BioPAX and GraphML files that can't be loaded
+    // The reasons given for BioPAX, GraphML and XGMML files that can't be loaded
     void failureReasons()
     {
         QFETCH(const QString, format);
@@ -1032,7 +1084,7 @@ private slots:
         QTest::addColumn<QString>("format");
         QTest::addColumn<QByteArray>("content");
 
-        for(const auto* format : {"PairwiseCSV", "GML", "GraphML", "DOT", "JSONGraph", "CX", "MatrixCSV", "BioPAX"})
+        for(const auto* format : {"PairwiseCSV", "GML", "GraphML", "XGMML", "DOT", "JSONGraph", "CX", "MatrixCSV", "BioPAX"})
             QTest::addRow("%s empty", format) << QString::fromLatin1(format) << QByteArray();
 
         QTest::newRow("GML truncated") << u"GML"_s << QByteArray("graph [ node [ id 1 label \"A\" ");

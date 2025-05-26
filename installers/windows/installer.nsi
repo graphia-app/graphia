@@ -283,6 +283,13 @@ SectionGroup /e "File associations"
             "$\"$INSTDIR\${EXE}$\" $\"%1$\""
         skipFileAssociation:
     SectionEnd
+    Section "eXtensible Graph Markup and Modeling Language file (.xgmml)"
+        IfSilent skipFileAssociation
+        !insertmacro APP_ASSOCIATE "xgmml" "${PRODUCT_NAME}.xgmml" "${PRODUCT_NAME} XGMML File" \
+            "$INSTDIR\${EXE},0" "Open with ${PRODUCT_NAME}" \
+            "$\"$INSTDIR\${EXE}$\" $\"%1$\""
+        skipFileAssociation:
+    SectionEnd
     Section "Biopax OWL file (.owl)"
         IfSilent skipFileAssociation
         !insertmacro APP_ASSOCIATE "owl" "${PRODUCT_NAME}.owl" "${PRODUCT_NAME} OWL File" \
@@ -329,6 +336,7 @@ Section "Uninstall"
     !insertmacro APP_UNASSOCIATE "${NATIVE_EXTENSION}" "${PRODUCT_NAME}.Native"
     !insertmacro APP_UNASSOCIATE "gml" "${PRODUCT_NAME}.gml"
     !insertmacro APP_UNASSOCIATE "graphml" "${PRODUCT_NAME}.graphml"
+    !insertmacro APP_UNASSOCIATE "xgmml" "${PRODUCT_NAME}.xgmml"
     !insertmacro APP_UNASSOCIATE "owl" "${PRODUCT_NAME}.owl"
     !insertmacro APP_UNASSOCIATE "dot" "${PRODUCT_NAME}.dot"
     !insertmacro UPDATEFILEASSOC
