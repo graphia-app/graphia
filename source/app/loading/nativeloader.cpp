@@ -329,6 +329,8 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
 
     auto jsonArray = parseJsonFrom(byteArray, this);
 
+    byteArray.clear();
+
     if(cancelled())
         return false;
 
