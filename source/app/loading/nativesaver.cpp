@@ -182,10 +182,10 @@ bool NativeSaver::save()
     header["pluginName"] = graphModel->pluginName();
     header["pluginDataVersion"] = graphModel->pluginDataVersion();
     header["appVersion"] = VERSION;
-    jsonArray.emplace_back(header);
+    jsonArray.emplace_back(std::move(header));
 
     // The header must fit within a certain size, which is the maximum the loader will look at
-    if(json({header}).dump().size() > MaxHeaderSize)
+    if(jsonArray.dump().size() > MaxHeaderSize)
         return false;
 
     json content;
@@ -208,7 +208,7 @@ bool NativeSaver::save()
     });
 
     layout["paused"] = _content._layoutPaused;
-    content["layout"] = layout;
+    content["layout"] = std::move(layout);
 
     content["nodeSize"] = graphModel->nodeSize();
     content["edgeSize"] = graphModel->edgeSize();
@@ -231,7 +231,7 @@ bool NativeSaver::save()
     auto uiDataJson = json::parse(_uiData.cbegin(), _uiData.cend(), nullptr, false);
 
     if(uiDataJson.is_object() || uiDataJson.is_array())
-        content["ui"] = uiDataJson;
+        content["ui"] = std::move(uiDataJson);
 
     setPhase(graphModel->pluginDisplayName());
     auto pluginData = _pluginInstance->save(graph, *this);
@@ -243,18 +243,18 @@ bool NativeSaver::save()
     // If the plugin data is itself JSON, just whack it in
     // as is, but if it's not, hex encode it
     if(!pluginDataJson.is_discarded() && (pluginDataJson.is_object() || pluginDataJson.is_array()))
-        content["pluginData"] = pluginDataJson;
+        content["pluginData"] = std::move(pluginDataJson);
     else
         content["pluginData"] = QString(pluginData.toHex());
 
     auto pluginUiDataJson = json::parse(_pluginUiData.cbegin(), _pluginUiData.cend(), nullptr, false);
 
     if(!pluginUiDataJson.is_discarded() && (pluginUiDataJson.is_object() || pluginUiDataJson.is_array()))
-        content["pluginUiData"] = pluginUiDataJson;
+        content["pluginUiData"] = std::move(pluginUiDataJson);
     else
         content["pluginUiData"] = QString(_pluginUiData.toHex());
 
-    jsonArray.emplace_back(content);
+    jsonArray.emplace_back(std::move(content));
 
     setPhase(QObject::tr("Compressing"));
     return compress(QByteArray::fromStdString(jsonArray.dump()), _fileUrl.toLocalFile(), *this);

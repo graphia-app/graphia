@@ -27,6 +27,7 @@
 #include <QDebug>
 
 #include <cstdint>
+#include <utility>
 
 namespace u
 {
@@ -46,7 +47,7 @@ namespace u
             const auto& value = graphArray.at(elementId);
             object["value"] = elementToJson(value);
 
-            array.push_back(object);
+            array.push_back(std::move(object));
 
             if(progressable != nullptr)
                 progressable->setProgress(static_cast<int>((i++) * 100 / elementIds.size()));
