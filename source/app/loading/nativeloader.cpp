@@ -358,7 +358,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         return false;
     }
 
-    auto jsonBody = jsonArray.at(1);
+    auto& jsonBody = jsonArray.at(1);
     upgradeLegacyFormat(jsonBody, version, *graphModel);
 
     if(u::contains(jsonBody, "infiniteParse"))
