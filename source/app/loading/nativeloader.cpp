@@ -177,6 +177,10 @@ static bool load(const QString& filePath, QByteArray& byteArray,
     const int ChunkSize = 2 << 16;
     std::vector<unsigned char> buffer(ChunkSize);
 
+    auto bytesToReserve = maxReadSize >= 0 ?
+        std::min(totalBytes, static_cast<decltype(totalBytes)>(maxReadSize)) : totalBytes;
+    byteArray.reserve(static_cast<qsizetype>(bytesToReserve));
+
     do
     {
         auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
