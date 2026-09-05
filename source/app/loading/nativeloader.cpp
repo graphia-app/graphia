@@ -99,11 +99,12 @@ static bool decompress(const QString& filePath, QByteArray& byteArray,
        inflateEnd(&zstream);
     });
 
+    const int ChunkSize = 1 << 14;
+    std::vector<unsigned char> inBuffer(ChunkSize);
+    std::vector<unsigned char> outBuffer(ChunkSize);
+
     do
     {
-        const int ChunkSize = 1 << 14;
-        std::vector<unsigned char> inBuffer(ChunkSize);
-
         auto numBytes = input.readRawData(reinterpret_cast<char*>(inBuffer.data()), ChunkSize);
 
         bytesRead += static_cast<uint64_t>(numBytes);
@@ -119,7 +120,6 @@ static bool decompress(const QString& filePath, QByteArray& byteArray,
 
         do
         {
-            std::vector<unsigned char> outBuffer(ChunkSize);
             zstream.avail_out = ChunkSize;
             zstream.next_out = static_cast<Bytef*>(outBuffer.data());
 
@@ -174,11 +174,11 @@ static bool load(const QString& filePath, QByteArray& byteArray,
     decltype(totalBytes) bytesRead = 0;
     QDataStream input(&file);
 
+    const int ChunkSize = 2 << 16;
+    std::vector<unsigned char> buffer(ChunkSize);
+
     do
     {
-        const int ChunkSize = 2 << 16;
-        std::vector<unsigned char> buffer(ChunkSize);
-
         auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
         byteArray.append(reinterpret_cast<char*>(buffer.data()), static_cast<qsizetype>(numBytes));
 
