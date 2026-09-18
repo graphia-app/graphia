@@ -9,7 +9,7 @@ env:
   # the head of https://github.com/miurahr/aqtinstall/pull/1048, which has both
   AQT_SOURCE: git+https://github.com/jdpurcell/aqtinstall.git@6f0f842da47c744cdc814cd94da9828d934d7bf0
   GCC_VERSION: 14
-  CLANG_VERSION: 19
+  CLANG_VERSION: 22
 
 jobs:
   linux:

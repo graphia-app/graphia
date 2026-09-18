@@ -101,7 +101,7 @@ jobs:
     - uses: actions/checkout@v7
     - name: Install Tools
       run: |
-        scripts/install-llvm.sh ${{ env.CLANG_VERSION }} clang llvm-${{ env.CLANG_VERSION }}-dev libclang-${{ env.CLANG_VERSION }}-dev
+        scripts/install-llvm.sh ${{ env.CLANG_VERSION }} clang llvm-${{ env.CLANG_VERSION }}-dev libclang-${{ env.CLANG_VERSION }}-dev libclang-cpp${{ env.CLANG_VERSION }}-dev
     - name: Install Qt
       uses: ./.github/actions/install-qt
     - uses: actions/checkout@v7
