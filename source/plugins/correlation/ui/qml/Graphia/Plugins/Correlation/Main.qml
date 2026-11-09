@@ -566,6 +566,11 @@ PluginContent
         {
             plot.refreshColumnAnnotations();
         }
+
+        function onHierarchicalClusteringComplete()
+        {
+            plot.sortBy(PlotColumnSortType.HierarchicalClustering, "");
+        }
     }
 
     property var _plotMenuStateUpdateFns: []
@@ -593,253 +598,258 @@ PluginContent
             root._plotMenuStateUpdateFns = [];
 
             menu.title = qsTr("&Plot");
-            MenuUtils.addActionTo(menu, toggleColumnNamesAction);
+            addPlotItemsTo(menu);
 
-            let showAllColumnsMenuItem = MenuUtils.addActionTo(menu, toggleShowAllColumns);
-            showAllColumnsMenuItem.hidden = Qt.binding(() => !plot.isWide);
-
-            if(root.pluginModel.numContinuousColumns > 0)
-                MenuUtils.addActionTo(menu, findRowsOfInterestAction);
-
-            if(root.pluginModel.columnAnnotationNames.length > 0)
-                MenuUtils.addActionTo(menu, selectColumnAnnotationsAction);
-
-            MenuUtils.addActionTo(menu, toggleGridLines);
-            MenuUtils.addActionTo(menu, togglePlotLegend);
-
-            let axisLabelsMenu = MenuUtils.addSubMenuTo(menu, qsTr("Axis Labels"));
-            MenuUtils.addActionTo(axisLabelsMenu, setXAxisLabelAction);
-            MenuUtils.addActionTo(axisLabelsMenu, setYAxisLabelAction);
-            MenuUtils.addSeparatorTo(menu);
-
-            if(root.pluginModel.numContinuousColumns > 0)
-            {
-                let scalingMenu = MenuUtils.addSubMenuTo(menu, qsTr("Scaling"));
-                MenuUtils.addActionTo(scalingMenu, rawScaling);
-                MenuUtils.addActionTo(scalingMenu, logScaling);
-                MenuUtils.addActionTo(scalingMenu, antiLogScaling);
-                MenuUtils.addActionTo(scalingMenu, meanCentreScaling);
-                MenuUtils.addActionTo(scalingMenu, unitVarianceScaling);
-                MenuUtils.addActionTo(scalingMenu, paretoScaling);
-
-                MenuUtils.addSeparatorTo(scalingMenu);
-
-                let scaleByAttributeMenu = MenuUtils.addSubMenuTo(scalingMenu, qsTr("By Attribute"));
-                scaleByAttributeMenu.enabled = Qt.binding(() => plot.complexScalingEnabled);
-                for(const attributeName of root.pluginModel.numericalAttributeNames)
-                {
-                    let attributeMenuItem = MenuUtils.addItemTo(scaleByAttributeMenu,
-                        root.pluginModel.attributeDisplayName(attributeName));
-
-                    attributeMenuItem.checkable = true;
-                    root.addCheckedStateFnFor(attributeMenuItem, () =>
-                        plot.scaleType === PlotScaleType.ByAttribute &&
-                        attributeName === plot.scaleByAttributeName);
-
-                    attributeMenuItem.triggered.connect(() =>
-                    {
-                        plot.scaleByAttributeName = attributeName;
-                        plot.scaleType = PlotScaleType.ByAttribute;
-                    });
-                }
-
-                let averagingMenu = MenuUtils.addSubMenuTo(menu, qsTr("Averaging"));
-                MenuUtils.addActionTo(averagingMenu, individualLineAverage);
-                MenuUtils.addActionTo(averagingMenu, meanLineAverage);
-                MenuUtils.addActionTo(averagingMenu, medianLineAverage);
-                MenuUtils.addActionTo(averagingMenu, meanHistogramAverage);
-                MenuUtils.addActionTo(averagingMenu, iqrAverage);
-                averagingMenu.enabled = Qt.binding(() => !plot.groupByAnnotation);
-
-                MenuUtils.addSeparatorTo(averagingMenu);
-
-                let sharedValuesAttributesMenu = MenuUtils.addSubMenuTo(averagingMenu, qsTr("By Attribute"));
-                sharedValuesAttributesMenu.enabled = Qt.binding(() =>
-                    plot.averagingType !== PlotAveragingType.Individual &&
-                    plot.averagingType !== PlotAveragingType.IQR &&
-                    !plot.groupByAnnotation);
-                let allAttributesMenuItem = MenuUtils.addItemTo(sharedValuesAttributesMenu, qsTr("All"));
-                allAttributesMenuItem.checkable = true;
-                root.addCheckedStateFnFor(allAttributesMenuItem, () =>
-                    plot.averagingAttributeName.length === 0);
-                allAttributesMenuItem.triggered.connect(() =>
-                {
-                    plot.averagingAttributeName = "";
-                });
-
-                MenuUtils.addSeparatorTo(sharedValuesAttributesMenu);
-
-                for(const attributeName of root.pluginModel.sharedValuesAttributeNames)
-                {
-                    let attributeMenuItem = MenuUtils.addItemTo(sharedValuesAttributesMenu,
-                        root.pluginModel.attributeDisplayName(attributeName));
-
-                    attributeMenuItem.checkable = true;
-                    root.addCheckedStateFnFor(attributeMenuItem, () =>
-                        attributeName === plot.averagingAttributeName);
-
-                    attributeMenuItem.triggered.connect(() =>
-                    {
-                        plot.averagingAttributeName = attributeName;
-                    });
-                }
-
-                let dispersionMenu = MenuUtils.addSubMenuTo(menu, qsTr("Dispersion"));
-                MenuUtils.addActionTo(dispersionMenu, noDispersion);
-                MenuUtils.addActionTo(dispersionMenu, stdDeviations);
-                MenuUtils.addActionTo(dispersionMenu, stdErrorDeviations);
-                MenuUtils.addSeparatorTo(dispersionMenu);
-                MenuUtils.addActionTo(dispersionMenu, barDeviationVisual);
-                MenuUtils.addActionTo(dispersionMenu, graphDeviationVisual);
-                dispersionMenu.enabled = Qt.binding(() =>
-                    (plot.averagingType === PlotAveragingType.MeanLine ||
-                        plot.averagingType === PlotAveragingType.MeanHistogram) &&
-                    !plot.groupByAnnotation);
-
-                MenuUtils.addActionTo(menu, toggleIncludeYZero);
-
-                if(plot.iqrStyle)
-                    MenuUtils.addActionTo(menu, toggleShowOutliers);
-
-                MenuUtils.addActionTo(menu, resetZoom);
-
-                MenuUtils.addSeparatorTo(menu);
-            }
-
-            let sortByMenu = MenuUtils.addSubMenuTo(menu, qsTr("Sort Columns By"));
-            let addedSortBySeparator = false;
-
-            for(const sortOption of root._availableplotColumnSortOptions)
-            {
-                if(sortOption.type === PlotColumnSortType.ColumnAnnotation && !addedSortBySeparator)
-                {
-                    MenuUtils.addSeparatorTo(sortByMenu);
-                    addedSortBySeparator = true;
-                }
-
-                let sortByMenuItem = MenuUtils.addItemTo(sortByMenu, sortOption.text);
-
-                sortByMenuItem.checkable = true;
-                root.addCheckedStateFnFor(sortByMenuItem, () =>
-                {
-                    let columnSortType = PlotColumnSortType.Natural;
-                    let columnSortAnnotation = "";
-                    if(plot.columnSortOrders.length > 0)
-                    {
-                        columnSortType = plot.columnSortOrders[0].type;
-                        columnSortAnnotation = plot.columnSortOrders[0].text;
-                    }
-
-                    if(sortOption.type === columnSortType &&
-                        columnSortType === PlotColumnSortType.ColumnAnnotation)
-                    {
-                        return sortOption.text === columnSortAnnotation;
-                    }
-
-                    return sortOption.type === columnSortType;
-                });
-
-                if(sortOption.type === PlotColumnSortType.DataValue)
-                    sortByMenuItem.hidden = Qt.binding(() => plot.groupByAnnotation);
-
-                let sortFn = () =>
-                {
-                    plot.sortBy(sortOption.type,
-                        sortOption.type === PlotColumnSortType.ColumnAnnotation ?
-                        sortOption.text : "");
-                };
-
-                if(sortOption.type === PlotColumnSortType.HierarchicalClustering)
-                {
-                    sortByMenuItem.triggered.connect(() =>
-                    {
-                        // Reset the menu state (and thus uncheck the clustering item)
-                        // in case the clustering is cancelled by the user
-                        root.updatePlotMenuState();
-
-                        root.pluginModel.computeHierarchicalClustering();
-                    });
-
-                    root.pluginModel.hierarchicalClusteringComplete.connect(sortFn);
-                }
-                else
-                    sortByMenuItem.triggered.connect(sortFn);
-            }
-
-            if(root.pluginModel.columnAnnotationNames.length > 0)
-            {
-                MenuUtils.addActionTo(menu, groupByAnnotationAction);
-
-                let colorGroupsByMenu = MenuUtils.addSubMenuTo(menu, qsTr("Colour Groups By"));
-                colorGroupsByMenu.hidden = Qt.binding(() => !plot.groupByAnnotation);
-
-                let colorByNoGroupMenuItem = MenuUtils.addItemTo(colorGroupsByMenu, qsTr("None"));
-                colorByNoGroupMenuItem.checkable = true;
-                root.addCheckedStateFnFor(colorByNoGroupMenuItem, () =>
-                    plot.colorGroupByAnnotationName.length === 0);
-
-                colorByNoGroupMenuItem.triggered.connect(() =>
-                {
-                    plot.colorGroupByAnnotationName = "";
-                });
-
-                for(const columnAnnotationName of plot.visibleColumnAnnotationNames)
-                {
-                    let colorGroupsByMenuItem = MenuUtils.addItemTo(colorGroupsByMenu, columnAnnotationName);
-
-                    colorGroupsByMenuItem.checkable = true;
-                    root.addCheckedStateFnFor(colorGroupsByMenuItem, () =>
-                        columnAnnotationName === plot.colorGroupByAnnotationName);
-
-                    colorGroupsByMenuItem.triggered.connect(() =>
-                    {
-                        plot.colorGroupByAnnotationName = columnAnnotationName;
-                    });
-                }
-            }
-
-            MenuUtils.addActionTo(menu, importAnnotationsAction);
-
-            MenuUtils.addSeparatorTo(menu);
-            MenuUtils.addActionTo(menu, savePlotImageAction);
-
-            let savePlotImageAttributeMenu = MenuUtils.addSubMenuTo(menu, qsTr("Save As Images By…"));
-            savePlotImageAttributeMenu.enabled = Qt.binding(() => plot.selectedRows.length > 0);
-
-            let savePlotImageByRowMenuItem = MenuUtils.addItemTo(savePlotImageAttributeMenu, qsTr("Row"));
-            savePlotImageByRowMenuItem.triggered.connect(() =>
-            {
-                savePlotImageAction.showSaveImageDialog((filename, extension) =>
-                {
-                    plot.savePlotImageByRow(filename, extension);
-                });
-            });
-
-            if(root.pluginModel.sharedValuesAttributeNames.length > 0)
-            {
-                MenuUtils.addSeparatorTo(savePlotImageAttributeMenu);
-                for(const attributeName of root.pluginModel.sharedValuesAttributeNames)
-                {
-                    let savePlotImageByAttributeMenuItem = MenuUtils.addItemTo(savePlotImageAttributeMenu, attributeName);
-
-                    savePlotImageByAttributeMenuItem.triggered.connect(() =>
-                    {
-                        savePlotImageAction.showSaveImageDialog((filename, extension) =>
-                        {
-                            plot.savePlotImageByAttribute(filename, extension, attributeName);
-                        });
-                    });
-                }
-            }
+            MenuUtils.clear(plotContextMenu);
+            plotContextMenu.enabled = Qt.binding(() => menu.enabled);
+            addPlotItemsTo(plotContextMenu);
 
             // Initial update
             root.updatePlotMenuState();
-
-            MenuUtils.clone(menu, plotContextMenu);
             return true;
         }
 
         return false;
+    }
+
+    function addPlotItemsTo(menu)
+    {
+        MenuUtils.addActionTo(menu, toggleColumnNamesAction);
+
+        let showAllColumnsMenuItem = MenuUtils.addActionTo(menu, toggleShowAllColumns);
+        MenuUtils.showMenuItemWhen(menu, showAllColumnsMenuItem, () => plot.isWide);
+
+        if(root.pluginModel.numContinuousColumns > 0)
+            MenuUtils.addActionTo(menu, findRowsOfInterestAction);
+
+        if(root.pluginModel.columnAnnotationNames.length > 0)
+            MenuUtils.addActionTo(menu, selectColumnAnnotationsAction);
+
+        MenuUtils.addActionTo(menu, toggleGridLines);
+        MenuUtils.addActionTo(menu, togglePlotLegend);
+
+        let axisLabelsMenu = MenuUtils.addSubMenuTo(menu, qsTr("Axis Labels"));
+        MenuUtils.addActionTo(axisLabelsMenu, setXAxisLabelAction);
+        MenuUtils.addActionTo(axisLabelsMenu, setYAxisLabelAction);
+        MenuUtils.addSeparatorTo(menu);
+
+        if(root.pluginModel.numContinuousColumns > 0)
+        {
+            let scalingMenu = MenuUtils.addSubMenuTo(menu, qsTr("Scaling"));
+            MenuUtils.addActionTo(scalingMenu, rawScaling);
+            MenuUtils.addActionTo(scalingMenu, logScaling);
+            MenuUtils.addActionTo(scalingMenu, antiLogScaling);
+            MenuUtils.addActionTo(scalingMenu, meanCentreScaling);
+            MenuUtils.addActionTo(scalingMenu, unitVarianceScaling);
+            MenuUtils.addActionTo(scalingMenu, paretoScaling);
+
+            MenuUtils.addSeparatorTo(scalingMenu);
+
+            let scaleByAttributeMenu = MenuUtils.addSubMenuTo(scalingMenu, qsTr("By Attribute"));
+            scaleByAttributeMenu.enabled = Qt.binding(() => plot.complexScalingEnabled);
+            for(const attributeName of root.pluginModel.numericalAttributeNames)
+            {
+                let attributeMenuItem = MenuUtils.addItemTo(scaleByAttributeMenu,
+                    root.pluginModel.attributeDisplayName(attributeName));
+
+                attributeMenuItem.checkable = true;
+                root.addCheckedStateFnFor(attributeMenuItem, () =>
+                    plot.scaleType === PlotScaleType.ByAttribute &&
+                    attributeName === plot.scaleByAttributeName);
+
+                attributeMenuItem.triggered.connect(() =>
+                {
+                    plot.scaleByAttributeName = attributeName;
+                    plot.scaleType = PlotScaleType.ByAttribute;
+                });
+            }
+
+            let averagingMenu = MenuUtils.addSubMenuTo(menu, qsTr("Averaging"));
+            MenuUtils.addActionTo(averagingMenu, individualLineAverage);
+            MenuUtils.addActionTo(averagingMenu, meanLineAverage);
+            MenuUtils.addActionTo(averagingMenu, medianLineAverage);
+            MenuUtils.addActionTo(averagingMenu, meanHistogramAverage);
+            MenuUtils.addActionTo(averagingMenu, iqrAverage);
+            averagingMenu.enabled = Qt.binding(() => !plot.groupByAnnotation);
+
+            MenuUtils.addSeparatorTo(averagingMenu);
+
+            let sharedValuesAttributesMenu = MenuUtils.addSubMenuTo(averagingMenu, qsTr("By Attribute"));
+            sharedValuesAttributesMenu.enabled = Qt.binding(() =>
+                plot.averagingType !== PlotAveragingType.Individual &&
+                plot.averagingType !== PlotAveragingType.IQR &&
+                !plot.groupByAnnotation);
+            let allAttributesMenuItem = MenuUtils.addItemTo(sharedValuesAttributesMenu, qsTr("All"));
+            allAttributesMenuItem.checkable = true;
+            root.addCheckedStateFnFor(allAttributesMenuItem, () =>
+                plot.averagingAttributeName.length === 0);
+            allAttributesMenuItem.triggered.connect(() =>
+            {
+                plot.averagingAttributeName = "";
+            });
+
+            MenuUtils.addSeparatorTo(sharedValuesAttributesMenu);
+
+            for(const attributeName of root.pluginModel.sharedValuesAttributeNames)
+            {
+                let attributeMenuItem = MenuUtils.addItemTo(sharedValuesAttributesMenu,
+                    root.pluginModel.attributeDisplayName(attributeName));
+
+                attributeMenuItem.checkable = true;
+                root.addCheckedStateFnFor(attributeMenuItem, () =>
+                    attributeName === plot.averagingAttributeName);
+
+                attributeMenuItem.triggered.connect(() =>
+                {
+                    plot.averagingAttributeName = attributeName;
+                });
+            }
+
+            let dispersionMenu = MenuUtils.addSubMenuTo(menu, qsTr("Dispersion"));
+            MenuUtils.addActionTo(dispersionMenu, noDispersion);
+            MenuUtils.addActionTo(dispersionMenu, stdDeviations);
+            MenuUtils.addActionTo(dispersionMenu, stdErrorDeviations);
+            MenuUtils.addSeparatorTo(dispersionMenu);
+            MenuUtils.addActionTo(dispersionMenu, barDeviationVisual);
+            MenuUtils.addActionTo(dispersionMenu, graphDeviationVisual);
+            dispersionMenu.enabled = Qt.binding(() =>
+                (plot.averagingType === PlotAveragingType.MeanLine ||
+                    plot.averagingType === PlotAveragingType.MeanHistogram) &&
+                !plot.groupByAnnotation);
+
+            MenuUtils.addActionTo(menu, toggleIncludeYZero);
+
+            if(plot.iqrStyle)
+                MenuUtils.addActionTo(menu, toggleShowOutliers);
+
+            MenuUtils.addActionTo(menu, resetZoom);
+
+            MenuUtils.addSeparatorTo(menu);
+        }
+
+        let sortByMenu = MenuUtils.addSubMenuTo(menu, qsTr("Sort Columns By"));
+        let addedSortBySeparator = false;
+
+        for(const sortOption of root._availableplotColumnSortOptions)
+        {
+            if(sortOption.type === PlotColumnSortType.ColumnAnnotation && !addedSortBySeparator)
+            {
+                MenuUtils.addSeparatorTo(sortByMenu);
+                addedSortBySeparator = true;
+            }
+
+            let sortByMenuItem = MenuUtils.addItemTo(sortByMenu, sortOption.text);
+
+            sortByMenuItem.checkable = true;
+            root.addCheckedStateFnFor(sortByMenuItem, () =>
+            {
+                let columnSortType = PlotColumnSortType.Natural;
+                let columnSortAnnotation = "";
+                if(plot.columnSortOrders.length > 0)
+                {
+                    columnSortType = plot.columnSortOrders[0].type;
+                    columnSortAnnotation = plot.columnSortOrders[0].text;
+                }
+
+                if(sortOption.type === columnSortType &&
+                    columnSortType === PlotColumnSortType.ColumnAnnotation)
+                {
+                    return sortOption.text === columnSortAnnotation;
+                }
+
+                return sortOption.type === columnSortType;
+            });
+
+            if(sortOption.type === PlotColumnSortType.DataValue)
+                MenuUtils.showMenuItemWhen(sortByMenu, sortByMenuItem, () => !plot.groupByAnnotation);
+
+            let sortFn = () =>
+            {
+                plot.sortBy(sortOption.type,
+                    sortOption.type === PlotColumnSortType.ColumnAnnotation ?
+                    sortOption.text : "");
+            };
+
+            if(sortOption.type === PlotColumnSortType.HierarchicalClustering)
+            {
+                sortByMenuItem.triggered.connect(() =>
+                {
+                    // Reset the menu state (and thus uncheck the clustering item)
+                    // in case the clustering is cancelled by the user
+                    root.updatePlotMenuState();
+
+                    root.pluginModel.computeHierarchicalClustering();
+                });
+            }
+            else
+                sortByMenuItem.triggered.connect(sortFn);
+        }
+
+        if(root.pluginModel.columnAnnotationNames.length > 0)
+        {
+            MenuUtils.addActionTo(menu, groupByAnnotationAction);
+
+            let colorGroupsByMenu = MenuUtils.addSubMenuTo(menu, qsTr("Colour Groups By"));
+            MenuUtils.showMenuItemWhen(menu, colorGroupsByMenu, () => plot.groupByAnnotation);
+
+            let colorByNoGroupMenuItem = MenuUtils.addItemTo(colorGroupsByMenu, qsTr("None"));
+            colorByNoGroupMenuItem.checkable = true;
+            root.addCheckedStateFnFor(colorByNoGroupMenuItem, () =>
+                plot.colorGroupByAnnotationName.length === 0);
+
+            colorByNoGroupMenuItem.triggered.connect(() =>
+            {
+                plot.colorGroupByAnnotationName = "";
+            });
+
+            for(const columnAnnotationName of plot.visibleColumnAnnotationNames)
+            {
+                let colorGroupsByMenuItem = MenuUtils.addItemTo(colorGroupsByMenu, columnAnnotationName);
+
+                colorGroupsByMenuItem.checkable = true;
+                root.addCheckedStateFnFor(colorGroupsByMenuItem, () =>
+                    columnAnnotationName === plot.colorGroupByAnnotationName);
+
+                colorGroupsByMenuItem.triggered.connect(() =>
+                {
+                    plot.colorGroupByAnnotationName = columnAnnotationName;
+                });
+            }
+        }
+
+        MenuUtils.addActionTo(menu, importAnnotationsAction);
+
+        MenuUtils.addSeparatorTo(menu);
+        MenuUtils.addActionTo(menu, savePlotImageAction);
+
+        let savePlotImageAttributeMenu = MenuUtils.addSubMenuTo(menu, qsTr("Save As Images By…"));
+        savePlotImageAttributeMenu.enabled = Qt.binding(() => plot.selectedRows.length > 0);
+
+        let savePlotImageByRowMenuItem = MenuUtils.addItemTo(savePlotImageAttributeMenu, qsTr("Row"));
+        savePlotImageByRowMenuItem.triggered.connect(() =>
+        {
+            savePlotImageAction.showSaveImageDialog((filename, extension) =>
+            {
+                plot.savePlotImageByRow(filename, extension);
+            });
+        });
+
+        if(root.pluginModel.sharedValuesAttributeNames.length > 0)
+        {
+            MenuUtils.addSeparatorTo(savePlotImageAttributeMenu);
+            for(const attributeName of root.pluginModel.sharedValuesAttributeNames)
+            {
+                let savePlotImageByAttributeMenuItem = MenuUtils.addItemTo(savePlotImageAttributeMenu, attributeName);
+
+                savePlotImageByAttributeMenuItem.triggered.connect(() =>
+                {
+                    savePlotImageAction.showSaveImageDialog((filename, extension) =>
+                    {
+                        plot.savePlotImageByAttribute(filename, extension, attributeName);
+                    });
+                });
+            }
+        }
     }
 
     property list<string> _availableColumnAnnotationNames: root.pluginModel.columnAnnotationNames
@@ -1237,7 +1247,11 @@ PluginContent
         }
     }
 
-    PlatformMenu { id: plotContextMenu }
+    Menu
+    {
+        id: plotContextMenu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
+    }
 
     SaveFileDialog
     {

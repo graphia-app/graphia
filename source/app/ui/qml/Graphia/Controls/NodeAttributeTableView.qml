@@ -188,15 +188,8 @@ Item
         hiddenColumns = columns;
     }
 
-    function populateTableMenu(menu)
+    function addTableItemsTo(menu)
     {
-        if(menu === null)
-            return;
-
-        MenuUtils.clear(menu);
-
-        menu.title = qsTr("&Table");
-
         MenuUtils.addActionTo(menu, resizeColumnsToContentsAction);
         MenuUtils.addActionTo(menu, selectColumnsAction);
         MenuUtils.addActionTo(menu, exportTableAction);
@@ -204,17 +197,29 @@ Item
         MenuUtils.addSeparatorTo(menu);
         MenuUtils.addActionTo(menu, selectAllTableAction);
 
-        let selectSourcesMenu = MenuUtils.addActionTo(menu, selectSourcesTableAction);
-        let selectTargetsMenu = MenuUtils.addActionTo(menu, selectTargetsTableAction);
-        selectSourcesMenu.hidden = Qt.binding(() => !pluginContent.directed);
-        selectTargetsMenu.hidden = Qt.binding(() => !pluginContent.directed);
+        let selectSourcesMenuItem = MenuUtils.addActionTo(menu, selectSourcesTableAction);
+        let selectTargetsMenuItem = MenuUtils.addActionTo(menu, selectTargetsTableAction);
+        MenuUtils.showMenuItemWhen(menu, selectSourcesMenuItem, () => pluginContent.directed);
+        MenuUtils.showMenuItemWhen(menu, selectTargetsMenuItem, () => pluginContent.directed);
 
         MenuUtils.addActionTo(menu, selectNeighboursTableAction);
         MenuUtils.addActionTo(menu, cropToSelectionAction);
         MenuUtils.addActionTo(menu, focusSelectionAction);
+    }
 
+    function populateTableMenu(menu)
+    {
+        if(menu === null)
+            return;
+
+        MenuUtils.clear(menu);
+        menu.title = qsTr("&Table");
+        addTableItemsTo(menu);
         tableView._tableMenu = menu;
-        MenuUtils.clone(menu, contextMenu);
+
+        MenuUtils.clear(contextMenu);
+        contextMenu.enabled = Qt.binding(() => menu.enabled);
+        addTableItemsTo(contextMenu);
 
         MenuUtils.addSeparatorTo(contextMenu);
         MenuUtils.addActionTo(contextMenu, copyTableColumnToClipboardAction);
@@ -226,10 +231,12 @@ Item
         MenuUtils.addActionTo(contextMenu, cloneSpecificAttributeAction);
 
         let editSpecificAttributeMenuItem = MenuUtils.addActionTo(contextMenu, editSpecificAttributeAction);
-        editSpecificAttributeMenuItem.hidden = Qt.binding(() => !pluginContent.attributeIsEditable(root.lastClickedColumnName));
+        MenuUtils.showMenuItemWhen(contextMenu, editSpecificAttributeMenuItem, () =>
+            pluginContent.attributeIsEditable(root.lastClickedColumnName));
 
         let removeSpecificAttributeMenuItem = MenuUtils.addActionTo(contextMenu, removeSpecificAttributeAction);
-        removeSpecificAttributeMenuItem.hidden = Qt.binding(() => !pluginContent.attributeIsEditable(root.lastClickedColumnName));
+        MenuUtils.showMenuItemWhen(contextMenu, removeSpecificAttributeMenuItem, () =>
+            pluginContent.attributeIsEditable(root.lastClickedColumnName));
     }
 
     function selectAll() { if(displayModel.rowCount() > 0) selectRows(0, displayModel.rowCount() - 1); }
@@ -1306,7 +1313,7 @@ Item
                 }
 
                 // This is just a reference to the menu, so we can repopulate it later as necessary
-                property PlatformMenu _tableMenu
+                property Menu _tableMenu
             }
 
             ScrollBar
@@ -1554,9 +1561,10 @@ Item
         }
     }
 
-    PlatformMenu
+    Menu
     {
         id: contextMenu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
 
         function show()
         {

@@ -22,7 +22,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 
-import Graphia.Controls
+import Graphia.Utils
 
 MouseArea
 {
@@ -34,11 +34,12 @@ MouseArea
     propagateComposedEvents: true
     acceptedButtons: Qt.RightButton
 
-    PlatformMenu
+    Menu
     {
         id: contextMenu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
 
-        PlatformMenu
+        Menu
         {
             id: sortRoleMenu
             title: qsTr("Sort By")
@@ -48,7 +49,7 @@ MouseArea
             {
                 id: sortByComponent
 
-                PlatformMenuItem
+                MenuItem
                 {
                     checkable: true
                     ButtonGroup.group: sortByButtonGroup
@@ -57,6 +58,8 @@ MouseArea
 
             Component.onCompleted:
             {
+                MenuUtils.fitToItems(this);
+
                 let items =
                 [
                     {text: qsTr("Name"),     roleName: "display"},
@@ -67,7 +70,7 @@ MouseArea
                 {
                     let roleName = item.roleName;
 
-                    let menuItem = sortByComponent.createObject(root) as PlatformMenuItem;
+                    let menuItem = sortByComponent.createObject(root) as MenuItem;
                     menuItem.text = item.text;
                     menuItem.checked = Qt.binding(() =>
                     {
@@ -83,7 +86,7 @@ MouseArea
             }
         }
 
-        PlatformMenu
+        Menu
         {
             id: sortAscendingMenu
             title: qsTr("Sort Order")
@@ -93,7 +96,7 @@ MouseArea
             {
                 id: sortAscendingComponent
 
-                PlatformMenuItem
+                MenuItem
                 {
                     checkable: true
                     ButtonGroup.group: sortOrderButtonGroup
@@ -102,6 +105,8 @@ MouseArea
 
             Component.onCompleted:
             {
+                MenuUtils.fitToItems(this);
+
                 let items =
                 [
                     {text: qsTr("Ascending"),  ascendingSortOrder: true},
@@ -112,7 +117,7 @@ MouseArea
                 {
                     let ascendingSortOrder = item.ascendingSortOrder;
 
-                    let menuItem = sortAscendingComponent.createObject(root) as PlatformMenuItem;
+                    let menuItem = sortAscendingComponent.createObject(root) as MenuItem;
                     menuItem.text = item.text;
                     menuItem.checked = Qt.binding(() =>
                     {

@@ -115,9 +115,10 @@ Item
             hoverColor: root.enabledTextColor
             propogatePresses: true
 
-            menu: PlatformMenu
+            menu: Menu
             {
-                PlatformMenuItem
+                Component.onCompleted: { MenuUtils.fitToItems(this); }
+                MenuItem
                 {
                     id: enabledMenuItem
 
@@ -131,7 +132,7 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: lockedMenuItem
 
@@ -145,7 +146,7 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: repeatingMenuItem
 
@@ -159,7 +160,7 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: pinnedMenuItem
 
@@ -173,7 +174,7 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Delete")
                     icon.name: "edit-delete"

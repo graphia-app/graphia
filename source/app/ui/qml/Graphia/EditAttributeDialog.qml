@@ -150,12 +150,13 @@ Window
         }
     }
 
-    PlatformMenu
+    Menu
     {
         id: contextMenu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
         property int resetRow: -1
 
-        PlatformMenuItem
+        MenuItem
         {
             text: qsTr("Reset")
             enabled: { return editAttributeTableModel.rowIsEdited(contextMenu.resetRow); }
@@ -165,7 +166,7 @@ Window
             }
         }
 
-        PlatformMenuItem
+        MenuItem
         {
             text: qsTr("Reset All")
             enabled: editAttributeTableModel.hasEdits

@@ -214,11 +214,12 @@ Item
             hoverColor: root.enabledTextColor
             propogatePresses: true
 
-            menu: PlatformMenu
+            menu: Menu
             {
                 id: optionsMenu
+                Component.onCompleted: { MenuUtils.fitToItems(this); }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: enabledMenuItem
 
@@ -232,10 +233,13 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Edit…")
-                    hidden: !gradientKey.visible && !paletteKey.visible
+                    Component.onCompleted:
+                    {
+                        MenuUtils.showMenuItemWhen(optionsMenu, this, () => gradientKey.visible || paletteKey.visible);
+                    }
                     enabled: visible && enabledMenuItem.checked && !root._error
 
                     onTriggered:
@@ -253,9 +257,12 @@ Item
                         root.attributeValueType === ValueType.Numerical;
                 }
 
-                PlatformMenuSeparator { hidden: !optionsMenu._showMappingOptions }
+                MenuSeparator
+                {
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
+                }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: invertMenuItem
 
@@ -263,7 +270,7 @@ Item
                     checkable: true
                     enabled: visible && enabledMenuItem.checked && !root._error
 
-                    hidden: !optionsMenu._showMappingOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
 
                     onCheckedChanged:
                     {
@@ -274,7 +281,7 @@ Item
 
                 ButtonGroup { buttons: [minmaxMenuItem, stddevMenuItem, customMappingMenuItem] }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: minmaxMenuItem
                     text: qsTr("Min/Max")
@@ -285,7 +292,7 @@ Item
 
                     checkable: true
 
-                    hidden: !optionsMenu._showMappingOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
 
                     onTriggered:
                     {
@@ -294,7 +301,7 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: stddevMenuItem
                     text: qsTr("Standard Deviation")
@@ -302,7 +309,7 @@ Item
 
                     checkable: true
 
-                    hidden: !optionsMenu._showMappingOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
 
                     onTriggered:
                     {
@@ -311,7 +318,7 @@ Item
                     }
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: customMappingMenuItem
 
@@ -322,7 +329,7 @@ Item
                     enabled: visible && enabledMenuItem.checked && !root._error &&
                         root._visualisationInfo.hasNumericRange !== undefined &&
                         root._visualisationInfo.hasNumericRange
-                    hidden: !optionsMenu._showMappingOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
 
                     onTriggered:
                     {
@@ -341,9 +348,12 @@ Item
                     }
                 }
 
-                PlatformMenuSeparator { hidden: !optionsMenu._showMappingOptions }
+                MenuSeparator
+                {
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
+                }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: perComponentMenuItem
 
@@ -351,7 +361,7 @@ Item
                     checkable: true
                     enabled: visible && enabledMenuItem.checked && !root._error
 
-                    hidden: !optionsMenu._showMappingOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showMappingOptions); }
 
                     onCheckedChanged:
                     {
@@ -370,25 +380,28 @@ Item
 
                 ButtonGroup { buttons: [sortByValueMenuItem, sortBySharedValuesMenuItem] }
 
-                PlatformMenuSeparator { hidden: !optionsMenu._showAssignByOptions }
+                MenuSeparator
+                {
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showAssignByOptions); }
+                }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: sortByValueMenuItem
 
                     enabled: visible && enabledMenuItem.checked && !root._error
-                    hidden: !optionsMenu._showAssignByOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showAssignByOptions); }
 
                     text: qsTr("By Value")
                     checkable: true
                 }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     id: sortBySharedValuesMenuItem
 
                     enabled: visible && enabledMenuItem.checked && !root._error
-                    hidden: !optionsMenu._showAssignByOptions
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showAssignByOptions); }
 
                     text: qsTr("By Quantity")
                     checkable: true
@@ -400,9 +413,12 @@ Item
                     }
                 }
 
-                PlatformMenuSeparator { hidden: !optionsMenu._showAssignByOptions }
+                MenuSeparator
+                {
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(optionsMenu, this, () => optionsMenu._showAssignByOptions); }
+                }
 
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Delete")
                     icon.name: "edit-delete"

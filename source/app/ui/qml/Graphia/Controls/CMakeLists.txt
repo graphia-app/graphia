@@ -38,10 +38,6 @@ qt_add_qml_module(controls_qml
         PaletteEditor.qml
         PaletteKey.qml
         PaletteSelector.qml
-        PlatformMenu.qml
-        PlatformMenuBar.qml
-        PlatformMenuItem.qml
-        PlatformMenuSeparator.qml
         PointingCursorOnHoverLink.qml
         SaveFileDialog.qml
         ScrollableTextArea.qml
@@ -58,10 +54,6 @@ qt_add_qml_module(controls_qml
         Tutorial.qml
         Wizard.qml
 
-        +nativemenu/PlatformMenu.qml
-        +nativemenu/PlatformMenuBar.qml
-        +nativemenu/PlatformMenuItem.qml
-        +nativemenu/PlatformMenuSeparator.qml
         +macos/ToolBarButton.qml
         +wasm/OpenFileDialog.qml
         +wasm/SaveFileDialog.qml

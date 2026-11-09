@@ -21,25 +21,23 @@
  */
 
 .import QtQuick.Controls as QtQuickControls
-.import Graphia.Controls as Controls
-.import "Utils.js" as Utils
 
 function createQmlItem(itemName, parent)
 {
     return Qt.createQmlObject(
+        "import QtQuick\n" +
         "import QtQuick.Controls\n" +
-        "import Graphia.Controls\n" +
         itemName + " {}", parent);
 }
 
 function addSeparatorTo(menu)
 {
-    menu.addItem(createQmlItem("PlatformMenuSeparator", menu));
+    menu.addItem(createQmlItem("MenuSeparator", menu));
 }
 
 function addItemTo(menu, text)
 {
-    let menuItem = createQmlItem("PlatformMenuItem", menu);
+    let menuItem = createQmlItem("MenuItem", menu);
 
     if(text)
         menuItem.text = text;
@@ -57,10 +55,32 @@ function addActionTo(menu, action)
 
 function addSubMenuTo(menu, title)
 {
-    let subMenu = createQmlItem("PlatformMenu", menu);
+    let subMenu = createQmlItem("Menu", menu);
     subMenu.title = title;
+    fitToItems(subMenu);
     menu.addMenu(subMenu);
     return subMenu;
+}
+
+// By default, Menus don't do a very good job of sizing themselves
+function fitToItems(menu)
+{
+    const minWidth = 200;
+    const maxWidth = 600;
+
+    menu.implicitWidth = Qt.binding(() =>
+    {
+        let widest = minWidth;
+
+        for(let i = 0; i < menu.count; i++)
+        {
+            let item = menu.itemAt(i);
+            if(item instanceof QtQuickControls.MenuItem)
+                widest = Math.max(widest, item.implicitWidth);
+        }
+
+        return Math.min(maxWidth, widest) + menu.leftPadding + menu.rightPadding;
+    });
 }
 
 function clear(menu)
@@ -68,89 +88,83 @@ function clear(menu)
     while(menu.count > 0)
     {
         let item = menu.itemAt(0);
+        let subMenu = menu.menuAt(0);
 
-        if(item.subMenu)
-            menu.removeMenu(item.subMenu);
+        if(item.hiddenItem !== undefined)
+            item.hiddenItem.destroy();
+
+        if(subMenu !== null)
+            menu.removeMenu(subMenu);
         else
             menu.removeItem(item);
     }
 }
 
-// Clone one menu into another, such that to is a "proxy" for from that looks
-// identical to from, and uses from's behaviour
-function clone(from, to)
+function indexOfItem(menu, item)
 {
-    clear(to);
-
-    to.title = Qt.binding(() => from.title);
-    to.enabled = Qt.binding(() => from.enabled);
-
-    let buttonGroups = {};
-
-    for(let i = 0; i < from.count; i++)
+    for(let i = 0; i < menu.count; i++)
     {
-        let fromItem = from.itemAt(i);
-
-        if(fromItem.subMenu)
-        {
-            let toSubMenu = createQmlItem("PlatformMenu", to);
-            to.addMenu(toSubMenu);
-            clone(fromItem.subMenu, toSubMenu);
-
-            if(toSubMenu.parent instanceof QtQuickControls.MenuItem)
-                Utils.proxyProperties(fromItem, toSubMenu.parent, ["enabled", "height"]);
-            else if(toSubMenu instanceof Controls.PlatformMenu)
-                Utils.proxyProperties(fromItem.subMenu, toSubMenu, ["enabled", "hidden"]);
-        }
-        else if(fromItem instanceof Controls.PlatformMenuItem)
-        {
-            let toItem = createQmlItem("PlatformMenuItem", to);
-            to.addItem(toItem);
-
-            function bindMenuProperties()
-            {
-                // Note "action" is specifcally skipped because
-                //   a) the properties it proxies are bound anyway
-                //   b) binding it will cause loops
-                Utils.proxyProperties(fromItem, toItem, ["checkable",
-                    "checked", "enabled", "icon", "text", "hidden"]);
-            }
-
-            bindMenuProperties();
-
-            // Store a list of ButtonGroups so that we can recreate them
-            // in the target menu, later
-            if(fromItem.QtQuickControls.ButtonGroup.group !== null)
-            {
-                let key = fromItem.QtQuickControls.ButtonGroup.group.toString();
-
-                if(buttonGroups[key] === undefined)
-                    buttonGroups[key] = [];
-
-                buttonGroups[key].push(toItem);
-            }
-
-            if(toItem.triggered !== undefined)
-            {
-                // bindMenuProperties is called again after a trigger as MenuItems have a tendency
-                // to set their own properties (checked in particular), which breaks the existing bindings
-                if(fromItem.action !== null)
-                    toItem.triggered.connect(() => { fromItem.action.trigger(); bindMenuProperties(); });
-                else
-                    toItem.triggered.connect(() => { fromItem.triggered(); bindMenuProperties(); });
-            }
-        }
-        else if(fromItem instanceof Controls.PlatformMenuSeparator)
-            addSeparatorTo(to);
+        if(menu.itemAt(i) === item)
+            return i;
     }
 
-    // Create new ButtonGroups which correspond to the source menu's ButtonGroups
-    for(const menuItems of Object.values(buttonGroups))
-    {
-        // Parent the group to one of its items, so that it's destroyed along with them
-        let toButtonGroup = createQmlItem("ButtonGroup", menuItems[0]);
+    return -1;
+}
 
-        for(const menuItem of menuItems)
-            menuItem.QtQuickControls.ButtonGroup.group = toButtonGroup;
+// Setting/binding the visible property isn't enough to hide an item in a Menu:
+// - its ListView still leaves space for the item
+// - its key navigation still lands on the item
+// - a native Menu still shows the item
+// So a hidden item is taken out, leaving a placeholder that holds its index
+function showMenuItemWhen(menu, item, isShown)
+{
+    // A MenuBar lays out its items in a Row, which *does* skip invisible ones
+    if(menu instanceof QtQuickControls.MenuBar)
+    {
+        item.parent.visible = Qt.binding(isShown);
+        return;
     }
+
+    let isSubMenu = item instanceof QtQuickControls.Menu;
+    let itemInMenu = () => isSubMenu ? item.parent : item;
+    let placeholder = null;
+
+    let update = (shown) =>
+    {
+        if(!shown && placeholder === null)
+        {
+            let index = indexOfItem(menu, itemInMenu());
+            placeholder = Qt.createQmlObject("import QtQuick\nItem { property QtObject hiddenItem }",
+                menu.contentItem);
+            placeholder.hiddenItem = item;
+
+            // Cancels the spacing the ListView adds after each entry
+            placeholder.height = Qt.binding(() => -menu.contentItem.spacing);
+            menu.insertItem(index, placeholder);
+
+            if(isSubMenu)
+                menu.takeMenu(index + 1);
+            else
+                menu.takeItem(index + 1);
+
+            menu.contentItem.forceLayout();
+        }
+        else if(shown && placeholder !== null)
+        {
+            let index = indexOfItem(menu, placeholder);
+
+            if(isSubMenu)
+                menu.insertMenu(index, item);
+            else
+                menu.insertItem(index, item);
+
+            menu.removeItem(placeholder);
+            placeholder = null;
+        }
+    };
+
+    let glue = Qt.createQmlObject("import QtQml\nQtObject { property bool shown }", item);
+    glue.shown = Qt.binding(isShown);
+    glue.shownChanged.connect(() => { update(glue.shown); });
+    update(glue.shown);
 }

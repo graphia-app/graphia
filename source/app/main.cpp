@@ -194,11 +194,6 @@ private:
     QFileSelector _fileSelector;
 
 public:
-    explicit QmlFileSelector(const QStringList& extraSelectors)
-    {
-        _fileSelector.setExtraSelectors(extraSelectors);
-    }
-
     QUrl intercept(const QUrl& url, DataType type) override
     {
         if(type != DataType::QmlFile && type != DataType::JavaScriptFile)
@@ -252,11 +247,6 @@ static int start(int argc, char *argv[], const ConsoleOutputFiles& consoleOutput
 #else
     ApplicationClass app(argc, argv);
 #endif
-
-    // PlatformMenuItem draws its own shortcuts; Qt 6.12's MenuItem would duplicate them, and
-    // until 6.12.1 hides them on the widest items (QTBUG-151107)
-    // This needs to come after ApplicationClass is initialised, as its contructor sets it
-    ApplicationClass::setAttribute(Qt::AA_DontShowShortcutsInContextMenus);
 
     u::installTranslator();
 
@@ -377,15 +367,8 @@ static int start(int argc, char *argv[], const ConsoleOutputFiles& consoleOutput
 
     QQuickStyle::setStyle(u::pref(u"system/uiTheme"_s).toString());
 
-    QStringList selectors; // NOLINT(misc-const-correctness)
-
-#ifdef Q_OS_MACOS
-    selectors += u"nativemenu"_s;
-#endif
-
-    QmlFileSelector qmlFileSelector(selectors);
+    QmlFileSelector qmlFileSelector;
     QQmlApplicationEngine engine;
-    engine.setExtraFileSelectors(selectors);
 
     // Temporary message handler to capture any error output so that
     // it can be shown to the user using a graphical message box

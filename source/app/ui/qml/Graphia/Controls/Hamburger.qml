@@ -38,7 +38,7 @@ Item
     property real _barHeight: (_barToSpaceRatio * height) / _d
     property real _spaceHeight: height / _d
 
-    property PlatformMenu menu: null
+    property Menu menu: null
     onMenuChanged:
     {
         if(root.menu instanceof Menu)

@@ -56,9 +56,10 @@ Item
     property bool _modelIsUnset: instantiator.model === 1 // wtf?
 
     property bool menuDropped: false
-    PlatformMenu
+    Menu
     {
         id: menu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
 
         onAboutToShow: { root.menuDropped = true; }
         onAboutToHide: { root.menuDropped = false; }
@@ -66,7 +67,7 @@ Item
         Instantiator
         {
             id: instantiator
-            delegate: PlatformMenuItem
+            delegate: MenuItem
             {
                 required property int index
 

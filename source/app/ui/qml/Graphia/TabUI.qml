@@ -640,9 +640,10 @@ Item
 
                 property bool _inComponentMode: !inOverviewMode && numComponents > 1
 
-                PlatformMenu
+                Menu
                 {
                     id: contextMenu
+                    Component.onCompleted: { MenuUtils.fitToItems(this); }
 
                     TextMetrics
                     {
@@ -664,28 +665,89 @@ Item
                             _document.nodeIsSelected(clickedNodeId);
                     }
 
-                    PlatformMenuItem { id: delete1; hidden: !deleteNodeAction.visible; action: deleteNodeAction }
-                    PlatformMenuItem { id: delete2; hidden: !root.mainWindow.deleteAction.visible || contextMenu.clickedNodeIsSameAsSelection; action: root.mainWindow.deleteAction }
-                    PlatformMenuSeparator { hidden: delete1.hidden && delete2.hidden }
+                    property bool _showDelete: root.mainWindow.deleteAction.visible && !clickedNodeIsSameAsSelection
+                    property bool _showSelectionOperations: !_document.nodeSelectionEmpty && !clickedNodeIsSameAsSelection
 
-                    PlatformMenuItem { hidden: _document.numNodesSelected === graph.numNodes; action: root.mainWindow.selectAllAction }
-                    PlatformMenuItem { hidden: _document.numNodesSelected === graph.numNodes || graph.inOverviewMode; action: root.mainWindow.selectAllVisibleAction }
-                    PlatformMenuItem { hidden: _document.nodeSelectionEmpty; action: root.mainWindow.selectNoneAction }
-                    PlatformMenuItem { hidden: _document.nodeSelectionEmpty; action: root.mainWindow.invertSelectionAction }
+                    MenuItem
+                    {
+                        action: deleteNodeAction
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => deleteNodeAction.visible); }
+                    }
+                    MenuItem
+                    {
+                        action: root.mainWindow.deleteAction
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => contextMenu._showDelete); }
+                    }
+                    MenuSeparator
+                    {
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => deleteNodeAction.visible || contextMenu._showDelete);
+                        }
+                    }
 
-                    PlatformMenuItem { hidden: !selectSourcesOfNodeAction.visible; action: selectSourcesOfNodeAction }
-                    PlatformMenuItem { hidden: !selectTargetsOfNodeAction.visible; action: selectTargetsOfNodeAction }
-                    PlatformMenuItem { hidden: !selectNeighboursOfNodeAction.visible; action: selectNeighboursOfNodeAction }
-                    PlatformMenu
+                    MenuItem
+                    {
+                        action: root.mainWindow.selectAllAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => _document.numNodesSelected !== graph.numNodes);
+                        }
+                    }
+                    MenuItem
+                    {
+                        action: root.mainWindow.selectAllVisibleAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () =>
+                                _document.numNodesSelected !== graph.numNodes && !graph.inOverviewMode);
+                        }
+                    }
+                    MenuItem
+                    {
+                        action: root.mainWindow.selectNoneAction
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => !_document.nodeSelectionEmpty); }
+                    }
+                    MenuItem
+                    {
+                        action: root.mainWindow.invertSelectionAction
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => !_document.nodeSelectionEmpty); }
+                    }
+
+                    MenuItem
+                    {
+                        action: selectSourcesOfNodeAction
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => selectSourcesOfNodeAction.visible); }
+                    }
+                    MenuItem
+                    {
+                        action: selectTargetsOfNodeAction
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => selectTargetsOfNodeAction.visible); }
+                    }
+                    MenuItem
+                    {
+                        action: selectNeighboursOfNodeAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => selectNeighboursOfNodeAction.visible);
+                        }
+                    }
+                    Menu
                     {
                         id: sharedValuesOfNodeContextMenu
-                        enabled: !_document.busy && !hidden
-                        hidden: root.numAttributesWithSharedValues === 0 || !contextMenu.nodeWasClicked
+                        enabled: !_document.busy
                         title: Utils.format(qsTr("Select Shared Values of '{0}'"), contextMenu.clickedNodeName)
+                        Component.onCompleted:
+                        {
+                            MenuUtils.fitToItems(this);
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () =>
+                                root.numAttributesWithSharedValues > 0 && contextMenu.nodeWasClicked);
+                        }
+
                         Instantiator
                         {
                             model: root.sharedValuesAttributeNames
-                            PlatformMenuItem
+                            MenuItem
                             {
                                 required property string modelData
                                 text: root.document.attributeDisplayName(modelData)
@@ -696,23 +758,49 @@ Item
                         }
                     }
 
-                    PlatformMenuItem { hidden: _document.nodeSelectionEmpty || contextMenu.clickedNodeIsSameAsSelection ||
-                        !root.mainWindow.selectSourcesAction.visible; action: root.mainWindow.selectSourcesAction }
-                    PlatformMenuItem { hidden: _document.nodeSelectionEmpty || contextMenu.clickedNodeIsSameAsSelection ||
-                        !root.mainWindow.selectTargetsAction.visible; action: root.mainWindow.selectTargetsAction }
-                    PlatformMenuItem { hidden: _document.nodeSelectionEmpty || contextMenu.clickedNodeIsSameAsSelection ||
-                        !root.mainWindow.selectNeighboursAction.visible; action: root.mainWindow.selectNeighboursAction }
-                    PlatformMenu
+                    MenuItem
+                    {
+                        action: root.mainWindow.selectSourcesAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => contextMenu._showSelectionOperations &&
+                                root.mainWindow.selectSourcesAction.visible);
+                        }
+                    }
+                    MenuItem
+                    {
+                        action: root.mainWindow.selectTargetsAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => contextMenu._showSelectionOperations &&
+                                root.mainWindow.selectTargetsAction.visible);
+                        }
+                    }
+                    MenuItem
+                    {
+                        action: root.mainWindow.selectNeighboursAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => contextMenu._showSelectionOperations &&
+                                root.mainWindow.selectNeighboursAction.visible);
+                        }
+                    }
+                    Menu
                     {
                         id: sharedValuesSelectionContextMenu
-                        enabled: !_document.busy && !hidden
-                        hidden: root.numAttributesWithSharedValues === 0 || _document.nodeSelectionEmpty ||
-                            contextMenu.clickedNodeIsSameAsSelection
+                        enabled: !_document.busy
                         title: qsTr('Select Shared Values of Selection')
+                        Component.onCompleted:
+                        {
+                            MenuUtils.fitToItems(this);
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () =>
+                                root.numAttributesWithSharedValues > 0 && contextMenu._showSelectionOperations);
+                        }
+
                         Instantiator
                         {
                             model: root.sharedValuesAttributeNames
-                            PlatformMenuItem
+                            MenuItem
                             {
                                 required property string modelData
                                 text: root.document.attributeDisplayName(modelData)
@@ -722,23 +810,34 @@ Item
                             onObjectRemoved: (index, object) => { sharedValuesSelectionContextMenu.removeItem(object); }
                         }
                     }
-                    PlatformMenuItem { hidden: !root.mainWindow.repeatLastSelectionAction.enabled; action: root.mainWindow.repeatLastSelectionAction }
-
-                    PlatformMenuSeparator { hidden: searchWebMenuItem.hidden }
-                    PlatformMenuItem
+                    MenuItem
                     {
-                        id: searchWebMenuItem
-                        hidden: !contextMenu.nodeWasClicked
-                        text: Utils.format(qsTr("Search Web for '{0}'"), contextMenu.clickedNodeName)
-                        onTriggered: { root.searchWebForNode(contextMenu.clickedNodeId); }
+                        action: root.mainWindow.repeatLastSelectionAction
+                        Component.onCompleted:
+                        {
+                            MenuUtils.showMenuItemWhen(contextMenu, this, () => root.mainWindow.repeatLastSelectionAction.enabled);
+                        }
                     }
 
-                    PlatformMenuSeparator { hidden: changeBackgroundColourMenuItem.hidden }
-                    PlatformMenuItem
+                    MenuSeparator
                     {
-                        id: changeBackgroundColourMenuItem
-                        hidden: contextMenu.nodeWasClicked
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => contextMenu.nodeWasClicked); }
+                    }
+                    MenuItem
+                    {
+                        text: Utils.format(qsTr("Search Web for '{0}'"), contextMenu.clickedNodeName)
+                        onTriggered: { root.searchWebForNode(contextMenu.clickedNodeId); }
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => contextMenu.nodeWasClicked); }
+                    }
+
+                    MenuSeparator
+                    {
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => !contextMenu.nodeWasClicked); }
+                    }
+                    MenuItem
+                    {
                         text: qsTr("Change Background &Colour")
+                        Component.onCompleted: { MenuUtils.showMenuItemWhen(contextMenu, this, () => !contextMenu.nodeWasClicked); }
                         onTriggered:
                         {
                             backgroundColorDialog.color = visuals.backgroundColor;
@@ -1465,13 +1564,60 @@ Item
                 root.popInPlugin();
         }
 
-        PlatformMenuBar
+        menuBar: MenuBar
         {
-            PlatformMenu { id: pluginMenu0; hidden: true; enabled: !_document.busy }
-            PlatformMenu { id: pluginMenu1; hidden: true; enabled: !_document.busy }
-            PlatformMenu { id: pluginMenu2; hidden: true; enabled: !_document.busy }
-            PlatformMenu { id: pluginMenu3; hidden: true; enabled: !_document.busy }
-            PlatformMenu { id: pluginMenu4; hidden: true; enabled: !_document.busy }
+            id: pluginMenuBar
+
+            Menu
+            {
+                id: pluginMenu0
+                enabled: !_document.busy
+                Component.onCompleted:
+                {
+                    MenuUtils.fitToItems(this);
+                    MenuUtils.showMenuItemWhen(pluginMenuBar, this, () => pluginMenu0.count > 0);
+                }
+            }
+            Menu
+            {
+                id: pluginMenu1
+                enabled: !_document.busy
+                Component.onCompleted:
+                {
+                    MenuUtils.fitToItems(this);
+                    MenuUtils.showMenuItemWhen(pluginMenuBar, this, () => pluginMenu1.count > 0);
+                }
+            }
+            Menu
+            {
+                id: pluginMenu2
+                enabled: !_document.busy
+                Component.onCompleted:
+                {
+                    MenuUtils.fitToItems(this);
+                    MenuUtils.showMenuItemWhen(pluginMenuBar, this, () => pluginMenu2.count > 0);
+                }
+            }
+            Menu
+            {
+                id: pluginMenu3
+                enabled: !_document.busy
+                Component.onCompleted:
+                {
+                    MenuUtils.fitToItems(this);
+                    MenuUtils.showMenuItemWhen(pluginMenuBar, this, () => pluginMenu3.count > 0);
+                }
+            }
+            Menu
+            {
+                id: pluginMenu4
+                enabled: !_document.busy
+                Component.onCompleted:
+                {
+                    MenuUtils.fitToItems(this);
+                    MenuUtils.showMenuItemWhen(pluginMenuBar, this, () => pluginMenu4.count > 0);
+                }
+            }
         }
 
         header: ToolBar

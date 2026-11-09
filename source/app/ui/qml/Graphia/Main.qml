@@ -2093,28 +2093,34 @@ ApplicationWindow
 
     property bool debugMenuUnhidden: false
 
-    PlatformMenuBar
+    menuBar: MenuBar
     {
         id: mainMenuBar
 
         visible: !tracking.visible
 
-        PlatformMenu
+        Menu
         {
+            id: fileMenu
             title: qsTr("&File")
-            PlatformMenuItem { action: fileOpenAction }
-            PlatformMenuItem { action: fileOpenInTabAction }
-            PlatformMenuItem { action: urlOpenAction }
-            PlatformMenu
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: fileOpenAction }
+            MenuItem { action: fileOpenInTabAction }
+            MenuItem { action: urlOpenAction }
+            Menu
             {
                 id: recentFileMenu
-                hidden: Qt.platform.os === "wasm"
                 title: qsTr("&Recent Files")
+                Component.onCompleted:
+                {
+                    MenuUtils.fitToItems(this);
+                    MenuUtils.showMenuItemWhen(fileMenu, this, () => Qt.platform.os !== "wasm");
+                }
 
                 Instantiator
                 {
                     model: mainWindow.recentFiles
-                    delegate: PlatformMenuItem
+                    delegate: MenuItem
                     {
                         required property string modelData
 
@@ -2128,42 +2134,57 @@ ApplicationWindow
                     onObjectRemoved: (index, object) => { recentFileMenu.removeItem(object); }
                 }
             }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { hidden: Qt.platform.os === "wasm"; action: fileSaveAction }
-            PlatformMenuItem { action: fileSaveAsAction }
-            PlatformMenuItem { action: saveImageAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: closeTabAction }
-            PlatformMenuItem { action: closeAllTabsAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: quitAction }
+            MenuSeparator {}
+            MenuItem
+            {
+                action: fileSaveAction
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(fileMenu, this, () => Qt.platform.os !== "wasm"); }
+            }
+            MenuItem { action: fileSaveAsAction }
+            MenuItem { action: saveImageAction }
+            MenuSeparator {}
+            MenuItem { action: closeTabAction }
+            MenuItem { action: closeAllTabsAction }
+            MenuSeparator {}
+            MenuItem { action: quitAction }
         }
-        PlatformMenu
+        Menu
         {
+            id: editMenu
             title: qsTr("&Edit")
-            PlatformMenuItem { action: undoAction }
-            PlatformMenuItem { action: redoAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: deleteAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: selectAllAction }
-            PlatformMenuItem { action: selectAllVisibleAction }
-            PlatformMenuItem { action: selectNoneAction }
-            PlatformMenuItem { action: invertSelectionAction }
-            PlatformMenuItem { hidden: !selectSourcesAction.enabled; action: selectSourcesAction }
-            PlatformMenuItem { hidden: !selectTargetsAction.enabled; action: selectTargetsAction }
-            PlatformMenuItem { action: selectNeighboursAction }
-            PlatformMenu
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: undoAction }
+            MenuItem { action: redoAction }
+            MenuSeparator {}
+            MenuItem { action: deleteAction }
+            MenuSeparator {}
+            MenuItem { action: selectAllAction }
+            MenuItem { action: selectAllVisibleAction }
+            MenuItem { action: selectNoneAction }
+            MenuItem { action: invertSelectionAction }
+            MenuItem
+            {
+                action: selectSourcesAction
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(editMenu, this, () => selectSourcesAction.enabled); }
+            }
+            MenuItem
+            {
+                action: selectTargetsAction
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(editMenu, this, () => selectTargetsAction.enabled); }
+            }
+            MenuItem { action: selectNeighboursAction }
+            Menu
             {
                 id: sharedValuesMenu
                 title: qsTr("Select Shared Values of Selection")
                 enabled: mainWindow.currentTab !== null && !mainWindow.currentTab.document.nodeSelectionEmpty &&
                     mainWindow.currentTab.numAttributesWithSharedValues > 0
+                Component.onCompleted: { MenuUtils.fitToItems(this); }
 
                 Instantiator
                 {
                     model: mainWindow.currentTab?.sharedValuesAttributeNames ?? []
-                    PlatformMenuItem
+                    MenuItem
                     {
                         required property string modelData
 
@@ -2174,129 +2195,164 @@ ApplicationWindow
                     onObjectRemoved: (index, object) => { sharedValuesMenu.removeItem(object); }
                 }
             }
-            PlatformMenuItem { action: repeatLastSelectionAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: findAction }
-            PlatformMenuItem { action: advancedFindAction }
-            PlatformMenuItem { action: findByAttributeAction }
-            PlatformMenuItem
+            MenuItem { action: repeatLastSelectionAction }
+            MenuSeparator {}
+            MenuItem { action: findAction }
+            MenuItem { action: advancedFindAction }
+            MenuItem { action: findByAttributeAction }
+            MenuItem
             {
                 action: mainWindow.currentTab ? mainWindow.currentTab.previousAction : null
-                hidden: !mainWindow.currentTab
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(editMenu, this, () => mainWindow.currentTab !== null); }
             }
-            PlatformMenuItem
+            MenuItem
             {
                 action: mainWindow.currentTab ? mainWindow.currentTab.nextAction : null
-                hidden: !mainWindow.currentTab
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(editMenu, this, () => mainWindow.currentTab !== null); }
             }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: prevComponentAction }
-            PlatformMenuItem { action: nextComponentAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: optionsAction }
+            MenuSeparator {}
+            MenuItem { action: prevComponentAction }
+            MenuItem { action: nextComponentAction }
+            MenuSeparator {}
+            MenuItem { action: optionsAction }
         }
-        PlatformMenu
+        Menu
         {
+            id: viewMenu
             title: qsTr("&View")
-            PlatformMenuItem { action: overviewModeAction }
-            PlatformMenuItem { action: resetViewAction }
-            PlatformMenuItem
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: overviewModeAction }
+            MenuItem { action: resetViewAction }
+            MenuItem
             {
                 action: togglePluginWindowAction
-                hidden: !mainWindow.currentTab || !mainWindow.currentTab.document.hasPluginUI || Qt.platform.os === "wasm"
+                Component.onCompleted:
+                {
+                    MenuUtils.showMenuItemWhen(viewMenu, this, () => mainWindow.currentTab !== null &&
+                        mainWindow.currentTab.document.hasPluginUI && Qt.platform.os !== "wasm");
+                }
             }
-            PlatformMenuItem
+            MenuItem
             {
                 action: togglePluginMinimiseAction
-                hidden: !mainWindow.currentTab || !mainWindow.currentTab.document.hasPluginUI
+                Component.onCompleted:
+                {
+                    MenuUtils.showMenuItemWhen(viewMenu, this, () => mainWindow.currentTab !== null &&
+                        mainWindow.currentTab.document.hasPluginUI);
+                }
             }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: toggleGraphMetricsAction }
-            PlatformMenu
+            MenuSeparator {}
+            MenuItem { action: toggleGraphMetricsAction }
+            Menu
             {
                 title: qsTr("Show Node Text")
-                PlatformMenuItem { action: hideNodeTextAction }
-                PlatformMenuItem { action: showFocusedNodeTextAction }
-                PlatformMenuItem { action: showSelectedNodeTextAction }
-                PlatformMenuItem { action: showAllNodeTextAction }
+                Component.onCompleted: { MenuUtils.fitToItems(this); }
+                MenuItem { action: hideNodeTextAction }
+                MenuItem { action: showFocusedNodeTextAction }
+                MenuItem { action: showSelectedNodeTextAction }
+                MenuItem { action: showAllNodeTextAction }
             }
-            PlatformMenu
+            Menu
             {
+                id: edgeTextMenu
                 title: qsTr("Show Edge Text")
+                Component.onCompleted: { MenuUtils.fitToItems(this); }
 
-                PlatformMenuItem
+                property bool _showWarning: mainWindow.currentTab !== null &&
+                    !mainWindow.currentTab.document.hasValidEdgeTextVisualisation &&
+                    visuals.showEdgeText !== TextState.Off
+
+                MenuItem
                 {
-                    id: edgeTextWarning
-
                     enabled: false
-                    hidden: !mainWindow.currentTab || mainWindow.currentTab.document.hasValidEdgeTextVisualisation ||
-                        visuals.showEdgeText === TextState.Off
                     text: qsTr("⚠ Visualisation Required For Edge Text")
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(edgeTextMenu, this, () => edgeTextMenu._showWarning); }
                 }
 
-                PlatformMenuSeparator { hidden: edgeTextWarning.hidden }
+                MenuSeparator
+                {
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(edgeTextMenu, this, () => edgeTextMenu._showWarning); }
+                }
 
-                PlatformMenuItem { action: hideEdgeTextAction }
-                PlatformMenuItem { action: showSelectedEdgeTextAction }
-                PlatformMenuItem { action: showAllEdgeTextAction }
+                MenuItem { action: hideEdgeTextAction }
+                MenuItem { action: showSelectedEdgeTextAction }
+                MenuItem { action: showAllEdgeTextAction }
             }
-            PlatformMenuItem
+            MenuItem
             {
                 action: toggleEdgeDirectionAction
-                hidden: !mainWindow.currentTab || !mainWindow.currentTab.document.directed
+                Component.onCompleted:
+                {
+                    MenuUtils.showMenuItemWhen(viewMenu, this, () => mainWindow.currentTab !== null &&
+                        mainWindow.currentTab.document.directed);
+                }
             }
-            PlatformMenuItem { action: showMultiElementIndicatorsAction }
-            PlatformMenuItem { action: showEdgesAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: perspecitveProjectionAction }
-            PlatformMenuItem { action: orthographicProjectionAction }
-            PlatformMenuItem { action: twoDeeProjectionAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: smoothShadingAction }
-            PlatformMenuItem { action: flatShadingAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: copyImageToClipboardAction }
+            MenuItem { action: showMultiElementIndicatorsAction }
+            MenuItem { action: showEdgesAction }
+            MenuSeparator {}
+            MenuItem { action: perspecitveProjectionAction }
+            MenuItem { action: orthographicProjectionAction }
+            MenuItem { action: twoDeeProjectionAction }
+            MenuSeparator {}
+            MenuItem { action: smoothShadingAction }
+            MenuItem { action: flatShadingAction }
+            MenuSeparator {}
+            MenuItem { action: copyImageToClipboardAction }
         }
-        PlatformMenu
+        Menu
         {
             title: qsTr("&Layout")
-            PlatformMenuItem { action: pauseLayoutAction }
-            PlatformMenuItem { action: toggleLayoutSettingsAction }
-            PlatformMenuItem { action: exportNodePositionsAction }
-            PlatformMenuItem { action: importNodePositionsAction }
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: pauseLayoutAction }
+            MenuItem { action: toggleLayoutSettingsAction }
+            MenuItem { action: exportNodePositionsAction }
+            MenuItem { action: importNodePositionsAction }
         }
-        PlatformMenu
+        Menu
         {
             title: qsTr("T&ools")
-            PlatformMenuItem { action: enrichmentAction }
-            PlatformMenuItem { action: searchWebAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: cloneAttributeAction }
-            PlatformMenuItem { action: editAttributeAction }
-            PlatformMenuItem { action: removeAttributesAction }
-            PlatformMenuItem { action: importAttributesAction }
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: showProvenanceLogAction }
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: enrichmentAction }
+            MenuItem { action: searchWebAction }
+            MenuSeparator {}
+            MenuItem { action: cloneAttributeAction }
+            MenuItem { action: editAttributeAction }
+            MenuItem { action: removeAttributesAction }
+            MenuItem { action: importAttributesAction }
+            MenuSeparator {}
+            MenuItem { action: showProvenanceLogAction }
         }
-        PlatformMenu
+        Menu
         {
             id: bookmarksMenu
 
             title: qsTr("&Bookmarks")
-            PlatformMenuItem { action: addBookmarkAction }
-            PlatformMenuItem { action: manageBookmarksAction }
-            PlatformMenuSeparator { hidden: mainWindow.currentTab ? mainWindow.currentTab.document.bookmarks.length === 0 : true }
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: addBookmarkAction }
+            MenuItem { action: manageBookmarksAction }
+            MenuSeparator
+            {
+                Component.onCompleted:
+                {
+                    MenuUtils.showMenuItemWhen(bookmarksMenu, this, () => mainWindow.currentTab !== null &&
+                        mainWindow.currentTab.document.bookmarks.length > 0);
+                }
+            }
 
-            PlatformMenuItem
+            MenuItem
             {
                 action: activateAllBookmarksAction
-                hidden: mainWindow.currentTab ? mainWindow.currentTab.document.bookmarks.length === 1 : true
+                Component.onCompleted:
+                {
+                    MenuUtils.showMenuItemWhen(bookmarksMenu, this, () => mainWindow.currentTab !== null &&
+                        mainWindow.currentTab.document.bookmarks.length !== 1);
+                }
             }
 
             Instantiator
             {
                 model: mainWindow.currentTab ? mainWindow.currentTab.document.bookmarks : []
-                delegate: PlatformMenuItem
+                delegate: MenuItem
                 {
                     id: bookmarkMenuItem
 
@@ -2335,21 +2391,25 @@ ApplicationWindow
             }
         }
 
-        PlatformMenu
+        Menu
         {
             id: templatesMenu
 
             title: qsTr("T&emplates")
-            PlatformMenuItem { action: addTemplateAction }
-            PlatformMenuItem { action: manageTemplatesAction }
-            PlatformMenuSeparator { hidden: { return templates.namesAsArray().length === 0; } }
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
+            MenuItem { action: addTemplateAction }
+            MenuItem { action: manageTemplatesAction }
+            MenuSeparator
+            {
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(templatesMenu, this, () => templates.namesAsArray().length > 0); }
+            }
 
             Instantiator
             {
                 id: templatesInstantiator
                 model: { return templates.namesAsArray(); }
 
-                delegate: PlatformMenuItem
+                delegate: MenuItem
                 {
                     id: templateMenuItem
 
@@ -2378,95 +2438,149 @@ ApplicationWindow
             }
         }
 
-        PlatformMenu { id: pluginMenu0; hidden: true; enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy }
-        PlatformMenu { id: pluginMenu1; hidden: true; enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy }
-        PlatformMenu { id: pluginMenu2; hidden: true; enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy }
-        PlatformMenu { id: pluginMenu3; hidden: true; enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy }
-        PlatformMenu { id: pluginMenu4; hidden: true; enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy }
+        Menu
+        {
+            id: pluginMenu0
+            enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy
+            Component.onCompleted:
+            {
+                MenuUtils.fitToItems(this);
+                MenuUtils.showMenuItemWhen(mainMenuBar, this, () => pluginMenu0.count > 0);
+            }
+        }
+        Menu
+        {
+            id: pluginMenu1
+            enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy
+            Component.onCompleted:
+            {
+                MenuUtils.fitToItems(this);
+                MenuUtils.showMenuItemWhen(mainMenuBar, this, () => pluginMenu1.count > 0);
+            }
+        }
+        Menu
+        {
+            id: pluginMenu2
+            enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy
+            Component.onCompleted:
+            {
+                MenuUtils.fitToItems(this);
+                MenuUtils.showMenuItemWhen(mainMenuBar, this, () => pluginMenu2.count > 0);
+            }
+        }
+        Menu
+        {
+            id: pluginMenu3
+            enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy
+            Component.onCompleted:
+            {
+                MenuUtils.fitToItems(this);
+                MenuUtils.showMenuItemWhen(mainMenuBar, this, () => pluginMenu3.count > 0);
+            }
+        }
+        Menu
+        {
+            id: pluginMenu4
+            enabled: mainWindow.currentTab && !mainWindow.currentTab.document.busy
+            Component.onCompleted:
+            {
+                MenuUtils.fitToItems(this);
+                MenuUtils.showMenuItemWhen(mainMenuBar, this, () => pluginMenu4.count > 0);
+            }
+        }
 
-        PlatformMenu
+        Menu
         {
             title: qsTr("&Debug")
-            hidden: !application.debugEnabled && !mainWindow.debugMenuUnhidden
-            PlatformMenu
+            Component.onCompleted:
             {
+                MenuUtils.fitToItems(this);
+                MenuUtils.showMenuItemWhen(mainMenuBar, this, () => application.debugEnabled || mainWindow.debugMenuUnhidden);
+            }
+
+            Menu
+            {
+                id: crashMenu
                 title: qsTr("&Crash")
-                PlatformMenuItem
+                Component.onCompleted: { MenuUtils.fitToItems(this); }
+                MenuItem
                 {
                     text: qsTr("Null Pointer Deference");
                     onTriggered: { application.crash(CrashType.NullPtrDereference); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("C++ Exception");
                     onTriggered: { application.crash(CrashType.CppException); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("std::exception");
                     onTriggered: { application.crash(CrashType.StdException); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Fatal Error");
                     onTriggered: { application.crash(CrashType.FatalError); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Infinite Loop");
                     onTriggered: { application.crash(CrashType.InfiniteLoop); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Deadlock");
                     onTriggered: { application.crash(CrashType.Deadlock); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Hitch");
                     onTriggered: { application.crash(CrashType.Hitch); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
-                    hidden: Qt.platform.os !== "windows"
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(crashMenu, this, () => Qt.platform.os === "windows"); }
                     text: qsTr("Windows Exception");
                     onTriggered: { application.crash(CrashType.Win32Exception); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
-                    hidden: Qt.platform.os !== "windows"
+                    Component.onCompleted: { MenuUtils.showMenuItemWhen(crashMenu, this, () => Qt.platform.os === "windows"); }
                     text: qsTr("Windows Exception Non-Continuable");
                     onTriggered: { application.crash(CrashType.Win32ExceptionNonContinuable); }
                 }
-                PlatformMenuItem
+                MenuItem
                 {
                     text: qsTr("Silent Submit");
                     onTriggered: { application.crash(CrashType.SilentSubmit); }
                 }
             }
-            PlatformMenuItem { action: testConsoleOutputAction }
-            PlatformMenuItem { action: dumpGraphAction }
-            PlatformMenuItem { action: dumpCommandStackAction }
-            PlatformMenuItem { action: toggleFpsMeterAction }
-            PlatformMenuItem { action: toggleGlyphmapSaveAction }
-            PlatformMenuItem { action: reportScopeTimersAction }
-            PlatformMenuItem { action: showCommandLineArgumentsAction }
-            PlatformMenuItem { action: showEnvironmentAction }
-            PlatformMenuItem { action: showOpenGLInfoAction }
-            PlatformMenuItem { action: showPaletteAction }
-            PlatformMenuItem { action: testCommandAction }
-            PlatformMenuItem { action: testInfiniteParseAction }
-            PlatformMenuItem { action: restartAction }
+            MenuItem { action: testConsoleOutputAction }
+            MenuItem { action: dumpGraphAction }
+            MenuItem { action: dumpCommandStackAction }
+            MenuItem { action: toggleFpsMeterAction }
+            MenuItem { action: toggleGlyphmapSaveAction }
+            MenuItem { action: reportScopeTimersAction }
+            MenuItem { action: showCommandLineArgumentsAction }
+            MenuItem { action: showEnvironmentAction }
+            MenuItem { action: showOpenGLInfoAction }
+            MenuItem { action: showPaletteAction }
+            MenuItem { action: testCommandAction }
+            MenuItem { action: testInfiniteParseAction }
+            MenuItem { action: restartAction }
         }
 
-        PlatformMenu
+        Menu
         {
+            id: helpMenu
             title: qsTr("&Help")
+            Component.onCompleted: { MenuUtils.fitToItems(this); }
 
-            PlatformMenuItem { action: onlineHelpAction }
-            PlatformMenuItem { action: exampleDataSetsAction }
+            MenuItem { action: onlineHelpAction }
+            MenuItem { action: exampleDataSetsAction }
 
-            PlatformMenuItem
+            MenuItem
             {
                 text: qsTr("Show Tutorial…")
                 onTriggered:
@@ -2482,50 +2596,52 @@ ApplicationWindow
                 }
             }
 
-            PlatformMenuSeparator {}
-            PlatformMenuItem { action: aboutAction }
-            PlatformMenuItem { action: aboutPluginsAction }
-            PlatformMenuItem { action: aboutQtAction }
+            MenuSeparator {}
+            MenuItem { action: aboutAction }
+            MenuItem { action: aboutPluginsAction }
+            MenuItem { action: aboutQtAction }
 
-            PlatformMenuSeparator { hidden: Qt.platform.os === "wasm"; }
-            PlatformMenuItem { hidden: Qt.platform.os === "wasm"; action: checkForUpdatesAction }
-            PlatformMenuItem { hidden: Qt.platform.os === "wasm"; action: showLatestChangesAction }
+            MenuSeparator
+            {
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(helpMenu, this, () => Qt.platform.os !== "wasm"); }
+            }
+            MenuItem
+            {
+                action: checkForUpdatesAction
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(helpMenu, this, () => Qt.platform.os !== "wasm"); }
+            }
+            MenuItem
+            {
+                action: showLatestChangesAction
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(helpMenu, this, () => Qt.platform.os !== "wasm"); }
+            }
         }
-    }
-
-    function clearPluginMenu(menu)
-    {
-        menu.hidden = true;
-        MenuUtils.clear(menu);
     }
 
     function clearPluginMenus()
     {
         if(currentTab !== null)
         {
-            clearPluginMenu(currentTab.pluginMenu0);
-            clearPluginMenu(currentTab.pluginMenu1);
-            clearPluginMenu(currentTab.pluginMenu2);
-            clearPluginMenu(currentTab.pluginMenu3);
-            clearPluginMenu(currentTab.pluginMenu4);
+            MenuUtils.clear(currentTab.pluginMenu0);
+            MenuUtils.clear(currentTab.pluginMenu1);
+            MenuUtils.clear(currentTab.pluginMenu2);
+            MenuUtils.clear(currentTab.pluginMenu3);
+            MenuUtils.clear(currentTab.pluginMenu4);
         }
 
-        clearPluginMenu(pluginMenu0);
-        clearPluginMenu(pluginMenu1);
-        clearPluginMenu(pluginMenu2);
-        clearPluginMenu(pluginMenu3);
-        clearPluginMenu(pluginMenu4);
+        MenuUtils.clear(pluginMenu0);
+        MenuUtils.clear(pluginMenu1);
+        MenuUtils.clear(pluginMenu2);
+        MenuUtils.clear(pluginMenu3);
+        MenuUtils.clear(pluginMenu4);
     }
 
     function updatePluginMenu(index, menu)
     {
-        clearPluginMenu(menu);
+        MenuUtils.clear(menu);
 
         if(currentTab !== null)
-        {
-            if(currentTab.createPluginMenu(index, menu))
-                menu.hidden = false;
-        }
+            currentTab.createPluginMenu(index, menu);
     }
 
     function updatePluginMenus()

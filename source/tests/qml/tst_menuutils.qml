@@ -18,225 +18,302 @@
  */
 
 import QtQuick
-import QtTest
-
-
-import QtQuick
 import QtQuick.Controls
 import QtTest
 
-import Graphia.Controls
 import Graphia.Utils
 
 TestCase
 {
+    id: root
+
     name: "MenuUtils"
+    width: 400; height: 400
+    when: windowShown
 
-    Component { id: menuComponent; PlatformMenu {} }
-    Component { id: signalSpyComponent; SignalSpy {} }
-    Component { id: buttonGroupComponent; ButtonGroup {} }
+    // A MenuBar is only shown within a visible parent
+    visible: true
 
-    // Each test gets its own menus, so nothing is left over from earlier tests
-    property var from: null
-    property var to: null
+    Component { id: menuComponent; Menu {} }
 
-    Action { id: actionA; text: "A"; checkable: true }
-    Action { id: actionB; text: "B"; checkable: true }
+    Action { id: actionA; text: "A" }
 
-    SignalSpy { id: actionASpy; target: actionA; signalName: "triggered" }
+    property bool showB: false
+    property bool showSeparator: false
+    property bool showSubMenu: false
+
+    Component
+    {
+        id: declaredMenuComponent
+
+        Menu
+        {
+            id: declaredMenu
+
+            property MenuItem a: a
+            property MenuItem b: b
+            property Menu subMenu: subMenu
+
+            MenuItem { id: a; text: "A" }
+            MenuItem
+            {
+                id: b
+                text: "B"
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(declaredMenu, this, () => root.showB); }
+            }
+            MenuSeparator
+            {
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(declaredMenu, this, () => root.showSeparator); }
+            }
+            Menu
+            {
+                id: subMenu
+                title: "Sub"
+                MenuItem { text: "Sub Item" }
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(declaredMenu, this, () => root.showSubMenu); }
+            }
+            MenuItem { text: "C" }
+            MenuItem { text: "D" }
+        }
+    }
+
+    Component
+    {
+        id: menuBarComponent
+
+        MenuBar
+        {
+            id: menuBar
+
+            Menu { title: "Shown" }
+            Menu
+            {
+                title: "Hidden"
+                Component.onCompleted: { MenuUtils.showMenuItemWhen(menuBar, this, () => root.showSubMenu); }
+            }
+        }
+    }
 
     function init()
     {
-        from = createTemporaryObject(menuComponent, this, {title: "From"});
-        to = createTemporaryObject(menuComponent, this);
-        actionASpy.clear();
-        actionA.checked = false;
-        actionB.checked = false;
+        showB = false;
+        showSeparator = false;
+        showSubMenu = false;
+    }
+
+    // The items a menu shows, top to bottom, with a separator as "-"
+    function shownItems(menu)
+    {
+        let items = [];
+        for(let i = 0; i < menu.count; i++)
+        {
+            let item = menu.itemAt(i);
+            if(item instanceof MenuSeparator)
+                items.push({y: item.y, text: "-"});
+            else if(item instanceof MenuItem)
+                items.push({y: item.y, text: item.text});
+        }
+
+        return items.sort((p, q) => p.y - q.y).map(item => item.text).join(",");
+    }
+
+    function openMenu(menu)
+    {
+        menu.popup(root, 0, 0);
+        tryVerify(() => menu.opened);
+        waitForRendering(menu.contentItem);
+    }
+
+    function closeMenu(menu)
+    {
+        menu.close();
+        tryVerify(() => !menu.visible);
     }
 
     function test_add()
     {
-        let item = MenuUtils.addItemTo(from, "Item");
-        MenuUtils.addSeparatorTo(from);
-        let actionItem = MenuUtils.addActionTo(from, actionA);
-        let subMenu = MenuUtils.addSubMenuTo(from, "Sub Menu");
+        let menu = createTemporaryObject(menuComponent, this);
 
-        compare(from.count, 4);
-        compare(from.itemAt(0), item);
+        let item = MenuUtils.addItemTo(menu, "Item");
+        MenuUtils.addSeparatorTo(menu);
+        let actionItem = MenuUtils.addActionTo(menu, actionA);
+        let subMenu = MenuUtils.addSubMenuTo(menu, "Sub Menu");
+
+        compare(menu.count, 4);
+        compare(menu.itemAt(0), item);
         compare(item.text, "Item");
-        verify(from.itemAt(1) instanceof PlatformMenuSeparator);
-        compare(from.itemAt(2), actionItem);
+        verify(menu.itemAt(1) instanceof MenuSeparator);
+        compare(menu.itemAt(2), actionItem);
         compare(actionItem.action, actionA);
         compare(actionItem.text, "A");
-        compare(from.itemAt(3).subMenu, subMenu);
+        compare(menu.itemAt(3).subMenu, subMenu);
         compare(subMenu.title, "Sub Menu");
-
-        MenuUtils.clear(from);
-        compare(from.count, 0);
     }
 
-    function test_clone()
+    function test_fitToItems()
     {
-        let item = MenuUtils.addItemTo(from, "Item");
-        let disabledItem = MenuUtils.addItemTo(from, "Disabled");
-        disabledItem.enabled = false;
-        MenuUtils.addSeparatorTo(from);
-        MenuUtils.addActionTo(from, actionA);
-        let subMenu = MenuUtils.addSubMenuTo(from, "Sub Menu");
-        MenuUtils.addItemTo(subMenu, "Sub Item");
+        let menu = createTemporaryObject(menuComponent, this);
+        MenuUtils.fitToItems(menu);
+        let padding = menu.leftPadding + menu.rightPadding;
 
-        // Leave something in the target, which should be replaced
-        MenuUtils.addItemTo(to, "Stale");
+        MenuUtils.addItemTo(menu, "Short");
+        compare(menu.implicitWidth, 200 + padding);
 
-        MenuUtils.clone(from, to);
+        let wide = MenuUtils.addItemTo(menu, "W".repeat(30));
+        verify(wide.implicitWidth > 200);
+        compare(menu.implicitWidth, wide.implicitWidth + padding);
 
-        compare(to.title, "From");
-        compare(to.count, 5);
-        compare(to.itemAt(0).text, "Item");
-        compare(to.itemAt(1).text, "Disabled");
-        verify(!to.itemAt(1).enabled);
-        verify(to.itemAt(2) instanceof PlatformMenuSeparator);
-        compare(to.itemAt(3).text, "A");
-        verify(to.itemAt(3).checkable);
+        wide.text = "W".repeat(100);
+        verify(wide.implicitWidth > 600);
+        compare(menu.implicitWidth, 600 + padding);
 
-        let toSubMenu = to.itemAt(4).subMenu;
-        verify(toSubMenu !== null);
-        compare(toSubMenu.title, "Sub Menu");
-        compare(toSubMenu.count, 1);
-        compare(toSubMenu.itemAt(0).text, "Sub Item");
-    }
-
-    function test_cloneFollowsChanges()
-    {
-        let item = MenuUtils.addItemTo(from, "Item");
-        MenuUtils.addActionTo(from, actionA);
-
-        MenuUtils.clone(from, to);
-
-        from.title = "Changed Title";
-        compare(to.title, "Changed Title");
-
-        item.text = "Changed";
-        compare(to.itemAt(0).text, "Changed");
-
-        item.enabled = false;
-        verify(!to.itemAt(0).enabled);
-
-        from.enabled = false;
-        verify(!to.enabled);
-
-        actionA.checked = true;
-        verify(to.itemAt(1).checked);
-    }
-
-    function test_cloneTriggers()
-    {
-        let item = MenuUtils.addItemTo(from, "Item");
-        MenuUtils.addActionTo(from, actionA);
-
-        let itemSpy = createTemporaryObject(signalSpyComponent, this,
-            {target: item, signalName: "triggered"});
-
-        MenuUtils.clone(from, to);
-
-        to.itemAt(0).triggered();
-        compare(itemSpy.count, 1);
-
-        to.itemAt(1).triggered();
-        compare(actionASpy.count, 1);
-        verify(actionA.checked);
-
-        // The clone's bindings survive it being triggered
-        actionA.checked = false;
-        verify(!to.itemAt(1).checked);
-    }
-
-    function test_cloneButtonGroups()
-    {
-        let a = MenuUtils.addActionTo(from, actionA);
-        let b = MenuUtils.addActionTo(from, actionB);
-
-        let group = createTemporaryObject(buttonGroupComponent, this);
-        a.ButtonGroup.group = group;
-        b.ButtonGroup.group = group;
-
-        MenuUtils.clone(from, to);
-
-        let toA = to.itemAt(0);
-        let toB = to.itemAt(1);
-
-        // The clones are put in a group of their own, so only one can be checked
-        verify(toA.ButtonGroup.group !== null);
-        verify(toA.ButtonGroup.group !== group);
-        compare(toB.ButtonGroup.group, toA.ButtonGroup.group);
-
-        toA.checked = true;
-        toB.checked = true;
-        verify(!toA.checked);
-
-        toA.checked = true;
-        verify(!toB.checked);
-    }
-
-    // Count the objects destroyed, without keeping references to them
-    function destroyedAfterClear(populate)
-    {
-        let destroyed = {count: 0};
-        let objects = populate();
-        objects.forEach(o => o.Component.destruction.connect(() => destroyed.count++));
-        objects = null;
-
-        MenuUtils.clear(to);
-        wait(0);
-
-        return destroyed.count;
+        let subMenu = MenuUtils.addSubMenuTo(menu, "Sub Menu");
+        let wideSubItem = MenuUtils.addItemTo(subMenu, "W".repeat(30));
+        compare(subMenu.implicitWidth, wideSubItem.implicitWidth + subMenu.leftPadding + subMenu.rightPadding);
     }
 
     function test_clearDestroysItems()
     {
-        compare(destroyedAfterClear(() =>
-        {
-            let item = MenuUtils.addItemTo(to, "Item");
-            let separator = MenuUtils.addSeparatorTo(to) ?? to.itemAt(1);
-            let actionItem = MenuUtils.addActionTo(to, actionA);
-            let subMenu = MenuUtils.addSubMenuTo(to, "Sub Menu");
-            let subItem = MenuUtils.addItemTo(subMenu, "Sub Item");
+        let menu = createTemporaryObject(menuComponent, this);
+        let destroyed = {count: 0};
 
-            return [item, separator, actionItem, subMenu, subItem];
-        }), 5);
+        let item = MenuUtils.addItemTo(menu, "Item");
+        MenuUtils.addSeparatorTo(menu);
+        let separator = menu.itemAt(1);
+        let subMenu = MenuUtils.addSubMenuTo(menu, "Sub Menu");
+        let subItem = MenuUtils.addItemTo(subMenu, "Sub Item");
+        let hiddenItem = MenuUtils.addItemTo(menu, "Hidden");
+        MenuUtils.showMenuItemWhen(menu, hiddenItem, () => root.showB);
 
-        compare(to.count, 0);
+        for(const object of [item, separator, subMenu, subItem, hiddenItem])
+            object.Component.destruction.connect(() => destroyed.count++);
+
+        MenuUtils.clear(menu);
+        wait(0);
+
+        compare(menu.count, 0);
+        compare(destroyed.count, 5);
+
+        // Nothing of the hidden item is left to return it
+        showB = true;
+        compare(menu.count, 0);
     }
 
-    function test_clearDestroysClones()
+    function test_hiddenWhenDeclared()
     {
-        let a = MenuUtils.addActionTo(from, actionA);
-        let b = MenuUtils.addActionTo(from, actionB);
-        let group = createTemporaryObject(buttonGroupComponent, this);
-        a.ButtonGroup.group = group;
-        b.ButtonGroup.group = group;
-        MenuUtils.addSubMenuTo(from, "Sub Menu");
+        let menu = createTemporaryObject(declaredMenuComponent, this);
 
-        compare(destroyedAfterClear(() =>
+        // Some styles, such as macOS and Windows, space their items
+        menu.contentItem.spacing = 2;
+
+        // Hidden items keep their positions in the count
+        compare(menu.count, 6);
+
+        openMenu(menu);
+        compare(shownItems(menu), "A,C,D");
+
+        // Shown items are laid out without gaps, and keyboard navigation passes the hidden ones
+        compare(menu.itemAt(4).y, menu.a.y + menu.a.height + menu.contentItem.spacing);
+        compare(menu.contentItem.contentHeight, 3 * menu.a.height + 2 * menu.contentItem.spacing);
+        keyClick(Qt.Key_Down);
+        keyClick(Qt.Key_Down);
+        compare(menu.itemAt(menu.currentIndex).text, "C");
+    }
+
+    function test_showAndHide()
+    {
+        let menu = createTemporaryObject(declaredMenuComponent, this);
+
+        showB = true;
+        showSeparator = true;
+        showSubMenu = true;
+        openMenu(menu);
+        compare(shownItems(menu), "A,B,-,Sub,C,D");
+        compare(menu.itemAt(3).subMenu, menu.subMenu);
+
+        // While open
+        showB = false;
+        showSubMenu = false;
+        waitForRendering(menu.contentItem);
+        compare(shownItems(menu), "A,-,C,D");
+        showSubMenu = true;
+        waitForRendering(menu.contentItem);
+        compare(shownItems(menu), "A,-,Sub,C,D");
+        closeMenu(menu);
+
+        // While closed
+        showB = true;
+        showSeparator = false;
+        openMenu(menu);
+        compare(shownItems(menu), "A,B,Sub,C,D");
+        compare(menu.count, 6);
+    }
+
+    function test_subMenuOpensAfterReturning()
+    {
+        let menu = createTemporaryObject(declaredMenuComponent, this);
+
+        showSubMenu = true;
+        openMenu(menu);
+        let subMenuItem = menu.itemAt(3);
+        compare(subMenuItem.subMenu, menu.subMenu);
+
+        subMenuItem.triggered();
+        tryVerify(() => menu.subMenu.opened);
+    }
+
+    // Whether item has dark text in image, which leaves out the light-on-dark highlighted item
+    function isDrawn(image, item)
+    {
+        for(let y = item.y; y < item.y + item.height; y++)
         {
-            MenuUtils.clone(from, to);
+            for(let x = item.x; x < item.x + item.width; x++)
+            {
+                let pixel = image.pixel(x, y);
+                if(pixel.r + pixel.g + pixel.b < 1.5)
+                    return true;
+            }
+        }
 
-            let objects = [];
-            for(let i = 0; i < to.count; i++)
-                objects.push(to.itemAt(i));
+        return false;
+    }
 
-            return objects;
-        }), 3);
+    function test_returnedItemStaysDrawn()
+    {
+        let menu = createTemporaryObject(declaredMenuComponent, this);
 
-        // Cloning again replaces the earlier clone, which is destroyed,
-        // along with the group created for it
-        MenuUtils.clone(from, to);
-        let count = {value: 0};
-        to.itemAt(0).Component.destruction.connect(() => count.value++);
-        to.itemAt(0).ButtonGroup.group.Component.destruction.connect(() => count.value++);
-        MenuUtils.clone(from, to);
-        wait(0);
-        compare(count.value, 2);
-        compare(to.count, 3);
+        showB = true;
+        openMenu(menu);
+        closeMenu(menu);
+
+        // Hidden and returned before the menu's view lays out
+        showB = false;
+        showB = true;
+
+        openMenu(menu);
+        for(let i = 0; i < 3; i++)
+        {
+            keyClick(Qt.Key_Down);
+            waitForRendering(menu.contentItem);
+        }
+
+        let image = grabImage(menu.contentItem);
+        for(const item of [menu.a, menu.b, menu.itemAt(4), menu.itemAt(5)])
+        {
+            if(item !== menu.itemAt(menu.currentIndex))
+                verify(isDrawn(image, item), item.text + " is no longer drawn");
+        }
+    }
+
+    function test_menuBar()
+    {
+        let menuBar = createTemporaryObject(menuBarComponent, this);
+
+        verify(menuBar.itemAt(0).visible);
+        verify(!menuBar.itemAt(1).visible);
+
+        showSubMenu = true;
+        verify(menuBar.itemAt(1).visible);
+        compare(menuBar.count, 2);
     }
 }

@@ -7,7 +7,7 @@ else()
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core LinguistTools)
-qt_standard_project_setup(REQUIRES 6.11
+qt_standard_project_setup(REQUIRES 6.12
     I18N_SOURCE_LANGUAGE en_GB
     I18N_TRANSLATED_LANGUAGES en_US)
 

@@ -354,9 +354,10 @@ ApplicationWindow
         }
     }
 
-    PlatformMenu
+    Menu
     {
         id: plotContextMenu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
         Action
         {
             id: saveImageAction
@@ -375,9 +376,10 @@ ApplicationWindow
         }
     }
 
-    PlatformMenu
+    Menu
     {
         id: exportTableMenu
+        Component.onCompleted: { MenuUtils.fitToItems(this); }
         Action
         {
             id: exportTableAction
