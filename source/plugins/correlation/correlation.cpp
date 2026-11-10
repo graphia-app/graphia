@@ -35,6 +35,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstddef>
@@ -184,6 +185,43 @@ static auto correlateVectorPairs(ThreadPool& threadPool, const DataVectors& vect
 }
 
 struct RequiresRanking {};
+
+struct Product
+{
+    static double of(double a, double b) { return a * b; }
+};
+
+struct SquaredDifference
+{
+    static double of(double a, double b)
+    {
+        const double difference = a - b;
+        return difference * difference;
+    }
+};
+
+// Several partial sums, so that the additions are independent and can be vectorised
+template<typename Term>
+static double sumOf(const ContinuousDataVector& a, const ContinuousDataVector& b)
+{
+    const size_t numSums = 8;
+    const size_t size = a.size();
+    size_t i = 0;
+    std::array<double, numSums> sums{};
+
+    for(; i + numSums <= size; i += numSums)
+    {
+        for(size_t j = 0; j < numSums; j++)
+            sums[j] += Term::of(a[i + j], b[i + j]); // NOLINT(cppcoreguidelines-pro-bounds-constant-array-index)
+    }
+
+    for(; i < size; i++)
+        sums[0] += Term::of(a[i], b[i]);
+
+    return
+        ((sums[0] + sums[1]) + (sums[2] + sums[3])) +
+        ((sums[4] + sums[5]) + (sums[6] + sums[7]));
+}
 
 template<typename Algorithm, template<typename> class FilterMethod>
 class CovarianceCorrelation : public ContinuousCorrelation
@@ -699,9 +737,9 @@ std::unique_ptr<ContinuousCorrelation> ContinuousCorrelation::createEuclideanDis
 
 double PearsonAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    const double productSum = std::inner_product(a.begin(), a.end(), b.begin(), 0.0);
-    const double numerator = (static_cast<double>(size) * productSum) - (a.sum() * b.sum());
-    const double denominator = a.variability() * b.variability();
+    const auto productSum = sumOf<Product>(a, b);
+    const auto numerator = (static_cast<double>(size) * productSum) - (a.sum() * b.sum());
+    const auto denominator = a.variability() * b.variability();
 
     if(denominator == 0.0)
         return std::nan("1");
@@ -709,40 +747,24 @@ double PearsonAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, co
     return numerator / denominator;
 }
 
-double EuclideanSimilarityAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const
+double EuclideanSimilarityAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    double sum = 0.0;
+    const auto squaredDistance = sumOf<SquaredDifference>(a, b);
+    const auto distance = squaredDistance != 0.0 ? std::sqrt(squaredDistance) : 0.0;
 
-    for(size_t i = 0; i < size; i++)
-    {
-        auto diff = a.valueAt(i) - b.valueAt(i);
-        auto diffSq = diff * diff;
-        sum += diffSq;
-    }
-
-    auto sqrtSum = sum != 0.0 ? std::sqrt(sum) : 0.0;
-
-    return 1.0 / (1.0 + sqrtSum);
+    return 1.0 / (1.0 + distance);
 }
 
-double EuclideanDistanceAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const
+double EuclideanDistanceAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    double sum = 0.0;
-
-    for(size_t i = 0; i < size; i++)
-    {
-        auto diff = a.valueAt(i) - b.valueAt(i);
-        auto diffSq = diff * diff;
-        sum += diffSq;
-    }
-
-    return sum != 0.0 ? std::sqrt(sum) : 0.0;
+    const auto squaredDistance = sumOf<SquaredDifference>(a, b);
+    return squaredDistance != 0.0 ? std::sqrt(squaredDistance) : 0.0;
 }
 
 double CosineSimilarityAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    const double productSum = std::inner_product(a.begin(), a.end(), b.begin(), 0.0);
-    const double magnitudeProduct = a.magnitude() * b.magnitude();
+    const auto productSum = sumOf<Product>(a, b);
+    const auto magnitudeProduct = a.magnitude() * b.magnitude();
 
     return magnitudeProduct > 0.0 ? productSum / magnitudeProduct : 0.0;
 }
@@ -787,11 +809,9 @@ double BicorAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const Con
 {
     auto indexA = static_cast<size_t>(std::distance(_base, &a));
     auto indexB = static_cast<size_t>(std::distance(_base, &b));
-    const auto& processedVectorA = _processedVectors.at(indexA);
-    const auto& processedVectorB = _processedVectors.at(indexB);
+    const auto& processedVectorA = _processedVectors[indexA];
+    const auto& processedVectorB = _processedVectors[indexB];
 
-    const double productSum = std::inner_product(processedVectorA.begin(), processedVectorA.end(),
-        processedVectorB.begin(), 0.0);
-
+    const auto productSum = sumOf<Product>(processedVectorA, processedVectorB);
     return productSum / (processedVectorA.magnitude() * processedVectorB.magnitude());
 }

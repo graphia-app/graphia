@@ -95,6 +95,8 @@ public:
     const T& valueAt(size_t index) const { return _data.at(index); }
     void setValueAt(size_t index, const T& value) { _data[index] = value; }
 
+    const T& operator[](size_t index) const { return _data[index]; }
+
     NodeId nodeId() const { return _nodeId; }
 
     virtual void update() {}
