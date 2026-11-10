@@ -326,21 +326,34 @@ public:
         using difference_type = ptrdiff_t;
 
     private:
+        const MCLMatrix* _matrix = nullptr;
         size_t _num = 0;
 
     public:
-        explicit iterator(size_t num = 0) : _num(num) {}
+        iterator() = default;
+        iterator(const MCLMatrix& matrix, size_t num) : _matrix(&matrix), _num(num) {}
         iterator& operator++() { _num = _num + 1; return *this; }
         iterator operator++(int) { iterator retval = *this; ++(*this); return retval; }
-        bool operator==(iterator other) const { return _num == other._num; }
+        bool operator==(iterator other) const { return _matrix == other._matrix && _num == other._num; }
         bool operator!=(iterator other) const { return !(*this == other); }
         value_type operator*() const { return _num; }
+        const iterator* operator->() const { return this; }
+
+        // The number of multiplications needed to expand the column
+        uint64_t computeCostHint() const
+        {
+            const auto& column = (*_matrix)[_num];
+            return std::accumulate(column.begin(), column.end(), uint64_t{1},
+                [this](uint64_t sum, const auto& entry) { return sum + (*_matrix)[entry._row].size(); });
+        }
     };
 
-    size_t _numColumns;
-    explicit ColumnsIterator(size_t numColumns) : _numColumns(numColumns) {}
-    iterator begin() { return iterator(0); }
-    iterator end() { return iterator(_numColumns); }
+    explicit ColumnsIterator(const MCLMatrix& matrix) : _matrix(&matrix) {}
+    iterator begin() const { return {*_matrix, 0}; }
+    iterator end() const { return {*_matrix, _matrix->size()}; }
+
+private:
+    const MCLMatrix* _matrix;
 };
 
 static size_t numNonZeros(const MCLMatrix& matrix)
@@ -411,7 +424,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
             threadedTimer.start();
 
         // Threaded expansion
-        ColumnsIterator colIterator(nodeCount);
+        const ColumnsIterator colIterator(clusterMatrix);
 
         // To reduce vector allocations for every row we do some magic with rowData
         MCLRowData rowData(nodeCount);
