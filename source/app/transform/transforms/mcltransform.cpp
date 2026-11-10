@@ -93,11 +93,13 @@ static bool columnHasConverged(const MCLColumn& column)
 
 struct MCLRowData
 {
+    // Matrix values are never negative, so a negative value marks a row the column hasn't reached
+    static constexpr float Unreached = -1.0f;
+
     std::vector<float> values;
-    std::vector<bool> valid;
     std::vector<size_t> indices;
-    explicit MCLRowData(size_t columnCount) : values(columnCount, 0.0f),
-        valid(columnCount, false), indices(columnCount, 0UL) {}
+    explicit MCLRowData(size_t columnCount) : values(columnCount, Unreached),
+        indices(columnCount, 0UL) {}
 };
 
 template<typename CancelledFn>
@@ -128,10 +130,9 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
             // For each column starting at left column index (right)
             const float mult = lelem._value * relem._value;
 
-            if(!rowData.valid[relem._row])
+            if(rowData.values[relem._row] == MCLRowData::Unreached)
             {
                 rowData.values[relem._row] = mult;
-                rowData.valid[relem._row] = true;
                 // Position in the rowData.values vector
                 rowData.indices[nonzeros] = relem._row;
                 ++nonzeros;
@@ -246,8 +247,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
             {
                 if(std::abs(rowData.values[rowData.indices[i]]) <= minValueCutoff)
                 {
-                    rowData.values[rowData.indices[i]] = 0.0f;
-                    rowData.valid[rowData.indices[i]] = false;
+                    rowData.values[rowData.indices[i]] = MCLRowData::Unreached;
                 }
                 else
                 {
@@ -275,11 +275,9 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
             {
                 const size_t index = rowData.indices[j];
                 if(rowData.values[index] > EPSILON)
-                {
                     expandedColumn.push_back({static_cast<uint32_t>(index), rowData.values[index]});
-                    rowData.values[index] = 0.0f;
-                }
-                rowData.valid[index] = false;
+
+                rowData.values[index] = MCLRowData::Unreached;
             }
         }
         else
@@ -287,11 +285,9 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
             for(size_t j = minIndex; j <= maxIndex; ++j)
             {
                 if(rowData.values[j] > EPSILON)
-                {
                     expandedColumn.push_back({static_cast<uint32_t>(j), rowData.values[j]});
-                    rowData.values[j] = 0.0f;
-                }
-                rowData.valid[j] = false;
+
+                rowData.values[j] = MCLRowData::Unreached;
             }
         }
     }
