@@ -28,7 +28,6 @@
 #include <QtGlobal>
 
 #include <cstddef>
-#include <cstdint>
 #include <vector>
 #include <memory>
 #include <map>
@@ -41,7 +40,6 @@ protected:
     std::vector<T> _data;
 
     NodeId _nodeId;
-    uint64_t _cost = 0;
 
 public:
     using ConstDataIterator = typename decltype(_data)::const_iterator;
@@ -56,9 +54,7 @@ public:
     // Column from row-wise input
     template<typename U>
     CorrelationDataVector(const std::vector<U>& data, size_t column,
-        size_t numColumns, size_t numRows,
-        uint64_t computeCost = 1) :
-        _cost(computeCost)
+        size_t numColumns, size_t numRows)
     {
         Q_ASSERT((numColumns * numRows) == data.size());
 
@@ -74,18 +70,17 @@ public:
     // Row from row-wise input
     template<typename U>
     CorrelationDataVector(const std::vector<U>& data, size_t row, size_t numColumns,
-        NodeId nodeId, uint64_t computeCost = 1) :
+        NodeId nodeId) :
         _data({data.cbegin() + static_cast<typename std::vector<U>::difference_type>(row * numColumns),
             data.cbegin() + static_cast<typename std::vector<U>::difference_type>((row * numColumns) + numColumns)}),
-        _nodeId(nodeId), _cost(computeCost)
+        _nodeId(nodeId)
     {
         Q_ASSERT((numColumns * (row + 1)) <= data.size());
     }
 
     template<typename U>
-    CorrelationDataVector(const std::vector<U>& dataVector,
-        NodeId nodeId, uint64_t computeCost = 1) :
-        CorrelationDataVector(dataVector, 0, dataVector.size(), nodeId, computeCost)
+    CorrelationDataVector(const std::vector<U>& dataVector, NodeId nodeId) :
+        CorrelationDataVector(dataVector, 0, dataVector.size(), nodeId)
     {}
 
     DataIterator begin() { return _data.begin(); }
@@ -95,8 +90,6 @@ public:
     ConstDataIterator end() const { return _data.end(); }
 
     const std::vector<T>& data() const { return _data; }
-
-    uint64_t computeCostHint() const { return _cost; }
 
     size_t size() const { return _data.size(); }
     const T& valueAt(size_t index) const { return _data.at(index); }
@@ -193,7 +186,7 @@ TokenisedDataVectors tokeniseDataVectors(const DataVectors& dataVectors)
             tokens.emplace_back(valueMap.at(value));
         }
 
-        tokenisedDataVectors.emplace_back(tokens, dataVector.nodeId(), dataVector.computeCostHint());
+        tokenisedDataVectors.emplace_back(tokens, dataVector.nodeId());
     }
 
     return tokenisedDataVectors;

@@ -564,10 +564,9 @@ void CorrelationPluginInstance::finishDataRow(size_t row)
     Q_ASSERT(row < _numRows);
 
     auto nodeId = graphModel()->mutableGraph().addNode();
-    auto computeCost = static_cast<uint64_t>(_numRows - row + 1);
 
-    _continuousDataRows.emplace_back(_continuousData, row, _numContinuousColumns, nodeId, computeCost);
-    _discreteDataRows.emplace_back(_discreteData, row, _numDiscreteColumns, nodeId, computeCost);
+    _continuousDataRows.emplace_back(_continuousData, row, _numContinuousColumns, nodeId);
+    _discreteDataRows.emplace_back(_discreteData, row, _numDiscreteColumns, nodeId);
 
     _graphModel->userNodeData().setElementIdForIndex(nodeId, row);
 

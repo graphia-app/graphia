@@ -30,6 +30,7 @@
 
 #include "shared/graph/edgelist.h"
 #include "shared/utils/cancellable.h"
+#include "shared/utils/container.h"
 #include "shared/utils/progressable.h"
 #include "shared/loading/tabulardata.h"
 
@@ -41,6 +42,7 @@
 #include <QVariantMap>
 
 #include <cmath>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -151,6 +153,24 @@ bool fuzzyEqual(double a, double b)
     return std::abs(a - b) < 1e-6;
 }
 
+void addCorrelationTypeRows()
+{
+    QTest::addColumn<int>("type");
+    QTest::addColumn<bool>("treatAsBinary");
+
+    QTest::newRow("Pearson") << static_cast<int>(CorrelationType::Pearson) << false;
+    QTest::newRow("Spearman") << static_cast<int>(CorrelationType::SpearmanRank) << false;
+    QTest::newRow("Euclidean") << static_cast<int>(CorrelationType::EuclideanSimilarity) << false;
+    QTest::newRow("Cosine") << static_cast<int>(CorrelationType::CosineSimilarity) << false;
+    QTest::newRow("Bicor") << static_cast<int>(CorrelationType::Bicor) << false;
+    QTest::newRow("Jaccard") << static_cast<int>(CorrelationType::Jaccard) << false;
+    QTest::newRow("Jaccard binary") << static_cast<int>(CorrelationType::Jaccard) << true;
+    QTest::newRow("SMC") << static_cast<int>(CorrelationType::SMC) << false;
+    QTest::newRow("SMC binary") << static_cast<int>(CorrelationType::SMC) << true;
+}
+
+// Enough vectors to make several blocks
+const int numManyVectors = 150;
 const int manyVectorsLength = 70;
 
 Rows randomRows(int numRows)
@@ -165,9 +185,30 @@ Rows randomRows(int numRows)
     return rows;
 }
 
+QList<QStringList> randomDiscreteRows(int numRows)
+{
+    const QStringList values = {u""_s, u"0"_s, u"false"_s, u"a"_s, u"b"_s, u"c"_s};
+
+    std::mt19937 generator(1); // NOLINT(cert-msc32-c,cert-msc51-cpp)
+    std::uniform_int_distribution<qsizetype> distribution(0, values.size() - 1);
+
+    QList<QStringList> rows(numRows, QStringList(manyVectorsLength));
+    for(auto& row : rows)
+        std::ranges::generate(row, [&] { return values.at(distribution(generator)); });
+
+    return rows;
+}
+
 double meanOf(const QList<double>& values)
 {
     return std::accumulate(values.begin(), values.end(), 0.0) / static_cast<double>(values.size());
+}
+
+double medianOf(QList<double> values)
+{
+    std::ranges::sort(values);
+    auto mid = values.size() / 2;
+    return values.size() % 2 == 0 ? (values.at(mid - 1) + values.at(mid)) / 2.0 : values.at(mid);
 }
 
 double cosineOf(const QList<double>& a, const QList<double>& b)
@@ -195,14 +236,92 @@ QList<double> centred(QList<double> values)
     return values;
 }
 
+// Assumes no ties
+QList<double> ranksOf(const QList<double>& values)
+{
+    QList<qsizetype> order(values.size());
+    u::iota(order, 0);
+    std::ranges::sort(order, {}, [&](auto i) { return values.at(i); });
+
+    QList<double> ranks(values.size());
+    for(qsizetype rank = 0; rank < order.size(); rank++)
+        ranks[order.at(rank)] = static_cast<double>(rank + 1);
+
+    return ranks;
+}
+
+QList<double> biweighted(const QList<double>& values)
+{
+    auto median = medianOf(values);
+
+    QList<double> absoluteDeviations;
+    absoluteDeviations.reserve(values.size());
+    for(auto value : values)
+        absoluteDeviations.append(std::abs(value - median));
+
+    auto mad = medianOf(absoluteDeviations);
+
+    QList<double> weighted;
+    weighted.reserve(values.size());
+    for(auto value : values)
+    {
+        auto u = (value - median) / (9.0 * mad);
+        auto weight = std::abs(u) < 1.0 ? (1.0 - (u * u)) * (1.0 - (u * u)) : 0.0;
+        weighted.append((value - median) * weight);
+    }
+
+    return weighted;
+}
+
 double referenceCorrelation(CorrelationType type, const QList<double>& a, const QList<double>& b)
 {
     switch(type)
     {
     case CorrelationType::Pearson:          return cosineOf(centred(a), centred(b));
+    case CorrelationType::SpearmanRank:     return cosineOf(centred(ranksOf(a)), centred(ranksOf(b)));
+    case CorrelationType::CosineSimilarity: return cosineOf(a, b);
+    case CorrelationType::Bicor:            return cosineOf(biweighted(a), biweighted(b));
+
+    case CorrelationType::EuclideanSimilarity:
+    {
+        double sum = 0.0;
+        for(qsizetype i = 0; i < a.size(); i++)
+            sum += (a.at(i) - b.at(i)) * (a.at(i) - b.at(i));
+
+        return 1.0 / (1.0 + std::sqrt(sum));
+    }
 
     default: return std::nan("");
     }
+}
+
+double referenceCorrelation(CorrelationType type, bool treatAsBinary, const QStringList& a, const QStringList& b)
+{
+    auto absent = [](const QString& value) { return value.isEmpty() || value == u"0"_s || value == u"false"_s; };
+
+    int numerator = 0;
+    int denominator = 0;
+
+    for(qsizetype i = 0; i < a.size(); i++)
+    {
+        if(absent(a.at(i)) && absent(b.at(i)))
+        {
+            if(type == CorrelationType::SMC)
+            {
+                numerator++;
+                denominator++;
+            }
+
+            continue;
+        }
+
+        denominator++;
+
+        if(treatAsBinary ? (!absent(a.at(i)) && !absent(b.at(i))) : a.at(i) == b.at(i))
+            numerator++;
+    }
+
+    return static_cast<double>(numerator) / denominator;
 }
 } // namespace
 
@@ -474,18 +593,7 @@ private slots:
     // threshold, k-NN keeps every pair, so gives the same as a threshold of 0
     void knnAllNeighbours_data()
     {
-        QTest::addColumn<int>("type");
-        QTest::addColumn<bool>("treatAsBinary");
-
-        QTest::newRow("Pearson") << static_cast<int>(CorrelationType::Pearson) << false;
-        QTest::newRow("Spearman") << static_cast<int>(CorrelationType::SpearmanRank) << false;
-        QTest::newRow("Euclidean") << static_cast<int>(CorrelationType::EuclideanSimilarity) << false;
-        QTest::newRow("Cosine") << static_cast<int>(CorrelationType::CosineSimilarity) << false;
-        QTest::newRow("Bicor") << static_cast<int>(CorrelationType::Bicor) << false;
-        QTest::newRow("Jaccard") << static_cast<int>(CorrelationType::Jaccard) << false;
-        QTest::newRow("Jaccard binary") << static_cast<int>(CorrelationType::Jaccard) << true;
-        QTest::newRow("SMC") << static_cast<int>(CorrelationType::SMC) << false;
-        QTest::newRow("SMC binary") << static_cast<int>(CorrelationType::SMC) << true;
+        addCorrelationTypeRows();
     }
 
     void knnAllNeighbours()
@@ -568,6 +676,63 @@ private slots:
         // Each row's most similar row
         auto correlation = DiscreteCorrelation::create(CorrelationType::Jaccard, CorrelationFilterType::Knn);
         QCOMPARE(pairsOf(correlation->edgeList(vectors, parameters)), (QStringList{u"0-1"_s, u"2-3"_s}));
+    }
+
+    void manyVectors_data()
+    {
+        addCorrelationTypeRows();
+    }
+
+    void manyVectors()
+    {
+        QFETCH(const int, type);
+        QFETCH(const bool, treatAsBinary);
+        auto correlationType = static_cast<CorrelationType>(type);
+
+        auto parameters = allPairsParameters();
+        parameters.insert(u"treatAsBinary"_s, treatAsBinary);
+
+        EdgeList edges;
+        std::function<double(int, int)> expected;
+
+        const auto rows = randomRows(numManyVectors);
+        const auto discreteRows = randomDiscreteRows(numManyVectors);
+
+        if(correlationType == CorrelationType::Jaccard || correlationType == CorrelationType::SMC)
+        {
+            DiscreteDataVectors vectors;
+            for(int i = 0; const auto& row : discreteRows)
+                vectors.emplace_back(std::vector<QString>{row.begin(), row.end()}, NodeId(i++));
+
+            edges = DiscreteCorrelation::create(correlationType, CorrelationFilterType::Threshold)->
+                edgeList(vectors, parameters);
+            expected = [&](int a, int b)
+            {
+                return referenceCorrelation(correlationType, treatAsBinary, discreteRows.at(a), discreteRows.at(b));
+            };
+        }
+        else
+        {
+            auto vectors = dataVectors<ContinuousDataVectors>(rows);
+
+            edges = ContinuousCorrelation::create(correlationType, CorrelationFilterType::Threshold)->
+                edgeList(vectors, parameters);
+            expected = [&](int a, int b) { return referenceCorrelation(correlationType, rows.at(a), rows.at(b)); };
+        }
+
+        // Ordered by the first vector of each pair, then the second
+        QVERIFY(std::ranges::is_sorted(edges, {}, [](const auto& edge)
+            { return std::pair{static_cast<int>(edge._source), static_cast<int>(edge._target)}; }));
+
+        auto correlations = correlationsOf(edges);
+        QCOMPARE(correlations.size(), static_cast<size_t>((numManyVectors * (numManyVectors - 1)) / 2));
+
+        for(const auto& [pair, actual] : correlations)
+        {
+            auto r = expected(pair.first, pair.second);
+            QVERIFY2(fuzzyEqual(actual, r), qPrintable(u"%1-%2: %3 != %4"_s
+                .arg(pair.first).arg(pair.second).arg(actual).arg(r)));
+        }
     }
 
     // Many vectors fill their k nearest neighbours concurrently

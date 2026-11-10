@@ -42,6 +42,7 @@
 #include <iterator>
 #include <memory>
 #include <numeric>
+#include <ranges>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -99,6 +100,89 @@ public:
     KnnProtoGraph<DataVectors>&& results() { return std::move(_protoGraph); }
 };
 
+template<typename DataVectors, typename FilterMethod, typename Correlate>
+static auto correlateVectorPairs(ThreadPool& threadPool, const DataVectors& vectors,
+    FilterMethod& filterMethod, const Cancellable* cancellable, Progressable* progressable,
+    const Correlate& correlate)
+{
+    struct VectorBlock
+    {
+        size_t _first = 0;
+        size_t _last = 0;
+        uint64_t _cost = 0;
+
+        size_t size() const { return _last - _first; }
+        uint64_t computeCostHint() const { return _cost; }
+    };
+
+    using Value = std::ranges::range_value_t<std::ranges::range_value_t<DataVectors>>;
+    const size_t bytesPerVector = std::max<size_t>(vectors.empty() ? 1 :
+        vectors.front().size() * sizeof(Value), 1);
+    const size_t cacheBudgetBytes = 128uz * 1024;
+    const size_t maxBlockSize = 64;
+
+    // Small enough that a block's vectors stay in the cache
+    const size_t blockSize = std::clamp<size_t>(
+        cacheBudgetBytes / bytesPerVector, 1, maxBlockSize);
+
+    std::vector<VectorBlock> blocks;
+    for(size_t first = 0; first < vectors.size(); first += blockSize)
+    {
+        const size_t last = std::min(first + blockSize, vectors.size());
+        const size_t size = last - first;
+        const uint64_t cost = (size * (vectors.size() - first)) - (size * (size - 1) / 2);
+
+        blocks.push_back({._first = first, ._last = last, ._cost = cost});
+    }
+
+    const auto totalCost = std::accumulate(blocks.begin(), blocks.end(), uint64_t{0},
+        [](uint64_t sum, const auto& block) { return sum + block.computeCostHint(); });
+
+    std::atomic<uint64_t> cost(0);
+
+    return threadPool.parallel_for(blocks.begin(), blocks.end(),
+    [&](const VectorBlock& block)
+    {
+        using Results = typename FilterMethod::Results;
+        Results blockResults;
+        std::vector<Results> resultsPerVector(block.size());
+
+        for(size_t bIndex = block._first + 1; bIndex < vectors.size(); bIndex++)
+        {
+            if(cancellable != nullptr && cancellable->cancelled())
+                return blockResults;
+
+            const auto vectorBIt = vectors.begin() + static_cast<std::ptrdiff_t>(bIndex);
+
+            for(size_t aIndex = block._first; aIndex < std::min(block._last, bIndex); aIndex++)
+            {
+                const double r = correlate(aIndex, bIndex);
+
+                if(!std::isfinite(r))
+                    continue;
+
+                const auto vectorAIt = vectors.begin() + static_cast<std::ptrdiff_t>(aIndex);
+                auto* results = &resultsPerVector[aIndex - block._first];
+
+                filterMethod.add(results, vectorAIt, vectorBIt, r);
+            }
+        }
+
+        if constexpr(std::ranges::range<Results>)
+        {
+            for(const auto& results : resultsPerVector)
+                blockResults.insert(blockResults.end(), results.begin(), results.end());
+        }
+
+        cost += block.computeCostHint();
+
+        if(progressable != nullptr)
+            progressable->setProgress(static_cast<int>((cost * 100) / totalCost));
+
+        return blockResults;
+    });
+}
+
 struct RequiresRanking {};
 
 template<typename Algorithm, template<typename> class FilterMethod>
@@ -113,12 +197,9 @@ private:
         if(progressable != nullptr)
             progressable->setProgress(-1);
 
-        uint64_t totalCost = 0;
-        for(const auto& vector : vectors)
+        if constexpr(std::is_base_of_v<RequiresRanking, Algorithm>)
         {
-            totalCost += vector.computeCostHint();
-
-            if constexpr(std::is_base_of_v<RequiresRanking, Algorithm>)
+            for(const auto& vector : vectors)
                 vector.generateRanking();
         }
 
@@ -130,42 +211,20 @@ private:
         using FM = FilterMethod<ContinuousDataVectors>;
         FM filterMethod(vectors, parameters);
 
-        std::atomic<uint64_t> cost(0);
-
-        auto results = threadPool().parallel_for(vectors.begin(), vectors.end(),
-        [&](ContinuousDataVectors::const_iterator vectorAIt)
+        auto results = correlateVectorPairs(threadPool(), vectors, filterMethod,
+            cancellable, progressable,
+        [&](size_t a, size_t b)
         {
-            const auto* vectorA = &(*vectorAIt);
+            const auto* vectorA = &vectors[a];
+            const auto* vectorB = &vectors[b];
 
             if constexpr(std::is_base_of_v<RequiresRanking, Algorithm>)
-                vectorA = vectorA->ranking();
-
-            typename FM::Results threadResults;
-
-            if(cancellable != nullptr && cancellable->cancelled())
-                return threadResults;
-
-            for(auto vectorBIt = vectorAIt + 1; vectorBIt != vectors.end(); ++vectorBIt)
             {
-                const auto* vectorB = &(*vectorBIt);
-
-                if constexpr(std::is_base_of_v<RequiresRanking, Algorithm>)
-                    vectorB = vectorB->ranking();
-
-                const double r = algorithm.evaluate(size, vectorA, vectorB);
-
-                if(!std::isfinite(r))
-                    continue;
-
-                filterMethod.add(&threadResults, vectorAIt, vectorBIt, r);
+                vectorA = vectorA->ranking();
+                vectorB = vectorB->ranking();
             }
 
-            cost += vectorA->computeCostHint();
-
-            if(progressable != nullptr)
-                progressable->setProgress(static_cast<int>((cost * 100) / totalCost));
-
-            return threadResults;
+            return algorithm.evaluate(size, vectorA, vectorB);
         });
 
         if(progressable != nullptr)
@@ -398,71 +457,48 @@ private:
         if(progressable != nullptr)
             progressable->setProgress(-1);
 
-        auto totalCost = std::accumulate(vectors.begin(), vectors.end(), uint64_t{0},
-            [](uint64_t sum, const auto& vector) { return sum + vector.computeCostHint(); });
-
         using FM = FilterMethod<TokenisedDataVectors>;
         FM filterMethod(vectors, parameters);
 
-        std::atomic<uint64_t> cost(0);
-
-        auto results = threadPool().parallel_for(vectors.begin(), vectors.end(),
-        [&](TokenisedDataVectors::const_iterator vectorAIt)
+        auto binary = [&](auto vectorAValue, auto vectorBValue) -> Fraction
         {
-            typename FM::Results threadResults;
+            return {vectorAValue && vectorBValue ? 1 : 0, 1};
+        };
 
-            if(cancellable != nullptr && cancellable->cancelled())
-                return threadResults;
+        auto nonBinary = [&](auto vectorAValue, auto vectorBValue) -> Fraction
+        {
+            return {vectorAValue == vectorBValue ? 1 : 0, 1};
+        };
 
-            auto binary = [&](auto vectorAValue, auto vectorBValue) -> Fraction
+        auto createEdgesForVectorPairs = [&](auto&& f)
+        {
+            return correlateVectorPairs(threadPool(), vectors, filterMethod,
+                cancellable, progressable,
+            [&](size_t a, size_t b)
             {
-                return {vectorAValue && vectorBValue ? 1 : 0, 1};
-            };
+                const auto& vectorA = vectors[a];
+                const auto& vectorB = vectors[b];
 
-            auto nonBinary = [&](auto vectorAValue, auto vectorBValue) -> Fraction
-            {
-                return {vectorAValue == vectorBValue ? 1 : 0, 1};
-            };
-
-            auto createEdgesForVectorPairs = [&](auto&& f)
-            {
-                for(auto vectorBIt = vectorAIt + 1; vectorBIt != vectors.end(); ++vectorBIt)
+                Fraction fraction;
+                for(size_t i = 0; i < size; i++)
                 {
-                    Fraction fraction;
-                    for(size_t i = 0; i < size; i++)
-                    {
-                        const auto& vectorAValue = vectorAIt->valueAt(i);
-                        const auto& vectorBValue = vectorBIt->valueAt(i);
+                    const auto& vectorAValue = vectorA.valueAt(i);
+                    const auto& vectorBValue = vectorB.valueAt(i);
 
-                        // Mutual absence is ignored when Denominator is 0 (Jaccard),
-                        // and counts as a match when it is 1 (SMC)
-                        if(!vectorAValue && !vectorBValue)
-                            fraction += {Denominator, Denominator};
-                        else
-                            fraction += f(vectorAValue, vectorBValue);
-                    }
-
-                    const double r = fraction;
-
-                    if(!std::isfinite(r))
-                        continue;
-
-                    filterMethod.add(&threadResults, vectorAIt, vectorBIt, r);
+                    // Mutual absence is ignored when Denominator is 0 (Jaccard),
+                    // and counts as a match when it is 1 (SMC)
+                    if(!vectorAValue && !vectorBValue)
+                        fraction += {Denominator, Denominator};
+                    else
+                        fraction += f(vectorAValue, vectorBValue);
                 }
-            };
 
-            if(treatAsBinary)
-                createEdgesForVectorPairs(binary);
-            else
-                createEdgesForVectorPairs(nonBinary);
+                return static_cast<double>(fraction);
+            });
+        };
 
-            cost += vectorAIt->computeCostHint();
-
-            if(progressable != nullptr)
-                progressable->setProgress(static_cast<int>((cost * 100) / totalCost));
-
-            return threadResults;
-        });
+        auto results = treatAsBinary ?
+            createEdgesForVectorPairs(binary) : createEdgesForVectorPairs(nonBinary);
 
         if(progressable != nullptr)
         {
@@ -742,7 +778,7 @@ void BicorAlgorithm::preprocess(size_t size, const ContinuousDataVectors& vector
         }
 
         auto& processedVector = _processedVectors.at(i++);
-        processedVector = {intermediate, vector.nodeId(), vector.computeCostHint()};
+        processedVector = {intermediate, vector.nodeId()};
         processedVector.update();
     }
 }

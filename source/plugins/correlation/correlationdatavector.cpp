@@ -26,7 +26,7 @@ void ContinuousDataVector::update()
 
 void ContinuousDataVector::generateRanking() const
 {
-    _rankingVector = std::make_shared<ContinuousDataVector>(u::rankingOf(_data), _nodeId, _cost);
+    _rankingVector = std::make_shared<ContinuousDataVector>(u::rankingOf(_data), _nodeId);
     _rankingVector->update();
 }
 
