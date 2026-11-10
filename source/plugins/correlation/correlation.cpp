@@ -37,10 +37,12 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <numeric>
 #include <ranges>
@@ -471,72 +473,121 @@ class MatchingCorrelation : public DiscreteCorrelation
 private:
     struct Fraction
     {
-        int _numerator = 0;
-        int _denominator = 0;
+        size_t _numerator = 0;
+        size_t _denominator = 0;
 
-        Fraction& operator+=(const Fraction& other)
+        // Mutual absence is ignored when Denominator is 0 (Jaccard), and counts as a match when it is 1 (SMC)
+        Fraction(size_t bothZero, size_t matchingNonZero, size_t eitherNonZero) :
+            _numerator((Denominator * bothZero) + matchingNonZero),
+            _denominator((Denominator * bothZero) + eitherNonZero)
+        {}
+
+        explicit operator double() const { return static_cast<double>(_numerator) / static_cast<double>(_denominator); }
+    };
+
+    // Each vector as a bit set of which of its values are non-zero
+    class BitwiseVectors
+    {
+    private:
+        using Word = uint64_t;
+        static constexpr size_t WordSize = std::numeric_limits<Word>::digits;
+
+        size_t _size = 0;
+        size_t _numWords = 0;
+        std::vector<Word> _words;
+
+    public:
+        explicit BitwiseVectors(const TokenisedDataVectors& vectors) :
+            _size(vectors.front().size()),
+            _numWords((_size + WordSize - 1) / WordSize),
+            _words(vectors.size() * _numWords)
         {
-            _numerator += other._numerator;
-            _denominator += other._denominator;
+            for(size_t v = 0; const auto& vector : vectors)
+            {
+                for(size_t i = 0; i < _size; i++)
+                {
+                    if(vector.valueAt(i) != 0)
+                        _words[(v * _numWords) + (i / WordSize)] |= Word{1} << (i % WordSize);
+                }
 
-            return *this;
+                v++;
+            }
         }
 
-        // NOLINTNEXTLINE(google-explicit-constructor)
-        operator double() const { return static_cast<double>(_numerator) / _denominator; }
+        Fraction fractionOf(size_t a, size_t b) const
+        {
+            const auto* wordsA = &_words[a * _numWords];
+            const auto* wordsB = &_words[b * _numWords];
+
+            size_t bothNonZero = 0;
+            size_t eitherNonZero = 0;
+
+            for(size_t i = 0; i < _numWords; i++)
+            {
+                bothNonZero += static_cast<size_t>(std::popcount(wordsA[i] & wordsB[i]));
+                eitherNonZero += static_cast<size_t>(std::popcount(wordsA[i] | wordsB[i]));
+            }
+
+            return {_size - eitherNonZero, bothNonZero, eitherNonZero};
+        }
+    };
+
+    // Each vector's tokens, packed contiguously
+    class TokenVectors
+    {
+    private:
+        size_t _size = 0;
+        std::vector<uint32_t> _tokens;
+
+    public:
+        explicit TokenVectors(const TokenisedDataVectors& vectors) :
+            _size(vectors.front().size())
+        {
+            _tokens.reserve(vectors.size() * _size);
+
+            for(const auto& vector : vectors)
+            {
+                std::ranges::transform(vector, std::back_inserter(_tokens),
+                    [](auto token) { return static_cast<uint32_t>(token); });
+            }
+        }
+
+        Fraction fractionOf(size_t a, size_t b) const
+        {
+            const auto* tokensA = &_tokens[a * _size];
+            const auto* tokensB = &_tokens[b * _size];
+
+            uint32_t bothZero = 0;
+            uint32_t equal = 0;
+
+            for(size_t i = 0; i < _size; i++)
+            {
+                bothZero += (tokensA[i] | tokensB[i]) == 0 ? 1 : 0;
+                equal += tokensA[i] == tokensB[i] ? 1 : 0;
+            }
+
+            return {bothZero, equal - bothZero, _size - bothZero};
+        }
     };
 
     auto process(const TokenisedDataVectors& vectors, const QVariantMap& parameters,
         const Cancellable* cancellable = nullptr, Progressable* progressable = nullptr) const
     {
-        const size_t size = vectors.front().size();
-        auto treatAsBinary = parameters[u"treatAsBinary"_s].toBool();
-
         if(progressable != nullptr)
             progressable->setProgress(-1);
 
         using FM = FilterMethod<TokenisedDataVectors>;
         FM filterMethod(vectors, parameters);
 
-        auto binary = [&](auto vectorAValue, auto vectorBValue) -> Fraction
-        {
-            return {vectorAValue && vectorBValue ? 1 : 0, 1};
-        };
-
-        auto nonBinary = [&](auto vectorAValue, auto vectorBValue) -> Fraction
-        {
-            return {vectorAValue == vectorBValue ? 1 : 0, 1};
-        };
-
-        auto createEdgesForVectorPairs = [&](auto&& f)
+        auto correlate = [&](const auto& packedVectors)
         {
             return correlateVectorPairs(threadPool(), vectors, filterMethod,
                 cancellable, progressable,
-            [&](size_t a, size_t b)
-            {
-                const auto& vectorA = vectors[a];
-                const auto& vectorB = vectors[b];
-
-                Fraction fraction;
-                for(size_t i = 0; i < size; i++)
-                {
-                    const auto& vectorAValue = vectorA.valueAt(i);
-                    const auto& vectorBValue = vectorB.valueAt(i);
-
-                    // Mutual absence is ignored when Denominator is 0 (Jaccard),
-                    // and counts as a match when it is 1 (SMC)
-                    if(!vectorAValue && !vectorBValue)
-                        fraction += {Denominator, Denominator};
-                    else
-                        fraction += f(vectorAValue, vectorBValue);
-                }
-
-                return static_cast<double>(fraction);
-            });
+                [&](size_t a, size_t b) { return static_cast<double>(packedVectors.fractionOf(a, b)); });
         };
 
-        auto results = treatAsBinary ?
-            createEdgesForVectorPairs(binary) : createEdgesForVectorPairs(nonBinary);
+        auto results = parameters[u"treatAsBinary"_s].toBool() ?
+            correlate(BitwiseVectors(vectors)) : correlate(TokenVectors(vectors));
 
         if(progressable != nullptr)
         {
