@@ -46,6 +46,9 @@
 #include <mutex>
 #include <algorithm>
 #include <numbers>
+#include <numeric>
+#include <random>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -146,6 +149,60 @@ NormaliseType normaliseTypeFor(const QString& name)
 bool fuzzyEqual(double a, double b)
 {
     return std::abs(a - b) < 1e-6;
+}
+
+const int manyVectorsLength = 70;
+
+Rows randomRows(int numRows)
+{
+    std::mt19937 generator(1); // NOLINT(cert-msc32-c,cert-msc51-cpp)
+    std::uniform_real_distribution<double> distribution(-1.0, 1.0);
+
+    Rows rows(numRows, QList<double>(manyVectorsLength));
+    for(auto& row : rows)
+        std::ranges::generate(row, [&] { return distribution(generator); });
+
+    return rows;
+}
+
+double meanOf(const QList<double>& values)
+{
+    return std::accumulate(values.begin(), values.end(), 0.0) / static_cast<double>(values.size());
+}
+
+double cosineOf(const QList<double>& a, const QList<double>& b)
+{
+    double ab = 0.0;
+    double aa = 0.0;
+    double bb = 0.0;
+
+    for(qsizetype i = 0; i < a.size(); i++)
+    {
+        ab += a.at(i) * b.at(i);
+        aa += a.at(i) * a.at(i);
+        bb += b.at(i) * b.at(i);
+    }
+
+    return ab / std::sqrt(aa * bb);
+}
+
+QList<double> centred(QList<double> values)
+{
+    auto mean = meanOf(values);
+    for(auto& value : values)
+        value -= mean;
+
+    return values;
+}
+
+double referenceCorrelation(CorrelationType type, const QList<double>& a, const QList<double>& b)
+{
+    switch(type)
+    {
+    case CorrelationType::Pearson:          return cosineOf(centred(a), centred(b));
+
+    default: return std::nan("");
+    }
 }
 } // namespace
 
@@ -511,6 +568,48 @@ private slots:
         // Each row's most similar row
         auto correlation = DiscreteCorrelation::create(CorrelationType::Jaccard, CorrelationFilterType::Knn);
         QCOMPARE(pairsOf(correlation->edgeList(vectors, parameters)), (QStringList{u"0-1"_s, u"2-3"_s}));
+    }
+
+    // Many vectors fill their k nearest neighbours concurrently
+    void manyVectorsKnn()
+    {
+        const int numVectors = 300;
+        const size_t k = 3;
+
+        const auto rows = randomRows(numVectors);
+
+        // Each vector's k strongest correlations, ties going to the earlier vector
+        std::set<std::pair<int, int>> expectedPairs;
+        for(int a = 0; a < numVectors; a++)
+        {
+            std::vector<std::pair<double, int>> strengths;
+            for(int b = 0; b < numVectors; b++)
+            {
+                if(b != a)
+                    strengths.emplace_back(-std::abs(referenceCorrelation(CorrelationType::Pearson, rows.at(a), rows.at(b))), b);
+            }
+
+            std::ranges::sort(strengths);
+            for(size_t i = 0; i < k; i++)
+            {
+                auto b = strengths.at(i).second;
+                expectedPairs.insert({std::min(a, b), std::max(a, b)});
+            }
+        }
+
+        QStringList expected;
+        expected.reserve(static_cast<qsizetype>(expectedPairs.size()));
+        for(const auto& [a, b] : expectedPairs)
+            expected.append(u"%1-%2"_s.arg(a).arg(b));
+
+        auto vectors = dataVectors<ContinuousDataVectors>(rows);
+        auto parameters = allPairsParameters();
+        parameters.insert(u"maximumK"_s, static_cast<int>(k));
+
+        auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson, CorrelationFilterType::Knn);
+
+        for(int i = 0; i < 10; i++)
+            QCOMPARE(pairsOf(correlation->edgeList(vectors, parameters)), expected);
     }
 
     void matrix()

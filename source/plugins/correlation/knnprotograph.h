@@ -28,11 +28,13 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <compare>
 #include <cstddef>
 #include <functional>
 #include <iterator>
+#include <limits>
 #include <mutex>
 #include <vector>
 
@@ -66,14 +68,20 @@ private:
 
         std::vector<ProtoEdge> _protoEdges;
 
+        // This only ever rises, so a weaker edge can be rejected without taking the lock
+        std::atomic<double> _leastRetainedStrength = std::numeric_limits<double>::lowest();
+
         void add(typename DataVectors::const_iterator it, double r)
         {
-            const std::unique_lock<std::mutex> lock(_mutex);
-
             if(!correlationExceedsThreshold(_protoGraph->_polarity, r, _protoGraph->_threshold))
                 return;
 
             const ProtoEdge protoEdge{it, r, _protoGraph->strengthOf(r)};
+
+            if(protoEdge._strength < _leastRetainedStrength.load(std::memory_order_relaxed))
+                return;
+
+            const std::unique_lock<std::mutex> lock(_mutex);
 
             // Once there are k edges, only a greater one can displace the least
             if(_protoEdges.size() >= _protoGraph->_k && !(protoEdge > _protoEdges.back()))
@@ -83,6 +91,9 @@ private:
             std::inplace_merge(_protoEdges.begin(), std::prev(_protoEdges.end()),
                 _protoEdges.end(), std::greater());
             _protoEdges.resize(std::min(_protoEdges.size(), _protoGraph->_k));
+
+            if(_protoEdges.size() >= _protoGraph->_k)
+                _leastRetainedStrength.store(_protoEdges.back()._strength, std::memory_order_relaxed);
         }
     };
 
