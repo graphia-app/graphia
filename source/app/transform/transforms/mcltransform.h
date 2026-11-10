@@ -39,7 +39,6 @@ public:
 
 private:
     bool _debugIteration = false;
-    bool _debugMatrices = false;
 
     void calculateMCL(float inflation, TransformedGraph& target);
 

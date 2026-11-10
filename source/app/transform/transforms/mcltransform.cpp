@@ -23,14 +23,11 @@
 #include "neighbourlists.h"
 #include "shared/utils/threadpool.h"
 
-#include <blaze/Blaze.h>
-
 #include <QElapsedTimer>
 #include <QDebug>
 #include <QtGlobal>
 
 #include <set>
-#include <thread>
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -39,8 +36,6 @@
 #include <iterator>
 #include <limits>
 #include <numeric>
-#include <sstream>
-#include <string>
 #include <utility>
 #include <vector>
 
@@ -49,49 +44,52 @@ using namespace Qt::Literals::StringLiterals;
 static const float MCL_PRUNE_LIMIT = 1e-4f;
 static const float MCL_CONVERGENCE_LIMIT = 1e-3f;
 
-using MatrixType = blaze::CompressedMatrix<float, blaze::columnMajor>;
-using VectorType = blaze::DynamicVector<float, blaze::columnVector>;
-
-static void normaliseColumnsColumnMajor(MatrixType &mclMatrix)
+struct MCLMatrixEntry
 {
-    for(size_t column = 0; column<mclMatrix.columns(); column++)
-    {
-        MatrixType::Iterator lelem = mclMatrix.begin(column);
-        MatrixType::Iterator lend = mclMatrix.end(column);
-
-        if(lelem == lend)
-            continue;
-
-        float value = 0.0f;
-        for(lelem = mclMatrix.begin(column); lelem != lend; ++lelem)
-            value += lelem->value();
-
-        Q_ASSERT(value > 0.0f);
-        value = 1.0f / value;
-
-        for(lelem = mclMatrix.begin(column); lelem != lend; ++lelem)
-            lelem->value() = lelem->value() * value;
-    }
-}
-
-static void sumColumns(MatrixType &mclMatrix, VectorType &output)
-{
-    for(size_t column = 0; column<mclMatrix.columns(); column++)
-    {
-        MatrixType::ConstIterator lend = mclMatrix.cend(column);
-        for(MatrixType::ConstIterator lelem = mclMatrix.cbegin(column); lelem != lend; ++lelem)
-        {
-            output[column] = output[column] + lelem->value();
-        }
-    }
-}
-
-struct SparseMatrixEntry
-{
-    size_t _row; size_t _column; float _value;
-    SparseMatrixEntry(size_t row, size_t column, float value)
-        : _row(row), _column(column), _value(value){}
+    uint32_t _row;
+    float _value;
 };
+
+// Each column's entries are in ascending order of row
+using MCLColumn = std::vector<MCLMatrixEntry>;
+using MCLMatrix = std::vector<MCLColumn>;
+
+static void normaliseColumn(MCLColumn& column)
+{
+    if(column.empty())
+        return;
+
+    const float sum = std::accumulate(column.begin(), column.end(), 0.0f,
+        [](float total, const auto& entry) { return total + entry._value; });
+
+    Q_ASSERT(sum > 0.0f);
+    const float reciprocal = 1.0f / sum;
+
+    for(auto& entry : column)
+        entry._value = entry._value * reciprocal;
+}
+
+static void inflateColumn(MCLColumn& column, float inflation)
+{
+    for(auto& entry : column)
+        entry._value = std::pow(entry._value, inflation);
+
+    normaliseColumn(column);
+}
+
+// A normalised column has converged when its values are (nearly) all equal
+static bool columnHasConverged(const MCLColumn& column)
+{
+    float max = 0.0f;
+    float sumOfSquares = 0.0f;
+    for(const auto& entry : column)
+    {
+        max = std::max(entry._value, max);
+        sumOfSquares += entry._value * entry._value;
+    }
+
+    return (max - sumOfSquares) * static_cast<float>(column.size()) <= MCL_CONVERGENCE_LIMIT;
+}
 
 struct MCLRowData
 {
@@ -103,8 +101,8 @@ struct MCLRowData
 };
 
 template<typename CancelledFn>
-static void expandAndPruneRow(MatrixType& mclMatrix, size_t columnId,
-    std::vector<SparseMatrixEntry>* matrixStorage, MCLRowData& rowData,
+static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
+    MCLColumn& expandedColumn, MCLRowData& rowData,
     float minValueCutoff, const CancelledFn& cancelledFn)
 {
     const bool DEBUG = false;
@@ -117,34 +115,32 @@ static void expandAndPruneRow(MatrixType& mclMatrix, size_t columnId,
 
     size_t minIndex = std::numeric_limits<size_t>::infinity();
     size_t maxIndex = 0UL;
-    const auto* const lend = mclMatrix.cend(columnId);
 
     // Perform multiply and populate prune dependant data structures
-    for(const auto* lelem = mclMatrix.cbegin(columnId); lelem != lend; ++lelem)
+    for(const auto& lelem : mclMatrix[columnId])
     {
         if(cancelledFn())
             break;
 
         // For each column (left)
-        const auto* const rend = mclMatrix.cend(lelem->index());
-        for(const auto* relem = mclMatrix.cbegin(lelem->index()); relem != rend; ++relem)
+        for(const auto& relem : mclMatrix[lelem._row])
         {
             // For each column starting at left column index (right)
-            const float mult = lelem->value() * relem->value();
+            const float mult = lelem._value * relem._value;
 
-            if(!rowData.valid[relem->index()])
+            if(!rowData.valid[relem._row])
             {
-                rowData.values[relem->index()] = mult;
-                rowData.valid[relem->index()] = true;
+                rowData.values[relem._row] = mult;
+                rowData.valid[relem._row] = true;
                 // Position in the rowData.values vector
-                rowData.indices[nonzeros] = relem->index();
+                rowData.indices[nonzeros] = relem._row;
                 ++nonzeros;
 
-                minIndex = std::min(relem->index(), minIndex);
-                maxIndex = std::max(relem->index(), maxIndex);
+                minIndex = std::min(static_cast<size_t>(relem._row), minIndex);
+                maxIndex = std::max(static_cast<size_t>(relem._row), maxIndex);
             }
             else
-                rowData.values[relem->index()] += mult;
+                rowData.values[relem._row] += mult;
         }
     }
 
@@ -280,7 +276,7 @@ static void expandAndPruneRow(MatrixType& mclMatrix, size_t columnId,
                 const size_t index = rowData.indices[j];
                 if(rowData.values[index] > EPSILON)
                 {
-                    matrixStorage->emplace_back(index, columnId, rowData.values[index]);
+                    expandedColumn.push_back({static_cast<uint32_t>(index), rowData.values[index]});
                     rowData.values[index] = 0.0f;
                 }
                 rowData.valid[index] = false;
@@ -292,7 +288,7 @@ static void expandAndPruneRow(MatrixType& mclMatrix, size_t columnId,
             {
                 if(rowData.values[j] > EPSILON)
                 {
-                    matrixStorage->emplace_back(j, columnId, rowData.values[j]);
+                    expandedColumn.push_back({static_cast<uint32_t>(j), rowData.values[j]});
                     rowData.values[j] = 0.0f;
                 }
                 rowData.valid[j] = false;
@@ -317,7 +313,6 @@ void MCLTransform::apply(TransformedGraph& target)
         calculateMCL(static_cast<float>(granularity), target);
 }
 
-template<class MatrixType>
 class ColumnsIterator
 {
 public:
@@ -341,11 +336,18 @@ public:
         bool operator!=(iterator other) const { return !(*this == other); }
         value_type operator*() const { return _num; }
     };
-    MatrixType matrix;
-    explicit ColumnsIterator(MatrixType& _matrix) : matrix(_matrix) {}
+
+    size_t _numColumns;
+    explicit ColumnsIterator(size_t numColumns) : _numColumns(numColumns) {}
     iterator begin() { return iterator(0); }
-    iterator end() { return iterator(matrix.columns()); }
+    iterator end() { return iterator(_numColumns); }
 };
+
+static size_t numNonZeros(const MCLMatrix& matrix)
+{
+    return std::accumulate(matrix.begin(), matrix.end(), size_t{0},
+        [](size_t sum, const auto& column) { return sum + column.size(); });
+}
 
 void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
 {
@@ -356,10 +358,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     const auto& indexToNodeMap = target.nodeIds();
     const NeighbourLists neighbourLists(target, indexToNodeMap);
 
-    MatrixType clusterMatrix(nodeCount, nodeCount);
-    blaze::setNumThreads(std::thread::hardware_concurrency());
-
-    clusterMatrix.reserve((target.numEdges() * 2) + nodeCount);
+    MCLMatrix clusterMatrix(nodeCount);
 
     // Populate the Matrix
     std::vector<uint32_t> connectedIndexes;
@@ -376,49 +375,25 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
         const auto duplicates = std::ranges::unique(connectedIndexes);
         connectedIndexes.erase(duplicates.begin(), duplicates.end());
 
-        // Append to Compressed Matrix
-        for(auto connectedIndex : connectedIndexes)
-            clusterMatrix.append(connectedIndex, nodeIndex, 1.0f);
+        auto& column = clusterMatrix[nodeIndex];
+        column.reserve(connectedIndexes.size());
+        std::ranges::transform(connectedIndexes, std::back_inserter(column),
+            [](uint32_t connectedIndex) { return MCLMatrixEntry{._row = connectedIndex, ._value = 1.0f}; });
 
-        // Finalise the row
-        clusterMatrix.finalize(nodeIndex);
+        normaliseColumn(column);
+
+        // Pre-inflation
+        inflateColumn(column, 3.0f);
+
+        std::erase_if(column, [](const auto& entry) { return entry._value < MCL_PRUNE_LIMIT; });
     }
-    clusterMatrix.trim();
-
-    std::stringstream matrixStream;
-    if(_debugMatrices)
-    {
-        matrixStream << clusterMatrix;
-        qDebug().noquote() << QString::fromStdString(matrixStream.str());
-    }
-
-    // Normalise the columns
-    normaliseColumnsColumnMajor(clusterMatrix);
-
-    // Pre-inflation
-    clusterMatrix = pow(clusterMatrix, 3.0f);
-
-    // Normalise again...
-    normaliseColumnsColumnMajor(clusterMatrix);
 
     if(_debugIteration)
-        qDebug() << "Pre nnz" << clusterMatrix.nonZeros();
+        qDebug() << "Pre-prune nnz" << numNonZeros(clusterMatrix);
 
-    clusterMatrix.erase([](float value){ return value < MCL_PRUNE_LIMIT; } );
+    MCLMatrix expandedMatrix(nodeCount);
 
-    if(_debugIteration)
-        qDebug() << "Pre-prune nnz" << clusterMatrix.nonZeros();
-
-    if(_debugMatrices)
-    {
-        matrixStream << "Pre-inflated Matrix \n";
-        matrixStream << clusterMatrix;
-        qDebug().noquote() << QString::fromStdString(matrixStream.str());
-        matrixStream.clear();
-        matrixStream.str(std::string());
-    }
-
-    bool isEquiDistrubuted = true;
+    bool converged = true;
     // Start the MCL loop
     int iter = 0;
     do
@@ -427,46 +402,42 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
             return;
 
         setPhase(QObject::tr("MCL Iteration %1").arg(QString::number(iter + 1)));
-        if(_debugMatrices)
-        {
-            matrixStream << "Pre-Expanded Matrix\n";
-            matrixStream << clusterMatrix;
-            qDebug().noquote() << QString::fromStdString(matrixStream.str());
-            matrixStream.clear();
-            matrixStream.str(std::string());
-        }
-
-        isEquiDistrubuted = true;
 
         if(_debugIteration)
             qDebug() << "Iteration" << iter;
-
-        std::vector<std::vector<SparseMatrixEntry>> matrixStorage(clusterMatrix.rows());
 
         QElapsedTimer threadedTimer;
         if(_debugIteration)
             threadedTimer.start();
 
         // Threaded expansion
-        ColumnsIterator<MatrixType> colIterator(clusterMatrix);
+        ColumnsIterator colIterator(nodeCount);
 
         // To reduce vector allocations for every row we do some magic with rowData
-        MCLRowData rowData(clusterMatrix.columns());
+        MCLRowData rowData(nodeCount);
 
         std::atomic<uint64_t> iteration(0);
-        const auto totalIterations = clusterMatrix.columns();
+        std::atomic<bool> allColumnsConverged(true);
         setProgress(0);
 
         auto cancelledFn = [this] { return cancelled(); };
 
         // Capture rowData by value; this gives each thread a copy of rowData, rather re-allocating vectors per row (slow)
         parallel_for(colIterator.begin(), colIterator.end(),
-        [&, rowData](size_t iterator) mutable
+        [&, rowData](size_t column) mutable
         {
-            expandAndPruneRow(clusterMatrix, iterator, &matrixStorage[iterator],
+            auto& expandedColumn = expandedMatrix[column];
+            expandedColumn.clear();
+
+            expandAndPruneRow(clusterMatrix, column, expandedColumn,
                 rowData, MCL_PRUNE_LIMIT, cancelledFn);
 
-            setProgress(static_cast<int>((iteration++ * 100) / totalIterations));
+            inflateColumn(expandedColumn, inflation);
+
+            if(!columnHasConverged(expandedColumn))
+                allColumnsConverged.store(false, std::memory_order_relaxed);
+
+            setProgress(static_cast<int>((iteration++ * 100) / nodeCount));
         });
 
         setProgress(-1);
@@ -474,88 +445,17 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
         if(cancelled())
             return;
 
-        auto newNNZCount = std::accumulate(matrixStorage.begin(), matrixStorage.end(), size_t{0},
-            [](size_t sum, const auto& column) { return sum + column.size(); });
-
-        MatrixType dstMatrix(clusterMatrix.rows(), clusterMatrix.rows());
-        dstMatrix.reserve(newNNZCount);
-        size_t row = 0;
-        for(const auto& matrixRow : matrixStorage)
-        {
-            for(auto matrixEntry: matrixRow)
-                dstMatrix.append(matrixEntry._row, matrixEntry._column, matrixEntry._value);
-
-            dstMatrix.finalize(row);
-            row++;
-        }
-        clusterMatrix = dstMatrix;
+        std::swap(clusterMatrix, expandedMatrix);
+        converged = allColumnsConverged;
 
         if(_debugIteration)
         {
-            auto populationTime = threadedTimer.restart();
-            qDebug() << "Threaded Expansion Population time LL ms" << populationTime;
-
-            qDebug() << "Expand nnz" << clusterMatrix.nonZeros();
-        }
-
-        if(_debugMatrices)
-        {
-            matrixStream << "Expanded Matrix \n";
-            matrixStream << clusterMatrix;
-            qDebug().noquote() << QString::fromStdString(matrixStream.str());
-            matrixStream.clear();
-            matrixStream.str(std::string());
-        }
-
-        // Inflate the matrix
-        clusterMatrix = blaze::forEach(clusterMatrix, [&inflation](float d)
-            { return std::pow(d, inflation); });
-
-        if(_debugMatrices)
-        {
-            matrixStream << "Inflated Expanded Matrix \n";
-            matrixStream << clusterMatrix;
-            qDebug().noquote() << QString::fromStdString(matrixStream.str());
-            matrixStream.clear();
-            matrixStream.str(std::string());
-            qDebug() << "Inflated Expanded nnz" << clusterMatrix.nonZeros();
-        }
-
-        // Normalise
-        normaliseColumnsColumnMajor(clusterMatrix);
-
-        if(_debugMatrices)
-        {
-            matrixStream << "Normalised Inflated Expanded Matrix \n";
-            matrixStream << clusterMatrix;
-            qDebug().noquote() << QString::fromStdString(matrixStream.str());
-            matrixStream.clear();
-            matrixStream.str(std::string());
-            qDebug() << "Normalise nnz" << clusterMatrix.nonZeros();
-        }
-
-        // Check if matrix is idempotent
-        MatrixType sqClusterMatrix = blaze::forEach(clusterMatrix, [](float d) { return d * d; });
-        VectorType colSum(nodeCount, 0);
-
-        sumColumns(sqClusterMatrix, colSum);
-        for(size_t k=0; k<clusterMatrix.columns(); ++k)
-        {
-            float max = 0.0f;
-            for(MatrixType::ConstIterator it=clusterMatrix.cbegin(k); it!=clusterMatrix.cend(k); ++it )
-                max = std::max(it->value(),max);
-
-            if((max - colSum[k]) * static_cast<float>(clusterMatrix.nonZeros(k)) > MCL_CONVERGENCE_LIMIT)
-            {
-                if(_debugIteration)
-                    qDebug() << "No Converge" << (max - colSum[k]) * static_cast<float>(clusterMatrix.nonZeros(k));
-                isEquiDistrubuted = false;
-                break;
-            }
+            qDebug() << "Threaded Expansion time ms" << threadedTimer.restart();
+            qDebug() << "Expand nnz" << numNonZeros(clusterMatrix);
         }
 
         iter++;
-    } while(!isEquiDistrubuted);
+    } while(!converged);
 
     if(_debugIteration)
         qDebug() << iter << "iterations";
@@ -566,30 +466,30 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     std::vector<std::set<size_t>> clusters;
     std::vector<size_t> clusterGroups(nodeCount, 0);
     std::vector<bool> clusterGroupAssigned(nodeCount, false);
-    for(size_t k = 0; k < clusterMatrix.columns(); ++k)
+    for(size_t k = 0; k < clusterMatrix.size(); ++k)
     {
-        for(const auto* it = clusterMatrix.cbegin(k); it != clusterMatrix.cend(k); ++it )
+        for(const auto& entry : clusterMatrix[k])
         {
-            if(it->value() < MCL_PRUNE_LIMIT)
+            if(entry._value < MCL_PRUNE_LIMIT)
                 continue;
 
-            auto rowCluster = clusterGroups[it->index()];
+            auto rowCluster = clusterGroups[entry._row];
             auto columnCluster = clusterGroups[k];
-            auto rowClusterAssigned = clusterGroupAssigned[it->index()];
+            auto rowClusterAssigned = clusterGroupAssigned[entry._row];
             auto columnClusterAssigned = clusterGroupAssigned[k];
 
             // If no cluster exists, make one
             if(!rowClusterAssigned && !columnClusterAssigned)
             {
                 std::set<size_t> newClusterNodeIndex;
-                newClusterNodeIndex.insert(it->index());
+                newClusterNodeIndex.insert(entry._row);
                 newClusterNodeIndex.insert(k);
                 clusters.emplace_back(std::move(newClusterNodeIndex));
 
                 auto index = clusters.size() - 1;
-                clusterGroups[it->index()] = index;
+                clusterGroups[entry._row] = index;
                 clusterGroups[k] = index;
-                clusterGroupAssigned[it->index()] = true;
+                clusterGroupAssigned[entry._row] = true;
                 clusterGroupAssigned[k] = true;
             }
             else if(rowClusterAssigned)
@@ -614,9 +514,9 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
             else if(columnClusterAssigned)
             {
                 // Add to Column Cluster
-                clusterGroups[it->index()] = columnCluster;
-                clusterGroupAssigned[it->index()] = true;
-                clusters[columnCluster].insert(it->index());
+                clusterGroups[entry._row] = columnCluster;
+                clusterGroupAssigned[entry._row] = true;
+                clusters[columnCluster].insert(entry._row);
             }
         }
     }
@@ -666,4 +566,3 @@ std::unique_ptr<GraphTransform> MCLTransformFactory::create(GraphModel& graphMod
 {
     return std::make_unique<MCLTransform>(&graphModel);
 }
-
