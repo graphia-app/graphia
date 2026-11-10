@@ -20,6 +20,7 @@
 #include "mcltransform.h"
 #include "app/transform/transformedgraph.h"
 #include "app/graph/graphmodel.h"
+#include "neighbourlists.h"
 #include "shared/utils/threadpool.h"
 
 #include <blaze/Blaze.h>
@@ -28,7 +29,6 @@
 #include <QDebug>
 #include <QtGlobal>
 
-#include <map>
 #include <set>
 #include <thread>
 #include <algorithm>
@@ -353,15 +353,8 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
 
     auto nodeCount = target.numNodes();
 
-    // Map NodeIds to Matrix index
-    NodeIdMap<size_t> nodeToIndexMap;
-    std::map<size_t, NodeId> indexToNodeMap;
-    for(const NodeId nodeId : target.nodeIds())
-    {
-        auto index = nodeToIndexMap.size();
-        nodeToIndexMap[nodeId] = index;
-        indexToNodeMap[index] = nodeId;
-    }
+    const auto& indexToNodeMap = target.nodeIds();
+    const NeighbourLists neighbourLists(target, indexToNodeMap);
 
     MatrixType clusterMatrix(nodeCount, nodeCount);
     blaze::setNumThreads(std::thread::hardware_concurrency());
@@ -369,24 +362,23 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     clusterMatrix.reserve((target.numEdges() * 2) + nodeCount);
 
     // Populate the Matrix
-    for(const NodeId nodeId : target.nodeIds())
+    std::vector<uint32_t> connectedIndexes;
+    connectedIndexes.reserve(nodeCount);
+    for(uint32_t nodeIndex = 0; nodeIndex < nodeCount; nodeIndex++)
     {
-        auto nodeIndex = nodeToIndexMap[nodeId];
-        auto connectedEdgeIds = target.edgeIdsForNodeId(nodeId);
+        const auto neighbours = neighbourLists.of(nodeIndex);
+        connectedIndexes.assign(neighbours.begin(), neighbours.end());
 
-        // Add all connected node indexes to sorted set
-        std::set<size_t> sortNodeIndexes;
-        for(auto connectEdgeId : connectedEdgeIds)
-        {
-            auto connectedNodeId = target.edgeById(connectEdgeId).oppositeId(nodeId);
-            sortNodeIndexes.insert(nodeToIndexMap[connectedNodeId]);
-        }
         // Add self loop
-        sortNodeIndexes.insert(nodeIndex);
+        connectedIndexes.push_back(nodeIndex);
+
+        std::ranges::sort(connectedIndexes);
+        const auto duplicates = std::ranges::unique(connectedIndexes);
+        connectedIndexes.erase(duplicates.begin(), duplicates.end());
 
         // Append to Compressed Matrix
-        for(auto sortedConnectIndex : sortNodeIndexes)
-            clusterMatrix.append(sortedConnectIndex, nodeIndex, 1.0f);
+        for(auto connectedIndex : connectedIndexes)
+            clusterMatrix.append(connectedIndex, nodeIndex, 1.0f);
 
         // Finalise the row
         clusterMatrix.finalize(nodeIndex);
