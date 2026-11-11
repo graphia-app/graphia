@@ -25,17 +25,19 @@
 precision highp float;
 #endif
 
+uniform int texelScale;
+
 #if defined(AO_SMOOTH_ACROSS) || defined(AO_DARKEN)
 
 #include "subelement.glsl"
 
-// The unsmoothed occlusion, from the first build
+// The unsmoothed occlusion; each texel stands for the bottom left pixel of its block
 uniform sampler2D occlusion;
 
 uniform sampler2D elementTexture;
 uniform sampler2D subElementTexture;
 
-// How many pixels either side are smoothed over, which is even
+// How many texels either side are smoothed over, which is even
 uniform int smoothingReach;
 
 // The element at a pixel, and which part of it
@@ -50,13 +52,18 @@ vec2 surfaceAt(ivec2 pixel)
     return vec2(texelFetch(elementTexture, pixel, 0).r, subElement);
 }
 
-// Every rotation of the samples' spiral is in each 4 by 4 block, so an even reach with
-// half the weight on the outermost sees each equally, leaving no blotches
-float smoothedAlong(ivec2 p, ivec2 step, vec2 surface)
+// The surface at the pixel an occlusion texel stands for
+vec2 surfaceOf(ivec2 texel)
+{
+    return surfaceAt(texel * texelScale);
+}
+
+// The weighted sum and total weight of the surface's occlusion along a line of texels
+// An even reach, half weighted at its ends, sees every turn of the spiral equally, leaving no blotches
+vec2 gatheredAlong(ivec2 p, ivec2 step, vec2 surface)
 {
     ivec2 highest = textureSize(occlusion, 0) - ivec2(1);
-    float sum = 0.0;
-    float total = 0.0;
+    vec2 gathered = vec2(0.0);
 
     for(int i = -smoothingReach; i <= smoothingReach; i++)
     {
@@ -64,17 +71,14 @@ float smoothedAlong(ivec2 p, ivec2 step, vec2 surface)
 
         // Mixing where one surface meets another would move the darkness off the
         // line where they meet
-        if(surfaceAt(q) != surface)
+        if(surfaceOf(q) != surface)
             continue;
 
         float weight = abs(i) == smoothingReach ? 0.5 : 1.0;
-
-        sum += texelFetch(occlusion, q, 0).r * weight;
-        total += weight;
+        gathered += vec2(texelFetch(occlusion, q, 0).r * weight, weight);
     }
 
-    // The pixel itself is always counted
-    return sum / total;
+    return gathered;
 }
 
 #ifdef AO_SMOOTH_ACROSS
@@ -84,16 +88,18 @@ layout (location = 0) out float outOcclusion;
 void main()
 {
     ivec2 p = ivec2(gl_FragCoord.xy);
-    vec2 surface = surfaceAt(p);
+    vec2 surface = surfaceOf(p);
 
-    // No traced element covers this pixel, and nothing reads it
+    // No traced element covers this texel, and nothing reads it
     if(surface.x == 0.0)
     {
         outOcclusion = 1.0;
         return;
     }
 
-    outOcclusion = smoothedAlong(p, ivec2(1, 0), surface);
+    // The texel itself is always counted
+    vec2 gathered = gatheredAlong(p, ivec2(1, 0), surface);
+    outOcclusion = gathered.x / gathered.y;
 }
 
 #else
@@ -109,7 +115,15 @@ void main()
     if(surface.x == 0.0)
         discard;
 
-    float open = smoothedAlong(p, ivec2(0, 1), surface);
+    // A pixel past its block's first column lies between two columns of texels
+    ivec2 texel = p / texelScale;
+    vec2 gathered = gatheredAlong(texel, ivec2(0, 1), surface);
+
+    if((p.x % texelScale) != 0)
+        gathered += gatheredAlong(texel + ivec2(1, 0), ivec2(0, 1), surface);
+
+    // An element too thin for any texel to stand for it is left as it is
+    float open = gathered.y > 0.0 ? gathered.x / gathered.y : 1.0;
 
     // Blended to multiply what is there
     outColor = vec4(vec3(open), 1.0);
@@ -177,7 +191,9 @@ vec3 viewPositionAt(ivec2 p, mat4 projectionMatrix, mat2 zToClip)
 
 void main()
 {
-    ivec2 p = ivec2(gl_FragCoord.xy);
+    // Each texel is built for the bottom left pixel of a texelScale by texelScale block
+    ivec2 texel = ivec2(gl_FragCoord.xy);
+    ivec2 p = texel * texelScale;
     int component = componentAt(p);
 
     if(component < 0)
@@ -221,10 +237,10 @@ void main()
     float bias = 0.02 * sampledRadius;
     float epsilon = 0.01 * radiusSquared;
 
-    // Each of a 4 by 4 block of pixels turns its spiral differently, which the
+    // Each of a 4 by 4 block of texels turns its spiral differently, which the
     // second build smooths away
     const int ORDER[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
-    float turn = (float(ORDER[((p.y & 3) * 4) + (p.x & 3)]) + rotation) * (TWO_PI / 16.0);
+    float turn = (float(ORDER[((texel.y & 3) * 4) + (texel.x & 3)]) + rotation) * (TWO_PI / 16.0);
 
     float sum = 0.0;
 

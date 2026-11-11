@@ -38,6 +38,7 @@ struct DetailLevels
     bool _splattedEdges = false;
     bool _fastSplattedEdges = false;
 
+    bool anyTraced() const { return _tracedNodes || _approximateTracedEdges || _tracedEdges; }
     bool anySplatted() const { return _splattedNodes || _fastSplattedEdges || _splattedEdges; }
 };
 

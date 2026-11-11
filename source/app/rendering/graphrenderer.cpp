@@ -922,7 +922,8 @@ void GraphRenderer::onComponentWillBeRemoved(const Graph*, ComponentId component
 
 void GraphRenderer::onPreferenceChanged(const QString& key, const QVariant&)
 {
-    if(key == u"visuals/backgroundColor"_s || key == u"visuals/enableAntialiasing"_s)
+    if(key == u"visuals/backgroundColor"_s || key == u"visuals/enableAntialiasing"_s ||
+        key == u"visuals/ambientOcclusion"_s)
         update();
 }
 
@@ -1257,8 +1258,9 @@ void GraphRenderer::render()
         return;
     }
 
-    // Read each frame, so that changing it takes effect at once
+    // Read each frame, so that changing them takes effect at once
     setAntialiasing(u::pref(u"visuals/enableAntialiasing"_s).toBool());
+    setAmbientOcclusionMode(normaliseQmlEnum<AmbientOcclusionMode>(u::pref(u"visuals/ambientOcclusion"_s).toInt()));
 
     updateScene();
 
@@ -1278,6 +1280,7 @@ void GraphRenderer::synchronize(QQuickFramebufferObject* item)
 {
     _devicePixelRatio = item->window()->devicePixelRatio();
     setOutlineScale(static_cast<float>(_devicePixelRatio));
+    setLogicalPixelScale(static_cast<int>(std::lround(_devicePixelRatio)));
 
     auto* graphDisplay = qobject_cast<GraphDisplay*>(item);
 

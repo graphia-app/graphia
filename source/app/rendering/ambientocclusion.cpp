@@ -71,13 +71,37 @@ bool AmbientOcclusion::resize(int width, int height)
     _width = width;
     _height = height;
 
-    return _occlusion.resize(width, height) && _smoothedAcross.resize(width, height);
+    // A texel per logical pixel looks the same once smoothed, and costs far less on a high DPI display
+    const int texelsWide = (width + _texelScale - 1) / _texelScale;
+    const int texelsHigh = (height + _texelScale - 1) / _texelScale;
+
+    return _occlusion.resize(texelsWide, texelsHigh) && _smoothedAcross.resize(texelsWide, texelsHigh);
+}
+
+void AmbientOcclusion::setTexelScale(int texelScale)
+{
+    texelScale = std::max(texelScale, 1);
+
+    if(texelScale == _texelScale)
+        return;
+
+    _texelScale = texelScale;
+
+    if(_width > 0 && _height > 0)
+        resize(_width, _height);
 }
 
 void AmbientOcclusion::darken(const Layer& layer, TexelBuffer& componentData, float radius, float rotation,
     float logicalPixels)
 {
     const float MAXIMUM_SAMPLE_RADIUS = 128.0f;
+
+    for(auto* shader : {&_occlusionShader, &_smoothAcrossShader, &_darkenShader})
+    {
+        shader->bind();
+        shader->setUniformValue("texelScale", _texelScale);
+        shader->release();
+    }
 
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
@@ -94,7 +118,8 @@ void AmbientOcclusion::darken(const Layer& layer, TexelBuffer& componentData, fl
         QVector2D(static_cast<float>(_width), static_cast<float>(_height)));
     _occlusionShader.setUniformValue("radius", radius);
     _occlusionShader.setUniformValue("rotation", rotation);
-    const auto reachableSampleRadius = static_cast<float>(_maximumReach - 1 - SMOOTHING_REACH);
+    // The smoothing reaches across texels, each texelScale pixels wide
+    const auto reachableSampleRadius = static_cast<float>(_maximumReach - 1 - (_texelScale * SMOOTHING_REACH));
     _occlusionShader.setUniformValue("maximumPixels",
         std::min(MAXIMUM_SAMPLE_RADIUS * logicalPixels, reachableSampleRadius));
     _screenPass.draw(_occlusionShader, {layer._depthTexture, layer._elementTexture});
@@ -110,6 +135,7 @@ void AmbientOcclusion::darken(const Layer& layer, TexelBuffer& componentData, fl
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, layer._colorTexture, 0);
     const GLenum drawBuffer = GL_COLOR_ATTACHMENT0;
     glDrawBuffers(1, &drawBuffer);
+    glViewport(0, 0, _width, _height);
 
     glBlendFuncSeparate(GL_ZERO, GL_SRC_COLOR, GL_ZERO, GL_ONE);
     glEnable(GL_BLEND);

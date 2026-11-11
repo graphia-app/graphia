@@ -41,6 +41,7 @@ public:
 
     bool resize(int width, int height);
     void setMaximumReach(int pixels) { _maximumReach = pixels; }
+    void setTexelScale(int texelScale);
 
     struct Layer
     {
@@ -60,6 +61,7 @@ private:
     int _height = 0;
 
     int _maximumReach = std::numeric_limits<int>::max();
+    int _texelScale = 1;
 
     ScreenTexture _occlusion{GL_R8, GL_RED, GL_UNSIGNED_BYTE, GL_NEAREST};
     ScreenTexture _smoothedAcross{GL_R8, GL_RED, GL_UNSIGNED_BYTE, GL_NEAREST};
