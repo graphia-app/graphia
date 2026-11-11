@@ -22,6 +22,9 @@
 
 #include <QString>
 
+#include <algorithm>
+#include <limits>
+
 using namespace Qt::Literals::StringLiterals;
 
 FrameAccumulator::FrameAccumulator()
@@ -38,7 +41,7 @@ bool FrameAccumulator::resize(int width, int height)
     _width = width;
     _height = height;
 
-    return _mean.resize(width, height);
+    return _mean.resize(width, height) && _interimFrame.resize(width, height);
 }
 
 void FrameAccumulator::setEnabled(bool enabled)
@@ -50,9 +53,27 @@ void FrameAccumulator::setEnabled(bool enabled)
     restart();
 }
 
+void FrameAccumulator::setShowInterimFrames(bool showInterimFrames)
+{
+    if(showInterimFrames == _showInterimFrames)
+        return;
+
+    _showInterimFrames = showInterimFrames;
+    restart();
+}
+
 void FrameAccumulator::restart()
 {
+    _restarted.start();
     _numSamples = 0;
+    _interimFrameDrawn = false;
+    _handover.invalidate();
+    _accumulatedAlpha = 0.0f;
+}
+
+int FrameAccumulator::msSinceRestart() const
+{
+    return _restarted.isValid() ? static_cast<int>(_restarted.elapsed()) : std::numeric_limits<int>::max();
 }
 
 bool FrameAccumulator::complete() const
@@ -93,12 +114,44 @@ void FrameAccumulator::add(GLuint image)
     _numSamples++;
 }
 
+GLuint FrameAccumulator::beginInterimFrame()
+{
+    _interimFrameDrawn = true;
+    return _interimFrame.framebuffer();
+}
+
 void FrameAccumulator::draw(GLuint framebuffer)
+{
+    if(!_showInterimFrames)
+    {
+        drawMean(framebuffer, 1.0f);
+        return;
+    }
+
+    if(!complete())
+    {
+        _interimFrame.copyTo(framebuffer);
+        return;
+    }
+
+    if(!_handover.isValid())
+        _handover.start();
+
+    _accumulatedAlpha = std::min(static_cast<float>(_handover.elapsed()) /
+        static_cast<float>(_handoverMilliseconds), 1.0f);
+
+    if(_accumulatedAlpha < 1.0f)
+        _interimFrame.copyTo(framebuffer);
+
+    drawMean(framebuffer, _accumulatedAlpha);
+}
+
+void FrameAccumulator::drawMean(GLuint framebuffer, float alpha)
 {
     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     glViewport(0, 0, _width, _height);
 
-    blend(_mean.texture(), 1.0f);
+    blend(_mean.texture(), alpha);
 }
 
 void FrameAccumulator::blend(GLuint image, float alpha)

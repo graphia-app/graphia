@@ -2532,6 +2532,10 @@ Process failed (%1, %2)</translation>
         <translation>Enable Antialiasing</translation>
     </message>
     <message>
+        <source>Improve Static Images</source>
+        <translation>Improve Static Images</translation>
+    </message>
+    <message>
         <source>Ambient Occlusion:</source>
         <translation>Ambient Occlusion:</translation>
     </message>

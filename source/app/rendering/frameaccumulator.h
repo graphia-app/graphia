@@ -24,6 +24,7 @@
 #include "screenpass.h"
 #include "screentexture.h"
 
+#include <QElapsedTimer>
 #include <QOpenGLShaderProgram>
 #include <QVector2D>
 
@@ -38,27 +39,45 @@ public:
 
     bool resize(int width, int height);
     void setEnabled(bool enabled);
+
+    void setShowInterimFrames(bool showInterimFrames);
+    void setHandoverMilliseconds(int handoverMilliseconds) { _handoverMilliseconds = handoverMilliseconds; }
+
     void restart();
+    int msSinceRestart() const;
     bool complete() const;
+    bool accumulating() const { return _enabled && !complete(); }
+    bool handingOver() const { return complete() && _showInterimFrames && _accumulatedAlpha < 1.0f; }
 
-    bool nextFrameIsSample() const { return _enabled && !complete(); }
-
+    bool nextFrameIsSample() const { return accumulating() && (_interimFrameDrawn || !_showInterimFrames); }
     QVector2D nextSampleOffset() const;
 
     void add(GLuint image);
+
+    GLuint beginInterimFrame();
     void draw(GLuint framebuffer);
 
 private:
     bool _enabled = false;
+    bool _showInterimFrames = false;
     int _numSamples = 0;
     int _width = 0;
     int _height = 0;
 
     ScreenTexture _mean{GL_RGBA16F, GL_RGBA, GL_HALF_FLOAT, GL_LINEAR};
 
+    ScreenTexture _interimFrame{GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST};
+    bool _interimFrameDrawn = false;
+
+    QElapsedTimer _restarted;
+    QElapsedTimer _handover;
+    int _handoverMilliseconds = 500;
+    float _accumulatedAlpha = 0.0f;
+
     QOpenGLShaderProgram _copyShader;
     ScreenPass _screenPass;
 
+    void drawMean(GLuint framebuffer, float alpha);
     void blend(GLuint image, float alpha);
 };
 

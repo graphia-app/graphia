@@ -394,16 +394,18 @@ protected:
 
     void setAntialiasing(bool enabled) { _antialiasing = enabled; }
 
+    size_t numElementsDrawn() const;
+
     Shading shading() const;
     void setShading(Shading shading);
 
     AmbientOcclusionMode ambientOcclusionMode() const { return _ambientOcclusionMode; }
-    void setAmbientOcclusionMode(AmbientOcclusionMode mode) { _ambientOcclusionMode = mode; }
+    void setAmbientOcclusionMode(AmbientOcclusionMode ambientOcclusionMode);
     void setMaximumAmbientOcclusionReach(int pixels) { _ambientOcclusion.setMaximumReach(pixels); }
     void setLogicalPixelScale(int scale) { _ambientOcclusion.setTexelScale(scale); }
 
     float outlineScale() const { return _outlineScale; }
-    void setOutlineScale(float outlineScale) { _outlineScale = outlineScale; }
+    void setOutlineScale(float outlineScale);
 
     void setViewportFraction(float viewportFraction) { _viewportFraction = viewportFraction; }
 

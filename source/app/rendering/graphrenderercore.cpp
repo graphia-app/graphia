@@ -42,6 +42,7 @@
 #include <algorithm>
 #include <iterator>
 #include <limits>
+#include <numeric>
 #include <ranges>
 
 using namespace Qt::Literals::StringLiterals;
@@ -1062,6 +1063,15 @@ void GraphRendererCore::resetGPUNodeData()
         gpuGraphData.resetNodes();
 }
 
+size_t GraphRendererCore::numElementsDrawn() const
+{
+    return std::accumulate(_gpuGraphData.begin(), _gpuGraphData.end(), size_t{0},
+        [](size_t numElements, const auto& gpuGraphData)
+        {
+            return numElements + gpuGraphData.numNodes() + gpuGraphData.numEdges();
+        });
+}
+
 void GraphRendererCore::uploadGPUGraphData()
 {
     _frameAccumulator.restart();
@@ -1146,11 +1156,29 @@ void GraphRendererCore::setShading(Shading shading)
     }
 }
 
+void GraphRendererCore::setAmbientOcclusionMode(AmbientOcclusionMode ambientOcclusionMode)
+{
+    if(ambientOcclusionMode != _ambientOcclusionMode)
+    {
+        _ambientOcclusionMode = ambientOcclusionMode;
+        _frameAccumulator.restart();
+    }
+}
+
 bool GraphRendererCore::ambientOcclusionApplied() const
 {
     return _ambientOcclusionMode == AmbientOcclusionMode::On ||
         (_ambientOcclusionMode == AmbientOcclusionMode::SmoothShadingOnly && _shading == Shading::Smooth) ||
         (_ambientOcclusionMode == AmbientOcclusionMode::FlatShadingOnly && _shading == Shading::Flat);
+}
+
+void GraphRendererCore::setOutlineScale(float outlineScale)
+{
+    if(outlineScale != _outlineScale)
+    {
+        _outlineScale = outlineScale;
+        _frameAccumulator.restart();
+    }
 }
 
 void GraphRendererCore::resizeScreenQuad(int width, int height)
@@ -1565,15 +1593,22 @@ void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
         }
     }
 
-    if(_frameAccumulator.nextFrameIsSample())
+    if(!_frameAccumulator.accumulating())
     {
-        _frameAccumulator.add(_composite.texture());
-        _frameAccumulator.draw(framebuffer);
+        if(smoothed)
+            _smaaAntialiasing.blend(_composite.texture(), framebuffer);
+        else
+            _composite.copyTo(framebuffer);
+
+        return;
     }
-    else if(smoothed)
-        _smaaAntialiasing.blend(_composite.texture(), framebuffer);
+
+    if(_frameAccumulator.nextFrameIsSample())
+        _frameAccumulator.add(_composite.texture());
     else
-        _composite.copyTo(framebuffer);
+        _smaaAntialiasing.blend(_composite.texture(), _frameAccumulator.beginInterimFrame());
+
+    _frameAccumulator.draw(framebuffer);
 }
 
 std::optional<std::vector<uchar>> GraphRendererCore::SdfCache::find(size_t key) const

@@ -55,11 +55,13 @@
 #include <QMouseEvent>
 #include <QOpenGLFramebufferObject>
 #include <QWheelEvent>
+#include <QTimer>
 #include <QtGlobal>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <functional>
 #include <limits>
 #include <utility>
@@ -90,6 +92,8 @@ GraphRenderer::GraphRenderer(GraphModel* graphModel, CommandManager* commandMana
 {
     ShaderTools::loadShaderProgram(_debugLinesShader, u":/shaders/debuglines.vert"_s, u":/shaders/debuglines.frag"_s);
 
+    _frameAccumulator.setShowInterimFrames(true);
+
     _glyphMap = std::make_unique<GlyphMap>(u::pref(u"visuals/textFont"_s).toString());
 
     const auto* graph = &_graphModel->graph();
@@ -109,6 +113,15 @@ GraphRenderer::GraphRenderer(GraphModel* graphModel, CommandManager* commandMana
     connect(&_transition, &Transition::finished, this, &GraphRenderer::rendererFinishedTransition, Qt::DirectConnection);
 
     connect(graph, &Graph::componentWillBeRemoved, this, &GraphRenderer::onComponentWillBeRemoved, Qt::DirectConnection);
+
+    connect(this, &GraphRenderer::userInteractionStarted, this, [this] { _userInteracting = true; }, Qt::DirectConnection);
+    connect(this, &GraphRenderer::userInteractionFinished, this, [this]
+    {
+        _userInteracting = false;
+
+        // Accumulation is decided before input is processed, so it needs another frame to begin
+        update(); // QQuickFramebufferObject::Renderer::update
+    }, Qt::DirectConnection);
 
     _screenshotRenderer = std::make_unique<ScreenshotRenderer>();
     connect(_screenshotRenderer.get(), &ScreenshotRenderer::screenshotComplete, this, &GraphRenderer::screenshotComplete);
@@ -479,6 +492,15 @@ void GraphRenderer::updateGPUDataIfRequired()
 
     uploadNodeGeometry();
     uploadGPUGraphData();
+
+    const int MinHandoverMs = 500;
+    const int MaxHandoverMs = 2000;
+    const double ElementsAtMaxHandover = 2'000'000.0;
+
+    const auto numElements = static_cast<double>(numElementsDrawn());
+    const auto fractionOfMax = std::min(numElements / ElementsAtMaxHandover, 1.0);
+    _frameAccumulator.setHandoverMilliseconds(MinHandoverMs +
+        static_cast<int>(std::lround(fractionOfMax * (MaxHandoverMs - MinHandoverMs))));
 }
 
 void GraphRenderer::updateGPUData(GraphRenderer::When when, GPUDataUpdate update)
@@ -530,6 +552,15 @@ void GraphRenderer::updateComponentGPUData()
     }
 
     uploadGPUComponentData();
+}
+
+void GraphRenderer::setSelectionRect(const QRect& selectionRect)
+{
+    if(selectionRect == _selectionRect)
+        return;
+
+    _selectionRect = selectionRect;
+    _frameAccumulator.restart();
 }
 
 void GraphRenderer::setScene(Scene* scene)
@@ -942,7 +973,7 @@ void GraphRenderer::onComponentWillBeRemoved(const Graph*, ComponentId component
 void GraphRenderer::onPreferenceChanged(const QString& key, const QVariant&)
 {
     if(key == u"visuals/backgroundColor"_s || key == u"visuals/enableAntialiasing"_s ||
-        key == u"visuals/ambientOcclusion"_s)
+        key == u"visuals/improveStaticImages"_s || key == u"visuals/ambientOcclusion"_s)
     {
         update();
     }
@@ -1064,6 +1095,15 @@ void GraphRenderer::processEventQueue()
         auto* singlePointEvent = dynamic_cast<QSinglePointEvent*>(e.get());
         auto* wheelEvent = dynamic_cast<QWheelEvent*>(e.get());
         auto* nativeEvent = dynamic_cast<QNativeGestureEvent*>(e.get());
+
+        // Anything but moving over the graph delays accumulation, wheels and gestures included
+        if(e->isSinglePointEvent())
+        {
+            _buttonsDown = singlePointEvent->buttons() != Qt::NoButton;
+
+            if(_buttonsDown || e->type() != QEvent::Type::MouseMove)
+                _timeSinceInput.start();
+        }
 
         switch(e->type())
         {
@@ -1289,7 +1329,12 @@ void GraphRenderer::render()
     }
 
     // Read each frame, so that changing them takes effect at once
-    setAntialiasing(u::pref(u"visuals/enableAntialiasing"_s).toBool());
+    const bool antialiasing = u::pref(u"visuals/enableAntialiasing"_s).toBool();
+    setAntialiasing(antialiasing);
+
+    _frameAccumulator.setEnabled(antialiasing && u::pref(u"visuals/improveStaticImages"_s).toBool() &&
+        _selectionRect.isNull() && !_userInteracting);
+
     setAmbientOcclusionMode(normaliseQmlEnum<AmbientOcclusionMode>(u::pref(u"visuals/ambientOcclusion"_s).toInt()));
 
     waitForLastFrameCompletion();
@@ -1298,11 +1343,57 @@ void GraphRenderer::render()
     QQuickOpenGLUtils::resetOpenGLState();
     glViewport(0, 0, width(), height());
 
-    renderGraph();
-    render2D(_selectionRect);
-    compositeInto(framebufferObject()->handle());
+    auto renderFrame = [this]
+    {
+        renderGraph();
+        render2D(_selectionRect);
+        compositeInto(framebufferObject()->handle());
+    };
+
+    if(_frameAccumulator.nextFrameIsSample())
+    {
+        if(accumulationDelayRemainingMs() > 0)
+        {
+            _frameAccumulator.draw(framebufferObject()->handle());
+            _timeSincePreviousAccumulatingFrame.invalidate();
+        }
+        else
+        {
+            const int MaxSamplesPerFrame = 4;
+            const auto BudgetMs = 1000.0 / 30.0;
+
+            auto samplesPerFrame = [this, MaxSamplesPerFrame, BudgetMs]
+            {
+                return std::clamp(static_cast<int>(std::lround(BudgetMs / std::max(_msPerAccumulatedSample, 0.001))),
+                    1, MaxSamplesPerFrame);
+            };
+
+            // Each frame draws as many samples as fit its time budget, so input never waits long
+            if(_timeSincePreviousAccumulatingFrame.isValid())
+            {
+                _msPerAccumulatedSample = static_cast<double>(_timeSincePreviousAccumulatingFrame.nsecsElapsed()) /
+                    (1e6 * samplesPerFrame());
+            }
+
+            _timeSincePreviousAccumulatingFrame.start();
+
+            for(int i = 0, n = samplesPerFrame(); i < n && _frameAccumulator.nextFrameIsSample(); i++)
+                renderFrame();
+        }
+    }
+    else
+    {
+        renderFrame();
+        _timeSincePreviousAccumulatingFrame.invalidate();
+    }
 
     setupSync();
+
+    // Nothing asks for a frame once the image is static, so force an update if necessary
+    if(_frameAccumulator.handingOver() || (_frameAccumulator.accumulating() && accumulationDelayRemainingMs() <= 0))
+        update(); // QQuickFramebufferObject::Renderer::update
+    else if(_frameAccumulator.accumulating())
+        QTimer::singleShot(accumulationDelayRemainingMs(), Qt::PreciseTimer, _item, [item = _item] { item->update(); });
 
     QQuickOpenGLUtils::resetOpenGLState();
 
@@ -1340,8 +1431,24 @@ void GraphRenderer::waitForLastFrameCompletion()
 #endif
 }
 
+int GraphRenderer::accumulationDelayRemainingMs() const
+{
+    // Input after a pause shouldn't wait behind an accumulating frame, so accumulation waits a while
+    // It waits longer while a button is held, as a drag may follow
+    const int AccumulationDelayMs = 100;
+    const int ButtonHeldAccumulationDelayMs = 1000;
+
+    auto stillMs = _frameAccumulator.msSinceRestart();
+
+    if(_timeSinceInput.isValid())
+        stillMs = std::min(stillMs, static_cast<int>(_timeSinceInput.elapsed()));
+
+    return std::max<int>((_buttonsDown ? ButtonHeldAccumulationDelayMs : AccumulationDelayMs) - stillMs, 0);
+}
+
 void GraphRenderer::synchronize(QQuickFramebufferObject* item)
 {
+    _item = item;
     _devicePixelRatio = item->window()->devicePixelRatio();
     setOutlineScale(static_cast<float>(_devicePixelRatio));
     setLogicalPixelScale(static_cast<int>(std::lround(_devicePixelRatio)));

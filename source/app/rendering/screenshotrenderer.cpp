@@ -164,7 +164,7 @@ void ScreenshotRenderer::render()
         render2D();
         compositeInto(_screenshotFBO, GraphRendererCore::Type::Color);
     }
-    while(_frameAccumulator.nextFrameIsSample());
+    while(_frameAccumulator.accumulating());
 }
 
 void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int imageWidth, int imageHeight,

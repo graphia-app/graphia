@@ -117,8 +117,8 @@ public:
     GraphModel* graphModel() const { return _graphModel; }
 
     QRect selectionRect() { return _selectionRect; }
-    void setSelectionRect(const QRect& selectionRect) { _selectionRect = selectionRect; }
-    void clearSelectionRect() { _selectionRect = QRect(); }
+    void setSelectionRect(const QRect& selectionRect);
+    void clearSelectionRect() { setSelectionRect({}); }
 
     void resetView();
     bool viewIsReset() const;
@@ -187,6 +187,18 @@ private:
     // moved around, as opposed to just the storage for the pointers.
     ComponentArray<MovablePointer<GraphComponentRenderer>, LockingGraphArray> _componentRenderers;
     bool _transitionPotentiallyInProgress = false;
+
+    bool _userInteracting = false;
+
+    QElapsedTimer _timeSinceInput;
+    bool _buttonsDown = false;
+
+    QQuickFramebufferObject* _item = nullptr;
+
+    int accumulationDelayRemainingMs() const;
+
+    double _msPerAccumulatedSample = 0.0;
+    QElapsedTimer _timeSincePreviousAccumulatingFrame;
 
     GLsync _glSync = nullptr;
 
