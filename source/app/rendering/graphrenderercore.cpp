@@ -652,6 +652,29 @@ bool GraphRendererCore::cullHiddenEdgeStretches(GPUGraphData& gpuGraphData)
     return true;
 }
 
+void GraphRendererCore::fitEdgeShading(GPUGraphData& gpuGraphData)
+{
+    _approximateEdgeShading.reserve(gpuGraphData.numEdges());
+
+    auto& fitShader = _elementShaders._edgeFit;
+    fitShader.bind();
+    _approximateEdgeShading.bindForWriting(fitShader);
+    bindEdgeParameters(gpuGraphData);
+
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+
+    gpuGraphData._edgeQuads.vertexArrayObject()->bind();
+    glDrawArraysInstanced(GL_POINTS, 0, 1, static_cast<GLsizei>(gpuGraphData.numEdges()));
+    gpuGraphData._edgeQuads.vertexArrayObject()->release();
+
+    glDepthMask(GL_TRUE);
+    glEnable(GL_DEPTH_TEST);
+
+    releaseEdgeParameters(gpuGraphData);
+    fitShader.release();
+}
+
 DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGraphData,
     const PixelScaleRange& pixelScale) const
 {
@@ -667,6 +690,7 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
     const auto widestShaft = 2.0f * extents._largestEdgeSize * pixelScale._maximum;
 
     const auto anyTracedEdges = edges && widestShaft >= thresholds._minimumApproximateTracedEdgeWidth;
+    const auto anySplattedEdges = edges && narrowestShaft < thresholds._minimumApproximateTracedEdgeWidth;
 
     return
     {
@@ -674,7 +698,8 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
         ._splattedNodes = nodes && narrowestNode < thresholds._minimumTracedNodeWidth,
         ._tracedEdges = anyTracedEdges && widestShaft >= thresholds._minimumTracedEdgeWidth,
         ._approximateTracedEdges = anyTracedEdges && narrowestShaft < thresholds._minimumTracedEdgeWidth,
-        ._fastSplattedEdges = edges && narrowestShaft < thresholds._minimumApproximateTracedEdgeWidth,
+        ._splattedEdges = anySplattedEdges && widestShaft >= thresholds._minimumSplattedEdgeWidth,
+        ._fastSplattedEdges = anySplattedEdges && narrowestShaft < thresholds._minimumSplattedEdgeWidth,
     };
 }
 
@@ -701,6 +726,9 @@ void GraphRendererCore::renderSplats(GPUGraphData& gpuGraphData, const DetailLev
     if(!levels.anySplatted())
         return;
 
+    if(levels._splattedEdges)
+        fitEdgeShading(gpuGraphData);
+
     _splatCompositor.begin();
 
     if(levels._splattedNodes)
@@ -708,6 +736,16 @@ void GraphRendererCore::renderSplats(GPUGraphData& gpuGraphData, const DetailLev
 
     if(levels._fastSplattedEdges)
         renderEdgesWithShader(_elementShaders._fastSplattedEdges, gpuGraphData);
+
+    if(levels._splattedEdges)
+    {
+        auto& splattedShader = _elementShaders._splattedEdges;
+        splattedShader.bind();
+        _approximateEdgeShading.bind(ElementShaders::glUnit(ElementShaders::Unit::ApproximateShadingThirds),
+            splattedShader);
+        renderEdgesWithShader(splattedShader, gpuGraphData);
+        _approximateEdgeShading.release(ElementShaders::glUnit(ElementShaders::Unit::ApproximateShadingThirds));
+    }
 
     _splatCompositor.resolveInto(gpuGraphData._fbo);
 }
