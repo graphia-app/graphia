@@ -28,6 +28,12 @@
 #include <cstdint>
 #include <vector>
 
+struct DetailLevels
+{
+    bool _tracedEdges = false;
+    bool _approximateTracedEdges = false;
+};
+
 struct DetailThresholds
 {
     float _minimumTracedEdgeWidth = 4.0f;
