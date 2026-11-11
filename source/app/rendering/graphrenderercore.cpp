@@ -691,26 +691,39 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
 
     const auto anyTracedEdges = edges && widestShaft >= thresholds._minimumApproximateTracedEdgeWidth;
     const auto anySplattedEdges = edges && narrowestShaft < thresholds._minimumApproximateTracedEdgeWidth;
+    const auto approximateTracedEdges = anyTracedEdges && narrowestShaft < thresholds._minimumTracedEdgeWidth;
 
     return
     {
         ._tracedNodes = nodes && widestNode >= thresholds._minimumTracedNodeWidth,
         ._splattedNodes = nodes && narrowestNode < thresholds._minimumTracedNodeWidth,
         ._tracedEdges = anyTracedEdges && widestShaft >= thresholds._minimumTracedEdgeWidth,
-        ._approximateTracedEdges = anyTracedEdges && narrowestShaft < thresholds._minimumTracedEdgeWidth,
-        ._splattedEdges = anySplattedEdges && widestShaft >= thresholds._minimumSplattedEdgeWidth,
+        ._approximateTracedEdges = approximateTracedEdges,
+        ._splattedEdges = (anySplattedEdges && widestShaft >= thresholds._minimumSplattedEdgeWidth) ||
+            approximateTracedEdges,
         ._fastSplattedEdges = anySplattedEdges && narrowestShaft < thresholds._minimumSplattedEdgeWidth,
     };
 }
 
 void GraphRendererCore::renderEdges(GPUGraphData& gpuGraphData, const DetailLevels& levels)
 {
+    // Both the approximate traced build and renderSplats read the fit
+    if(levels._splattedEdges)
+        fitEdgeShading(gpuGraphData);
+
     const bool culled = levels._tracedEdges && cullHiddenEdgeStretches(gpuGraphData);
 
     renderToLayer(gpuGraphData);
 
     if(levels._approximateTracedEdges)
-        renderEdgesWithShader(_elementShaders._approximateTracedEdges, gpuGraphData);
+    {
+        auto& approximateTracedShader = _elementShaders._approximateTracedEdges;
+        approximateTracedShader.bind();
+        _approximateEdgeShading.bind(ElementShaders::glUnit(ElementShaders::Unit::ApproximateShadingThirds),
+            approximateTracedShader);
+        renderEdgesWithShader(approximateTracedShader, gpuGraphData);
+        _approximateEdgeShading.release(ElementShaders::glUnit(ElementShaders::Unit::ApproximateShadingThirds));
+    }
 
     if(levels._tracedEdges)
     {
@@ -725,9 +738,6 @@ void GraphRendererCore::renderSplats(GPUGraphData& gpuGraphData, const DetailLev
 {
     if(!levels.anySplatted())
         return;
-
-    if(levels._splattedEdges)
-        fitEdgeShading(gpuGraphData);
 
     _splatCompositor.beginNearestNodes();
 
