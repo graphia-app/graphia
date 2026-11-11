@@ -483,9 +483,8 @@ void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     initialise(nodesShader, edgesShader, textShader);
 }
 
-GraphRendererCore::GraphRendererCore(DetailThresholds detailThresholds) :
-    _context(QOpenGLContext::currentContext()),
-    _detailThresholds(detailThresholds)
+GraphRendererCore::GraphRendererCore() :
+    _context(QOpenGLContext::currentContext())
 {
     resolveOpenGLFunctions();
 
@@ -1117,7 +1116,7 @@ GraphRendererCore::PixelScaleRange GraphRendererCore::pixelScaleRange() const
 
 DetailThresholds GraphRendererCore::detailThresholds() const
 {
-    return _frameAccumulator.nextFrameIsSample() ? DetailThresholds::exact() : _detailThresholds;
+    return _frameAccumulator.nextFrameIsSample() ? DetailThresholds::exact() : DetailThresholds{};
 }
 
 std::vector<size_t> GraphRendererCore::gpuGraphDataRenderOrder() const
@@ -1318,8 +1317,7 @@ void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
 
     glDisable(GL_DEPTH_TEST);
 
-    const bool smoothed = u::pref(u"visuals/enableAntialiasing"_s).toBool() &&
-        !_frameAccumulator.nextFrameIsSample();
+    const bool smoothed = _antialiasing && !_frameAccumulator.nextFrameIsSample();
 
     if(smoothed)
     {
