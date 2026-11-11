@@ -26,6 +26,7 @@
 #include "openglfunctions.h"
 #include "graphrenderertypes.h"
 #include "elementshaders.h"
+#include "frameaccumulator.h"
 #include "nodegeometry.h"
 #include "screenpass.h"
 #include "screentexture.h"
@@ -46,6 +47,7 @@
 #include <QRect>
 #include <QSize>
 #include <QMatrix4x4>
+#include <QVector2D>
 
 #include <array>
 #include <cstddef>
@@ -241,10 +243,14 @@ private:
         float _distance = 0.0f;
         float _lightScale = 0.0f;
         float _radius = 0.0f;
+
+        bool operator==(const ComponentData&) const = default; // clazy:exclude=compare-member-check
     };
 
     std::vector<ComponentData> _componentData;
+    std::vector<ComponentData> _accumulatedComponentData;
     TexelBuffer _componentDataTexels;
+    QVector2D _componentDataSampleOffset;
 
     Shading _shading = Shading::Smooth;
 
@@ -290,6 +296,9 @@ private:
     bool cullHiddenEdgeStretches(GPUGraphData& gpuGraphData);
     void fitEdgeShading(GPUGraphData& gpuGraphData);
 
+    void uploadComponentDataWithOffset(QVector2D sampleOffset);
+    DetailThresholds detailThresholds() const;
+
     void compositeElements();
     void compositeLayer(QOpenGLShaderProgram& shader, float alpha,
         std::initializer_list<GLuint> textures);
@@ -297,6 +306,7 @@ private:
     void prepare();
 
 protected:
+    FrameAccumulator _frameAccumulator;
     NodeGeometry _nodeGeometry;
 
     bool makeContextCurrent();
@@ -317,6 +327,8 @@ protected:
         const QMatrix4x4& projectionMatrix,
         float distance, float lightScale, float radius);
     void uploadGPUComponentData();
+
+    void uploadNodeGeometry();
 
     Shading shading() const;
     void setShading(Shading shading);

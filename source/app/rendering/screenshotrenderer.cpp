@@ -319,7 +319,7 @@ bool ScreenshotRenderer::copyState(const GraphRenderer& renderer)
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
     glReadBuffer(GL_BACK);
 
-    _nodeGeometry.upload();
+    uploadNodeGeometry();
     uploadGPUGraphData();
 
     return true;

@@ -294,7 +294,7 @@ void GraphRenderer::updateGPUDataIfRequired()
     if(update == GPUDataUpdate::NodePositions && !_graphModel->hasTextVisuals())
     {
         updateGPUNodePositions();
-        _nodeGeometry.upload();
+        uploadNodeGeometry();
         return;
     }
 
@@ -459,7 +459,7 @@ void GraphRenderer::updateGPUDataIfRequired()
         componentIndex++;
     }
 
-    _nodeGeometry.upload();
+    uploadNodeGeometry();
     uploadGPUGraphData();
 }
 
