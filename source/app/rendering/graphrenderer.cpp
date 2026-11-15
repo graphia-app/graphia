@@ -683,6 +683,14 @@ void GraphRenderer::rendererFinishedTransition()
     if(transitionActive())
         return;
 
+    // A queued task may start the next transition of a chain
+    if(_preUpdateExecutor.hasTasks())
+    {
+        _transitionFinishAwaitsTasks = true;
+        update(); // QQuickFramebufferObject::Renderer::update
+        return;
+    }
+
     // If the focused node may have changed, its text will need an update
     auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
     if(showNodeText == TextState::Focused)
@@ -1187,6 +1195,9 @@ void GraphRenderer::updateScene()
     ifSceneUpdateEnabled([this]
     {
         _preUpdateExecutor.execute();
+
+        if(std::exchange(_transitionFinishAwaitsTasks, false))
+            rendererFinishedTransition();
     });
 
     if(_scene == nullptr)
