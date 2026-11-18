@@ -211,6 +211,8 @@ GraphRenderer::~GraphRenderer()
     QCoreApplication::processEvents();
 
     _FBOcomplete = false;
+
+    destroySync();
 }
 
 void GraphRenderer::createGPUGlyphData(const QString& text, const QColor& textColor, const TextAlignment& textAlignment,
@@ -1290,6 +1292,7 @@ void GraphRenderer::render()
     setAntialiasing(u::pref(u"visuals/enableAntialiasing"_s).toBool());
     setAmbientOcclusionMode(normaliseQmlEnum<AmbientOcclusionMode>(u::pref(u"visuals/ambientOcclusion"_s).toInt()));
 
+    waitForLastFrameCompletion();
     updateScene();
 
     QQuickOpenGLUtils::resetOpenGLState();
@@ -1299,9 +1302,42 @@ void GraphRenderer::render()
     render2D(_selectionRect);
     compositeInto(framebufferObject()->handle());
 
+    setupSync();
+
     QQuickOpenGLUtils::resetOpenGLState();
 
     _performanceCounter.tick();
+}
+
+void GraphRenderer::setupSync()
+{
+#ifndef OPENGL_ES
+    _glSync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+#endif
+}
+
+void GraphRenderer::destroySync()
+{
+#ifndef OPENGL_ES
+    if(_glSync != nullptr && QOpenGLContext::currentContext() != nullptr)
+        glDeleteSync(_glSync);
+#endif
+}
+
+// On macOS in particular (with an AMD chipset), there is a tendency for the
+// command queue to back up, and this causes uneven frame delivery, so to avoid
+// that we sync on each frame completion
+void GraphRenderer::waitForLastFrameCompletion()
+{
+#ifndef OPENGL_ES
+    if(_glSync == nullptr)
+        return;
+
+    const GLuint64 TimeoutNs = 1'000'000'000;
+    glClientWaitSync(_glSync, GL_SYNC_FLUSH_COMMANDS_BIT, TimeoutNs);
+    glDeleteSync(_glSync);
+    _glSync = nullptr;
+#endif
 }
 
 void GraphRenderer::synchronize(QQuickFramebufferObject* item)
