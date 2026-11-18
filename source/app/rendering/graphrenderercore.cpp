@@ -1249,12 +1249,9 @@ void GraphRendererCore::renderGraph()
     glDisable(GL_BLEND);
     glDisable(GL_DITHER);
 
-    for(auto& gpuGraphData : _gpuGraphData)
-        gpuGraphData.clearFramebuffer();
-
     const auto pixelScale = pixelScaleRange();
-
     const auto ambientOcclusionRadius = ambientOcclusionApplied() ? this->ambientOcclusionRadius() : 0.0f;
+    bool depthCleared = false;
 
     for(auto i : gpuGraphDataRenderOrder())
     {
@@ -1263,8 +1260,11 @@ void GraphRendererCore::renderGraph()
         // Clear the depth buffer, but only when we're about to render graph elements
         // that are found, so that subsequent render passes of not highlighted elements
         // use the existing depth information
-        if(gpuGraphData._unhighlightAlpha >= 1.0f)
+        if(gpuGraphData._unhighlightAlpha >= 1.0f || !depthCleared)
+        {
             gpuGraphData.clearDepthbuffer();
+            depthCleared = true;
+        }
 
         gpuGraphData.clearFramebuffer(GL_COLOR_BUFFER_BIT);
         renderToLayer(gpuGraphData);
