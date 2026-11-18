@@ -21,6 +21,8 @@
 
 #include <QtGlobal>
 
+#include <array>
+
 #ifdef OPENGL_ES
 #include <algorithm>
 #include <cmath>
@@ -47,6 +49,8 @@ TexelBuffer::TexelBuffer()
 #endif
 
     glBindTexture(Target, 0);
+
+    upload({});
 }
 
 TexelBuffer::~TexelBuffer()
@@ -61,6 +65,12 @@ TexelBuffer::~TexelBuffer()
 void TexelBuffer::upload(std::span<const GLfloat> texels)
 {
     Q_ASSERT(texels.size() % 4 == 0);
+
+    // An empty texture ends up on the software renderer on macOS for some reason,
+    // causing huge slowdowns, so avoid this by giving it minimal content
+    static constexpr std::array<GLfloat, 4> OneEmptyTexel{};
+    if(texels.empty())
+        texels = OneEmptyTexel;
 
 #ifdef OPENGL_ES
     const auto numTexels = static_cast<GLint>(texels.size() / 4);
