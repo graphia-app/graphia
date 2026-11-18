@@ -50,6 +50,7 @@
 #include <QMatrix4x4>
 #include <QVector2D>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -82,6 +83,7 @@ struct GPUGraphData : OpenGLFunctions
         QOpenGLShaderProgram &edgesShader, QOpenGLShaderProgram &textShader);
 
     void reset();
+    void finishBuild();
     void clearFramebuffer(GLbitfield buffers = GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     void clearDepthbuffer();
     void drawToFramebuffer();
@@ -128,6 +130,8 @@ struct GPUGraphData : OpenGLFunctions
         Color _outerColor = {};
         Color _innerColor = {};
         float _selected = 0.0f;
+
+        bool operator==(const NodeData&) const = default;
     };
 
     struct EdgeData
@@ -140,6 +144,8 @@ struct GPUGraphData : OpenGLFunctions
         Color _outerColor = {};
         Color _innerColor = {};
         float _selected = 0.0f;
+
+        bool operator==(const EdgeData&) const = default;
     };
 
     struct GlyphData
@@ -178,7 +184,21 @@ struct GPUGraphData : OpenGLFunctions
 
     ElementExtents _extents;
 
+    // Which elements a build changed, since they were last uploaded
+    struct ChangedRange
+    {
+        size_t _from = std::numeric_limits<size_t>::max();
+        size_t _to = 0; // Exclusive
+
+        void add(size_t index) { _from = std::min(_from, index); _to = std::max(_to, index + 1); }
+        void limitTo(size_t size) { _to = std::min(_to, size); }
+        bool empty() const { return _from >= _to; }
+    };
+
     std::vector<NodeData> _nodeData;
+    size_t _numNodesAdded = 0;
+    ChangedRange _changedNodes;
+    int _nodeVBOBytes = -1;
     QOpenGLBuffer _nodeVBO;
 
     std::vector<GlyphData> _glyphData;
@@ -186,6 +206,9 @@ struct GPUGraphData : OpenGLFunctions
     QOpenGLBuffer _textVBO;
 
     std::vector<EdgeData> _edgeData;
+    size_t _numEdgesAdded = 0;
+    ChangedRange _changedEdges;
+    int _edgeVBOBytes = -1;
     QOpenGLBuffer _edgeVBO;
 
     TexelBuffer& elementComponents();

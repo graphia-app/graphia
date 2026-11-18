@@ -319,8 +319,8 @@ void GPUGraphData::reset()
     _isOverlay = false;
     _elementsSelected = false;
     _extents = {};
-    _nodeData.clear();
-    _edgeData.clear();
+    _numNodesAdded = 0;
+    _numEdgesAdded = 0;
     _glyphData.clear();
     _tallestTextHeight = 0.0f;
 }
@@ -359,21 +359,71 @@ void GPUGraphData::drawToFramebuffer()
     glDrawBuffers(4, static_cast<GLenum*>(drawBuffers));
 }
 
+void GPUGraphData::finishBuild()
+{
+    _nodeData.resize(_numNodesAdded);
+    _edgeData.resize(_numEdgesAdded);
+    _changedNodes.limitTo(_numNodesAdded);
+    _changedEdges.limitTo(_numEdgesAdded);
+}
+
+template<typename T>
+static void _write(std::vector<T>& elements, size_t& numAdded, GPUGraphData::ChangedRange& changed, const T& element)
+{
+    const auto index = numAdded++;
+
+    if(index < elements.size())
+    {
+        if(elements[index] == element) // clazy:exclude=compare-member-check
+            return;
+
+        elements[index] = element;
+    }
+    else
+        elements.push_back(element);
+
+    changed.add(index);
+}
+
+template<typename T>
+static bool _upload(QOpenGLBuffer& buffer, const std::vector<T>& elements, GPUGraphData::ChangedRange& changed, int& bufferBytes)
+{
+    const auto bytes = static_cast<int>(elements.size() * sizeof(T));
+    bool uploaded = false;
+
+    buffer.bind();
+
+    if(bytes != bufferBytes)
+    {
+        // A whole buffer is sent only when its size changes, otherwise just the stretch that did
+        buffer.allocate(elements.data(), bytes);
+        bufferBytes = bytes;
+        uploaded = true;
+    }
+    else if(!changed.empty())
+    {
+        buffer.write(static_cast<int>(changed._from * sizeof(T)), &elements.at(changed._from),
+            static_cast<int>((changed._to - changed._from) * sizeof(T)));
+        uploaded = true;
+    }
+
+    buffer.release();
+    changed = {};
+
+    return uploaded;
+}
+
 void GPUGraphData::upload()
 {
-    _nodeVBO.bind();
-    _nodeVBO.allocate(_nodeData.data(), static_cast<int>(_nodeData.size() * sizeof(NodeData)));
-    _nodeVBO.release();
-
-    _edgeVBO.bind();
-    _edgeVBO.allocate(_edgeData.data(), static_cast<int>(_edgeData.size() * sizeof(EdgeData)));
-    _edgeVBO.release();
+    const bool nodesUploaded = _upload(_nodeVBO, _nodeData, _changedNodes, _nodeVBOBytes);
+    const bool edgesUploaded = _upload(_edgeVBO, _edgeData, _changedEdges, _edgeVBOBytes);
 
     _textVBO.bind();
     _textVBO.allocate(_glyphData.data(), static_cast<int>(_glyphData.size() * sizeof(GlyphData)));
     _textVBO.release();
 
-    _elementComponentsStale = true;
+    if(nodesUploaded || edgesUploaded)
+        _elementComponentsStale = true;
 }
 
 TexelBuffer& GPUGraphData::elementComponents()
@@ -408,7 +458,7 @@ size_t GPUGraphData::numEdges() const
 
 void GPUGraphData::addNode(const NodeData& nodeData, float size)
 {
-    _nodeData.push_back(nodeData);
+    _write(_nodeData, _numNodesAdded, _changedNodes, nodeData);
     _extents._smallestNodeSize = std::min(_extents._smallestNodeSize, size);
     _extents._largestNodeSize = std::max(_extents._largestNodeSize, size);
     _extents._totalNodeSize += size;
@@ -416,7 +466,7 @@ void GPUGraphData::addNode(const NodeData& nodeData, float size)
 
 void GPUGraphData::addEdge(const EdgeData& edgeData)
 {
-    _edgeData.push_back(edgeData);
+    _write(_edgeData, _numEdgesAdded, _changedEdges, edgeData);
     _extents._hasArrowHeads = _extents._hasArrowHeads || edgeData._edgeType == static_cast<int>(EdgeVisualType::Arrow);
     _extents._smallestEdgeSize = std::min(_extents._smallestEdgeSize, edgeData._size);
     _extents._largestEdgeSize = std::max(_extents._largestEdgeSize, edgeData._size);
@@ -492,6 +542,8 @@ void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     _glyphData = gpuGraphData._glyphData;
     _tallestTextHeight = gpuGraphData._tallestTextHeight;
     _edgeData = gpuGraphData._edgeData;
+    _numNodesAdded = _nodeData.size();
+    _numEdgesAdded = _edgeData.size();
     _elementsSelected = gpuGraphData._elementsSelected;
 
     // Cause VBO to be recreated
@@ -504,6 +556,8 @@ void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     _edgeVBO.destroy();
     _nodeVBO.destroy();
     _textVBO.destroy();
+    _nodeVBOBytes = -1;
+    _edgeVBOBytes = -1;
 
     initialise(nodesShader, edgesShader, textShader);
 }
@@ -980,6 +1034,8 @@ void GraphRendererCore::uploadGPUGraphData()
 
     for(auto& gpuGraphData : _gpuGraphData)
     {
+        gpuGraphData.finishBuild();
+
         if(gpuGraphData.alpha() > 0.0f)
             gpuGraphData.upload();
     }
