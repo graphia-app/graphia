@@ -820,6 +820,22 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
     };
 }
 
+DetailLevels GraphRendererCore::allDetailLevels(const GPUGraphData& gpuGraphData)
+{
+    const bool nodes = gpuGraphData.numNodes() > 0;
+    const bool edges = gpuGraphData.numEdges() > 0 && u::pref(u"visuals/showEdges"_s).toBool();
+
+    return
+    {
+        ._tracedNodes = nodes,
+        ._splattedNodes = nodes,
+        ._tracedEdges = edges,
+        ._approximateTracedEdges = edges,
+        ._splattedEdges = edges,
+        ._fastSplattedEdges = edges,
+    };
+}
+
 void GraphRendererCore::renderEdges(GPUGraphData& gpuGraphData, const DetailLevels& levels)
 {
     // Both the approximate traced build and renderSplats read the fit
@@ -1328,9 +1344,16 @@ void GraphRendererCore::renderGraph()
 
     const auto pixelScale = pixelScaleRange();
     const auto ambientOcclusionRadius = ambientOcclusionApplied() ? this->ambientOcclusionRadius() : 0.0f;
+
+    const auto renderOrder = gpuGraphDataRenderOrder();
+    const bool forceAllShadersToBuild = !_shadersCompiled && std::ranges::any_of(renderOrder, [this](auto i)
+        { return _gpuGraphData.at(i).numNodes() > 0 || _gpuGraphData.at(i).numEdges() > 0; });
+
+    _shadersCompiled = _shadersCompiled || forceAllShadersToBuild;
+
     bool depthCleared = false;
 
-    for(auto i : gpuGraphDataRenderOrder())
+    for(auto i : renderOrder)
     {
         auto& gpuGraphData = _gpuGraphData.at(i);
 
@@ -1346,7 +1369,8 @@ void GraphRendererCore::renderGraph()
         gpuGraphData.clearFramebuffer(GL_COLOR_BUFFER_BIT);
         renderToLayer(gpuGraphData);
 
-        const auto levels = requiredDetailLevels(gpuGraphData, pixelScale);
+        const auto levels = forceAllShadersToBuild ? allDetailLevels(gpuGraphData) :
+            requiredDetailLevels(gpuGraphData, pixelScale);
 
         if(levels._tracedNodes)
             renderNodesWithShader(_elementShaders._nodes, gpuGraphData);

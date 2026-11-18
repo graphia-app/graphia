@@ -334,6 +334,10 @@ private:
     // Which levels of detail a layer may draw, from how narrow and wide its elements
     // can be on screen; each element picks its own level in the shader
     DetailLevels requiredDetailLevels(const GPUGraphData& gpuGraphData, const PixelScaleRange& pixelScale) const;
+
+    bool _shadersCompiled = false;
+    static DetailLevels allDetailLevels(const GPUGraphData& gpuGraphData);
+
     void renderEdges(GPUGraphData& gpuGraphData, const DetailLevels& levels);
     void renderSplats(GPUGraphData& gpuGraphData, const DetailLevels& levels);
 
