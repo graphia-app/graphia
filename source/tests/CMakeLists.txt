@@ -38,7 +38,7 @@ if(UNIX AND NOT APPLE)
 endif()
 
 function(add_unit_test NAME)
-    cmake_parse_arguments(PARSE_ARGV 1 UNIT_TEST "NO_WASM;OPENGL_WINDOWS" "" "")
+    cmake_parse_arguments(PARSE_ARGV 1 UNIT_TEST "NO_WASM;NO_CTEST;OPENGL_WINDOWS" "" "")
     set(SOURCES ${UNIT_TEST_UNPARSED_ARGUMENTS})
 
     qt_add_executable(${NAME} ${SOURCES})
@@ -61,6 +61,11 @@ function(add_unit_test NAME)
         set_target_properties(${NAME} PROPERTIES
             QT_WASM_EXTRA_EXPORTED_METHODS ENV
             CROSSCOMPILING_EMULATOR "${CMAKE_CROSSCOMPILING_EMULATOR};${CMAKE_CURRENT_SOURCE_DIR}/run-wasm-test.js")
+    endif()
+
+    # Built so that it keeps compiling, but only run by hand
+    if(UNIT_TEST_NO_CTEST)
+        return()
     endif()
 
     # Each test also runs with every translatable string scrambled, which exposes
@@ -219,6 +224,9 @@ add_dependencies(tst_rendering generic)
 add_unit_test(tst_interaction ui/tst_interaction.cpp OPENGL_WINDOWS)
 target_compile_definitions(tst_interaction PRIVATE BUILD_DIR="${CMAKE_BINARY_DIR}")
 add_dependencies(tst_interaction generic)
+add_unit_test(tst_renderperformance NO_CTEST rendering/tst_renderperformance.cpp)
+target_compile_definitions(tst_renderperformance PRIVATE BUILD_DIR="${CMAKE_BINARY_DIR}")
+add_dependencies(tst_renderperformance generic)
 
 # Headless mode loads the real plugins, from the build directory
 add_unit_test(tst_headless headless/tst_headless.cpp)
