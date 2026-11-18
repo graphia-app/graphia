@@ -634,9 +634,10 @@ void GraphRenderer::rendererFinishedTransition()
     if(transitionActive())
         return;
 
-    // The transition may have been initiated by changes that
-    // require the GPU data to be updated, so ensure this is done
-    updateGPUData(When::Later);
+    // If the focused node may have changed, its text will need an update
+    auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
+    if(showNodeText == TextState::Focused)
+        updateGPUData(When::Later);
 
     _transitionPotentiallyInProgress = false;
     emit transitionFinished();
