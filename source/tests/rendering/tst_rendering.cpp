@@ -431,6 +431,61 @@ private slots:
         QCOMPARE(grab(), hidden);
     }
 
+    // A selection rebuilds only the nodes, so a preference that changes the edges must still reach them
+    void edgeTypeAfterASelection()
+    {
+        setPref(u"visuals/showNodeText"_s, static_cast<int>(TextState::Off));
+        setPref(u"visuals/edgeVisualType"_s, static_cast<int>(EdgeVisualType::Cylinder));
+
+        const QByteArray directedTriangle = R"(graph
+[
+    directed 1
+    node [ id 0 label "a" ]
+    node [ id 1 label "b" ]
+    node [ id 2 label "c" ]
+    edge [ source 0 target 1 ]
+    edge [ source 1 target 2 ]
+]
+)";
+
+        QVERIFY(open(directedTriangle));
+        QVERIFY(pin({{u"a"_s, {-10.0f, -6.0f, 0.0f}}, {u"b"_s, {10.0f, -6.0f, 0.0f}}, {u"c"_s, {0.0f, 10.0f, 0.0f}}}));
+        QVERIFY(colourTriangle());
+
+        QVERIFY(changeVisuals([this] { _document->selectNodes({nodeId(u"a"_s)}); }));
+        const auto cylinders = grab();
+
+        QVERIFY(changeVisuals([this] { setPref(u"visuals/edgeVisualType"_s, static_cast<int>(EdgeVisualType::Arrow)); }));
+        const auto arrows = grab();
+
+        const QPointF centre(Width / 2.0, Height / 2.0);
+        QVERIFY(differences(cylinders, arrows, centre, Width) > 20);
+    }
+
+    // Which edges are selected is drawn only in their text, which a selection must show
+    void edgeLabelsOfASelection()
+    {
+        setPref(u"visuals/showNodeText"_s, static_cast<int>(TextState::Off));
+        setPref(u"visuals/showEdgeText"_s, static_cast<int>(TextState::Selected));
+
+        QVERIFY(openTriangle());
+        QVERIFY(colourTriangle());
+        QVERIFY(changeVisuals([this] { _document->update({}, {u"EdgeMultiplicity Text"_s}); }));
+
+        // Selecting one node then another would rebuild only the nodes, but for the edge's text
+        QVERIFY(changeVisuals([this] { _document->selectNodes({nodeId(u"c"_s)}); }));
+        const auto unselected = grab();
+        const auto a = find(unselected, Qt::red);
+        const auto b = find(unselected, Qt::green);
+
+        QVERIFY(changeVisuals([this] { _document->selectNodes({nodeId(u"a"_s)}); }));
+        const auto selected = grab();
+
+        // a and b are joined by an edge, whose label is about its middle
+        const auto middle = (a._centre + b._centre) / 2.0;
+        QVERIFY(differences(unselected, selected, middle, QLineF(a._centre, b._centre).length() / 4.0) > 5);
+    }
+
     void splittingTheComponentShowsTheOverview()
     {
         QVERIFY(openTriangle());
