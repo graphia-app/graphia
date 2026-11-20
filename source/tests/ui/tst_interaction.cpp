@@ -31,6 +31,7 @@
 #include <QPoint>
 #include <QPointingDevice>
 #include <QRect>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStringList>
 #include <QTest>
@@ -238,6 +239,25 @@ private slots:
         QCOMPARE(clicked.at(0).at(0).toInt(), static_cast<int>(Qt::RightButton));
         QCOMPARE(static_cast<NodeId>(clicked.at(0).at(2).value<QmlNodeId>()), nodeId(u"b"_s));
         QCOMPARE(selected(), QStringList{});
+    }
+
+    void rightClickDuringATransitionFinishesTheInteraction()
+    {
+        u::setPref(u"visuals/transitionTime"_s, 5.0);
+        const auto restoreTransitionTime = qScopeGuard([] { u::setPref(u"visuals/transitionTime"_s, 1.0); });
+
+        QVERIFY(openTriangle());
+        QVERIFY(colourTriangle());
+
+        QTest::mouseDClick(_window.get(), Qt::LeftButton, {}, centreOf(Qt::yellow));
+        QVERIFY(QTest::qWaitFor([this] { return _graphDisplay->property("transitioning").toBool(); }, Timeout));
+
+        QSignalSpy interactingChanged(_graphDisplay.get(), &GraphDisplay::interactingChanged);
+        QTest::mouseClick(_window.get(), Qt::RightButton, {}, corner());
+        QVERIFY(QTest::qWaitFor([&] { return !interactingChanged.isEmpty(); }, Timeout));
+        QVERIFY(_graphDisplay->property("transitioning").toBool());
+
+        QVERIFY(QTest::qWaitFor([this] { return !_graphDisplay->property("interacting").toBool(); }, Timeout));
     }
 
     void rightDragPans()
