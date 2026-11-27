@@ -217,7 +217,7 @@ private:
     // visualisation is present. This is required so that we can show a warning
     // to the user, if they have edge text enabled, but do not have a
     // corresponding visualisation
-    bool _hasValidEdgeTextVisualisation = false;
+    std::atomic_bool _hasValidEdgeTextVisualisation = false;
 
     std::atomic_bool _transformRebuildRequired = false;
     std::atomic_bool _visualisationRebuildRequired = false;
@@ -1366,6 +1366,19 @@ void GraphModel::applyPendingVisualUpdates()
         updateSelectionVisuals(previousSelectedNodeIds);
 }
 
+static Flags<VisualChangeFlags> stateChangesBetween(const Flags<VisualFlags>& previous, const Flags<VisualFlags>& current)
+{
+    Flags<VisualChangeFlags> changes;
+
+    if(previous.test(VisualFlags::Selected) != current.test(VisualFlags::Selected))
+        changes.set(VisualChangeFlags::Selection);
+
+    if(previous.test(VisualFlags::Unhighlighted) != current.test(VisualFlags::Unhighlighted))
+        changes.set(VisualChangeFlags::Unhighlight);
+
+    return changes;
+}
+
 void GraphModel::updateVisuals(bool force)
 {
     std::unique_lock<std::shared_mutex> visualsLock(_->_visualsMutex);
@@ -1408,6 +1421,19 @@ void GraphModel::updateVisuals(bool force)
             destination = value;
             changes.set(change);
         }
+    };
+
+    auto setStateIfChanged = [&beginChanging](Flags<VisualFlags>& destination, const Flags<VisualFlags>& state,
+        Flags<VisualChangeFlags>& changes)
+    {
+        const auto change = stateChangesBetween(destination, state);
+
+        if(*change == VisualChangeFlags::None)
+            return;
+
+        beginChanging();
+        destination = state;
+        changes.set(*change);
     };
 
     if(force)
@@ -1461,7 +1487,7 @@ void GraphModel::updateVisuals(bool force)
         auto state = visual._state;
         state.setState(VisualFlags::Selected, nodeIsSelected);
         state.setState(VisualFlags::Unhighlighted, nodeUnhighlighted);
-        setIfChanged(visual._state, state, nodeChanges, VisualChangeFlags::State);
+        setStateIfChanged(visual._state, state, nodeChanges);
 
         if(nodeIsSelected)
         {
@@ -1489,7 +1515,7 @@ void GraphModel::updateVisuals(bool force)
 
         setElementVisual(edgeId, visual, mapped, size, edgeColor, {}, edgeChanges);
 
-        setIfChanged(visual._state, newEdgeStates[edgeId], edgeChanges, VisualChangeFlags::State);
+        setStateIfChanged(visual._state, newEdgeStates[edgeId], edgeChanges);
     }
 
     for(auto& [componentId, textVisuals] : _->_newTextVisuals)
@@ -1508,13 +1534,13 @@ void GraphModel::updateVisuals(bool force)
         Flags<VisualChangeFlags> change;
 
         if(previous.size() != current.size())
-            return VisualChangeFlags::State;
+            return VisualChangeFlags::Text;
 
         auto previousComponentIds = u::keysFor(previous);
         auto currentComponentIds = u::keysFor(current);
 
         if(previousComponentIds != currentComponentIds)
-            return VisualChangeFlags::State;
+            return VisualChangeFlags::Text;
 
         for(const ComponentId componentId : previousComponentIds)
         {
@@ -1522,7 +1548,7 @@ void GraphModel::updateVisuals(bool force)
             const auto& currentTextVisuals = current.at(componentId);
 
             if(previousTextVisuals.size() != currentTextVisuals.size())
-                return VisualChangeFlags::State;
+                return VisualChangeFlags::Text;
 
             for(size_t i = 0; i < previousTextVisuals.size(); i++)
             {
@@ -1530,7 +1556,7 @@ void GraphModel::updateVisuals(bool force)
                 const auto& currentTextVisual = currentTextVisuals.at(i);
 
                 if(previousTextVisual._nodeIds != currentTextVisual._nodeIds)
-                    return VisualChangeFlags::State;
+                    return VisualChangeFlags::Text;
 
                 if(previousTextVisual._color != currentTextVisual._color)
                     change.set(VisualChangeFlags::TextColor);
@@ -1590,8 +1616,7 @@ void GraphModel::updateSelectionVisuals(const NodeIdSet& previousSelectedNodeIds
         nodeVisual._state.setState(VisualFlags::Unhighlighted,
             nodeIsUnhighlighted(nodeId, nodeIsSelected));
 
-        if(nodeVisual._state != previousState) // clazy:exclude=compare-member-check
-            nodeChange.set(VisualChangeFlags::State);
+        nodeChange.set(*stateChangesBetween(previousState, nodeVisual._state));
     }
 
     for(auto nodeId : changedNodeIds)
@@ -1615,8 +1640,7 @@ void GraphModel::updateSelectionVisuals(const NodeIdSet& previousSelectedNodeIds
                 sourceState.test(VisualFlags::Unhighlighted) ||
                 targetState.test(VisualFlags::Unhighlighted));
 
-            if(edgeVisual._state != previousState) // clazy:exclude=compare-member-check
-                edgeChange.set(VisualChangeFlags::State);
+            edgeChange.set(*stateChangesBetween(previousState, edgeVisual._state));
         }
     }
 

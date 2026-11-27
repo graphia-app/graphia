@@ -47,7 +47,8 @@ enum class VisualChangeFlags : unsigned char
     Text        = 0x04,
     TextColor   = 0x08,
     TextSize    = 0x10,
-    State       = 0x20
+    Selection   = 0x20,
+    Unhighlight = 0x40
 };
 
 class IGraphModel

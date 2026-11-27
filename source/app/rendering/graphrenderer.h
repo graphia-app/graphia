@@ -232,7 +232,7 @@ private:
     EdgeArray<bool> _hiddenEdges;
 
     // In order of how much of the GPU data is rebuilt
-    enum class GPUDataUpdate : unsigned char { None, NodePositions, Everything };
+    enum class GPUDataUpdate : unsigned char { None, NodePositions, Nodes, Everything };
     GPUDataUpdate _pendingGPUDataUpdate = GPUDataUpdate::Everything;
 
     QRect _selectionRect;

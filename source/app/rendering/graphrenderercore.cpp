@@ -359,6 +359,18 @@ void GPUGraphData::drawToFramebuffer()
     glDrawBuffers(4, static_cast<GLenum*>(drawBuffers));
 }
 
+void GPUGraphData::resetNodes()
+{
+    _elementsSelected = false;
+    _extents._smallestNodeSize = std::numeric_limits<float>::max();
+    _extents._largestNodeSize = 0.0f;
+    _extents._totalNodeSize = 0.0f;
+    _numNodesAdded = 0;
+    _numEdgesAdded = _edgeData.size();
+    _glyphData.clear();
+    _tallestTextHeight = 0.0f;
+}
+
 void GPUGraphData::finishBuild()
 {
     _nodeData.resize(_numNodesAdded);
@@ -1028,6 +1040,12 @@ void GraphRendererCore::resetGPUGraphData()
         gpuGraphData.reset();
 }
 
+void GraphRendererCore::resetGPUNodeData()
+{
+    for(auto& gpuGraphData : _gpuGraphData)
+        gpuGraphData.resetNodes();
+}
+
 void GraphRendererCore::uploadGPUGraphData()
 {
     _frameAccumulator.restart();
@@ -1035,6 +1053,9 @@ void GraphRendererCore::uploadGPUGraphData()
     for(auto& gpuGraphData : _gpuGraphData)
     {
         gpuGraphData.finishBuild();
+
+        if(gpuGraphData.empty())
+            gpuGraphData.reset();
 
         if(gpuGraphData.alpha() > 0.0f)
             gpuGraphData.upload();

@@ -83,6 +83,7 @@ struct GPUGraphData : OpenGLFunctions
         QOpenGLShaderProgram &edgesShader, QOpenGLShaderProgram &textShader);
 
     void reset();
+    void resetNodes();
     void finishBuild();
     void clearFramebuffer(GLbitfield buffers = GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     void clearDepthbuffer();
@@ -376,6 +377,7 @@ protected:
     GPUGraphData* gpuGraphDataForAlpha(float componentAlpha, float unhighlightAlpha);
     GPUGraphData* gpuGraphDataForOverlay(float alpha);
     void resetGPUGraphData();
+    void resetGPUNodeData();
     void uploadGPUGraphData();
 
     void resetGPUComponentData();

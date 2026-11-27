@@ -142,9 +142,16 @@ GraphRenderer::GraphRenderer(GraphModel* graphModel, CommandManager* commandMana
             updateText();
         }
 
-        executeOnRendererThread([this]
+        // For now, an edge's selection state only affects whether it displays text, so if
+        // the text itself hasn't changed, we can skip updating edges altogether
+        // If we ever end up actually displaying edge selection, this no longer applies, obviously
+        const bool edgesUnchanged = textChange == VisualChangeFlags::None &&
+            !Flags<VisualChangeFlags>(edgeChange).anyExcept(VisualChangeFlags::Selection);
+        const auto gpuDataUpdate = edgesUnchanged ? GPUDataUpdate::Nodes : GPUDataUpdate::Everything;
+
+        executeOnRendererThread([this, gpuDataUpdate]
         {
-            updateGPUData(When::Later);
+            updateGPUData(When::Later, gpuDataUpdate);
             update(); // QQuickFramebufferObject::Renderer::update
         }, u"GraphRenderer::visualsChanged"_s);
 
@@ -302,11 +309,6 @@ void GraphRenderer::updateGPUDataIfRequired()
 
     int componentIndex = 0;
 
-    resetGPUGraphData();
-
-    updateGPUNodePositions();
-    updateGPUNodeSizes();
-
     const float textScale = u::pref(u"visuals/textSize"_s).toFloat();
     auto textAlignment = normaliseQmlEnum<TextAlignment>(u::pref(u"visuals/textAlignment"_s).toInt());
     auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
@@ -316,6 +318,17 @@ void GraphRenderer::updateGPUDataIfRequired()
     // Ignore the setting if the graph is undirected
     if(!_graphModel->directed())
         edgeVisualType = EdgeVisualType::Cylinder;
+
+    const bool updateEdges = update != GPUDataUpdate::Nodes ||
+        (showEdgeText != TextState::Off && _graphModel->hasValidEdgeTextVisualisation());
+
+    if(updateEdges)
+        resetGPUGraphData();
+    else
+        resetGPUNodeData();
+
+    updateGPUNodePositions();
+    updateGPUNodeSizes();
 
     class Layer
     {
@@ -403,46 +416,49 @@ void GraphRenderer::updateGPUDataIfRequired()
             }
         }
 
-        for(const auto& edge : componentRenderer->edges())
+        if(updateEdges)
         {
-            if(_hiddenEdges.get(edge->id()) || _hiddenNodes.get(edge->sourceId()) || _hiddenNodes.get(edge->targetId()))
-                continue;
-
-            const auto& edgeVisual = _graphModel->edgeVisual(edge->id());
-
-            GPUGraphData::EdgeData edgeData;
-            edgeData._sourceIndex = static_cast<int>(edge->sourceId());
-            edgeData._targetIndex = static_cast<int>(edge->targetId());
-            edgeData._edgeType = static_cast<int>(edgeVisualType);
-            edgeData._component = componentIndex;
-            edgeData._size = edgeVisual._size;
-            edgeData._outerColor = GPUGraphData::colorFrom(edgeVisual._outerColor);
-            edgeData._innerColor = GPUGraphData::colorFrom(edgeVisual._innerColor);
-            edgeData._selected = 0.0f;
-
-            auto* gpuGraphData = layerFor(edgeVisual);
-
-            if(gpuGraphData != nullptr)
+            for(const auto& edge : componentRenderer->edges())
             {
-                gpuGraphData->addEdge(edgeData);
-
-                if(edgeData._selected != 0.0f)
-                    gpuGraphData->_elementsSelected = true;
-
-                if(edgeVisual._text.isEmpty())
+                if(_hiddenEdges.get(edge->id()) || _hiddenNodes.get(edge->sourceId()) || _hiddenNodes.get(edge->targetId()))
                     continue;
 
-                if(showEdgeText == TextState::Off || edgeVisual._state.test(VisualFlags::Unhighlighted))
-                    continue;
+                const auto& edgeVisual = _graphModel->edgeVisual(edge->id());
 
-                if(showEdgeText == TextState::Selected && !edgeVisual._state.test(VisualFlags::Selected))
-                    continue;
+                GPUGraphData::EdgeData edgeData;
+                edgeData._sourceIndex = static_cast<int>(edge->sourceId());
+                edgeData._targetIndex = static_cast<int>(edge->targetId());
+                edgeData._edgeType = static_cast<int>(edgeVisualType);
+                edgeData._component = componentIndex;
+                edgeData._size = edgeVisual._size;
+                edgeData._outerColor = GPUGraphData::colorFrom(edgeVisual._outerColor);
+                edgeData._innerColor = GPUGraphData::colorFrom(edgeVisual._innerColor);
+                edgeData._selected = 0.0f;
 
-                createGPUGlyphData(edgeVisual._text,
-                    edgeVisual._textColor, textAlignment,
-                    textScale * edgeVisual._textSize,
-                    edgeVisual._size, TextAnchor(edge->sourceId(), edge->targetId()), componentIndex,
-                    textLayer.get());
+                auto* gpuGraphData = layerFor(edgeVisual);
+
+                if(gpuGraphData != nullptr)
+                {
+                    gpuGraphData->addEdge(edgeData);
+
+                    if(edgeData._selected != 0.0f)
+                        gpuGraphData->_elementsSelected = true;
+
+                    if(edgeVisual._text.isEmpty())
+                        continue;
+
+                    if(showEdgeText == TextState::Off || edgeVisual._state.test(VisualFlags::Unhighlighted))
+                        continue;
+
+                    if(showEdgeText == TextState::Selected && !edgeVisual._state.test(VisualFlags::Selected))
+                        continue;
+
+                    createGPUGlyphData(edgeVisual._text,
+                        edgeVisual._textColor, textAlignment,
+                        textScale * edgeVisual._textSize,
+                        edgeVisual._size, TextAnchor(edge->sourceId(), edge->targetId()), componentIndex,
+                        textLayer.get());
+                }
             }
         }
 
@@ -925,7 +941,18 @@ void GraphRenderer::onPreferenceChanged(const QString& key, const QVariant&)
 {
     if(key == u"visuals/backgroundColor"_s || key == u"visuals/enableAntialiasing"_s ||
         key == u"visuals/ambientOcclusion"_s)
+    {
         update();
+    }
+
+    if(key == u"visuals/edgeVisualType"_s)
+    {
+        executeOnRendererThread([this]
+        {
+            updateGPUData(When::Later, GPUDataUpdate::Everything);
+            update(); // QQuickFramebufferObject::Renderer::update
+        }, u"GraphRenderer::onPreferenceChanged"_s);
+    }
 }
 
 void GraphRenderer::onCommandsStarted()
