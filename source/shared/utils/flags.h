@@ -21,7 +21,6 @@
 #define FLAGS_H
 
 #include <type_traits>
-#include <utility>
 
 template<typename Enum>
 class Flags
@@ -89,6 +88,11 @@ public:
         return (_value & underlyingValueOf(value)) != 0;
     }
 
+    Flags without(Enum value) const
+    {
+        return Flags(static_cast<Enum>(_value & ~underlyingValueOf(value)));
+    }
+
     bool operator!=(const Flags& other) const
     {
         return _value != other._value;
@@ -106,6 +110,14 @@ public:
     bool allOf(Enum value, Tail... values) const
     {
         return allOf(value) && allOf(values...);
+    }
+
+    template<typename... Values>
+    bool anyExcept(Enum value, Values... values) const
+    {
+        Flags others(*this);
+        others.reset(value, values...);
+        return others._value != 0;
     }
 
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
