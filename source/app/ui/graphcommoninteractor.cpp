@@ -124,28 +124,39 @@ GraphCommonInteractor::GraphCommonInteractor(GraphModel* graphModel,
     connect(this, &Interactor::clicked, graphRenderer, &GraphRenderer::clicked);
 }
 
+GraphCommonInteractor::ClickedNode GraphCommonInteractor::clickedNode() const
+{
+    if(!_clickedNodeResolved)
+    {
+        _clickedNodeResolved = true;
+
+        if(clickedComponentRenderer() != nullptr)
+        {
+            const auto localClickPosition = componentLocalCursorPosition(
+                clickedComponentRenderer()->componentId(), _clickPosition);
+
+            _clickedNode._exact = nodeIdAtPosition(localClickPosition);
+            _clickedNode._near = !_clickedNode._exact.isNull() ?
+                _clickedNode._exact : nodeIdNearPosition(localClickPosition);
+        }
+    }
+
+    return _clickedNode;
+}
+
 void GraphCommonInteractor::mouseDown(const QPoint& position)
 {
     _clickedComponentRenderer = componentRendererAtPosition(position);
     _clickPosition = position;
 
     _cursorPosition = _prevCursorPosition = _clickPosition;
-
-    if(clickedComponentRenderer() != nullptr)
-    {
-        _clickedNodeId = nodeIdAtPosition(localCursorPosition());
-
-        if(_clickedNodeId.isNull())
-            _nearClickNodeId = nodeIdNearPosition(localCursorPosition());
-        else
-            _nearClickNodeId = _clickedNodeId;
-    }
+    _clickedNodeResolved = false;
 }
 
 void GraphCommonInteractor::mouseUp()
 {
-    _clickedNodeId.setToNull();
-    _nearClickNodeId.setToNull();
+    _clickedNode = {};
+    _clickedNodeResolved = false;
     _clickedComponentRenderer = nullptr;
     _mouseMoving = false;
 }
@@ -402,10 +413,10 @@ void GraphCommonInteractor::leftMouseUp()
         {
             const bool multiSelect = (modifiers() & Qt::ShiftModifier) != 0;
 
-            if(!_clickedNodeId.isNull())
+            if(!clickedNodeId().isNull())
             {
                 _commandManager->execute(ExecutePolicy::Once,
-                    makeSelectNodeCommand(_selectionManager, _clickedNodeId,
+                    makeSelectNodeCommand(_selectionManager, clickedNodeId(),
                     !multiSelect ? SelectNodesClear::Selection :
                                    SelectNodesClear::None));
             }
@@ -417,7 +428,7 @@ void GraphCommonInteractor::leftMouseUp()
             }
         }
 
-        emit clicked(Qt::LeftButton, static_cast<int>(modifiers()), _clickedNodeId);
+        emit clicked(Qt::LeftButton, static_cast<int>(modifiers()), clickedNodeId());
         _selecting = false;
     }
 }
@@ -436,8 +447,8 @@ void GraphCommonInteractor::leftDrag()
 
             _selecting = true;
             _frustumSelecting = true;
-            _clickedNodeId.setToNull();
-            _nearClickNodeId.setToNull();
+            _clickedNode = {};
+            _clickedNodeResolved = true;
 
             // This can happen if the user holds shift after clicking
             if(_frustumSelectStart.isNull())
@@ -476,7 +487,7 @@ void GraphCommonInteractor::rightMouseUp()
 {
     if(_selecting)
     {
-        emit clicked(Qt::RightButton, static_cast<int>(modifiers()), _clickedNodeId);
+        emit clicked(Qt::RightButton, static_cast<int>(modifiers()), clickedNodeId());
         _selecting = false;
     }
 }
@@ -495,7 +506,7 @@ void GraphCommonInteractor::middleMouseUp()
 {
     if(_selecting)
     {
-        emit clicked(Qt::MiddleButton, static_cast<int>(modifiers()), _clickedNodeId);
+        emit clicked(Qt::MiddleButton, static_cast<int>(modifiers()), clickedNodeId());
         _selecting = false;
     }
 }

@@ -74,13 +74,19 @@ private:
     QPoint _frustumSelectStart;
 
     QPoint _clickPosition;
-    NodeId _clickedNodeId;
-    NodeId _nearClickNodeId;
+    mutable struct ClickedNode
+    {
+        NodeId _exact;
+        NodeId _near;
+    } _clickedNode;
+    mutable bool _clickedNodeResolved = false;
 
     bool _mouseMoving = false;
 
     GraphComponentRenderer* _clickedComponentRenderer = nullptr;
     GraphComponentRenderer* _componentRendererUnderCursor = nullptr;
+
+    ClickedNode clickedNode() const;
 
     void mouseDown(const QPoint &position);
     void mouseUp();
@@ -129,8 +135,8 @@ protected:
     Qt::KeyboardModifiers modifiers() const;
 
     bool mouseMoving() const { return _mouseMoving; }
-    NodeId clickedNodeId() const { return _clickedNodeId; }
-    NodeId nearClickNodeId() const { return _nearClickNodeId; }
+    NodeId clickedNodeId() const { return clickedNode()._exact; }
+    NodeId nearClickNodeId() const { return clickedNode()._near; }
 
     GraphComponentRenderer* clickedComponentRenderer() const { return _clickedComponentRenderer; }
     GraphComponentRenderer* componentRendererUnderCursor() const { return _componentRendererUnderCursor; }
