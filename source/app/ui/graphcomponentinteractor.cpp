@@ -62,13 +62,13 @@ void GraphComponentInteractor::rightMouseUp()
     if(clickedComponentRenderer() == nullptr)
         return;
 
+    emit userInteractionFinished();
+
     if(_graphRenderer->transition().active())
     {
         clickedComponentRenderer()->enableFocusTracking();
         return;
     }
-
-    emit userInteractionFinished();
 
     if(mouseMoving())
     {

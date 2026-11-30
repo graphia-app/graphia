@@ -375,10 +375,10 @@ void GraphCommonInteractor::leftMouseDown()
 
 void GraphCommonInteractor::leftMouseUp()
 {
+    emit userInteractionFinished();
+
     if(_graphRenderer->transition().active())
         return;
-
-    emit userInteractionFinished();
 
     if(_selecting)
     {
