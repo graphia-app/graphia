@@ -22,6 +22,8 @@
 #include "app/graph/graph.h"
 #include "app/graph/graphmodel.h"
 
+#include "shared/utils/container.h"
+
 #include <QtGlobal>
 
 #include <utility>
@@ -265,6 +267,21 @@ void SelectionManager::invertNodeSelection()
 
     if(!signalsSuppressed())
         emit selectionChanged(this);
+}
+
+bool SelectionManager::replaceSelectionWith(const NodeIdSet& nodeIds)
+{
+    return callFnAndMaybeEmit([this, &nodeIds]
+    {
+        auto previousSelectedNodeIds = std::exchange(_selectedNodeIds, {});
+        _selectNodes(*_graphModel, _selectedNodeIds, _nodeIdsMask, nodeIds);
+        return u::setsDiffer(previousSelectedNodeIds, _selectedNodeIds);
+    });
+}
+
+bool SelectionManager::replaceSelectionWith(const std::vector<NodeId>& nodeIds)
+{
+    return replaceSelectionWith(NodeIdSet(nodeIds.begin(), nodeIds.end()));
 }
 
 void SelectionManager::setNodesMask(const NodeIdSet& nodeIds, NamedBool<"applyMask"> applyMask)

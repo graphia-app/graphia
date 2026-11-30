@@ -60,6 +60,9 @@ public:
     bool clearNodeSelection() override;
     void invertNodeSelection() override;
 
+    bool replaceSelectionWith(const NodeIdSet& nodeIds);
+    bool replaceSelectionWith(const std::vector<NodeId>& nodeIds);
+
     void setNodesMask(const NodeIdSet& nodeIds, NamedBool<"applyMask"> applyMask = "applyMask"_yes);
     void setNodesMask(const std::vector<NodeId>& nodeIds, NamedBool<"applyMask"> applyMask = "applyMask"_yes);
     void clearNodesMask();

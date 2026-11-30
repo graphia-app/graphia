@@ -94,21 +94,21 @@ public:
 
     bool execute() override
     {
-        bool selectionCleared = false;
-
-        if(_clearType.test(SelectNodesClear::Selection))
-        {
-            if(!_nodeIds.empty())
-                _selectionManager->suppressSignals();
-
-            selectionCleared = _selectionManager->clearNodeSelection();
-        }
-
         if(_clearType.test(SelectNodesClear::Mask))
             _selectionManager->clearNodesMask();
 
+        if(_clearType.test(SelectNodesClear::Selection))
+        {
+            const bool selectionChanged = _selectionManager->replaceSelectionWith(_nodeIds);
+
+            if(_selectionManager->nodesAreSelected())
+                _pastParticiple = _selectionManager->numNodesSelectedAsString();
+
+            return selectionChanged || _selectionManager->nodesAreSelected();
+        }
+
         if(_nodeIds.empty())
-            return selectionCleared;
+            return false;
 
         if(_nodeIds.size() > 1)
         {

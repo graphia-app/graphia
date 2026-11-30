@@ -28,6 +28,7 @@
 #include "app/commands/importattributescommand.h"
 #include "app/commands/applyvisualisationscommand.h"
 #include "app/commands/removeattributescommand.h"
+#include "app/commands/selectnodescommand.h"
 #include "app/ui/document.h"
 #include "app/ui/selectionmanager.h"
 #include "app/ui/visualisations/visualisationconfigparser.h"
@@ -36,6 +37,7 @@
 #include "shared/loading/tabulardata.h"
 
 #include <QMetaObject>
+#include <QSignalSpy>
 #include <QTest>
 #include <QString>
 #include <QStringList>
@@ -226,6 +228,37 @@ private slots:
         });
 
         QCOMPARE(selectionManager.selectedNodes(), selection);
+    }
+
+    void selectNodesOutsideMask_data()
+    {
+        QTest::addColumn<QStringList>("nodes");
+
+        QTest::newRow("One") << QStringList{u"b"_s};
+        QTest::newRow("Several") << QStringList{u"b"_s, u"c"_s};
+    }
+
+    void selectNodesOutsideMask()
+    {
+        QFETCH(const QStringList, nodes);
+
+        auto model = createModel();
+        QVERIFY(model != nullptr);
+
+        SelectionManager selectionManager(model->graphModel());
+        selectionManager.selectNode(model->nodeId(u"a"_s));
+        selectionManager.setNodesMask(NodeIdSet{model->nodeId(u"a"_s)});
+
+        NodeIdSet nodeIds;
+        for(const auto& node : nodes)
+            nodeIds.insert(model->nodeId(node));
+
+        const QSignalSpy spy(&selectionManager, &SelectionManager::selectionChanged);
+
+        auto command = makeSelectNodesCommand(&selectionManager, nodeIds);
+        QVERIFY(command->execute());
+        QVERIFY(!selectionManager.nodesAreSelected());
+        QCOMPARE(spy.count(), 1);
     }
 
     void editAttribute()
