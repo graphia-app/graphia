@@ -22,6 +22,7 @@
 
 #include "lighting.glsl"
 #include "projection.glsl"
+#include "subelement.glsl"
 
 flat in float element;
 flat in vec3  innerVColor;
@@ -69,11 +70,6 @@ uniform sampler2D prepassHits;
 
 const float EPSILON = 0.000001;
 const float NO_HIT = 3.402823466e+38;
-
-const float SHAFT_SUB_ELEMENT = 0.0;
-const float INNER_COLOR_SUB_ELEMENT = 1.0;
-const float HEAD_BASE_SUB_ELEMENT = 2.0;
-const float HEAD_SIDE_SUB_ELEMENT = 3.0;
 
 struct Hit
 {
@@ -209,7 +205,7 @@ void shade(Hit hit, bool inner)
     outColor = vec4(flattened(adsModel(hit.position, hit.normal, color, lightPlacement), color), 1.0);
     outElement.r = element;
     outElement.g = projectionScale;
-    outSubElement = (inner && innerVColor != outerVColor ? INNER_COLOR_SUB_ELEMENT : hit.subElement) / 255.0;
+    outSubElement = storedSubElement(inner && innerVColor != outerVColor ? INNER_COLOR_SUB_ELEMENT : hit.subElement);
     outSelection = vec4(vec3(vSelected), 1.0);
 }
 

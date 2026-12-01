@@ -13,6 +13,7 @@
         <file>shaders/projection.glsl</file>
         <file>shaders/smaablending.glsl</file>
         <file>shaders/splatcompositor.glsl</file>
+        <file>shaders/subelement.glsl</file>
         <file>shaders/texelbuffer.glsl</file>
         <file>shaders/viewport.glsl</file>
         <file>shaders/nodeimpostor.vert</file>
