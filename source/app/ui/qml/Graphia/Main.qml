@@ -2300,13 +2300,14 @@ ApplicationWindow
                     id: bookmarkMenuItem
 
                     required property int index
+                    required property string modelData
 
                     // The Action is used so that a shortcut can be assigned; this is
                     // functionality that isn't (necessarily) available in a plain MenuItem
                     action: Action
                     {
                         enabled: mainWindow.currentTab ? !mainWindow.currentTab.document.busy : false
-                        text: bookmarkMenuItem.index > -1 ? mainWindow.currentTab.document.bookmarks[bookmarkMenuItem.index] : "";
+                        text: bookmarkMenuItem.modelData
 
                         shortcut:
                         {
