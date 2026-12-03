@@ -138,30 +138,40 @@ std::istream& u::getline(std::istream& is, std::string& t)
 
     const std::istream::sentry se(is, true);
     std::streambuf* sb = is.rdbuf();
+    Q_ASSERT(sb != nullptr);
 
-    while(true)
+    try
     {
-        const int c = sb->sbumpc();
-        switch(c)
+        while(true)
         {
-        case '\n':
-            return is;
+            const int c = sb->sbumpc();
+            switch(c)
+            {
+            case '\n':
+                return is;
 
-        case '\r':
-            if(sb->sgetc() == '\n')
-                sb->sbumpc();
-            return is;
+            case '\r':
+                if(sb->sgetc() == '\n')
+                    sb->sbumpc();
+                return is;
 
-        case EOF:
-            // Also handle the case when the last line has no line ending
-            if(t.empty())
-                is.setstate(std::ios::eofbit);
-            return is;
+            case EOF:
+                // Also handle the case when the last line has no line ending
+                if(t.empty())
+                    is.setstate(std::ios::eofbit);
+                return is;
 
-        default:
-            t += static_cast<char>(c);
+            default:
+                t += static_cast<char>(c);
+            }
         }
     }
+    catch(const std::ios_base::failure&)
+    {
+        is.setstate(std::ios::eofbit | std::ios::badbit);
+    }
+
+    return is;
 }
 
 static QString stripZeroes(QString value)

@@ -23,10 +23,12 @@
 #include <QLocale>
 #include <QString>
 #include <QStringList>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -115,6 +117,18 @@ private slots:
             lines.push_back(line);
 
         QCOMPARE(lines, (std::vector<std::string>{"a", "b", "c", "d"}));
+    }
+
+    void getlineReadError()
+    {
+        const QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+
+        std::ifstream stream(directory.path().toStdString());
+        std::string line;
+
+        QVERIFY(u::getline(stream, line).eof());
+        QVERIFY(line.empty());
     }
 
     void formatNumber_data()

@@ -27,6 +27,7 @@
 
 #include <utf8.h>
 
+#include <QFileInfo>
 #include <QObject>
 #include <QtGlobal>
 
@@ -493,7 +494,7 @@ QString TabularData::contentIdentityOf(const QUrl& url)
 
     std::ifstream file(url.toLocalFile().toStdString());
 
-    if(!file)
+    if(!file || !QFileInfo(url.toLocalFile()).isFile())
         return identity;
 
     const int maxLines = 50;
@@ -577,7 +578,7 @@ bool TextDelimitedTabularDataParser::parse(const QUrl& url, IGraphModel*)
 
     std::ifstream file(url.toLocalFile().toStdString());
 
-    if(!file)
+    if(!file || !QFileInfo(url.toLocalFile()).isFile())
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;

@@ -1325,6 +1325,16 @@ private slots:
         QCOMPARE(graph().numEdges(), 2u);
     }
 
+    void directoryUrlType()
+    {
+        const auto directoryName = u"directory.csv"_s;
+        QVERIFY(QDir(_dir.path()).mkpath(directoryName));
+        const auto url = QUrl::fromLocalFile(_dir.filePath(directoryName));
+
+        QVERIFY(_application->urlTypesOf(url).isEmpty());
+        QVERIFY(_application->failureReasons(url).isEmpty());
+    }
+
     // An edge's source and target nodes' attributes, as transforms refer to them
     void edgeNodeAttributes()
     {

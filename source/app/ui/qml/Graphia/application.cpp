@@ -85,6 +85,7 @@
 #include "../crashhandler.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QStandardPaths>
 #include <QMessageBox>
 #include <QDebug>
@@ -326,8 +327,16 @@ bool Application::canOpenAnyOf(const QStringList& urlTypeNames) const
     });
 }
 
+bool Application::isFile(const QUrl& url)
+{
+    return url.isLocalFile() && QFileInfo(url.toLocalFile()).isFile();
+}
+
 QStringList Application::urlTypesOf(const QUrl& url) const
 {
+    if(!isFile(url))
+        return {};
+
     if(Loader::canOpen(url))
         return {NativeFileType};
 
@@ -391,6 +400,9 @@ QString Application::urlTypeFor(const QString& description, const QStringList& e
 
 QStringList Application::failureReasons(const QUrl& url) const
 {
+    if(!isFile(url))
+        return {};
+
     QStringList failureReasons;
     failureReasons.reserve(static_cast<int>(_loadedPlugins.size()));
 

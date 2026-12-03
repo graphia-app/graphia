@@ -301,6 +301,8 @@ private:
     void updateLoadingCapabilities();
     void unloadPlugins();
 
+    static bool isFile(const QUrl& url);
+
     void collectAttributeDeclarations();
     QString attributeDisplayName(const QString& name, const IPlugin* plugin) const;
 

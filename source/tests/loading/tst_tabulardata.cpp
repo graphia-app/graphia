@@ -204,6 +204,16 @@ private slots:
         QVERIFY(!parser->parse(QUrl::fromLocalFile(_dir.filePath(u"missing"_s))));
     }
 
+    void directory()
+    {
+        const auto url = QUrl::fromLocalFile(_dir.path());
+
+        QVERIFY(TabularData::contentIdentityOf(url).isEmpty());
+
+        auto parser = createParser(u"CSV"_s);
+        QVERIFY(!parser->parse(url));
+    }
+
     void canLoad_data()
     {
         QTest::addColumn<QString>("type");
