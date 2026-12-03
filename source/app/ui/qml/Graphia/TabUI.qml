@@ -1211,6 +1211,8 @@ Item
                 anchors.left: parent.left
                 anchors.right: parent.right
 
+                leftPadding: Constants.padding
+                rightPadding: Constants.padding
                 topPadding: Constants.padding
                 bottomPadding: Constants.padding
 
