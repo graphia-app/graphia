@@ -535,6 +535,22 @@ private slots:
         QCOMPARE(model->nodeNumericValue(u"Score"_s, u"b"_s), 1.5);
     }
 
+    // Float user data has the precision of a double
+    void floatUserDataPrecision()
+    {
+        const auto version = NativeSaver::Version;
+        auto content = body(version);
+        content["userNodeData"]["vectors"] = json::array({{{"Score",
+            {{"values", {"0.5", "720575940606330726", "2.5"}}}}}});
+
+        TestPluginInstance pluginInstance(&_plugin);
+        QString failureReason;
+        auto model = load(nativeFile(header(version), content), pluginInstance, &failureReason);
+        QVERIFY2(model != nullptr, qPrintable(failureReason));
+
+        QCOMPARE(model->nodeNumericValue(u"Score"_s, u"b"_s), 720575940606330726.0);
+    }
+
     // Before version 6 the user data was stored in the plugin data, but some was sometimes in
     // the body too; the two are merged, matching values by element id
     void legacyUserDataInBodyAndPluginData()

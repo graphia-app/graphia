@@ -132,7 +132,7 @@ QVariant UserData::value(size_t index, const QString& name) const
             return stringValue;
 
         case UserDataVector::Type::Float:
-            return stringValue.toFloat();
+            return stringValue.toDouble();
 
         case UserDataVector::Type::Int:
             return stringValue.toInt();

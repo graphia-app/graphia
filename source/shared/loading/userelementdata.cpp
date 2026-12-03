@@ -128,7 +128,7 @@ bool UserElementData<E>::setAttributeType(IGraphModel& graphModel,
         attribute->setFloatValueFn(
         [this, userDataVectorName](E elementId)
         {
-            return valueBy(elementId, userDataVectorName).toFloat();
+            return valueBy(elementId, userDataVectorName).toDouble();
         })
         .setSetValueFn([this, userDataVectorName](E elementId, const QString& value)
         {
