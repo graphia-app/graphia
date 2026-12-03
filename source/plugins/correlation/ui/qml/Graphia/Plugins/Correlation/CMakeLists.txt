@@ -25,6 +25,8 @@ qt_add_qml_module(correlation_qml
         plots.svg
 )
 
+create_automoc_include_dir(correlation_qml)
+
 target_link_libraries(correlation_qml
     PRIVATE Qt6::Quick Qt6::Concurrent shared
 )

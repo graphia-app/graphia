@@ -23,6 +23,8 @@ qt_add_qml_module(utils_qml
         ${WASM_SOURCES}
 )
 
+create_automoc_include_dir(utils_qml)
+
 target_link_libraries(utils_qml PRIVATE shared)
 
 target_link_libraries(utils_qml

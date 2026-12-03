@@ -72,6 +72,8 @@ qt_add_qml_module(controls_qml
         visualisationmappingplot.h visualisationmappingplot.cpp
 )
 
+create_automoc_include_dir(controls_qml)
+
 target_link_libraries(controls_qml
     PRIVATE Qt6::Quick thirdparty
 )

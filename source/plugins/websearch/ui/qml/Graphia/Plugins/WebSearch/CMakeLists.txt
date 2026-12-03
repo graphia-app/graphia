@@ -28,6 +28,8 @@ qt_add_qml_module(websearch_qml
         ${GENERIC_PLUGIN_QML_MODULE_DIR}/table.svg
 )
 
+create_automoc_include_dir(websearch_qml)
+
 target_link_libraries(websearch_qml
     PRIVATE Qt6::Quick
 )

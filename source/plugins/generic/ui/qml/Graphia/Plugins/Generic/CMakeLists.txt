@@ -15,6 +15,8 @@ qt_add_qml_module(generic_qml
         tools.svg
 )
 
+create_automoc_include_dir(generic_qml)
+
 target_link_libraries(generic_qml
     PRIVATE Qt6::Quick
 )

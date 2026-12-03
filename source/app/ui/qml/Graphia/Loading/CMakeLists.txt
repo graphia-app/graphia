@@ -11,6 +11,8 @@ qt_add_qml_module(loading_qml
         tabulardataparser.h tabulardataparser.cpp
 )
 
+create_automoc_include_dir(loading_qml)
+
 target_link_libraries(loading_qml
     PRIVATE Qt6::Quick Qt6::Concurrent shared
 )

@@ -195,5 +195,12 @@ string(TOLOWER "${PROJECT_NAME}" NativeExtension)
 
 list(APPEND CMAKE_AUTOMOC_MACRO_NAMES "DEFINE_QML_ENUM")
 
+# Without calling this on each QML target we get -Wmissing-include-dirs warnings on
+# first configure -- they're harmless, but unsightly
+function(create_automoc_include_dir target)
+    get_target_property(binary_dir ${target} BINARY_DIR)
+    file(MAKE_DIRECTORY "${binary_dir}/${target}_autogen/include")
+endfunction()
+
 include_directories(${CMAKE_CURRENT_LIST_DIR})
 include(${CMAKE_SOURCE_DIR}/source/thirdparty/thirdparty_headers.cmake)
