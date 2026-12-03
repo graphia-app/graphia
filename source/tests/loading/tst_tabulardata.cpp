@@ -433,6 +433,36 @@ private slots:
         QCOMPARE(tabularData.rowTypeIdentity(3, 0).type(), Type::String);
     }
 
+    void wholeNumberBeyondFloatPrecision_data()
+    {
+        QTest::addColumn<QString>("value");
+        QTest::addColumn<TypeIdentity::Type>("expected");
+
+        using Type = TypeIdentity::Type;
+
+        QTest::newRow("Beyond int") << u"3000000000"_s << Type::Float;
+        QTest::newRow("2^53") << u"9007199254740992"_s << Type::Float;
+        QTest::newRow("-2^53") << u"-9007199254740992"_s << Type::Float;
+        QTest::newRow("2^53 + 1") << u"9007199254740993"_s << Type::String;
+        QTest::newRow("-2^53 - 1") << u"-9007199254740993"_s << Type::String;
+        QTest::newRow("Padded") << u" 9007199254740993 "_s << Type::String;
+        QTest::newRow("18 digits") << u"720575940606330726"_s << Type::String;
+        QTest::newRow("Beyond 64 bits") << u"99999999999999999999"_s << Type::String;
+        QTest::newRow("Exponent") << u"1e18"_s << Type::Float;
+        QTest::newRow("Decimal point") << u"720575940606330726.0"_s << Type::Float;
+    }
+
+    // Whole numbers with more digits than a double holds are identifiers rather than numbers
+    void wholeNumberBeyondFloatPrecision()
+    {
+        QFETCH(QString, value);
+        QFETCH(TypeIdentity::Type, expected);
+
+        TypeIdentity typeIdentity;
+        typeIdentity.updateType(value);
+        QCOMPARE(typeIdentity.type(), expected);
+    }
+
     // The model the import dialogs show the data with; the pairwise dialog takes a numerical
     // third column to be the edges' weights
     void model()

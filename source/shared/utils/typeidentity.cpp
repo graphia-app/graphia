@@ -21,7 +21,12 @@
 
 #include "shared/utils/string.h"
 
+#include <QChar>
+#include <QStringView>
 #include <QtGlobal>
+
+#include <algorithm>
+#include <limits>
 
 static TypeIdentity::Type typeOf(const QString& value)
 {
@@ -32,10 +37,29 @@ static TypeIdentity::Type typeOf(const QString& value)
     if(u::isInteger(value))
         return TypeIdentity::Type::Int;
 
-    // Values that are too large for an int fallthrough and are treated as floats
+    // A whole number with more digits than a double holds is most likely an identifier
+    auto isWholeNumberBeyondFloatPrecision = [](const QString& number)
+    {
+        const qint64 largestExactWholeNumber = qint64{1} << std::numeric_limits<double>::digits;
+
+        auto digits = QStringView{number}.trimmed();
+        if(digits.startsWith(u'-') || digits.startsWith(u'+'))
+            digits = digits.sliced(1);
+
+        if(!std::ranges::all_of(digits, [](QChar c) { return c >= u'0' && c <= u'9'; }))
+            return false;
+
+        bool fits = false;
+        const auto magnitude = digits.toLongLong(&fits);
+
+        return !fits || magnitude > largestExactWholeNumber;
+    };
 
     if(u::isNumeric(value))
-        return TypeIdentity::Type::Float;
+    {
+        return isWholeNumberBeyondFloatPrecision(value) ?
+            TypeIdentity::Type::String : TypeIdentity::Type::Float;
+    }
 
     return TypeIdentity::Type::String;
 }

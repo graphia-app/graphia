@@ -541,14 +541,34 @@ private slots:
         const auto version = NativeSaver::Version;
         auto content = body(version);
         content["userNodeData"]["vectors"] = json::array({{{"Score",
-            {{"values", {"0.5", "720575940606330726", "2.5"}}}}}});
+            {{"values", {"0.5", "3000000001", "2.5"}}}}}});
 
         TestPluginInstance pluginInstance(&_plugin);
         QString failureReason;
         auto model = load(nativeFile(header(version), content), pluginInstance, &failureReason);
         QVERIFY2(model != nullptr, qPrintable(failureReason));
 
-        QCOMPARE(model->nodeNumericValue(u"Score"_s, u"b"_s), 720575940606330726.0);
+        QCOMPARE(model->nodeNumericValue(u"Score"_s, u"b"_s), 3000000001.0);
+    }
+
+    // Whole numbers too long for a double to hold exactly are kept as strings
+    void longNumericIdentifiers()
+    {
+        const auto version = NativeSaver::Version;
+        auto content = body(version);
+        content["userNodeData"]["vectors"] = json::array({{{"Id",
+            {{"values", {"720575940606330726", "720575940624347879", "720575940651827446"}}}}}});
+        content["userNodeData"]["attributes"] = {{"Id", {{"type", "Float"}, {"vector", "Id"}}}};
+
+        TestPluginInstance pluginInstance(&_plugin);
+        QString failureReason;
+        auto model = load(nativeFile(header(version), content), pluginInstance, &failureReason);
+        QVERIFY2(model != nullptr, qPrintable(failureReason));
+
+        const auto* id = model->graphModel().attributeByName(u"Id"_s);
+        QVERIFY(id != nullptr);
+        QCOMPARE(id->valueType(), ValueType::String);
+        QCOMPARE(model->nodeValue(u"Id"_s, u"b"_s), u"720575940624347879"_s);
     }
 
     // Before version 6 the user data was stored in the plugin data, but some was sometimes in
