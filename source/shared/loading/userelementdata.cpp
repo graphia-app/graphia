@@ -253,7 +253,8 @@ std::vector<QString> UserElementData<E>::exposeAsAttributes(IGraphModel& graphMo
             UserDataVector::equivalentTypeFor(attributeOverride._type) :
             userDataVector->type();
 
-        setAttributeType(graphModel, attributeName, type);
+        if(!setAttributeType(graphModel, attributeName, type))
+            setAttributeType(graphModel, attributeName, userDataVector->type());
 
         attribute.setValueMissingFn([this, userDataVectorName](E elementId)
         {

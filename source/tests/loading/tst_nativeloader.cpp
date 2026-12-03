@@ -516,6 +516,25 @@ private slots:
         QCOMPARE(type->description(), u"Node types"_s);
     }
 
+    // A saved type that the values can't take gives way to the type of the values
+    void savedTypeTheValuesCantTake()
+    {
+        const auto version = NativeSaver::Version;
+        auto content = body(version);
+        content["userNodeData"]["vectors"] = json::array({{{"Score", {{"values", {"0.5", "1.5", "2.5"}}}}}});
+        content["userNodeData"]["attributes"] = {{"Score", {{"type", "Int"}, {"vector", "Score"}}}};
+
+        TestPluginInstance pluginInstance(&_plugin);
+        QString failureReason;
+        auto model = load(nativeFile(header(version), content), pluginInstance, &failureReason);
+        QVERIFY2(model != nullptr, qPrintable(failureReason));
+
+        const auto* score = model->graphModel().attributeByName(u"Score"_s);
+        QVERIFY(score != nullptr);
+        QCOMPARE(score->valueType(), ValueType::Float);
+        QCOMPARE(model->nodeNumericValue(u"Score"_s, u"b"_s), 1.5);
+    }
+
     // Before version 6 the user data was stored in the plugin data, but some was sometimes in
     // the body too; the two are merged, matching values by element id
     void legacyUserDataInBodyAndPluginData()
