@@ -954,7 +954,8 @@ ApplicationWindow
         onTriggered:
         {
             fileOpenDialog.title = qsTr("Open File…");
-            fileOpenDialog.inTab = false;
+            // If the tab is currently busy, open in a new tab instead
+            fileOpenDialog.inTab = mainWindow.currentTab && mainWindow.currentTab.document.busy;
             fileOpenDialog.type = "";
 
             if(misc.fileOpenInitialFolder.length > 0)
