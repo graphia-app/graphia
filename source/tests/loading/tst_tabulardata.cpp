@@ -455,8 +455,8 @@ private slots:
     // Whole numbers with more digits than a double holds are identifiers rather than numbers
     void wholeNumberBeyondFloatPrecision()
     {
-        QFETCH(QString, value);
-        QFETCH(TypeIdentity::Type, expected);
+        QFETCH(const QString, value);
+        QFETCH(const TypeIdentity::Type, expected);
 
         TypeIdentity typeIdentity;
         typeIdentity.updateType(value);
