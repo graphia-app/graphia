@@ -104,11 +104,10 @@ std::vector<EdgeId> MutableGraph::edgeIdsBetween(NodeId nodeIdA, NodeId nodeIdB)
 {
     std::vector<EdgeId> edgeIds;
 
-    auto undirectedEdge = UndirectedEdge(nodeIdA, nodeIdB);
-    if(u::contains(_e._connections, undirectedEdge))
+    auto it = _e._connections.find(UndirectedEdge(nodeIdA, nodeIdB));
+    if(it != _e._connections.end())
     {
-        const auto& edgeIdDistinctSet = _e._connections.at(undirectedEdge);
-
+        const ConstEdgeIdDistinctSet edgeIdDistinctSet(it->second, &_e._mergedEdgeIds);
         std::ranges::copy(edgeIdDistinctSet, std::back_inserter(edgeIds));
     }
 
@@ -122,7 +121,7 @@ EdgeId MutableGraph::firstEdgeIdBetween(NodeId nodeIdA, NodeId nodeIdB) const
     if(connection == _e._connections.end())
         return {};
 
-    return *connection->second.begin();
+    return connection->second;
 }
 
 bool MutableGraph::edgeExistsBetween(NodeId nodeIdA, NodeId nodeIdB) const
@@ -376,9 +375,8 @@ EdgeId MutableGraph::addEdge(EdgeId edgeId, NodeId sourceId, NodeId targetId)
     nodeBy(sourceId)._outEdgeIds.add(edgeId);
     nodeBy(targetId)._inEdgeIds.add(edgeId);
 
-    auto& connection = _e._connections.try_emplace(
-        UndirectedEdge(sourceId, targetId), &_e._mergedEdgeIds).first->second;
-    connection.add(edgeId);
+    auto& connectionHead = _e._connections[UndirectedEdge(sourceId, targetId)];
+    connectionHead = _e._mergedEdgeIds.add(connectionHead, edgeId);
 
     emit edgeAdded(this, edgeId);
     _updateRequired = true;
@@ -404,13 +402,13 @@ void MutableGraph::removeEdge(EdgeId edgeId)
     nodeBy(edge.sourceId())._outEdgeIds.remove(edgeId);
     nodeBy(edge.targetId())._inEdgeIds.remove(edgeId);
 
-    auto undirectedEdge = UndirectedEdge(edge.sourceId(), edge.targetId());
-    auto& connection = _e._connections[undirectedEdge];
-    Q_ASSERT(!connection.empty());
-    connection.remove(edgeId);
+    auto it = _e._connections.find(UndirectedEdge(edge.sourceId(), edge.targetId()));
+    Q_ASSERT(it != _e._connections.end() && !it->second.isNull());
+    it->second = _e._mergedEdgeIds.remove(it->second, edgeId);
 
-    if(connection.empty())
-        _e._connections.erase(undirectedEdge);
+    // A null head means there is nothing between the two nodes any more
+    if(it->second.isNull())
+        _e._connections.erase(it);
 
     releaseEdgeId(edgeId);
     _unusedEdgeIds.push_back(edgeId);
@@ -532,9 +530,6 @@ MutableGraph& MutableGraph::clone(const MutableGraph& other)
         node._inEdgeIds.setCollection(&_e._inEdgeIdsCollection);
         node._outEdgeIds.setCollection(&_e._outEdgeIdsCollection);
     }
-
-    for(auto& connection : _e._connections)
-        connection.second.setCollection(&_e._mergedEdgeIds);
 
     // Signal all the changes based on the diff before we cloned
     for(const NodeId nodeId : diff._nodesAdded)

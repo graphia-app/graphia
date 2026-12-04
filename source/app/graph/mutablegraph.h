@@ -78,7 +78,8 @@ private:
         EdgeIdDistinctSetCollection _inEdgeIdsCollection;
         EdgeIdDistinctSetCollection _outEdgeIdsCollection;
 
-        std::unordered_map<UndirectedEdge, EdgeIdDistinctSet, UndirectedEdge::Hash> _connections;
+        // The head of the set of edges between each pair of nodes
+        std::unordered_map<UndirectedEdge, EdgeId, UndirectedEdge::Hash> _connections;
 
         void resize(std::size_t size)
         {
