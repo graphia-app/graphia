@@ -1387,13 +1387,13 @@ void GraphModel::updateVisuals(bool force)
     const float userEdgeSize = _->_edgeSize;
     const float userTextSize = _->_textSize;
 
-    auto nodeColor      = u::pref(u"visuals/defaultNodeColor"_s).value<QColor>();
-    auto edgeColor      = u::pref(u"visuals/defaultEdgeColor"_s).value<QColor>();
-    auto multiColor     = u::pref(u"visuals/multiElementColor"_s).value<QColor>();
+    auto nodeColor      = ElementVisual::colorFrom(u::pref(u"visuals/defaultNodeColor"_s).value<QColor>());
+    auto edgeColor      = ElementVisual::colorFrom(u::pref(u"visuals/defaultEdgeColor"_s).value<QColor>());
+    auto multiColor     = ElementVisual::colorFrom(u::pref(u"visuals/multiElementColor"_s).value<QColor>());
     auto nodeSize       = u::interpolate(LimitConstants::minimumNodeSize(), LimitConstants::maximumNodeSize(), userNodeSize);
     auto edgeSize       = u::interpolate(LimitConstants::minimumEdgeSize(), LimitConstants::maximumEdgeSize(), userEdgeSize);
     auto textSize       = mappedTextSize(userTextSize);
-    auto textColor      = Document::contrastingColorForBackground();
+    auto textColor      = ElementVisual::colorFrom(Document::contrastingColorForBackground());
     auto meIndicators   = u::pref(u"visuals/showMultiElementIndicators"_s).toBool();
 
     auto& nodeVisuals = _->_nodeVisuals;
@@ -1450,12 +1450,12 @@ void GraphModel::updateVisuals(bool force)
     }
 
     auto setElementVisual = [&](auto elementId, auto& visual, const auto& mapped,
-        float size, const QColor& color, const QString& text,
+        float size, const ElementVisual::Color& color, const QString& text,
         Flags<VisualChangeFlags>& changes)
     {
         setIfChanged(visual._size, size, changes, VisualChangeFlags::Size);
 
-        setIfChanged(visual._outerColor, mapped._outerColor.isValid() ?
+        setIfChanged(visual._outerColor, ElementVisual::isSet(mapped._outerColor) ?
             mapped._outerColor : color, changes, VisualChangeFlags::Color);
 
         setIfChanged(visual._innerColor,
@@ -1468,7 +1468,7 @@ void GraphModel::updateVisuals(bool force)
         setIfChanged(visual._textSize, mappedTextSize(userTextSize, mapped._textSize),
             changes, VisualChangeFlags::TextSize);
 
-        setIfChanged(visual._textColor, mapped._textColor.isValid() ?
+        setIfChanged(visual._textColor, ElementVisual::isSet(mapped._textColor) ?
             mapped._textColor : textColor, changes, VisualChangeFlags::TextColor);
     };
 

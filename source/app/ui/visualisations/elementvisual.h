@@ -25,23 +25,48 @@
 #include <QColor>
 #include <QString>
 
+#include <array>
+#include <cstdint>
+
 struct ElementVisual : IElementVisual
 {
+    using Color = std::array<uint8_t, 4>;
+
+    static Color colorFrom(const QColor& color)
+    {
+        if(!color.isValid())
+            return {};
+
+        return {static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()),
+            static_cast<uint8_t>(color.blue()), static_cast<uint8_t>(color.alpha())};
+    }
+
+    static bool isSet(const Color& color) { return color != Color{}; }
+
     float _size = -1.0f;
-    QColor _outerColor;
-    QColor _innerColor;
-    QString _text;
+    Color _outerColor = {};
+    Color _innerColor = {};
     float _textSize = -1.0f;
-    QColor _textColor;
+    Color _textColor = {};
     Flags<VisualFlags> _state = VisualFlags::None;
+    QString _text;
 
     float size() const override { return _size; }
-    QColor outerColor() const override { return _outerColor; }
-    QColor innerColor() const override { return _innerColor; }
+    QColor outerColor() const override { return qColorFrom(_outerColor); }
+    QColor innerColor() const override { return qColorFrom(_innerColor); }
     QString text() const override { return _text; }
     float textSize() const override { return _textSize; }
-    QColor textColor() const override { return _textColor; }
+    QColor textColor() const override { return qColorFrom(_textColor); }
     Flags<VisualFlags> state() const override { return _state; }
+
+private:
+    static QColor qColorFrom(const Color& color)
+    {
+        if(!isSet(color))
+            return {};
+
+        return {color[0], color[1], color[2], color[3]};
+    }
 };
 
 #endif // ELEMENTVISUAL_H

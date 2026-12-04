@@ -82,7 +82,7 @@ const ElementVisual& visualOf(TestGraphModel& model, const QString& node)
 // For the black to white gradient, the position of the node's colour along it
 double gradientPositionOf(TestGraphModel& model, const QString& node)
 {
-    return visualOf(model, node)._outerColor.redF();
+    return visualOf(model, node).outerColor().redF();
 }
 
 // Builds the visualisations, then applies them, as happens after a command
@@ -190,9 +190,9 @@ private slots:
         auto model = createModel();
         visualise(*model, {uR"("kind" "Colour" with )"_s + RedGreenBlue});
 
-        QCOMPARE(visualOf(*model, u"d"_s)._outerColor.name(), u"#ff0000"_s);
-        QCOMPARE(visualOf(*model, u"b"_s)._outerColor.name(), u"#00ff00"_s);
-        QCOMPARE(visualOf(*model, u"a"_s)._outerColor.name(), u"#0000ff"_s);
+        QCOMPARE(visualOf(*model, u"d"_s).outerColor().name(), u"#ff0000"_s);
+        QCOMPARE(visualOf(*model, u"b"_s).outerColor().name(), u"#00ff00"_s);
+        QCOMPARE(visualOf(*model, u"a"_s).outerColor().name(), u"#0000ff"_s);
     }
 
     // Or, most common first
@@ -202,9 +202,9 @@ private slots:
         visualise(*model, {uR"([assignByQuantity] "kind" "Colour" with )"_s + RedGreenBlue});
 
         // Thing 1 and Thing 10 each have 3 nodes, and Thing 2 has 2
-        QCOMPARE(visualOf(*model, u"d"_s)._outerColor.name(), u"#ff0000"_s);
-        QCOMPARE(visualOf(*model, u"a"_s)._outerColor.name(), u"#00ff00"_s);
-        QCOMPARE(visualOf(*model, u"b"_s)._outerColor.name(), u"#0000ff"_s);
+        QCOMPARE(visualOf(*model, u"d"_s).outerColor().name(), u"#ff0000"_s);
+        QCOMPARE(visualOf(*model, u"a"_s).outerColor().name(), u"#00ff00"_s);
+        QCOMPARE(visualOf(*model, u"b"_s).outerColor().name(), u"#0000ff"_s);
     }
 
     void text()
@@ -233,17 +233,17 @@ private slots:
 
         visualise(*model, {uR"("score" "TextColour" with )"_s + BlackToWhite});
 
-        QCOMPARE(visualOf(*model, u"a"_s)._textColor.name(), u"#000000"_s);
-        QCOMPARE(visualOf(*model, u"h"_s)._textColor.name(), u"#ffffff"_s);
-        QVERIFY(std::abs(static_cast<double>(visualOf(*model, u"e"_s)._textColor.redF()) - (3.0 / 7.0)) < 0.01);
+        QCOMPARE(visualOf(*model, u"a"_s).textColor().name(), u"#000000"_s);
+        QCOMPARE(visualOf(*model, u"h"_s).textColor().name(), u"#ffffff"_s);
+        QVERIFY(std::abs(static_cast<double>(visualOf(*model, u"e"_s).textColor().redF()) - (3.0 / 7.0)) < 0.01);
         QCOMPARE(visualOf(*model, u"a"_s)._outerColor, defaultNodeColour);
 
         visualise(*model, {uR"("kind" "TextColour" with )"_s + RedGreenBlue});
 
         // Natural order: Thing 1, Thing 2, Thing 10
-        QCOMPARE(visualOf(*model, u"d"_s)._textColor.name(), u"#ff0000"_s);
-        QCOMPARE(visualOf(*model, u"b"_s)._textColor.name(), u"#00ff00"_s);
-        QCOMPARE(visualOf(*model, u"a"_s)._textColor.name(), u"#0000ff"_s);
+        QCOMPARE(visualOf(*model, u"d"_s).textColor().name(), u"#ff0000"_s);
+        QCOMPARE(visualOf(*model, u"b"_s).textColor().name(), u"#00ff00"_s);
+        QCOMPARE(visualOf(*model, u"a"_s).textColor().name(), u"#0000ff"_s);
         QCOMPARE(visualOf(*model, u"a"_s)._outerColor, defaultNodeColour);
 
         visualise(*model, {});

@@ -25,7 +25,7 @@ using namespace Qt::Literals::StringLiterals;
 
 void TextColorVisualisationChannel::apply(double value, ElementVisual& elementVisual) const
 {
-    elementVisual._textColor = _colorGradient.get(value);
+    elementVisual._textColor = ElementVisual::colorFrom(_colorGradient.get(value));
 }
 
 void TextColorVisualisationChannel::apply(const QString& value, ElementVisual& elementVisual) const
@@ -33,7 +33,7 @@ void TextColorVisualisationChannel::apply(const QString& value, ElementVisual& e
     if(value.isEmpty())
         return;
 
-    elementVisual._textColor = _colorPalette.get(value, indexOf(value));
+    elementVisual._textColor = ElementVisual::colorFrom(_colorPalette.get(value, indexOf(value)));
 }
 
 QString TextColorVisualisationChannelFactory::description(ElementType elementType, ValueType valueType) const

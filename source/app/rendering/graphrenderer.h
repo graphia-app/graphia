@@ -343,7 +343,7 @@ private:
         QVector3D _position;
     };
 
-    void createGPUGlyphData(const QString& text, const QColor& textColor, const TextAlignment& textAlignment,
+    void createGPUGlyphData(const QString& text, const GPUGraphData::Color& textColor, const TextAlignment& textAlignment,
                          float textScale, float elementSize, const TextAnchor& anchor,
                          int componentIndex, GPUGraphData* gpuGraphData);
 

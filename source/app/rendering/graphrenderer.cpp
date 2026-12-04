@@ -228,7 +228,7 @@ GraphRenderer::~GraphRenderer()
     destroySync();
 }
 
-void GraphRenderer::createGPUGlyphData(const QString& text, const QColor& textColor, const TextAlignment& textAlignment,
+void GraphRenderer::createGPUGlyphData(const QString& text, const GPUGraphData::Color& textColor, const TextAlignment& textAlignment,
                                     float textScale, float elementSize, const TextAnchor& anchor,
                                     int componentIndex, GPUGraphData* gpuGraphData)
 {
@@ -282,9 +282,9 @@ void GraphRenderer::createGPUGlyphData(const QString& text, const QColor& textCo
         glyphData._basePosition[1] = anchor._position.y();
         glyphData._basePosition[2] = anchor._position.z();
 
-        glyphData._color[0] = textColor.redF();
-        glyphData._color[1] = textColor.greenF();
-        glyphData._color[2] = textColor.blueF();
+        glyphData._color[0] = static_cast<float>(textColor[0]) / 255.0f;
+        glyphData._color[1] = static_cast<float>(textColor[1]) / 255.0f;
+        glyphData._color[2] = static_cast<float>(textColor[2]) / 255.0f;
 
         gpuGraphData->addGlyph(glyphData);
     }
@@ -398,8 +398,8 @@ void GraphRenderer::updateGPUDataIfRequired()
             GPUGraphData::NodeData nodeData;
             nodeData._nodeIndex = static_cast<int>(nodeId);
             nodeData._component = componentIndex;
-            nodeData._outerColor = GPUGraphData::colorFrom(nodeVisual._outerColor);
-            nodeData._innerColor = GPUGraphData::colorFrom(nodeVisual._innerColor);
+            nodeData._outerColor = nodeVisual._outerColor;
+            nodeData._innerColor = nodeVisual._innerColor;
             nodeData._selected = nodeVisual._state.test(VisualFlags::Selected) ? 1.0f : 0.0f;
 
             auto* gpuGraphData = layerFor(nodeVisual);
@@ -446,8 +446,8 @@ void GraphRenderer::updateGPUDataIfRequired()
                 edgeData._edgeType = static_cast<int>(edgeVisualType);
                 edgeData._component = componentIndex;
                 edgeData._size = edgeVisual._size;
-                edgeData._outerColor = GPUGraphData::colorFrom(edgeVisual._outerColor);
-                edgeData._innerColor = GPUGraphData::colorFrom(edgeVisual._innerColor);
+                edgeData._outerColor = edgeVisual._outerColor;
+                edgeData._innerColor = edgeVisual._innerColor;
                 edgeData._selected = 0.0f;
 
                 auto* gpuGraphData = layerFor(edgeVisual);

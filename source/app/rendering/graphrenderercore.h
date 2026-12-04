@@ -38,10 +38,11 @@
 #include "primitives/impostorquads.h"
 #include "primitives/rectangle.h"
 
+#include "app/ui/visualisations/elementvisual.h"
+
 #include "shared/utils/flags.h"
 #include "shared/utils/namedbool.h"
 
-#include <QColor>
 #include <QOpenGLBuffer>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLVertexArrayObject>
@@ -120,9 +121,7 @@ struct GPUGraphData : OpenGLFunctions
 
     bool hasGraphElements() const;
 
-    // Eight bits a channel, as a QColor holds it and as it is drawn
-    using Color = std::array<uint8_t, 4>;
-    static Color colorFrom(const QColor& color);
+    using Color = ElementVisual::Color;
 
     struct NodeData
     {

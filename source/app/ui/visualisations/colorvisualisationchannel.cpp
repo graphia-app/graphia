@@ -39,7 +39,7 @@ ColorVisualisationChannel::ColorVisualisationChannel(const VisualisationConfig& 
 
 void ColorVisualisationChannel::apply(double value, ElementVisual& elementVisual) const
 {
-    elementVisual._outerColor = _colorGradient.get(value);
+    elementVisual._outerColor = ElementVisual::colorFrom(_colorGradient.get(value));
 }
 
 void ColorVisualisationChannel::apply(const QString& value, ElementVisual& elementVisual) const
@@ -47,7 +47,7 @@ void ColorVisualisationChannel::apply(const QString& value, ElementVisual& eleme
     if(value.isEmpty())
         return;
 
-    elementVisual._outerColor = _colorPalette.get(value, indexOf(value));
+    elementVisual._outerColor = ElementVisual::colorFrom(_colorPalette.get(value, indexOf(value)));
 }
 
 QString ColorVisualisationChannelFactory::description(ElementType elementType, ValueType valueType) const

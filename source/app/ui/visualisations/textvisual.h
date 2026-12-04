@@ -20,10 +20,11 @@
 #ifndef TEXTVISUAL_H
 #define TEXTVISUAL_H
 
+#include "app/ui/visualisations/elementvisual.h"
+
 #include "shared/graph/elementid.h"
 
 #include <QString>
-#include <QColor>
 #include <QVector3D>
 
 #include <vector>
@@ -35,7 +36,7 @@ struct TextVisual
 {
     QString _text;
     float _size = -1.0f;
-    QColor _color;
+    ElementVisual::Color _color = {};
 
     std::vector<NodeId> _nodeIds;
 

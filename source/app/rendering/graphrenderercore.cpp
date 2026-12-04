@@ -536,12 +536,6 @@ bool GPUGraphData::hasGraphElements() const
     return !_nodeData.empty() || !_edgeData.empty();
 }
 
-GPUGraphData::Color GPUGraphData::colorFrom(const QColor& color)
-{
-    return {static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()),
-        static_cast<uint8_t>(color.blue()), static_cast<uint8_t>(color.alpha())};
-}
-
 void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     QOpenGLShaderProgram& nodesShader,
     QOpenGLShaderProgram& edgesShader,
