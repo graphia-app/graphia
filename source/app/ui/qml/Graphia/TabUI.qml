@@ -644,6 +644,7 @@ Item
                 {
                     id: contextMenu
                     Component.onCompleted: { MenuUtils.fitToItems(this); }
+                    onAboutToShow: { MenuUtils.bindShortcutColors(this); }
 
                     TextMetrics
                     {

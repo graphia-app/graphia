@@ -2098,6 +2098,7 @@ ApplicationWindow
         id: mainMenuBar
 
         visible: !tracking.visible
+        Component.onCompleted: { MenuUtils.bindShortcutColorsWhenShown(this); }
 
         Menu
         {

@@ -304,6 +304,7 @@ ApplicationWindow
     menuBar: MenuBar
     {
         id: mainMenuBar
+        Component.onCompleted: { MenuUtils.bindShortcutColorsWhenShown(this); }
 
         Menu
         {

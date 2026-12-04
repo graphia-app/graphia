@@ -83,6 +83,42 @@ function fitToItems(menu)
     });
 }
 
+function childNamed(item, name)
+{
+    for(let child of item.children)
+    {
+        if(child.objectName === name)
+            return child;
+    }
+
+    return null;
+}
+
+// Qt sets a shortcut's colour only when its label is created (QTBUG-152058)
+function bindShortcutColors(menu)
+{
+    for(let i = 0; i < menu.count; i++)
+    {
+        let menuItem = menu.itemAt(i);
+        if(!(menuItem instanceof QtQuickControls.MenuItem))
+            continue;
+
+        if(menuItem.subMenu)
+            bindShortcutColors(menuItem.subMenu);
+
+        let label = childNamed(menuItem.contentItem, "label");
+        let shortcutLabel = childNamed(menuItem.contentItem, "shortcutLabel");
+        if(label && shortcutLabel)
+            shortcutLabel.color = Qt.binding(() => label.color);
+    }
+}
+
+function bindShortcutColorsWhenShown(menuBar)
+{
+    for(let menu of menuBar.menus)
+        menu.aboutToShow.connect(() => { bindShortcutColors(menu); });
+}
+
 function clear(menu)
 {
     while(menu.count > 0)
