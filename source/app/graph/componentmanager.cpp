@@ -34,6 +34,10 @@
 #include <utility>
 #include <vector>
 
+// clazy interprets calls to ComponentFlags and capturing lambdas as
+// comparisons that skip members -- probably a bug in clazy
+// clazy:excludeall=compare-member-check
+
 namespace
 {
 class ComponentFlags
