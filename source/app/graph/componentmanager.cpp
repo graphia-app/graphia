@@ -30,6 +30,8 @@
 #include <algorithm>
 #include <chrono>
 #include <iterator>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 ComponentManager::ComponentManager(Graph& graph,
@@ -213,12 +215,12 @@ void ComponentManager::update(const Graph* graph)
     };
 
     // Find nodes and edges that have been added or removed
-    ComponentIdMap<NodeIdSet> nodeIdAdds;
-    ComponentIdMap<EdgeIdSet> edgeIdAdds;
-    ComponentIdMap<NodeIdSet> nodeIdRemoves;
-    ComponentIdMap<EdgeIdSet> edgeIdRemoves;
-    NodeIdMap<std::pair<ComponentId, ComponentId>> nodeIdMoves;
-    EdgeIdMap<std::pair<ComponentId, ComponentId>> edgeIdMoves;
+    std::vector<std::pair<ComponentId, NodeId>> nodeIdAdds;
+    std::vector<std::pair<ComponentId, EdgeId>> edgeIdAdds;
+    std::vector<std::pair<ComponentId, NodeId>> nodeIdRemoves;
+    std::vector<std::pair<ComponentId, EdgeId>> edgeIdRemoves;
+    std::vector<std::tuple<NodeId, ComponentId, ComponentId>> nodeIdMoves;
+    std::vector<std::tuple<EdgeId, ComponentId, ComponentId>> edgeIdMoves;
 
     auto maxNumNodes = static_cast<int>(std::max(_nodesComponentId.size(), newNodesComponentId.size()));
     for(NodeId nodeId(0); nodeId < maxNumNodes; ++nodeId)
@@ -230,17 +232,17 @@ void ComponentManager::update(const Graph* graph)
             continue;
 
         if(oldComponentId.isNull() && !newComponentId.isNull() && !addedWhole(newComponentId))
-            nodeIdAdds[newComponentId].insert(nodeId);
+            nodeIdAdds.emplace_back(newComponentId, nodeId);
         else if(!oldComponentId.isNull() && newComponentId.isNull() && !removedWhole(oldComponentId))
-            nodeIdRemoves[oldComponentId].insert(nodeId);
+            nodeIdRemoves.emplace_back(oldComponentId, nodeId);
         else if(!oldComponentId.isNull() && !newComponentId.isNull())
         {
             if(!componentIdsToBeRemoved.contains(oldComponentId) && !componentIdsToBeAdded.contains(newComponentId))
-                nodeIdMoves[nodeId] = {oldComponentId, newComponentId};
+                nodeIdMoves.emplace_back(nodeId, oldComponentId, newComponentId);
             else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId) &&
                 !addedWhole(newComponentId))
             {
-                nodeIdAdds[newComponentId].insert(nodeId);
+                nodeIdAdds.emplace_back(newComponentId, nodeId);
             }
         }
     }
@@ -255,17 +257,17 @@ void ComponentManager::update(const Graph* graph)
             continue;
 
         if(oldComponentId.isNull() && !newComponentId.isNull() && !addedWhole(newComponentId))
-            edgeIdAdds[newComponentId].insert(edgeId);
+            edgeIdAdds.emplace_back(newComponentId, edgeId);
         else if(!oldComponentId.isNull() && newComponentId.isNull() && !removedWhole(oldComponentId))
-            edgeIdRemoves[oldComponentId].insert(edgeId);
+            edgeIdRemoves.emplace_back(oldComponentId, edgeId);
         else if(!oldComponentId.isNull() && !newComponentId.isNull())
         {
             if(!componentIdsToBeRemoved.contains(oldComponentId) && !componentIdsToBeAdded.contains(newComponentId))
-                edgeIdMoves[edgeId] = {oldComponentId, newComponentId};
+                edgeIdMoves.emplace_back(edgeId, oldComponentId, newComponentId);
             else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId) &&
                 !addedWhole(newComponentId))
             {
-                edgeIdAdds[newComponentId].insert(edgeId);
+                edgeIdAdds.emplace_back(newComponentId, edgeId);
             }
         }
     }
@@ -352,36 +354,28 @@ void ComponentManager::update(const Graph* graph)
         emit componentSplit(graph, ComponentSplitSet(splitee.first, std::move(splitee.second)));
     }
 
-    // Notify node adds and removes
-    for(const auto& [componentId, nodeIdSet] : nodeIdAdds)
-    {
-        for(auto nodeId : nodeIdSet)
-            emit nodeAddedToComponent(graph, nodeId, componentId);
-    }
+    // Notify node adds and removes, grouped by component
+    std::ranges::sort(nodeIdAdds);
+    for(auto [componentId, nodeId] : nodeIdAdds)
+        emit nodeAddedToComponent(graph, nodeId, componentId);
 
-    for(const auto& [componentId, edgeIdSet] : edgeIdAdds)
-    {
-        for(auto edgeId : edgeIdSet)
-            emit edgeAddedToComponent(graph, edgeId, componentId);
-    }
+    std::ranges::sort(edgeIdAdds);
+    for(auto [componentId, edgeId] : edgeIdAdds)
+        emit edgeAddedToComponent(graph, edgeId, componentId);
 
-    for(const auto& [componentId, nodeIdSet] : nodeIdRemoves)
-    {
-        for(auto nodeId : nodeIdSet)
-            emit nodeRemovedFromComponent(graph, nodeId, componentId);
-    }
+    std::ranges::sort(nodeIdRemoves);
+    for(auto [componentId, nodeId] : nodeIdRemoves)
+        emit nodeRemovedFromComponent(graph, nodeId, componentId);
 
-    for(const auto& [componentId, edgeIdSet] : edgeIdRemoves)
-    {
-        for(auto edgeId : edgeIdSet)
-            emit edgeRemovedFromComponent(graph, edgeId, componentId);
-    }
+    std::ranges::sort(edgeIdRemoves);
+    for(auto [componentId, edgeId] : edgeIdRemoves)
+        emit edgeRemovedFromComponent(graph, edgeId, componentId);
 
-    for(const auto& [nodeId, moveComponentIds] : nodeIdMoves)
-        emit nodeMovedBetweenComponents(graph, nodeId, moveComponentIds.first, moveComponentIds.second);
+    for(auto [nodeId, oldComponentId, newComponentId] : nodeIdMoves)
+        emit nodeMovedBetweenComponents(graph, nodeId, oldComponentId, newComponentId);
 
-    for(const auto& [edgeId, moveComponentIds] : edgeIdMoves)
-        emit edgeMovedBetweenComponents(graph, edgeId, moveComponentIds.first, moveComponentIds.second);
+    for(auto [edgeId, oldComponentId, newComponentId] : edgeIdMoves)
+        emit edgeMovedBetweenComponents(graph, edgeId, oldComponentId, newComponentId);
 
     if(_debug > 1)
     {
