@@ -94,6 +94,7 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
 {
     std::vector<NodeId> nodeIds{rootId};
     ComponentIdSet oldComponentIdsAffected;
+    ComponentId previousOldComponentId;
 
     for(auto mergedNodeId : graph->mergedNodeIdsForNodeId(rootId))
         nodesComponentId[mergedNodeId] = componentId;
@@ -101,7 +102,14 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
     for(size_t head = 0; head < nodeIds.size(); head++)
     {
         auto nodeId = nodeIds[head];
-        oldComponentIdsAffected.insert(_nodesComponentId.at(nodeId));
+
+        // Neighbouring nodes mostly share an old component
+        auto oldComponentId = _nodesComponentId.at(nodeId);
+        if(oldComponentId != previousOldComponentId)
+        {
+            oldComponentIdsAffected.insert(oldComponentId);
+            previousOldComponentId = oldComponentId;
+        }
 
         for(auto edgeId : graph->edgeIdsForNodeId(nodeId))
         {
