@@ -34,6 +34,28 @@
 #include <utility>
 #include <vector>
 
+namespace
+{
+class ComponentFlags
+{
+public:
+    ComponentFlags(size_t capacity, const ComponentIdSet& componentIds) :
+        _flags(capacity)
+    {
+        for(auto componentId : componentIds)
+            _flags[static_cast<size_t>(componentId)] = true;
+    }
+
+    bool operator()(ComponentId componentId) const
+    {
+        return !componentId.isNull() && _flags[static_cast<size_t>(componentId)];
+    }
+
+private:
+    std::vector<bool> _flags;
+};
+} // namespace
+
 ComponentManager::ComponentManager(Graph& graph,
                                    const NodeConditionFn& nodeFilter,
                                    const EdgeConditionFn& edgeFilter) :
@@ -203,15 +225,20 @@ void ComponentManager::update(const Graph* graph)
     std::ranges::set_difference(_componentIdsSet, componentIds,
         std::inserter(componentIdsToBeRemoved, componentIdsToBeRemoved.begin()));
 
+    const ComponentFlags isAdded(componentArrayCapacity(), componentIdsToBeAdded);
+    const ComponentFlags isRemoved(componentArrayCapacity(), componentIdsToBeRemoved);
+    const ComponentFlags isSplit(componentArrayCapacity(), splitComponentIds);
+    const ComponentFlags isMerged(componentArrayCapacity(), mergedComponentIds);
+
     // The elements of a component that is added or removed whole are not signalled individually
     auto addedWhole = [&](ComponentId componentId)
     {
-        return componentIdsToBeAdded.contains(componentId) && !splitComponentIds.contains(componentId);
+        return isAdded(componentId) && !isSplit(componentId);
     };
 
     auto removedWhole = [&](ComponentId componentId)
     {
-        return componentIdsToBeRemoved.contains(componentId) && !mergedComponentIds.contains(componentId);
+        return isRemoved(componentId) && !isMerged(componentId);
     };
 
     // Find nodes and edges that have been added or removed
@@ -237,13 +264,10 @@ void ComponentManager::update(const Graph* graph)
             nodeIdRemoves.emplace_back(oldComponentId, nodeId);
         else if(!oldComponentId.isNull() && !newComponentId.isNull())
         {
-            if(!componentIdsToBeRemoved.contains(oldComponentId) && !componentIdsToBeAdded.contains(newComponentId))
+            if(!isRemoved(oldComponentId) && !isAdded(newComponentId))
                 nodeIdMoves.emplace_back(nodeId, oldComponentId, newComponentId);
-            else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId) &&
-                !addedWhole(newComponentId))
-            {
+            else if(isRemoved(oldComponentId) && isAdded(newComponentId) && !addedWhole(newComponentId))
                 nodeIdAdds.emplace_back(newComponentId, nodeId);
-            }
         }
     }
 
@@ -262,13 +286,10 @@ void ComponentManager::update(const Graph* graph)
             edgeIdRemoves.emplace_back(oldComponentId, edgeId);
         else if(!oldComponentId.isNull() && !newComponentId.isNull())
         {
-            if(!componentIdsToBeRemoved.contains(oldComponentId) && !componentIdsToBeAdded.contains(newComponentId))
+            if(!isRemoved(oldComponentId) && !isAdded(newComponentId))
                 edgeIdMoves.emplace_back(edgeId, oldComponentId, newComponentId);
-            else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId) &&
-                !addedWhole(newComponentId))
-            {
+            else if(isRemoved(oldComponentId) && isAdded(newComponentId) && !addedWhole(newComponentId))
                 edgeIdAdds.emplace_back(newComponentId, edgeId);
-            }
         }
     }
 
@@ -324,16 +345,20 @@ void ComponentManager::update(const Graph* graph)
     std::ranges::copy(componentIdsToBeAdded, std::back_inserter(_componentIds));
     std::ranges::copy(componentIdsToBeAdded, std::inserter(_componentIdsSet, _componentIdsSet.begin()));
 
-    std::ranges::stable_sort(_componentIds,
-    [this](auto a, auto b)
-    {
-        auto componentA = this->componentById(a);
-        auto componentB = this->componentById(b);
+    std::vector<size_t> componentSizes(componentArrayCapacity());
+    for(auto componentId : _componentIds)
+        componentSizes[static_cast<size_t>(componentId)] = componentFor(componentId)->numNodes();
 
-        if(componentA->numNodes() == componentB->numNodes())
+    std::ranges::stable_sort(_componentIds,
+    [&componentSizes](auto a, auto b)
+    {
+        auto sizeA = componentSizes[static_cast<size_t>(a)];
+        auto sizeB = componentSizes[static_cast<size_t>(b)];
+
+        if(sizeA == sizeB)
             return a < b;
 
-        return componentA->numNodes() > componentB->numNodes();
+        return sizeA > sizeB;
     });
 
     lock.unlock();
@@ -416,9 +441,11 @@ void ComponentManager::queueGraphComponentUpdate(const Graph* graph, ComponentId
 
 void ComponentManager::updateGraphComponents(const Graph* graph)
 {
+    const ComponentFlags updateRequired(componentArrayCapacity(), _updatesRequired);
+
     for(auto componentId : _componentIds)
     {
-        if(_updatesRequired.contains(componentId))
+        if(updateRequired(componentId))
         {
             auto* graphComponent = componentFor(componentId);
 
@@ -434,7 +461,7 @@ void ComponentManager::updateGraphComponents(const Graph* graph)
 
         auto componentId = _nodesComponentId[nodeId];
 
-        if(_updatesRequired.contains(componentId))
+        if(updateRequired(componentId))
             componentFor(componentId)->_nodeIds.push_back(nodeId);
     }
 
@@ -445,7 +472,7 @@ void ComponentManager::updateGraphComponents(const Graph* graph)
 
         auto componentId = _edgesComponentId[edgeId];
 
-        if(_updatesRequired.contains(componentId))
+        if(updateRequired(componentId))
             componentFor(componentId)->_edgeIds.push_back(edgeId);
     }
 }
