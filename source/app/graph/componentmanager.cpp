@@ -95,12 +95,13 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
     std::vector<NodeId> nodeIds{rootId};
     ComponentIdSet oldComponentIdsAffected;
 
+    for(auto mergedNodeId : graph->mergedNodeIdsForNodeId(rootId))
+        nodesComponentId[mergedNodeId] = componentId;
+
     for(size_t head = 0; head < nodeIds.size(); head++)
     {
         auto nodeId = nodeIds[head];
         oldComponentIdsAffected.insert(_nodesComponentId.at(nodeId));
-        for(auto mergedNodeId : graph->mergedNodeIdsForNodeId(nodeId))
-            nodesComponentId[mergedNodeId] = componentId;
 
         for(auto edgeId : graph->edgeIdsForNodeId(nodeId))
         {
