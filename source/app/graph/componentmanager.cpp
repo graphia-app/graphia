@@ -113,6 +113,10 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
 
         for(auto edgeId : graph->edgeIdsForNodeId(nodeId))
         {
+            // Already reached from its other end
+            if(edgesComponentId[edgeId] == componentId)
+                continue;
+
             if(edgeIdFiltered(edgeId))
                 continue;
 
