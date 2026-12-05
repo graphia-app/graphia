@@ -18,24 +18,25 @@
  */
 
 #include "pageranktransform.h"
+#include "neighbourlists.h"
 
 #include "app/transform/transformedgraph.h"
 
-#include "app/graph/graphcomponent.h"
 #include "app/graph/graphmodel.h"
-#include "app/graph/componentmanager.h"
-
-#include <blaze/Blaze.h>
 
 #include <QElapsedTimer>
 #include <QDebug>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <deque>
+#include <iterator>
 #include <limits>
 #include <numeric>
-#include <sstream>
+#include <ranges>
+#include <vector>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -44,8 +45,6 @@ static const float PAGERANK_EPSILON = 1e-6f;
 static const float PAGERANK_ACCELERATION_MINIMUM = 1e-10f;
 static const int PAGERANK_ITERATION_LIMIT = 1000;
 static const int AVG_COUNT = 10;
-
-using VectorType = blaze::DynamicVector<float>;
 
 void PageRankTransform::apply(TransformedGraph& target)
 {
@@ -62,32 +61,39 @@ void PageRankTransform::calculatePageRank(TransformedGraph& target)
 
     setPhase(QObject::tr("PageRank"));
 
-    // We must do our own componentisation as the graph's set of components
-    // won't necessarily be up-to-date
-    const ComponentManager componentManager(target);
+    // A merged node is represented by its head alone
+    std::vector<NodeId> nodeIds;
+    std::ranges::copy_if(target.nodeIds(), std::back_inserter(nodeIds),
+        [&target](NodeId nodeId) { return target.typeOf(nodeId) != MultiElementType::Tail; });
+
+    const NeighbourLists neighbourLists(target, nodeIds);
+
+    std::vector<float> pageRanks(nodeIds.size());
+    std::vector<float> newPageRanks(nodeIds.size());
+    std::vector<float> sharesPerNeighbour(nodeIds.size());
 
     int totalIterationCount = 0;
-    for(auto componentId : componentManager.componentIds())
-    {        
-        const IGraphComponent* component = componentManager.componentById(componentId);
-        auto componentNodeCount = component->nodeIds().size();
+    for(const auto& component : neighbourLists.components())
+    {
+        const auto componentNodeCount = component.size();
 
-        // Map NodeIds to Matrix index
-        NodeIdMap<size_t> nodeToIndexMap;
-        for(auto nodeId : component->nodeIds())
+        if(componentNodeCount == 1)
         {
-            auto index = nodeToIndexMap.size();
-            nodeToIndexMap[nodeId] = index;
+            const auto nodeId = nodeIds.at(component.front());
+            pageRankScores.at(nodeId) = 1.0f;
+            continue;
         }
 
         QElapsedTimer timer;
         if (_debug)
             timer.start();
 
-        VectorType pageRankVector(componentNodeCount,
-            1.0f / static_cast<float>(componentNodeCount));
-        VectorType newPageRankVector(componentNodeCount);
-        VectorType delta(componentNodeCount);
+        const float teleportation = (1.0f - PAGERANK_DAMPING) /
+            static_cast<float>(componentNodeCount);
+
+        for(const auto index : component)
+            pageRanks.at(index) = 1.0f / static_cast<float>(componentNodeCount);
+
         float change = std::numeric_limits<float>::max();
         int iterationCount = 0;
         std::deque<float> changeBuffer;
@@ -103,32 +109,35 @@ void PageRankTransform::calculatePageRank(TransformedGraph& target)
             setPhase(QObject::tr("PageRank Iteration %1").arg(
                                 QString::number(totalIterationCount + 1)));
 
-            // Calculate pagerank
-            for(auto nodeId : component->nodeIds())
+            for(const auto index : component)
             {
-                auto matrixId = nodeToIndexMap[nodeId];
-                float prSum = 0.0f;
+                sharesPerNeighbour.at(index) = pageRanks.at(index) /
+                    static_cast<float>(neighbourLists.of(index).size());
+            }
 
-                for(auto edgeId : target.edgeIdsForNodeId(nodeId))
-                {
-                    auto oppositeNodeId = target.edgeById(edgeId).oppositeId(nodeId);
-                    prSum += pageRankVector[nodeToIndexMap[oppositeNodeId]] /
-                        static_cast<float>(target.nodeById(oppositeNodeId).degree());
-                }
+            // Calculate pagerank
+            for(const auto index : component)
+            {
+                const auto neighbours = neighbourLists.of(index);
+                const float prSum = std::accumulate(neighbours.begin(), neighbours.end(), 0.0f,
+                    [&sharesPerNeighbour](float total, uint32_t neighbour)
+                    { return total + sharesPerNeighbour.at(neighbour); });
 
-                newPageRankVector[matrixId] = (prSum * PAGERANK_DAMPING) +
-                    ((1.0f - PAGERANK_DAMPING) / static_cast<float>(componentNodeCount));
+                newPageRanks.at(index) = (prSum * PAGERANK_DAMPING) + teleportation;
             }
 
             // Normalise result
-            newPageRankVector = newPageRankVector /
-                std::accumulate(newPageRankVector.begin(), newPageRankVector.end(), 0.0f);
+            const float sum = std::accumulate(component.begin(), component.end(), 0.0f,
+                [&newPageRanks](float total, uint32_t index) { return total + newPageRanks.at(index); });
+
+            const float normalisation = 1.0f / sum;
+            for(const auto index : component)
+                newPageRanks.at(index) *= normalisation;
 
             // Detect PR Change
-            change = 0.0f;
-            delta = blaze::abs(newPageRankVector - pageRankVector);
-            for(size_t i = 0UL; i < newPageRankVector.size(); ++i )
-                change += delta[i];
+            change = std::accumulate(component.begin(), component.end(), 0.0f,
+                [&newPageRanks, &pageRanks](float total, uint32_t index)
+                { return total + std::abs(newPageRanks.at(index) - pageRanks.at(index)); });
 
             // Oscillation detection (delta avg)
             changeBuffer.push_front(change);
@@ -145,26 +154,26 @@ void PageRankTransform::calculatePageRank(TransformedGraph& target)
             if(iterationCount % AVG_COUNT == 0)
                 previousBufferChangeAverage = bufferChangeAverage;
 
-            pageRankVector = newPageRankVector;
+            std::swap(pageRanks, newPageRanks);
             iterationCount++;
             totalIterationCount++;
         }
         if(_debug && iterationCount == PAGERANK_ITERATION_LIMIT)
             qDebug() << "HIT ITERATION LIMIT ON PAGERANK. LIKELY UNSTABLE PAGERANK VECTOR";
 
-        const float maxValue = blaze::max(blaze::abs(pageRankVector) );
-        pageRankVector = pageRankVector / maxValue;
+        const float maxPageRank = std::ranges::max(component |
+            std::views::transform([&pageRanks](uint32_t index) { return pageRanks.at(index); }));
 
-        for(auto nodeId : component->nodeIds())
-            pageRankScores[nodeId] = pageRankVector[nodeToIndexMap[nodeId]];
+        const float maxNormalisation = 1.0f / maxPageRank;
+        for(const auto index : component)
+        {
+            const auto nodeId = nodeIds.at(index);
+            pageRankScores.at(nodeId) = pageRanks.at(index) * maxNormalisation;
+        }
 
         if (_debug)
         {
-            std::stringstream matrixStream;
-            matrixStream << pageRankVector;
-            qDebug() << "PageRank";
-            qDebug().noquote() << QString::fromStdString(matrixStream.str());
-
+            qDebug() << "PageRank" << component.size() << "nodes";
             qDebug() << "Pagerank took" << iterationCount << "iterations";
             qDebug() << "The efficient pagerank operation took" << timer.elapsed();
         }
@@ -172,9 +181,9 @@ void PageRankTransform::calculatePageRank(TransformedGraph& target)
 
     _graphModel->createAttribute(PageRankTransformFactory::nodePageRankAttribute())
         .setDescription(QObject::tr("A node's PageRank is a measure of relative importance in the graph."))
-        .floatRange().setMin(0.0f)
-        .floatRange().setMax(1.0f)
-        .setFloatValueFn([pageRankScores](NodeId nodeId) { return pageRankScores[nodeId]; })
+        .floatRange().setMin(0.0)
+        .floatRange().setMax(1.0)
+        .setFloatValueFn([pageRankScores](NodeId nodeId) { return pageRankScores.at(nodeId); })
         .setFlag(AttributeFlag::AutoRange)
         .setFlag(AttributeFlag::VisualiseByComponent);
 }
