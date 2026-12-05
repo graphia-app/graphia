@@ -201,6 +201,17 @@ void ComponentManager::update(const Graph* graph)
     std::ranges::set_difference(_componentIdsSet, componentIds,
         std::inserter(componentIdsToBeRemoved, componentIdsToBeRemoved.begin()));
 
+    // The elements of a component that is added or removed whole are not signalled individually
+    auto addedWhole = [&](ComponentId componentId)
+    {
+        return componentIdsToBeAdded.contains(componentId) && !splitComponentIds.contains(componentId);
+    };
+
+    auto removedWhole = [&](ComponentId componentId)
+    {
+        return componentIdsToBeRemoved.contains(componentId) && !mergedComponentIds.contains(componentId);
+    };
+
     // Find nodes and edges that have been added or removed
     ComponentIdMap<NodeIdSet> nodeIdAdds;
     ComponentIdMap<EdgeIdSet> edgeIdAdds;
@@ -218,16 +229,19 @@ void ComponentManager::update(const Graph* graph)
         if(oldComponentId == newComponentId)
             continue;
 
-        if(oldComponentId.isNull() && !newComponentId.isNull())
+        if(oldComponentId.isNull() && !newComponentId.isNull() && !addedWhole(newComponentId))
             nodeIdAdds[newComponentId].insert(nodeId);
-        else if(!oldComponentId.isNull() && newComponentId.isNull())
+        else if(!oldComponentId.isNull() && newComponentId.isNull() && !removedWhole(oldComponentId))
             nodeIdRemoves[oldComponentId].insert(nodeId);
         else if(!oldComponentId.isNull() && !newComponentId.isNull())
         {
             if(!componentIdsToBeRemoved.contains(oldComponentId) && !componentIdsToBeAdded.contains(newComponentId))
                 nodeIdMoves[nodeId] = {oldComponentId, newComponentId};
-            else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId))
+            else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId) &&
+                !addedWhole(newComponentId))
+            {
                 nodeIdAdds[newComponentId].insert(nodeId);
+            }
         }
     }
 
@@ -240,16 +254,19 @@ void ComponentManager::update(const Graph* graph)
         if(oldComponentId == newComponentId)
             continue;
 
-        if(oldComponentId.isNull() && !newComponentId.isNull())
+        if(oldComponentId.isNull() && !newComponentId.isNull() && !addedWhole(newComponentId))
             edgeIdAdds[newComponentId].insert(edgeId);
-        else if(!oldComponentId.isNull() && newComponentId.isNull())
+        else if(!oldComponentId.isNull() && newComponentId.isNull() && !removedWhole(oldComponentId))
             edgeIdRemoves[oldComponentId].insert(edgeId);
         else if(!oldComponentId.isNull() && !newComponentId.isNull())
         {
             if(!componentIdsToBeRemoved.contains(oldComponentId) && !componentIdsToBeAdded.contains(newComponentId))
                 edgeIdMoves[edgeId] = {oldComponentId, newComponentId};
-            else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId))
+            else if(componentIdsToBeRemoved.contains(oldComponentId) && componentIdsToBeAdded.contains(newComponentId) &&
+                !addedWhole(newComponentId))
+            {
                 edgeIdAdds[newComponentId].insert(edgeId);
+            }
         }
     }
 
@@ -285,12 +302,6 @@ void ComponentManager::update(const Graph* graph)
         if(_debug > 0) qDebug() << "componentWillBeRemoved" << componentId;
         const bool hasMerged = mergedComponentIds.contains(componentId);
         emit componentWillBeRemoved(graph, componentId, hasMerged);
-
-        if(!hasMerged)
-        {
-            nodeIdRemoves.erase(componentId);
-            edgeIdRemoves.erase(componentId);
-        }
 
         _componentIdsSet.erase(componentId);
         removeGraphComponent(componentId);
@@ -332,12 +343,6 @@ void ComponentManager::update(const Graph* graph)
         if(_debug > 0) qDebug() << "componentAdded" << componentId;
         const bool hasSplit = splitComponentIds.contains(componentId);
         emit componentAdded(graph, componentId, hasSplit);
-
-        if(!hasSplit)
-        {
-            nodeIdAdds.erase(componentId);
-            edgeIdAdds.erase(componentId);
-        }
     }
 
     // Notify all the splits
