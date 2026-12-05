@@ -247,6 +247,9 @@ bool NativeSaver::save()
     else
         content["pluginData"] = QString(pluginData.toHex());
 
+    // Save some memory
+    pluginData.clear();
+
     auto pluginUiDataJson = json::parse(_pluginUiData.cbegin(), _pluginUiData.cend(), nullptr, false);
 
     if(!pluginUiDataJson.is_discarded() && (pluginUiDataJson.is_object() || pluginUiDataJson.is_array()))
