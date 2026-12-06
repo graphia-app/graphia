@@ -1,7 +1,7 @@
 name: Build
 on: [push, pull_request]
 env:
-  QT_VERSION: 6.12.0
+  QT_VERSION: 6.12.1
   QT_MODULES: qtwebengine qtwebchannel qtpositioning qtimageformats
   # Qt 6.11 splits the Windows repository into per-compiler folders, and Qt 6.12 versions
   # extensions such as WebEngine independently; without the latter, aqtinstall installs a
