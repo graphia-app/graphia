@@ -8,12 +8,16 @@ on:
       qt-modules:
         type: string
         required: true
+      aqt-source:
+        type: string
+        required: true
       clang-version:
         type: string
         required: true
 env:
   QT_VERSION: ${{ inputs.qt-version }}
   QT_MODULES: ${{ inputs.qt-modules }}
+  AQT_SOURCE: ${{ inputs.aqt-source }}
   CLANG_VERSION: ${{ inputs.clang-version }}
 
 jobs:

@@ -425,6 +425,7 @@ jobs:
     with:
       qt-version: ${{ needs.workflow-env.outputs.qt-version }}
       qt-modules: ${{ needs.workflow-env.outputs.qt-modules }}
+      aqt-source: ${{ needs.workflow-env.outputs.aqt-source }}
       clang-version: ${{ needs.workflow-env.outputs.clang-version }}
     secrets: inherit
 
@@ -457,6 +458,7 @@ jobs:
     outputs:
       qt-version: ${{ env.QT_VERSION }}
       qt-modules: ${{ env.QT_MODULES }}
+      aqt-source: ${{ env.AQT_SOURCE }}
       clang-version: ${{ env.CLANG_VERSION }}
     steps:
     - run: echo "Qt ${QT_VERSION} (${QT_MODULES}), Clang ${CLANG_VERSION}"
