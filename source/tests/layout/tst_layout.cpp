@@ -132,6 +132,32 @@ class TestLayout : public QObject
         }
     };
 
+    static void runUntilFinished(Layout& layout, Layout::Dimensionality dimensionality)
+    {
+        const int MAX_ITERATIONS = 5000;
+        for(int iteration = 0; iteration < MAX_ITERATIONS && !layout.finished(); iteration++)
+            layout.execute(iteration == 0, dimensionality);
+    }
+
+    static std::vector<float> settledPathCoordinates(Layout::Dimensionality dimensionality)
+    {
+        Model m(path(12));
+        auto& positions = *m._positions;
+
+        ForceDirectedLayoutFactory factory(&m.graphModel());
+        auto layout = factory.create(m.graph().componentIdOfLargestComponent(), positions, dimensionality);
+        runUntilFinished(*layout, dimensionality);
+
+        std::vector<float> coordinates;
+        for(auto nodeId : m.component().nodeIds())
+        {
+            const auto position = positions.get(nodeId);
+            coordinates.insert(coordinates.end(), {position.x(), position.y(), position.z()});
+        }
+
+        return coordinates;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -348,11 +374,7 @@ private slots:
         auto layout = factory.create(m.graph().componentIdOfLargestComponent(), positions, dimensionality);
         QVERIFY(layout->iterative());
 
-        const int MAX_ITERATIONS = 5000;
-        int iteration = 0;
-        for(; iteration < MAX_ITERATIONS && !layout->finished(); iteration++)
-            layout->execute(iteration == 0, dimensionality);
-
+        runUntilFinished(*layout, dimensionality);
         QVERIFY2(layout->finished(), "Layout didn't settle");
 
         for(auto nodeId : m.component().nodeIds())
@@ -379,6 +401,20 @@ private slots:
         // Until told otherwise
         layout->unfinish();
         QVERIFY(!layout->finished());
+    }
+
+    void forceDirectedLayoutIsRepeatable_data() { forceDirectedLayout_data(); }
+
+    void forceDirectedLayoutIsRepeatable()
+    {
+        QFETCH(const Layout::Dimensionality, dimensionality);
+
+        const auto coordinates = settledPathCoordinates(dimensionality);
+
+        // A race can leave some runs identical by chance, so compare several
+        const int NUM_REPEATS = 5;
+        for(int i = 0; i < NUM_REPEATS; i++)
+            QVERIFY(settledPathCoordinates(dimensionality) == coordinates);
     }
 
     void barnesHutTree_data()

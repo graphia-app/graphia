@@ -25,7 +25,6 @@
 
 #include <QVector3D>
 
-#include <array>
 #include <cstddef>
 #include <functional>
 #include <vector>
@@ -52,41 +51,15 @@ private:
     static constexpr float E = 0.0001f;
     static constexpr float E2 = E * E;
 
-    // Cycle through different epsilon vectors so that there is enough
-    // variation that the forces don't get stuck in 2 or fewer dimensions
-    mutable size_t _di = 0;
-    QVector3D differenceEpsilon() const
+    // Coincident nodes are pushed apart in opposite directions, along an axis
+    // that varies between pairs so the forces don't get stuck in fewer dimensions
+    static QVector3D differenceEpsilon(NodeId nodeId, NodeId otherNodeId)
     {
-        if constexpr(NumDimensions == 3)
-        {
-            static std::array<QVector3D, 6> vs =
-            {{
-                {   E, 0.0f, 0.0f},
-                {0.0f,    E, 0.0f},
-                {0.0f, 0.0f,    E},
-                {  -E, 0.0f, 0.0f},
-                {0.0f,   -E, 0.0f},
-                {0.0f, 0.0f,   -E},
-            }};
+        const auto axis = (static_cast<size_t>(nodeId) + static_cast<size_t>(otherNodeId)) % NumDimensions;
 
-            _di = (_di + 1) % vs.size();
-            return vs.at(_di);
-        }
-        else if constexpr(NumDimensions == 2)
-        {
-            static std::array<QVector3D, 4> vs =
-            {{
-                {   E, 0.0f, 0.0f},
-                {0.0f,    E, 0.0f},
-                {  -E, 0.0f, 0.0f},
-                {0.0f,   -E, 0.0f},
-            }};
-
-            _di = (_di + 1) % vs.size();
-            return vs.at(_di);
-        }
-        else
-            static_assert(false, "NumDimensions must be 2 or 3");
+        QVector3D epsilon;
+        epsilon[static_cast<int>(axis)] = nodeId < otherNodeId ? E : -E;
+        return epsilon;
     }
 
     float _theta = 0.8f;
@@ -133,7 +106,7 @@ public:
 
                 if(distanceSq == 0.0f)
                 {
-                    difference = differenceEpsilon();
+                    difference = differenceEpsilon(nodeId, nodeId);
                     distanceSq = E2;
                 }
 
@@ -160,7 +133,7 @@ public:
 
                     if(distanceSq == 0.0f)
                     {
-                        difference = differenceEpsilon();
+                        difference = differenceEpsilon(nodeId, otherNodeId);
                         distanceSq = E2;
                     }
 
