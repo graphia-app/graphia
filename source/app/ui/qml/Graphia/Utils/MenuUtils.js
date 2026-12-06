@@ -196,6 +196,8 @@ function showMenuItemWhen(menu, item, isShown)
 
             menu.removeItem(placeholder);
             placeholder = null;
+
+            menu.contentItem.forceLayout();
         }
     };
 
