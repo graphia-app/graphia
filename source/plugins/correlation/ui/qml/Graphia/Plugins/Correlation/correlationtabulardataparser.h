@@ -55,7 +55,7 @@ class CorrelationTabularDataParser : public QObject, public Cancellable, public 
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(bool transposed READ transposed WRITE setTransposed NOTIFY transposedChanged)
 
-    Q_PROPERTY(int progress MEMBER _progress WRITE setProgress NOTIFY progressChanged)
+    Q_PROPERTY(int progress READ progress WRITE setProgress NOTIFY progressChanged)
     Q_PROPERTY(bool complete MEMBER _complete NOTIFY completeChanged)
     Q_PROPERTY(bool failed MEMBER _failed NOTIFY failedChanged)
 
@@ -75,11 +75,12 @@ private:
     std::shared_ptr<TabularData> _dataPtr = nullptr;
     TabularDataModel _model;
 
-    int _progress = -1;
+    std::atomic<int> _progress = -1;
     std::atomic<Cancellable*> _cancellableParser = nullptr;
     bool _complete = false;
     bool _failed = false;
 
+    int progress() const { return _progress; }
     void setProgress(int progress) override;
 
     QVariantMap _graphSizeEstimateQueuedParameters;

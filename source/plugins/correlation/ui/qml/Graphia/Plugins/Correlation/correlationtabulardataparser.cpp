@@ -218,11 +218,8 @@ void CorrelationTabularDataParser::setTransposed(bool transposed)
 
 void CorrelationTabularDataParser::setProgress(int progress)
 {
-    if(progress != _progress)
-    {
-        _progress = progress;
+    if(_progress.exchange(progress) != progress)
         emit progressChanged();
-    }
 }
 
 QVariantMap CorrelationTabularDataParser::dataRect() const
