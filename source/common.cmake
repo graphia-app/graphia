@@ -110,12 +110,16 @@ if(SANITIZERS)
     else()
         add_compile_options(-fsanitize=${SANITIZERS_ARGUMENT} -fno-sanitize-recover=all -fno-omit-frame-pointer)
         add_link_options(-fsanitize=${SANITIZERS_ARGUMENT})
+
+        if("address" IN_LIST SANITIZERS)
+            add_compile_definitions(_GLIBCXX_SANITIZE_VECTOR)
+        endif()
     endif()
 endif()
 
-option(ENABLE_STDLIB_ASSERTIONS "Build with the standard library's assertions (libstdc++ only)" OFF)
+option(ENABLE_STDLIB_ASSERTIONS "Build with the standard library's assertions (libstdc++ and libc++)" OFF)
 if(ENABLE_STDLIB_ASSERTIONS)
-    add_compile_definitions(_GLIBCXX_ASSERTIONS)
+    add_compile_definitions(_GLIBCXX_ASSERTIONS _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE)
 endif()
 
 if(EMSCRIPTEN)

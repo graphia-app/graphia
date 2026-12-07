@@ -239,6 +239,7 @@ jobs:
       env:
         BUILD_TYPE: Debug
         SANITIZERS: address;undefined
+        STDLIB_ASSERTIONS: ON
         OSX_ARCHITECTURES: arm64
     - name: Test
       run: ctest --test-dir build --output-on-failure
@@ -333,7 +334,7 @@ jobs:
         path: build/wasm/*.log
 
   clang-debug:
-    name: Clang Debug
+    name: Clang Debug (+Sanitizers)
     runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7
@@ -365,6 +366,7 @@ jobs:
     - name: Test
       run: xvfb-run -a ctest --test-dir build/clang --output-on-failure
       env:
+        ASAN_OPTIONS: check_initialization_order=1:strict_init_order=1
         UBSAN_OPTIONS: print_stacktrace=1
         LLVM_PROFILE_FILE: ${{ github.workspace }}/build/clang/profiles/%m-%p.profraw
     - name: Translations
