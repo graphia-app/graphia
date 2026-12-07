@@ -63,8 +63,11 @@ void CommandManager::execute(ExecutePolicy policy, ICommandPtr command)
     case ExecutePolicy::Once:       action = CommandAction::ExecuteOnce; break;
     }
 
-    const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
-    _pendingCommands.emplace_back(action, std::move(command));
+    {
+        const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
+        _pendingCommands.emplace_back(action, std::move(command));
+    }
+
     emit commandQueued();
 }
 
@@ -78,22 +81,31 @@ void CommandManager::setPhase(const QString& phase)
 
 void CommandManager::undo()
 {
-    const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
-    _pendingCommands.emplace_back(CommandAction::Undo);
+    {
+        const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
+        _pendingCommands.emplace_back(CommandAction::Undo);
+    }
+
     emit commandQueued();
 }
 
 void CommandManager::redo()
 {
-    const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
-    _pendingCommands.emplace_back(CommandAction::Redo);
+    {
+        const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
+        _pendingCommands.emplace_back(CommandAction::Redo);
+    }
+
     emit commandQueued();
 }
 
 void CommandManager::rollback()
 {
-    const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
-    _pendingCommands.emplace_back(CommandAction::Rollback);
+    {
+        const std::unique_lock<std::recursive_mutex> lock(_queueMutex);
+        _pendingCommands.emplace_back(CommandAction::Rollback);
+    }
+
     emit commandQueued();
 }
 
