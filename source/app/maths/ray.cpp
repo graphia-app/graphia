@@ -19,9 +19,20 @@
 
 #include "ray.h"
 
+#include <cmath>
+#include <limits>
+
 void Ray::initialise()
 {
-    _invDir = QVector3D(1.0f / _dir.x(), 1.0f / _dir.y(), 1.0f/ _dir.z());
+    auto reciprocal = [](float value)
+    {
+        if(value == 0.0f)
+            return std::copysign(std::numeric_limits<float>::infinity(), value);
+
+        return 1.0f / value;
+    };
+
+    _invDir = QVector3D(reciprocal(_dir.x()), reciprocal(_dir.y()), reciprocal(_dir.z()));
     _sign[0] = (_invDir.x() < 0.0f) ? 1 : 0;
     _sign[1] = (_invDir.y() < 0.0f) ? 1 : 0;
     _sign[2] = (_invDir.z() < 0.0f) ? 1 : 0;

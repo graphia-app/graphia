@@ -358,7 +358,7 @@ jobs:
       env:
         BUILD_TYPE: Debug
         UNITY_BUILD: OFF
-        SANITIZERS: address;undefined;local-bounds;implicit-integer-truncation
+        SANITIZERS: address;undefined;local-bounds;implicit-integer-truncation;float-divide-by-zero
         COVERAGE: ON
         STDLIB_ASSERTIONS: ON
         CC: clang-${{ env.CLANG_VERSION }}

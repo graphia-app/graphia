@@ -1,2 +1,5 @@
 [implicit-integer-truncation]
 src:*/source/thirdparty/*
+
+[float-divide-by-zero]
+src:*/source/thirdparty/*

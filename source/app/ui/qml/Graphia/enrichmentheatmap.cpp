@@ -385,11 +385,17 @@ double EnrichmentHeatmap::columnLabelSize()
 
 double EnrichmentHeatmap::horizontalRangeSize()
 {
+    if(_attributeACount == 0)
+        return 1.0;
+
     return (columnAxisWidth() / (columnLabelSize() * _attributeACount));
 }
 
 double EnrichmentHeatmap::verticalRangeSize()
 {
+    if(_attributeBCount == 0)
+        return 1.0;
+
     return (columnAxisHeight() / (columnLabelSize() * _attributeBCount));
 }
 

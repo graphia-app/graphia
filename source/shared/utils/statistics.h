@@ -106,7 +106,7 @@ Statistics findStatisticsFor(const C& container,
         sum += x;
     }
 
-    s._variance = sum / n;
+    s._variance = n > 0.0 ? sum / n : std::nan("1");
     s._stddev = std::sqrt(s._variance);
     s._coefVar = (allPositive && s._mean > 0.0) ? s._stddev / s._mean : std::nan("1");
 

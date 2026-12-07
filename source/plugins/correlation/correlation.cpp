@@ -667,6 +667,9 @@ double PearsonAlgorithm::evaluate(size_t size, const ContinuousDataVector* vecto
     const double numerator = (static_cast<double>(size) * productSum) - (vectorA->sum() * vectorB->sum());
     const double denominator = vectorA->variability() * vectorB->variability();
 
+    if(denominator == 0.0)
+        return std::nan("1");
+
     return numerator / denominator;
 }
 
