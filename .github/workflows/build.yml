@@ -283,6 +283,46 @@ jobs:
         name: windows-asan-logs
         path: build/*.log
 
+  clang-tsan:
+    name: Clang TSan
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    - name: Install Tools
+      run: |
+        scripts/install-llvm.sh ${{ env.CLANG_VERSION }} mold
+        sudo apt-get install -y xvfb
+    - name: Install Qt
+      uses: ./.github/actions/install-qt
+      with:
+        extra-modules: debug_info # Needed for suppressions
+    - name: ccache
+      uses: hendrikmuhs/ccache-action@main
+      with:
+        key: clang-tsan
+        install: binary
+    - name: Compile
+      run: scripts/linux-build.sh
+      env:
+        BUILD_TYPE: Debug
+        UNITY_BUILD: OFF
+        SANITIZERS: thread
+        CC: clang-${{ env.CLANG_VERSION }}
+        CXX: clang++-${{ env.CLANG_VERSION }}
+    - name: Test
+      # Exclude some tests that have problems with TSan
+      run: >
+        xvfb-run -a ctest --test-dir build/clang --output-on-failure
+        -E '^tst_(correlationplot|rendering|qml|correlationplugin|document|preferences)(_scrambled)?$'
+      env:
+        TSAN_OPTIONS: second_deadlock_stack=1:suppressions=${{ github.workspace }}/misc/tsan-suppressions.txt
+    - uses: actions/upload-artifact@v7
+      with:
+        name: clang-tsan-logs
+        path: build/*.log
+
   wasm:
     name: WebAssembly
     runs-on: ubuntu-24.04
@@ -489,6 +529,7 @@ jobs:
       - macos
       - macos-sanitizers
       - windows-asan
+      - clang-tsan
       - wasm
       - clang-debug
       - static-analysis

@@ -1,0 +1,21 @@
+# Qt orders these hand-offs with its own locks, which TSan can't see
+race:queued_activate
+race:QMetaObject::invokeMethod
+race:QObjectPrivate::ConnectionData
+race:QSGThreadedRenderLoop::polishAndSync
+race:QPostEventList::addEvent
+
+# GraphDisplay hands its state to the render thread while the scene graph holds the GUI thread
+race:GraphDisplay::
+
+# Qt's DBus connection thread hands data to the GUI thread under locks TSan can't see
+race:libQt6DBus
+race:libdbus
+deadlock:libdbus
+
+# Mesa synchronises its rendering threads internally
+race:libgallium
+
+# Qt's threads finish without TSan seeing it, so freeing a condition variable they waited on looks like a race
+race_top:pthread_cond_wait
+race_top:pthread_cond_timedwait
