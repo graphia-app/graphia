@@ -28,6 +28,7 @@
 #include <QString>
 #include <QUrl>
 
+#include <atomic>
 #include <memory>
 #include <thread>
 
@@ -41,6 +42,7 @@ private:
     QUrl _url;
     std::unique_ptr<IParser> _parser;
     std::thread _thread;
+    std::atomic<int> _percentage = -1;
 
     bool _cancelled = false;
 

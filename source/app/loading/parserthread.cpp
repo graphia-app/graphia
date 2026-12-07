@@ -88,7 +88,8 @@ void ParserThread::run()
 
     _graphModel->mutableGraph().performTransaction([this, &result](IMutableGraph& graph)
     {
-        _parser->setProgressFn([this, percentage = -1](int newPercentage) mutable
+        _percentage = -1;
+        _parser->setProgressFn([this](int newPercentage)
         {
 #ifdef _DEBUG
             if(newPercentage < -1 || newPercentage > 100)
@@ -96,17 +97,17 @@ void ParserThread::run()
 #endif
             if(newPercentage >= 0)
             {
-                if(newPercentage > percentage)
+                int percentage = _percentage;
+                do
                 {
-                    percentage = newPercentage;
-                    emit progressChanged(percentage);
-                }
+                    if(newPercentage <= percentage)
+                        return;
+                } while(!_percentage.compare_exchange_weak(percentage, newPercentage));
             }
             else
-            {
-                percentage = newPercentage;
-                emit progressChanged(percentage);
-            }
+                _percentage = newPercentage;
+
+            emit progressChanged(newPercentage);
         });
 
         _parser->setPhaseFn([this, phase = QString()](const QString& newPhase) mutable
