@@ -111,6 +111,10 @@ if(SANITIZERS)
         add_compile_options(-fsanitize=${SANITIZERS_ARGUMENT} -fno-sanitize-recover=all -fno-omit-frame-pointer)
         add_link_options(-fsanitize=${SANITIZERS_ARGUMENT})
 
+        if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+            add_compile_options(-fsanitize-ignorelist=${CMAKE_SOURCE_DIR}/misc/sanitizer-ignorelist.txt)
+        endif()
+
         if("address" IN_LIST SANITIZERS)
             add_compile_definitions(_GLIBCXX_SANITIZE_VECTOR)
         endif()

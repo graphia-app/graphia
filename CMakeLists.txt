@@ -136,6 +136,7 @@ list(APPEND MISC
 list(APPEND MISC
     ${CMAKE_CURRENT_LIST_DIR}/misc/gdbVisualiser.py
     ${CMAKE_CURRENT_LIST_DIR}/misc/MacOSXBundleInfo.plist.in
+    ${CMAKE_CURRENT_LIST_DIR}/misc/sanitizer-ignorelist.txt
 )
 
 list(APPEND MISC
