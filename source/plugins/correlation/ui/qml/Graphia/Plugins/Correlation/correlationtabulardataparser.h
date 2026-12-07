@@ -40,6 +40,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <mutex>
 #include <atomic>
 #include <utility>
 
@@ -49,7 +50,7 @@ class CorrelationTabularDataParser : public QObject, public Cancellable, public 
     QML_ELEMENT
 
     Q_PROPERTY(QVariantMap dataRect READ dataRect NOTIFY dataRectChanged)
-    Q_PROPERTY(bool dataHasNumericalRect MEMBER _dataHasNumericalRect NOTIFY dataHasNumericalRectChanged)
+    Q_PROPERTY(bool dataHasNumericalRect READ dataHasNumericalRect NOTIFY dataHasNumericalRectChanged)
     Q_PROPERTY(std::shared_ptr<TabularData> data MEMBER _dataPtr NOTIFY dataChanged)
     Q_PROPERTY(TabularDataModel* model READ tableModel NOTIFY dataRectChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
@@ -66,12 +67,13 @@ class CorrelationTabularDataParser : public QObject, public Cancellable, public 
 private:
     QFutureWatcher<void> _dataRectangleFutureWatcher;
     QFutureWatcher<void> _dataParserWatcher;
+    mutable std::mutex _dataRectMutex;
     QRect _dataRect;
     bool _hasMissingValues = false;
     bool _hasDiscreteValues = false;
     bool _appearsToBeContinuous = false;
     std::pair<double, double> _numericalMinMax;
-    bool _dataHasNumericalRect = false;
+    std::atomic<bool> _dataHasNumericalRect = false;
     std::shared_ptr<TabularData> _dataPtr = nullptr;
     TabularDataModel _model;
 
@@ -91,6 +93,7 @@ private:
     QVariantMap _graphSizeEstimate;
 
     QVariantMap dataRect() const;
+    bool dataHasNumericalRect() const { return _dataHasNumericalRect; }
 
     ContinuousDataVectors sampledContinuousDataRows(size_t numSampleRows, const QVariantMap& parameters);
     DiscreteDataVectors sampledDiscreteDataRows(size_t numSampleRows, const QVariantMap& parameters);

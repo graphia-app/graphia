@@ -224,6 +224,8 @@ void CorrelationTabularDataParser::setProgress(int progress)
 
 QVariantMap CorrelationTabularDataParser::dataRect() const
 {
+    const std::unique_lock<std::mutex> lock(_dataRectMutex);
+
     QVariantMap m;
 
     m.insert(u"x"_s, _dataRect.x());
@@ -342,27 +344,41 @@ void CorrelationTabularDataParser::autoDetectDataRectangle()
 
     const QFuture<void> future = QtConcurrent::run([this]()
     {
+        auto dataRect = _dataRect;
+        bool hasDiscreteValues = true;
+        bool appearsToBeContinuous = false;
+        auto numericalMinMax = _numericalMinMax;
+
         auto numericalDataRect = _dataPtr->findLargestNumericalDataRect(this);
 
         if(numericalDataRect.isEmpty())
         {
             // A numerical rectangle can't be found and there isn't an existing
             // selected rectangle, so search for a non-numerical rectangle instead
-            if(_dataRect.isEmpty())
-                _dataRect = _dataPtr->findLargestNonNumericalDataRect();
+            if(dataRect.isEmpty())
+                dataRect = _dataPtr->findLargestNonNumericalDataRect();
 
-            _hasDiscreteValues = true;
-            _appearsToBeContinuous = false;
+            hasDiscreteValues = true;
+            appearsToBeContinuous = false;
         }
         else
         {
-            _dataRect = numericalDataRect;
-            _hasDiscreteValues = false;
-            _appearsToBeContinuous = dataRectAppearsToBeContinuous(*_dataPtr, _dataRect, this);
-            _numericalMinMax = dataRectMinMax(*_dataPtr, _dataRect, this);
+            dataRect = numericalDataRect;
+            hasDiscreteValues = false;
+            appearsToBeContinuous = dataRectAppearsToBeContinuous(*_dataPtr, dataRect, this);
+            numericalMinMax = dataRectMinMax(*_dataPtr, dataRect, this);
         }
 
-        _hasMissingValues = dataRectHasMissingValues(*_dataPtr, _dataRect, this);
+        const bool hasMissingValues = dataRectHasMissingValues(*_dataPtr, dataRect, this);
+
+        {
+            const std::unique_lock<std::mutex> lock(_dataRectMutex);
+            _dataRect = dataRect;
+            _hasDiscreteValues = hasDiscreteValues;
+            _appearsToBeContinuous = appearsToBeContinuous;
+            _numericalMinMax = numericalMinMax;
+            _hasMissingValues = hasMissingValues;
+        }
 
         setProgress(-1);
     });
@@ -381,27 +397,33 @@ void CorrelationTabularDataParser::setDataRectangle(size_t column, size_t row)
 
     const QFuture<void> future = QtConcurrent::run([column, row, this]()
     {
-        _dataRect =
+        const QRect dataRect
         {
             static_cast<int>(column), static_cast<int>(row),
             static_cast<int>(_dataPtr->numColumns() - column),
             static_cast<int>(_dataPtr->numRows() - row)
         };
 
-        _hasDiscreteValues = dataRectHasDiscreteValues(*_dataPtr, _dataRect, this);
+        const bool hasDiscreteValues = dataRectHasDiscreteValues(*_dataPtr, dataRect, this);
+        bool appearsToBeContinuous = false;
+        std::pair<double, double> numericalMinMax{0.0, 0.0};
 
-        if(!_hasDiscreteValues)
+        if(!hasDiscreteValues)
         {
-            _appearsToBeContinuous = dataRectAppearsToBeContinuous(*_dataPtr, _dataRect, this);
-            _numericalMinMax = dataRectMinMax(*_dataPtr, _dataRect, this);
-        }
-        else
-        {
-            _appearsToBeContinuous = false;
-            _numericalMinMax = {0.0, 0.0};
+            appearsToBeContinuous = dataRectAppearsToBeContinuous(*_dataPtr, dataRect, this);
+            numericalMinMax = dataRectMinMax(*_dataPtr, dataRect, this);
         }
 
-        _hasMissingValues = dataRectHasMissingValues(*_dataPtr, _dataRect, this);
+        const bool hasMissingValues = dataRectHasMissingValues(*_dataPtr, dataRect, this);
+
+        {
+            const std::unique_lock<std::mutex> lock(_dataRectMutex);
+            _dataRect = dataRect;
+            _hasDiscreteValues = hasDiscreteValues;
+            _appearsToBeContinuous = appearsToBeContinuous;
+            _numericalMinMax = numericalMinMax;
+            _hasMissingValues = hasMissingValues;
+        }
 
         setProgress(-1);
     });
