@@ -389,15 +389,14 @@ CorrelationPlot::CorrelationPlot(QQuickItem* parent) :
     connect(_worker, &CorrelationPlotWorker::busyChanged, this, &CorrelationPlot::busyChanged);
     connect(_worker, &CorrelationPlotWorker::zoomedChanged, this, &CorrelationPlot::zoomedChanged);
 
-    connect(&_customPlot, &QCustomPlot::afterReplot, [this]
+    connect(&_customPlot, &QCustomPlot::afterReplot, this, [this]
     {
         // The constructor of QCustomPlot does an initial replot scheduled in the UI event loop
         // We wait for it to complete before starting the render thread, otherwise we get into
         // the situation where the initial replot can potentially use the GL context created
         // on the render thread, which is obviously bad
-        if(!_plotRenderThread.isRunning())
-            _plotRenderThread.start();
-    });
+        _plotRenderThread.start();
+    }, static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection)); // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
 
     connect(this, &QQuickPaintedItem::widthChanged, this, &CorrelationPlot::updatePlotSize);
     connect(this, &QQuickPaintedItem::heightChanged, this, &CorrelationPlot::updatePlotSize);
