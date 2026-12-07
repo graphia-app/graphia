@@ -28,6 +28,7 @@
 #include <QVector3D>
 #include <QtGlobal>
 
+#include <atomic>
 #include <cstddef>
 #include <mutex>
 #include <thread>
@@ -43,8 +44,8 @@ class NodePositions : public NodeArray<MeanPosition>
 private:
     mutable std::thread::id _threadId;
 
-    float _scale = 1.0f;
-    size_t _smoothing = 1;
+    std::atomic<float> _scale = 1.0f;
+    std::atomic<size_t> _smoothing = 1;
 
     QVector3D getNoLocking(NodeId nodeId) const;
 
