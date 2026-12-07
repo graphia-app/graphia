@@ -47,7 +47,7 @@ class CommandManager : public QObject, public ICommandManager
     Q_PROPERTY(QString commandPhase MEMBER _commandPhase NOTIFY commandPhaseChanged)
     Q_PROPERTY(QString commandVerb MEMBER _commandVerb NOTIFY commandVerbChanged)
     Q_PROPERTY(bool commandIsCancellable READ commandIsCancellable NOTIFY commandIsCancellableChanged)
-    Q_PROPERTY(bool commandIsCancelling MEMBER _cancelling NOTIFY commandIsCancellingChanged)
+    Q_PROPERTY(bool commandIsCancelling READ commandIsCancelling NOTIFY commandIsCancellingChanged)
 
 public:
     CommandManager();
@@ -211,7 +211,7 @@ private:
     int _commandProgress = 0;
     QString _commandVerb;
     QString _commandPhase;
-    bool _cancelling = false;
+    std::atomic<bool> _cancelling = false;
 
     int _debug = 0;
 

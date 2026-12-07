@@ -439,10 +439,7 @@ void CommandManager::clearCurrentCommand()
     const std::unique_lock<std::recursive_mutex> lock(_currentCommandMutex);
     _currentCommand = nullptr;
 
-    const bool wasCancelling = _cancelling;
-    _cancelling = false;
-
-    if(wasCancelling)
+    if(_cancelling.exchange(false))
         emit commandIsCancellingChanged();
 }
 
