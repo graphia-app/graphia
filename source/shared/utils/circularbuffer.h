@@ -38,8 +38,8 @@ private:
     size_t indexToPosition(size_t index) const
     {
         Q_ASSERT(_size > 0);
-        auto base = _current - _size + 1;
-        return (base + Size + index) % Size;
+        auto base = _current + Size + 1 - _size;
+        return (base + index) % Size;
     }
 
 public:

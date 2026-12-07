@@ -34,7 +34,7 @@ static void removeLeaves(TransformedGraph& target, Progressable& progressable, s
     // Hoist this out of the main loop, to avoid the alloc cost between passes
     std::vector<NodeId> removees;
 
-    while(unlimited || limit-- > 0)
+    for(size_t i = 0; unlimited || i < limit; i++)
     {
         for(auto nodeId : target.nodeIds())
         {

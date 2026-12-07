@@ -393,9 +393,9 @@ static QRect findLargestDataRect(const TabularData& tabularData, Fn predicate, P
 
     for(size_t column = 0; column < tabularData.numColumns(); column++)
     {
-        for(size_t row = tabularData.numRows(); row-- > 0; )
+        for(auto row = tabularData.numRows(); row > 0; row--)
         {
-            const auto& value = tabularData.valueAt(column, row);
+            const auto& value = tabularData.valueAt(column, row - 1);
             if(predicate(value) || value.isEmpty())
                 heightHistogram.at(column)++;
             else

@@ -3,3 +3,8 @@ src:*/source/thirdparty/*
 
 [float-divide-by-zero]
 src:*/source/thirdparty/*
+
+[unsigned-integer-overflow]
+src:*/source/thirdparty/*
+src:*/include/Qt*
+src:*/include/c++/*

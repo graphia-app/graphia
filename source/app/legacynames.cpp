@@ -104,10 +104,10 @@ static QString renamed(const QString& text, const std::vector<QuotedString>& quo
     auto result = text;
 
     // In reverse, so that the earlier positions remain valid
-    for(auto i = quotedStrings.size(); i-- > 0;)
+    for(auto i = quotedStrings.size(); i > 0; i--)
     {
-        const auto& quotedString = quotedStrings.at(i);
-        const auto newContent = upgradedEscapes(newContents.at(i));
+        const auto& quotedString = quotedStrings.at(i - 1);
+        const auto newContent = upgradedEscapes(newContents.at(i - 1));
 
         if(newContent == quotedString._content)
             continue;

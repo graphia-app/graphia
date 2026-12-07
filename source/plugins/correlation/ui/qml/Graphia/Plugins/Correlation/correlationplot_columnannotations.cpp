@@ -115,7 +115,7 @@ QCPAxis* CorrelationPlot::configureColumnAnnotations(QCPAxisRect* axisRect)
 
     auto forEachColumnAnnotation = [this, numColumnAnnotations, &columnAnnotations](auto&& fn)
     {
-        size_t y = numColumnAnnotations - 1;
+        size_t y = numColumnAnnotations;
         size_t offset = 0;
 
         for(const auto& columnAnnotation : columnAnnotations)
@@ -124,10 +124,7 @@ QCPAxis* CorrelationPlot::configureColumnAnnotations(QCPAxisRect* axisRect)
             const bool visible = selected || _plotMode == PlotMode::ColumnAnnotationSelection;
 
             if(visible)
-            {
-                fn(columnAnnotation, selected, y, offset);
-                y--;
-            }
+                fn(columnAnnotation, selected, --y, offset);
 
             offset++;
         }

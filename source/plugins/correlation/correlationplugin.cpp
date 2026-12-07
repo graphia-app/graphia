@@ -132,11 +132,12 @@ bool CorrelationPluginInstance::loadUserData(const TabularData& tabularData,
 
             const auto& value = tabularData.valueAt(columnIndex, rowIndex);
 
-            //FIXME: If there are continuous and discrete columns, dataColumnIndex will need to change
-            const size_t dataColumnIndex = columnIndex - static_cast<size_t>(dataRect.x());
-            const size_t dataRowIndex = rowIndex - static_cast<size_t>(dataRect.y());
             const bool isColumnInDataRect = left <= columnIndex && columnIndex < right;
             const bool isRowInDataRect = top <= rowIndex && rowIndex < bottom;
+
+            //FIXME: If there are continuous and discrete columns, dataColumnIndex will need to change
+            const size_t dataColumnIndex = isColumnInDataRect ? columnIndex - left : 0;
+            const size_t dataRowIndex = isRowInDataRect ? rowIndex - top : 0;
             const bool isColumnAnnotation = rowIndex < top;
             const bool isRowAttribute = columnIndex < left;
 
