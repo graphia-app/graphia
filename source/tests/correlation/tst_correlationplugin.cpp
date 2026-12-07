@@ -1034,7 +1034,11 @@ private slots:
 
         auto unhighlighted = [this](const QString& name)
         {
-            return graphModel()->nodeVisual(nodeId(name)).state().test(VisualFlags::Unhighlighted);
+            bool result = false;
+            graphModel()->readVisuals([&]
+                { result = graphModel()->nodeVisual(nodeId(name)).state().test(VisualFlags::Unhighlighted); });
+
+            return result;
         };
 
         const QSignalSpy highlightedRowsChanged(plugin(), SIGNAL(highlightedRowsChanged()));

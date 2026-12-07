@@ -374,14 +374,14 @@ private slots:
 
     void postCommandFunction()
     {
-        int runs = 0;
+        std::atomic<int> runs = 0;
         _commandManager->setPostCommandFunction([&runs] { runs++; });
 
         set(1);
-        QCOMPARE(runs, 1);
+        QCOMPARE(runs.load(), 1);
 
         undo();
-        QCOMPARE(runs, 2);
+        QCOMPARE(runs.load(), 2);
 
         _commandManager->schedulePostCommandFunction();
         QVERIFY(QTest::qWaitFor([&runs] { return runs == 3; }, 5000));
