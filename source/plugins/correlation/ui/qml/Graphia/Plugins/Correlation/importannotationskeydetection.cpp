@@ -30,8 +30,13 @@ using namespace Qt::Literals::StringLiterals;
 
 ImportAnnotationsKeyDetection::ImportAnnotationsKeyDetection()
 {
-    connect(&_watcher, &QFutureWatcher<void>::started, this, &ImportAnnotationsKeyDetection::busyChanged);
-    connect(&_watcher, &QFutureWatcher<void>::finished, this, &ImportAnnotationsKeyDetection::busyChanged);
+    connect(&_watcher, &QFutureWatcher<QVariantMap>::started, this, &ImportAnnotationsKeyDetection::busyChanged);
+    connect(&_watcher, &QFutureWatcher<QVariantMap>::finished, this, [this]
+    {
+        _result = _watcher.result();
+        emit resultChanged();
+    });
+    connect(&_watcher, &QFutureWatcher<QVariantMap>::finished, this, &ImportAnnotationsKeyDetection::busyChanged);
 }
 
 ImportAnnotationsKeyDetection::~ImportAnnotationsKeyDetection()
@@ -43,7 +48,7 @@ void ImportAnnotationsKeyDetection::start()
 {
     uncancel();
 
-    const QFuture<void> future = QtConcurrent::run([this]
+    const QFuture<QVariantMap> future = QtConcurrent::run([this]
     {
         size_t bestRowIndex = 0;
         int bestPercent = 0;
@@ -79,15 +84,10 @@ void ImportAnnotationsKeyDetection::start()
                 break;
         }
 
-        _result.clear();
+        if(cancelled())
+            return QVariantMap{};
 
-        if(!cancelled())
-        {
-            _result.insert(u"row"_s, static_cast<int>(bestRowIndex));
-            _result.insert(u"percent"_s, bestPercent);
-        }
-
-        emit resultChanged();
+        return QVariantMap{{u"row"_s, static_cast<int>(bestRowIndex)}, {u"percent"_s, bestPercent}};
     });
 
     _watcher.setFuture(future);

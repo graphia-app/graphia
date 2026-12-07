@@ -45,7 +45,7 @@ class ImportAnnotationsKeyDetection : public QObject, public Cancellable
 private:
     CorrelationPluginInstance* _plugin = nullptr;
     std::shared_ptr<TabularData> _tabularData = nullptr;
-    QFutureWatcher<void> _watcher;
+    QFutureWatcher<QVariantMap> _watcher;
     QVariantMap _result;
 
 public:

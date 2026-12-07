@@ -28,8 +28,13 @@ using namespace Qt::Literals::StringLiterals;
 
 ImportAttributesKeyDetection::ImportAttributesKeyDetection()
 {
-    connect(&_watcher, &QFutureWatcher<void>::started, this, &ImportAttributesKeyDetection::busyChanged);
-    connect(&_watcher, &QFutureWatcher<void>::finished, this, &ImportAttributesKeyDetection::busyChanged);
+    connect(&_watcher, &QFutureWatcher<QVariantMap>::started, this, &ImportAttributesKeyDetection::busyChanged);
+    connect(&_watcher, &QFutureWatcher<QVariantMap>::finished, this, [this]
+    {
+        _result = _watcher.result();
+        emit resultChanged();
+    });
+    connect(&_watcher, &QFutureWatcher<QVariantMap>::finished, this, &ImportAttributesKeyDetection::busyChanged);
 }
 
 ImportAttributesKeyDetection::~ImportAttributesKeyDetection()
@@ -41,7 +46,7 @@ void ImportAttributesKeyDetection::start()
 {
     uncancel();
 
-    const QFuture<void> future = QtConcurrent::run([this]
+    const QFuture<QVariantMap> future = QtConcurrent::run([this]
     {
         QString bestAttributeName;
         size_t bestColumnIndex = 0;
@@ -95,16 +100,11 @@ void ImportAttributesKeyDetection::start()
                 break;
         }
 
-        _result.clear();
+        if(cancelled())
+            return QVariantMap{};
 
-        if(!cancelled())
-        {
-            _result.insert(u"attributeName"_s, bestAttributeName);
-            _result.insert(u"column"_s, static_cast<int>(bestColumnIndex));
-            _result.insert(u"percent"_s, bestPercent);
-        }
-
-        emit resultChanged();
+        return QVariantMap{{u"attributeName"_s, bestAttributeName},
+            {u"column"_s, static_cast<int>(bestColumnIndex)}, {u"percent"_s, bestPercent}};
     });
 
     _watcher.setFuture(future);
