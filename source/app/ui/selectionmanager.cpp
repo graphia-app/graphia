@@ -261,9 +261,10 @@ bool SelectionManager::clearNodeSelection()
 
 void SelectionManager::invertNodeSelection()
 {
-    const std::unique_lock<std::recursive_mutex> lock(_mutex);
-
-    _toggleNodes(_selectedNodeIds, _nodeIdsMask, _graphModel->graph().nodeIds());
+    {
+        const std::unique_lock<std::recursive_mutex> lock(_mutex);
+        _toggleNodes(_selectedNodeIds, _nodeIdsMask, _graphModel->graph().nodeIds());
+    }
 
     if(!signalsSuppressed())
         emit selectionChanged(this);
@@ -286,19 +287,19 @@ bool SelectionManager::replaceSelectionWith(const std::vector<NodeId>& nodeIds)
 
 void SelectionManager::setNodesMask(const NodeIdSet& nodeIds, NamedBool<"applyMask"> applyMask)
 {
+    std::vector<NodeId> nodeIdsToDeselect;
+
     {
         const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
         _nodeIdsMask = nodeIds;
 
         if(applyMask)
-        {
-            std::vector<NodeId> nodeIdsToDeselect;
             std::ranges::set_difference(_selectedNodeIds, _nodeIdsMask, std::back_inserter(nodeIdsToDeselect));
-
-            deselectNodes(nodeIdsToDeselect);
-        }
     }
+
+    if(applyMask)
+        deselectNodes(nodeIdsToDeselect);
 
     emit nodesMaskChanged();
 }

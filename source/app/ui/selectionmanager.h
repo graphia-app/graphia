@@ -103,9 +103,12 @@ private:
     template<typename Fn>
     bool callFnAndMaybeEmit(const Fn& fn)
     {
-        const std::unique_lock<std::recursive_mutex> lock(_mutex);
+        bool selectionWillChange = false;
 
-        const bool selectionWillChange = fn();
+        {
+            const std::unique_lock<std::recursive_mutex> lock(_mutex);
+            selectionWillChange = fn();
+        }
 
         if(!signalsSuppressed() && selectionWillChange)
             emit selectionChanged(this);
