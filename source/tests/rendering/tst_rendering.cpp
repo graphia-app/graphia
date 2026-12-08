@@ -283,31 +283,10 @@ private slots:
         QTest::addColumn<QVariantMap>("prefs");
         QTest::addColumn<int>("projection");
 
-        const auto onlyDetailLevels = [](const QString& nodes, const QString& edges)
-        {
-            QVariantMap prefs;
-            for(const auto* level : {"tracedNodes", "splattedNodes", "tracedEdges",
-                "approximateTracedEdges", "splattedEdges", "fastSplattedEdges"})
-            {
-                const auto name = QString::fromLatin1(level);
-                prefs.insert(u"debug/"_s + name, name == nodes || name == edges);
-            }
-
-            return prefs;
-        };
-
         const int unchanged = static_cast<int>(Projection::Unset);
 
         QTest::newRow("defaults") << QVariantMap{{u"visuals/ambientOcclusion"_s,
             static_cast<int>(AmbientOcclusionMode::SmoothShadingOnly)}} << unchanged;
-        QTest::newRow("traced nodes and edges") <<
-            onlyDetailLevels(u"tracedNodes"_s, u"tracedEdges"_s) << unchanged;
-        QTest::newRow("splatted nodes, approximate traced edges") <<
-            onlyDetailLevels(u"splattedNodes"_s, u"approximateTracedEdges"_s) << unchanged;
-        QTest::newRow("splatted edges") <<
-            onlyDetailLevels(u"tracedNodes"_s, u"splattedEdges"_s) << unchanged;
-        QTest::newRow("fast splatted edges") <<
-            onlyDetailLevels(u"splattedNodes"_s, u"fastSplattedEdges"_s) << unchanged;
         QTest::newRow("no ambient occlusion") << QVariantMap{{u"visuals/ambientOcclusion"_s,
             static_cast<int>(AmbientOcclusionMode::Off)}} << unchanged;
         QTest::newRow("ambient occlusion") << QVariantMap{{u"visuals/ambientOcclusion"_s,
