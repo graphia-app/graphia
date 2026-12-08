@@ -142,36 +142,6 @@ EdgeEnds edgeEnds()
     return ends;
 }
 
-vec2 pixelPosition(mat4 projectionMatrix, vec3 position)
-{
-    vec4 clip = projectionMatrix * vec4(position, 1.0);
-    return (clip.xy / clip.w) * (viewportSize * 0.5);
-}
-
-// How far from its projected centre a sphere's outline reaches on screen, which
-// away from the middle of the view is further than its angular size alone says
-float outlineRadiusPixels(vec3 centre, float radius, float pixelsPerUnit)
-{
-    vec3 towards = towardsEye(zToClip, centre);
-    float wPerZ = zToClip[0].y;
-    float widestUseful = length(viewportSize);
-
-    float eyeDistance = max(length(towards), 0.0001);
-    float tangentDistance = sqrt(max((eyeDistance * eyeDistance) - (radius * radius * wPerZ * wPerZ), 0.0001));
-
-    float tanOffAxis = length(towards.xy) / max(towards.z, 0.0001);
-    float tanRadius = radius * abs(wPerZ) / tangentDistance;
-
-    // The outline's far side runs off to infinity as it turns parallel to the screen
-    float closing = 1.0 - (tanOffAxis * tanRadius);
-
-    if(closing <= 0.0)
-        return widestUseful;
-
-    return min(radius * pixelsPerUnit * (1.0 + (tanOffAxis * tanOffAxis)) /
-        (tangentDistance * closing), widestUseful);
-}
-
 // The point on the part's axis a fraction of the way along it on screen
 // On screen, 1/w varies evenly along it, but distance doesn't
 vec3 axisPointAt(EdgePart part, float fraction)
@@ -240,8 +210,8 @@ bool partOnScreen(EdgeEnds ends, bool isHead, bool isArrow, out PartOnScreen onS
     // everything between
     onScreen.pixelFrom = pixelPosition(ends.projectionMatrix, onScreen.part.from);
     onScreen.pixelTo = pixelPosition(ends.projectionMatrix, onScreen.part.to);
-    onScreen.radiusFrom = outlineRadiusPixels(onScreen.part.from, onScreen.part.radius, ends.pixelsPerUnit);
-    onScreen.radiusTo = outlineRadiusPixels(onScreen.part.to, onScreen.part.radius, ends.pixelsPerUnit);
+    onScreen.radiusFrom = outlineRadiusPixels(zToClip, onScreen.part.from, onScreen.part.radius, ends.pixelsPerUnit);
+    onScreen.radiusTo = outlineRadiusPixels(zToClip, onScreen.part.to, onScreen.part.radius, ends.pixelsPerUnit);
     float widestRadius = max(onScreen.radiusFrom, onScreen.radiusTo);
 
     vec2 lowest = min(onScreen.pixelFrom, onScreen.pixelTo) - vec2(widestRadius);

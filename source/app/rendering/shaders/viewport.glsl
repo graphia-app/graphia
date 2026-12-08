@@ -33,3 +33,33 @@ float viewProjectionScale(mat4 projectionMatrix, vec3 position, float extent)
 {
     return viewportFraction * projectionScaleFor(projectionMatrix, position, extent);
 }
+
+vec2 pixelPosition(mat4 projectionMatrix, vec3 position)
+{
+    vec4 clip = projectionMatrix * vec4(position, 1.0);
+    return (clip.xy / clip.w) * (viewportSize * 0.5);
+}
+
+// How far a sphere's outline reaches on screen from its projected centre
+// Away from the middle of the view, perspective stretches it past its angular size
+float outlineRadiusPixels(mat2 zToClip, vec3 centre, float radius, float pixelsPerUnit)
+{
+    vec3 towards = towardsEye(zToClip, centre);
+    float wPerZ = zToClip[0].y;
+    float widestUseful = length(viewportSize);
+
+    float eyeDistance = max(length(towards), 0.0001);
+    float tangentDistance = sqrt(max((eyeDistance * eyeDistance) - (radius * radius * wPerZ * wPerZ), 0.0001));
+
+    float tanOffAxis = length(towards.xy) / max(towards.z, 0.0001);
+    float tanRadius = radius * abs(wPerZ) / tangentDistance;
+
+    // The outline's far side runs off to infinity as it turns parallel to the screen
+    float closing = 1.0 - (tanOffAxis * tanRadius);
+
+    if(closing <= 0.0)
+        return widestUseful;
+
+    return min(radius * pixelsPerUnit * (1.0 + (tanOffAxis * tanOffAxis)) /
+        (tangentDistance * closing), widestUseful);
+}

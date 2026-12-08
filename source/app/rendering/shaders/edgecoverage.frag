@@ -24,6 +24,7 @@
 #include "viewport.glsl"
 #include "nodeocclusion.glsl"
 #include "outline.glsl"
+#include "pixelbox.glsl"
 
 flat in vec3  innerVColor;
 flat in vec3  outerVColor;
@@ -56,34 +57,6 @@ layout (location = 0) out vec4 outCoveredColor;
 layout (location = 1) out vec4 outCoverage;
 layout (location = 2) out vec4 outOverlap;
 
-// How much of a pixel's box lies within an offset across the shaft from its middle
-float boxWithin(float offset)
-{
-    float wider = max(abs(acrossScreen.x), abs(acrossScreen.y));
-    float narrower = min(abs(acrossScreen.x), abs(acrossScreen.y));
-
-    if(narrower < 0.0001)
-        return clamp(0.5 + (offset / wider), 0.0, 1.0);
-
-    // Projected across the shaft, the box is a trapezium
-    float outer = (wider + narrower) * 0.5;
-    float inner = (wider - narrower) * 0.5;
-
-    if(offset <= -outer)
-        return 0.0;
-
-    if(offset < -inner)
-        return ((offset + outer) * (offset + outer)) / (2.0 * wider * narrower);
-
-    if(offset <= inner)
-        return 0.5 + (offset / wider);
-
-    if(offset < outer)
-        return 1.0 - (((outer - offset) * (outer - offset)) / (2.0 * wider * narrower));
-
-    return 1.0;
-}
-
 void main()
 {
     float fromAxis = shaftCoordinate.x;
@@ -101,7 +74,7 @@ void main()
         halfWidth = max(boundary.y, 0.00001);
     }
 #endif
-    float covered = boxWithin(halfWidth - fromAxis) - boxWithin(-halfWidth - fromAxis);
+    float covered = boxWithin(acrossScreen, halfWidth - fromAxis) - boxWithin(acrossScreen, -halfWidth - fromAxis);
 
     if(covered <= 0.0)
         discard;

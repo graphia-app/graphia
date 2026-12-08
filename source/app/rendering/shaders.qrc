@@ -10,6 +10,7 @@
         <file>shaders/nodeimpostor.glsl</file>
         <file>shaders/nodeocclusion.glsl</file>
         <file>shaders/outline.glsl</file>
+        <file>shaders/pixelbox.glsl</file>
         <file>shaders/projection.glsl</file>
         <file>shaders/smaablending.glsl</file>
         <file>shaders/splatcompositor.glsl</file>
