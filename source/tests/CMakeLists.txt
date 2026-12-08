@@ -113,7 +113,7 @@ endfunction()
 # Every scrambled run relies on the translator being installed for it
 add_unit_test(tst_scramblingtranslator i18n/tst_scramblingtranslator.cpp)
 
-add_unit_test(tst_mutablegraph graph/tst_mutablegraph.cpp)
+add_unit_test(tst_mutablegraph NO_SCRAMBLE graph/tst_mutablegraph.cpp)
 add_unit_test(tst_graphtransformconfigparser transform/tst_graphtransformconfigparser.cpp)
 add_unit_test(tst_attribute attributes/tst_attribute.cpp)
 add_unit_test(tst_conditionfncreator attributes/tst_conditionfncreator.cpp)
@@ -129,7 +129,7 @@ add_unit_test(tst_correlation correlation/tst_correlation.cpp)
 target_link_libraries(tst_correlation PRIVATE correlation_core)
 
 # The correlation plot's column annotations, which are built into the plugin's QML module
-add_unit_test(tst_columnannotations correlation/tst_columnannotations.cpp
+add_unit_test(tst_columnannotations NO_SCRAMBLE correlation/tst_columnannotations.cpp
     ${CMAKE_SOURCE_DIR}/source/plugins/correlation/columnannotation.cpp
     ${CMAKE_SOURCE_DIR}/source/plugins/correlation/ui/qml/Graphia/Plugins/Correlation/qcpcolumnannotations.cpp)
 
@@ -146,7 +146,7 @@ target_link_libraries(tst_qml PRIVATE Qt6::QuickTest)
 target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml"
     BUILD_DIR="${CMAKE_BINARY_DIR}")
 add_dependencies(tst_qml generic)
-add_unit_test(tst_string utils/tst_string.cpp)
+add_unit_test(tst_string NO_SCRAMBLE utils/tst_string.cpp)
 
 if(UNIX AND NOT APPLE)
     # Qt takes the system locale from the environment on Linux, so also run in a
@@ -155,45 +155,44 @@ if(UNIX AND NOT APPLE)
     set_tests_properties(tst_string_sv_SE PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;LC_ALL=sv_SE.UTF-8")
 endif()
 
-add_unit_test(tst_statistics utils/tst_statistics.cpp)
-add_unit_test(tst_container utils/tst_container.cpp)
-add_unit_test(tst_datastructures utils/tst_datastructures.cpp)
-add_unit_test(tst_json utils/tst_json.cpp)
-add_unit_test(tst_color utils/tst_color.cpp)
+add_unit_test(tst_statistics NO_SCRAMBLE utils/tst_statistics.cpp)
+add_unit_test(tst_container NO_SCRAMBLE utils/tst_container.cpp)
+add_unit_test(tst_datastructures NO_SCRAMBLE utils/tst_datastructures.cpp)
+add_unit_test(tst_json NO_SCRAMBLE utils/tst_json.cpp)
+add_unit_test(tst_color NO_SCRAMBLE utils/tst_color.cpp)
 add_unit_test(tst_colorvisualisations visualisations/tst_colorvisualisations.cpp)
 add_unit_test(tst_visualisationmapping visualisations/tst_visualisationmapping.cpp)
 add_unit_test(tst_visualisations visualisations/tst_visualisations.cpp)
 add_unit_test(tst_searchmanager ui/tst_searchmanager.cpp)
-add_unit_test(tst_modelutils ui/tst_modelutils.cpp)
+add_unit_test(tst_modelutils NO_SCRAMBLE ui/tst_modelutils.cpp)
 add_unit_test(tst_preferences ui/tst_preferences.cpp)
-add_unit_test(tst_preferencesstore ui/tst_preferencesstore.cpp)
+add_unit_test(tst_preferencesstore NO_SCRAMBLE ui/tst_preferencesstore.cpp)
 add_unit_test(tst_commandmanager commands/tst_commandmanager.cpp)
-add_unit_test(tst_graphsizeestimate loading/tst_graphsizeestimate.cpp)
-add_unit_test(tst_geometry maths/tst_geometry.cpp)
+add_unit_test(tst_graphsizeestimate NO_SCRAMBLE loading/tst_graphsizeestimate.cpp)
+add_unit_test(tst_geometry NO_SCRAMBLE maths/tst_geometry.cpp)
 # Only the updater uses the cryptography, and the web build has no updater
-add_unit_test(tst_crypto NO_WASM utils/tst_crypto.cpp)
+add_unit_test(tst_crypto NO_WASM NO_SCRAMBLE utils/tst_crypto.cpp)
 add_unit_test(tst_plots ui/tst_plots.cpp)
 
-add_unit_test(tst_namedicon ui/tst_namedicon.cpp)
+add_unit_test(tst_namedicon NO_SCRAMBLE ui/tst_namedicon.cpp)
 target_compile_definitions(tst_namedicon PRIVATE ICON_THEMES_DIR="${CMAKE_SOURCE_DIR}/source/app/icon-themes")
 if(NOT EMSCRIPTEN)
     # Relative, as the platform's arguments are split at colons, which a Windows path contains
-    set(NAMEDICON_TESTS tst_namedicon tst_namedicon_scrambled)
-    set_property(TEST ${NAMEDICON_TESTS} APPEND PROPERTY ENVIRONMENT
+    set_property(TEST tst_namedicon APPEND PROPERTY ENVIRONMENT
         "QT_QPA_PLATFORM=offscreen:configfile=namedicon_screens.json")
-    set_property(TEST ${NAMEDICON_TESTS} PROPERTY WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ui)
+    set_property(TEST tst_namedicon PROPERTY WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ui)
 endif()
 target_link_libraries(tst_crypto PRIVATE thirdparty_static thirdparty)
 # The web build has no updater
-add_unit_test(tst_updates NO_WASM utils/tst_updates.cpp)
+add_unit_test(tst_updates NO_WASM NO_SCRAMBLE utils/tst_updates.cpp)
 target_link_libraries(tst_updates PRIVATE thirdparty_static thirdparty)
 add_unit_test(tst_selectionmanager ui/tst_selectionmanager.cpp)
 add_unit_test(tst_layout layout/tst_layout.cpp)
 add_unit_test(tst_genericplugin loading/tst_genericplugin.cpp)
-add_unit_test(tst_layoutthread layout/tst_layoutthread.cpp)
-add_unit_test(tst_random utils/tst_random.cpp)
+add_unit_test(tst_layoutthread NO_SCRAMBLE layout/tst_layoutthread.cpp)
+add_unit_test(tst_random NO_SCRAMBLE utils/tst_random.cpp)
 # The web build may not give a pool the two threads this relies on
-add_unit_test(tst_threadpool NO_WASM utils/tst_threadpool.cpp)
+add_unit_test(tst_threadpool NO_WASM NO_SCRAMBLE utils/tst_threadpool.cpp)
 add_unit_test(tst_nodeattributetablemodel plugins/tst_nodeattributetablemodel.cpp)
 
 # The translation catalogues, as they are in the source tree
@@ -215,17 +214,17 @@ qt_add_lrelease(
 qt_add_resources(tst_translator test_catalogues PREFIX /i18n
     BASE ${CMAKE_CURRENT_BINARY_DIR}/test_catalogues FILES ${TEST_CATALOGUES})
 
-add_unit_test(tst_opengl rendering/tst_opengl.cpp)
-add_unit_test(tst_camera rendering/tst_camera.cpp)
-add_unit_test(tst_sdf rendering/tst_sdf.cpp)
+add_unit_test(tst_opengl NO_SCRAMBLE rendering/tst_opengl.cpp)
+add_unit_test(tst_camera NO_SCRAMBLE rendering/tst_camera.cpp)
+add_unit_test(tst_sdf NO_SCRAMBLE rendering/tst_sdf.cpp)
 qt_add_resources(tst_sdf "sdf_reference" PREFIX "/" FILES rendering/sdfreference.frag)
-add_unit_test(tst_transition rendering/tst_transition.cpp)
+add_unit_test(tst_transition NO_SCRAMBLE rendering/tst_transition.cpp)
 
 # A Document shown in a window, drawn by the real renderer
-add_unit_test(tst_rendering rendering/tst_rendering.cpp OPENGL_WINDOWS)
+add_unit_test(tst_rendering rendering/tst_rendering.cpp OPENGL_WINDOWS NO_SCRAMBLE)
 target_compile_definitions(tst_rendering PRIVATE BUILD_DIR="${CMAKE_BINARY_DIR}")
 add_dependencies(tst_rendering generic)
-add_unit_test(tst_interaction ui/tst_interaction.cpp OPENGL_WINDOWS)
+add_unit_test(tst_interaction ui/tst_interaction.cpp OPENGL_WINDOWS NO_SCRAMBLE)
 target_compile_definitions(tst_interaction PRIVATE BUILD_DIR="${CMAKE_BINARY_DIR}")
 add_dependencies(tst_interaction generic)
 add_unit_test(tst_renderperformance NO_CTEST rendering/tst_renderperformance.cpp)
