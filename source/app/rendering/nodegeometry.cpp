@@ -49,6 +49,12 @@ void NodeGeometry::setSize(NodeId nodeId, float size)
     texelFor(nodeId)[3] = size;
 }
 
+QVector3D NodeGeometry::position(NodeId nodeId) const
+{
+    const auto index = static_cast<size_t>(nodeId) * 4;
+    return {_geometry.at(index), _geometry.at(index + 1), _geometry.at(index + 2)};
+}
+
 void NodeGeometry::copyFrom(const NodeGeometry& other)
 {
     _geometry = other._geometry;

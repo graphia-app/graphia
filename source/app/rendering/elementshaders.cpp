@@ -30,6 +30,7 @@
 #include <QVector3D>
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -85,6 +86,7 @@ void ElementShaders::setSamplerUnits(QOpenGLShaderProgram& program)
     setUnit("nearestNode", Unit::NearestNode);
     setUnit("farthestNode", Unit::FarthestNode);
     setUnit("nodeOcclusion", Unit::NodeOcclusion);
+    setUnit("loopOrientations", Unit::LoopOrientations);
     setUnit("approximateShadingThirds0", Unit::ApproximateShadingThirds);
     setUnit("approximateShadingThirds1", Unit::ApproximateShadingThirds, 1);
     setUnit("approximateShadingThirds2", Unit::ApproximateShadingThirds, 2);
@@ -119,6 +121,13 @@ ElementShaders::ElementShaders()
     ShaderTools::loadShaderProgram(_edgeCull, u":/shaders/edgecull.vert"_s, u":/shaders/edgecull.frag"_s);
     ShaderTools::loadShaderProgram(_edgeFit, u":/shaders/edgefit.vert"_s, u":/shaders/edgefit.frag"_s);
 
+    const auto loopVertexShader = u":/shaders/loopimpostor.vert"_s;
+
+    ShaderTools::loadShaderProgram(_tracedLoops, loopVertexShader, u":/shaders/loopimpostor.frag"_s,
+        {u"LOOP_TRACED"_s});
+    ShaderTools::loadShaderProgram(_splattedLoops, loopVertexShader, u":/shaders/loopcoverage.frag"_s,
+        {u"LOOP_COVERAGE"_s});
+
     const auto setConstants = [](QOpenGLShaderProgram* program)
     {
         program->bind();
@@ -129,6 +138,7 @@ ElementShaders::ElementShaders()
 
     std::ranges::for_each(nodeShaders(), setConstants);
     std::ranges::for_each(edgeShaders(), setConstants);
+    std::ranges::for_each(loopShaders(), setConstants);
 }
 
 ElementShaders& ElementShaders::forCurrentShareGroup()
@@ -175,7 +185,10 @@ void ElementShaders::setFrameUniforms(const FrameUniforms& uniforms)
         program->release();
     }
 
-    for(auto* program : edgeShaders())
+    auto edgeAndLoopShaders = edgeShaders();
+    std::ranges::copy(loopShaders(), std::back_inserter(edgeAndLoopShaders));
+
+    for(auto* program : edgeAndLoopShaders)
     {
         program->bind();
         setShared(*program);
@@ -196,4 +209,9 @@ std::vector<QOpenGLShaderProgram*> ElementShaders::edgeShaders()
 {
     return {&_fastSplattedEdges, &_splattedEdges, &_approximateTracedEdges, &_tracedEdges,
         &_edgeDepthPrepass, &_edgeCull, &_edgeFit};
+}
+
+std::vector<QOpenGLShaderProgram*> ElementShaders::loopShaders()
+{
+    return {&_tracedLoops, &_splattedLoops};
 }

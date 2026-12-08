@@ -37,9 +37,11 @@ struct DetailLevels
     bool _approximateTracedEdges = false;
     bool _splattedEdges = false;
     bool _fastSplattedEdges = false;
+    bool _tracedLoops = false;
+    bool _splattedLoops = false;
 
-    bool anyTraced() const { return _tracedNodes || _approximateTracedEdges || _tracedEdges; }
-    bool anySplatted() const { return _splattedNodes || _fastSplattedEdges || _splattedEdges; }
+    bool anyTraced() const { return _tracedNodes || _approximateTracedEdges || _tracedEdges || _tracedLoops; }
+    bool anySplatted() const { return _splattedNodes || _fastSplattedEdges || _splattedEdges || _splattedLoops; }
 };
 
 struct DetailThresholds
@@ -71,6 +73,7 @@ struct ElementShaders
         NearestNode,
         FarthestNode,
         NodeOcclusion,
+        LoopOrientations,
         ApproximateShadingThirds, // and the two units after it
     };
 
@@ -89,6 +92,9 @@ struct ElementShaders
     QOpenGLShaderProgram _edgeDepthPrepass;
     QOpenGLShaderProgram _edgeCull;
     QOpenGLShaderProgram _edgeFit;
+
+    QOpenGLShaderProgram _tracedLoops;
+    QOpenGLShaderProgram _splattedLoops;
 
     struct FrameUniforms
     {
@@ -113,6 +119,7 @@ private:
 
     std::vector<QOpenGLShaderProgram*> nodeShaders();
     std::vector<QOpenGLShaderProgram*> edgeShaders();
+    std::vector<QOpenGLShaderProgram*> loopShaders();
 };
 
 #endif // ELEMENTSHADERS_H

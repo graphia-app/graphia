@@ -6,6 +6,8 @@
         <file>shaders/edgegeometry.glsl</file>
         <file>shaders/element.glsl</file>
         <file>shaders/lighting.glsl</file>
+        <file>shaders/loopgeometry.glsl</file>
+        <file>shaders/loopring.glsl</file>
         <file>shaders/nodegeometry.glsl</file>
         <file>shaders/nodeimpostor.glsl</file>
         <file>shaders/nodeocclusion.glsl</file>
@@ -23,6 +25,9 @@
         <file>shaders/edgeimpostor.vert</file>
         <file>shaders/edgeimpostor.frag</file>
         <file>shaders/edgecoverage.frag</file>
+        <file>shaders/loopimpostor.vert</file>
+        <file>shaders/loopimpostor.frag</file>
+        <file>shaders/loopcoverage.frag</file>
         <file>shaders/edgecull.vert</file>
         <file>shaders/edgecull.frag</file>
         <file>shaders/edgefit.vert</file>

@@ -288,6 +288,7 @@ private:
     void clearHiddenElements();
 
     void updateGPUNodePositions();
+    void updateGPULoopOrientations();
     void updateGPUNodeSizes();
     void updateGPUDataIfRequired();
     enum class When : unsigned char { Later, Now };

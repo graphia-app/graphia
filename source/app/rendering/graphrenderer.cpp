@@ -298,6 +298,11 @@ void GraphRenderer::updateGPUNodePositions()
     _nodeGeometry.setPositions(_graphModel->graph().nodeIds(), nodePositions);
 }
 
+void GraphRenderer::updateGPULoopOrientations()
+{
+    _loopOrientations.setPositions(_nodeGeometry, _projection);
+}
+
 void GraphRenderer::updateGPUNodeSizes()
 {
     for(const auto nodeId : _graphModel->graph().nodeIds())
@@ -316,6 +321,7 @@ void GraphRenderer::updateGPUDataIfRequired()
     if(update == GPUDataUpdate::NodePositions && !_graphModel->hasTextVisuals())
     {
         updateGPUNodePositions();
+        updateGPULoopOrientations();
         uploadNodeGeometry();
         return;
     }
@@ -338,7 +344,10 @@ void GraphRenderer::updateGPUDataIfRequired()
         (showEdgeText != TextState::Off && _graphModel->hasValidEdgeTextVisualisation());
 
     if(updateEdges)
+    {
         resetGPUGraphData();
+        _loopOrientations.clear();
+    }
     else
         resetGPUNodeData();
 
@@ -454,7 +463,23 @@ void GraphRenderer::updateGPUDataIfRequired()
 
                 if(gpuGraphData != nullptr)
                 {
-                    gpuGraphData->addEdge(edgeData);
+                    if(edge->isLoop())
+                    {
+                        gpuGraphData->addLoop(
+                        {
+                            ._nodeIndex = edgeData._sourceIndex,
+                            ._orientationIndex = _loopOrientations.add(_graphModel->graph(), edge->sourceId()),
+                            ._component = edgeData._component,
+                            ._size = edgeData._size,
+                            ._outerColor = edgeData._outerColor,
+                            ._innerColor = edgeData._innerColor,
+                            ._selected = edgeData._selected,
+                        });
+                    }
+                    else
+                    {
+                        gpuGraphData->addEdge(edgeData);
+                    }
 
                     if(edgeData._selected != 0.0f)
                         gpuGraphData->_elementsSelected = true;
@@ -490,6 +515,7 @@ void GraphRenderer::updateGPUDataIfRequired()
         componentIndex++;
     }
 
+    updateGPULoopOrientations();
     uploadNodeGeometry();
     uploadGPUGraphData();
 

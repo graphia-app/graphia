@@ -28,6 +28,7 @@
 #include <QImage>
 #include <QLineF>
 #include <QObject>
+#include <QRectF>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QString>
@@ -123,6 +124,68 @@ class TestRendering : public RenderTest
         }
 
         return count;
+    }
+
+    // How many pixels within a rectangle, in device independent units, show an edge
+    int edgePixelsWithin(const QImage& image, const QRectF& rectangle) const
+    {
+        int count = 0;
+        const auto dpr = image.devicePixelRatio();
+
+        for(int y = 0; y < image.height(); y++)
+        {
+            for(int x = 0; x < image.width(); x++)
+            {
+                if(rectangle.contains(QPointF(x / dpr, y / dpr)) && isEdge(image.pixelColor(x, y)))
+                    count++;
+            }
+        }
+
+        return count;
+    }
+
+    // a, b and c in a closed triangle, with c on top and a loop on c
+    bool triangleWithALoop()
+    {
+        const QByteArray graph = R"(graph
+[
+    node [ id 0 label "a" ]
+    node [ id 1 label "b" ]
+    node [ id 2 label "c" ]
+    edge [ source 0 target 1 ]
+    edge [ source 1 target 2 ]
+    edge [ source 2 target 0 ]
+    edge [ source 2 target 2 ]
+]
+)";
+
+        return open(graph) &&
+            pin({{u"a"_s, {-10.0f, -6.0f, 0.0f}}, {u"b"_s, {10.0f, -6.0f, 0.0f}}, {u"c"_s, {0.0f, 10.0f, 0.0f}}}) &&
+            colourTriangle();
+    }
+
+    // c in the middle of a cross, with a and b on its upper arms, and a loop on c
+    bool crossWithALoop()
+    {
+        const QByteArray graph = R"(graph
+[
+    node [ id 0 label "a" ]
+    node [ id 1 label "b" ]
+    node [ id 2 label "c" ]
+    node [ id 3 label "d" ]
+    node [ id 4 label "e" ]
+    edge [ source 2 target 0 ]
+    edge [ source 2 target 1 ]
+    edge [ source 2 target 3 ]
+    edge [ source 2 target 4 ]
+    edge [ source 2 target 2 ]
+]
+)";
+
+        return open(graph) &&
+            pin({{u"a"_s, {-10.0f, 10.0f, 0.0f}}, {u"b"_s, {10.0f, 10.0f, 0.0f}}, {u"c"_s, {0.0f, 0.0f, 0.0f}},
+                {u"d"_s, {-10.0f, -10.0f, 0.0f}}, {u"e"_s, {10.0f, -10.0f, 0.0f}}}) &&
+            colourTriangle();
     }
 
     bool removeNodes(const QString& name)
@@ -586,6 +649,93 @@ private slots:
 
         QVERIFY(changeVisuals([this] { _document->setNodeSize(0.6f); }));
         QVERIFY(find(grab(), Qt::red)._pixels > before._pixels * 1.5);
+    }
+
+    void loops_data()
+    {
+        QTest::addColumn<float>("edgeSize");
+        QTest::addColumn<int>("projection");
+
+        // Their tubes are about 1, 3 and 9 pixels wide
+        const int unchanged = static_cast<int>(Projection::Unset);
+        QTest::newRow("splatted") << 0.0f << unchanged;
+        QTest::newRow("traced, splatted at its boundaries") << 0.025f << unchanged;
+        QTest::newRow("traced") << 0.1f << unchanged;
+        QTest::newRow("orthographic") << 0.1f << static_cast<int>(Projection::Orthographic);
+        QTest::newRow("2D") << 0.1f << static_cast<int>(Projection::TwoDee);
+    }
+
+    void loops()
+    {
+        QFETCH(const float, edgeSize);
+        QFETCH(const int, projection);
+
+        QVERIFY(triangleWithALoop());
+        QVERIFY(changeVisuals([&] { _document->setEdgeSize(edgeSize); }));
+
+        if(projection != static_cast<int>(Projection::Unset))
+            _document->setProjection(projection);
+
+        const auto image = grab();
+        const auto c = find(image, Qt::yellow);
+        QVERIFY(c._pixels > 100);
+
+        // The loop leaves c upwards, away from a and b, so shows above c and not beside it
+        const auto r = c._radius;
+        const auto x = c._centre.x();
+        const auto y = c._centre.y();
+        const int above = edgePixelsWithin(image, {x - (r * 1.5), y - (r * 3.0), r * 3.0, r * 1.5});
+        const int left = edgePixelsWithin(image, {x - (r * 4.0), y - r, r * 2.0, r});
+        const int right = edgePixelsWithin(image, {x + (r * 2.0), y - r, r * 2.0, r});
+
+        // At least as many pixels as a tube one pixel wide and as long as c's radius
+        QVERIFY2(above > r, qPrintable(QString::number(above)));
+        QCOMPARE(left, 0);
+        QCOMPARE(right, 0);
+
+        // The view frames the loop too, so it isn't cut off by the top of the window
+        QCOMPARE(edgePixelsWithin(image, {x - (r * 2.0), 0.0, r * 4.0, 1.0}), 0);
+    }
+
+    void loopsStandClearOfEdgesInTheWay_data()
+    {
+        QTest::addColumn<int>("projection");
+        QTest::addColumn<bool>("facingFront");
+
+        QTest::newRow("perspective") << static_cast<int>(Projection::Unset) << false;
+        QTest::newRow("2D") << static_cast<int>(Projection::TwoDee) << true;
+    }
+
+    void loopsStandClearOfEdgesInTheWay()
+    {
+        QFETCH(const int, projection);
+        QFETCH(const bool, facingFront);
+
+        QVERIFY(crossWithALoop());
+        QVERIFY(changeVisuals([&] { _document->setEdgeSize(0.1f); }));
+        grab();
+
+        if(projection != static_cast<int>(Projection::Unset))
+            _document->setProjection(projection);
+
+        const auto image = grab();
+        const auto c = find(image, Qt::yellow);
+        QVERIFY(c._pixels > 100);
+
+        // The loop leaves c upwards, between the edges to a and b
+        // A ring facing the front would cross them, so it stands edge on, except in 2D
+        const auto r = c._radius;
+        const auto x = c._centre.x();
+        const auto y = c._centre.y();
+        const int above = edgePixelsWithin(image, {x - (r * 0.25), y - (r * 2.0), r * 0.5, r * 0.6});
+        const int beside = edgePixelsWithin(image, {x - (r * 0.8), y - (r * 1.8), r * 0.4, r * 0.3});
+
+        QVERIFY(above > 0);
+
+        if(facingFront)
+            QVERIFY(beside > 0);
+        else
+            QCOMPARE(beside, 0);
     }
 
     void minimumComponentRadius()

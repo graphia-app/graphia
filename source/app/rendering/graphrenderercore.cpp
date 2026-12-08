@@ -96,16 +96,19 @@ GPUGraphData::GPUGraphData()
 
 void GPUGraphData::initialise(QOpenGLShaderProgram& nodesShader,
                               QOpenGLShaderProgram& edgesShader,
+                              QOpenGLShaderProgram& loopsShader,
                               QOpenGLShaderProgram& textShader)
 {
     _nodeQuad.create(nodesShader);
     _edgeQuads.create(edgesShader);
+    _loopQuad.create(loopsShader);
 
     _rectangle.create(textShader);
 
     prepareVertexBuffers();
     prepareNodeVAO(nodesShader);
     prepareEdgeVAO(edgesShader);
+    prepareLoopVAO(loopsShader);
     prepareTextVAO(textShader);
 }
 
@@ -160,6 +163,12 @@ void GPUGraphData::prepareVertexBuffers()
     {
         _edgeVBO.create();
         _edgeVBO.setUsagePattern(QOpenGLBuffer::DynamicDraw);
+    }
+
+    if(!_loopVBO.isCreated())
+    {
+        _loopVBO.create();
+        _loopVBO.setUsagePattern(QOpenGLBuffer::DynamicDraw);
     }
 }
 
@@ -282,6 +291,44 @@ void GPUGraphData::prepareEdgeVAO(QOpenGLShaderProgram& shader)
     _edgeQuads.vertexArrayObject()->release();
 }
 
+void GPUGraphData::prepareLoopVAO(QOpenGLShaderProgram& shader)
+{
+    _loopQuad.vertexArrayObject()->bind();
+    shader.bind();
+
+    _loopVBO.bind();
+    shader.enableAttributeArray("nodeIndex");
+    shader.enableAttributeArray("orientationIndex");
+    shader.enableAttributeArray("component");
+    shader.enableAttributeArray("size");
+    shader.enableAttributeArray("outerColor");
+    shader.enableAttributeArray("innerColor");
+    shader.enableAttributeArray("selected");
+    glVertexAttribIPointer(static_cast<GLuint>(shader.attributeLocation("nodeIndex")),          1, GL_INT,  sizeof(LoopData),
+                            reinterpret_cast<const void*>(offsetof(LoopData, _nodeIndex))); // NOLINT(performance-no-int-to-ptr)
+    glVertexAttribIPointer(static_cast<GLuint>(shader.attributeLocation("orientationIndex")),   1, GL_INT,  sizeof(LoopData),
+                            reinterpret_cast<const void*>(offsetof(LoopData, _orientationIndex))); // NOLINT(performance-no-int-to-ptr)
+    glVertexAttribIPointer(static_cast<GLuint>(shader.attributeLocation("component")),          1, GL_INT,  sizeof(LoopData),
+                           reinterpret_cast<const void*>(offsetof(LoopData, _component))); // NOLINT(performance-no-int-to-ptr)
+    shader.setAttributeBuffer("size",           GL_FLOAT, offsetof(LoopData, _size),            1,          sizeof(LoopData));
+    glVertexAttribPointer(static_cast<GLuint>(shader.attributeLocation("outerColor")),          4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(LoopData),
+                            reinterpret_cast<const void*>(offsetof(LoopData, _outerColor))); // NOLINT(performance-no-int-to-ptr)
+    glVertexAttribPointer(static_cast<GLuint>(shader.attributeLocation("innerColor")),          4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(LoopData),
+                            reinterpret_cast<const void*>(offsetof(LoopData, _innerColor))); // NOLINT(performance-no-int-to-ptr)
+    shader.setAttributeBuffer("selected",       GL_FLOAT, offsetof(LoopData, _selected),        1,          sizeof(LoopData));
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("nodeIndex")),           1);
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("orientationIndex")),    1);
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("component")),           1);
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("size")),                1);
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("outerColor")),          1);
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("innerColor")),          1);
+    glVertexAttribDivisor(static_cast<GLuint>(shader.attributeLocation("selected")),            1);
+    _loopVBO.release();
+
+    shader.release();
+    _loopQuad.vertexArrayObject()->release();
+}
+
 bool GPUGraphData::prepareRenderBuffers(int width, int height, GLuint depthTexture)
 {
     setupTexture(this, _colorTexture,      width, height, GL_RGBA);
@@ -322,6 +369,7 @@ void GPUGraphData::reset()
     _extents = {};
     _numNodesAdded = 0;
     _numEdgesAdded = 0;
+    _numLoopsAdded = 0;
     _glyphData.clear();
     _tallestTextHeight = 0.0f;
 }
@@ -368,6 +416,7 @@ void GPUGraphData::resetNodes()
     _extents._totalNodeSize = 0.0f;
     _numNodesAdded = 0;
     _numEdgesAdded = _edgeData.size();
+    _numLoopsAdded = _loopData.size();
     _glyphData.clear();
     _tallestTextHeight = 0.0f;
 }
@@ -376,8 +425,10 @@ void GPUGraphData::finishBuild()
 {
     _nodeData.resize(_numNodesAdded);
     _edgeData.resize(_numEdgesAdded);
+    _loopData.resize(_numLoopsAdded);
     _changedNodes.limitTo(_numNodesAdded);
     _changedEdges.limitTo(_numEdgesAdded);
+    _changedLoops.limitTo(_numLoopsAdded);
 }
 
 template<typename T>
@@ -430,12 +481,13 @@ void GPUGraphData::upload()
 {
     const bool nodesUploaded = _upload(_nodeVBO, _nodeData, _changedNodes, _nodeVBOBytes);
     const bool edgesUploaded = _upload(_edgeVBO, _edgeData, _changedEdges, _edgeVBOBytes);
+    const bool loopsUploaded = _upload(_loopVBO, _loopData, _changedLoops, _loopVBOBytes);
 
     _textVBO.bind();
     _textVBO.allocate(_glyphData.data(), static_cast<int>(_glyphData.size() * sizeof(GlyphData)));
     _textVBO.release();
 
-    if(nodesUploaded || edgesUploaded)
+    if(nodesUploaded || edgesUploaded || loopsUploaded)
         _elementComponentsStale = true;
 }
 
@@ -446,11 +498,12 @@ TexelBuffer& GPUGraphData::elementComponents()
 
     // Padded out to whole texels
     std::vector<GLfloat> elementComponents;
-    elementComponents.reserve(_nodeData.size() + _edgeData.size() + 3);
+    elementComponents.reserve(_nodeData.size() + _edgeData.size() + _loopData.size() + 3);
 
     const auto componentOf = [](const auto& elementData) { return static_cast<GLfloat>(elementData._component); };
     std::ranges::transform(_nodeData, std::back_inserter(elementComponents), componentOf);
     std::ranges::transform(_edgeData, std::back_inserter(elementComponents), componentOf);
+    std::ranges::transform(_loopData, std::back_inserter(elementComponents), componentOf);
 
     elementComponents.resize((elementComponents.size() + 3) / 4 * 4);
     _elementComponents.upload(elementComponents);
@@ -469,6 +522,11 @@ size_t GPUGraphData::numEdges() const
     return _edgeData.size();
 }
 
+size_t GPUGraphData::numLoops() const
+{
+    return _loopData.size();
+}
+
 void GPUGraphData::addNode(const NodeData& nodeData, float size)
 {
     _write(_nodeData, _numNodesAdded, _changedNodes, nodeData);
@@ -483,6 +541,13 @@ void GPUGraphData::addEdge(const EdgeData& edgeData)
     _extents._hasArrowHeads = _extents._hasArrowHeads || edgeData._edgeType == static_cast<int>(EdgeVisualType::Arrow);
     _extents._smallestEdgeSize = std::min(_extents._smallestEdgeSize, edgeData._size);
     _extents._largestEdgeSize = std::max(_extents._largestEdgeSize, edgeData._size);
+}
+
+void GPUGraphData::addLoop(const LoopData& loopData)
+{
+    _write(_loopData, _numLoopsAdded, _changedLoops, loopData);
+    _extents._smallestLoopSize = std::min(_extents._smallestLoopSize, loopData._size);
+    _extents._largestLoopSize = std::max(_extents._largestLoopSize, loopData._size);
 }
 
 void GPUGraphData::addGlyph(const GlyphData& glyphData)
@@ -523,7 +588,7 @@ bool GPUGraphData::unused() const
 
 bool GPUGraphData::empty() const
 {
-    return _nodeData.empty() && _edgeData.empty() && _glyphData.empty();
+    return _nodeData.empty() && _edgeData.empty() && _loopData.empty() && _glyphData.empty();
 }
 
 bool GPUGraphData::invisible() const
@@ -533,12 +598,13 @@ bool GPUGraphData::invisible() const
 
 bool GPUGraphData::hasGraphElements() const
 {
-    return !_nodeData.empty() || !_edgeData.empty();
+    return !_nodeData.empty() || !_edgeData.empty() || !_loopData.empty();
 }
 
 void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     QOpenGLShaderProgram& nodesShader,
     QOpenGLShaderProgram& edgesShader,
+    QOpenGLShaderProgram& loopsShader,
     QOpenGLShaderProgram& textShader)
 {
     _componentAlpha = gpuGraphData._componentAlpha;
@@ -549,8 +615,10 @@ void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     _glyphData = gpuGraphData._glyphData;
     _tallestTextHeight = gpuGraphData._tallestTextHeight;
     _edgeData = gpuGraphData._edgeData;
+    _loopData = gpuGraphData._loopData;
     _numNodesAdded = _nodeData.size();
     _numEdgesAdded = _edgeData.size();
+    _numLoopsAdded = _loopData.size();
     _elementsSelected = gpuGraphData._elementsSelected;
 
     // Cause VBO to be recreated
@@ -561,12 +629,14 @@ void GPUGraphData::copyState(const GPUGraphData& gpuGraphData,
     _selectionTexture = 0;
 
     _edgeVBO.destroy();
+    _loopVBO.destroy();
     _nodeVBO.destroy();
     _textVBO.destroy();
     _nodeVBOBytes = -1;
     _edgeVBOBytes = -1;
+    _loopVBOBytes = -1;
 
-    initialise(nodesShader, edgesShader, textShader);
+    initialise(nodesShader, edgesShader, loopsShader, textShader);
 }
 
 GraphRendererCore::GraphRendererCore() :
@@ -593,7 +663,8 @@ GraphRendererCore::GraphRendererCore() :
     ShaderTools::loadShaderProgram(_textShader, u":/shaders/textrender.vert"_s, u":/shaders/textrender.frag"_s);
 
     for(auto& gpuGraphData : _gpuGraphData)
-        gpuGraphData.initialise(_elementShaders._nodes, _elementShaders._tracedEdges, _textShader);
+        gpuGraphData.initialise(_elementShaders._nodes, _elementShaders._tracedEdges, _elementShaders._tracedLoops,
+            _textShader);
 
     prepareSelectionMarkerVAO();
     prepareScreenQuad();
@@ -666,6 +737,29 @@ void GraphRendererCore::renderNodesWithShader(QOpenGLShaderProgram& shader, GPUG
     _nodeGeometry.release(ElementShaders::glUnit(ElementShaders::Unit::NodeGeometry));
     _componentDataTexels.release(ElementShaders::glUnit(ElementShaders::Unit::ComponentData));
     gpuGraphData._nodeVBO.release();
+    shader.release();
+}
+
+void GraphRendererCore::renderLoopsWithShader(QOpenGLShaderProgram& shader, GPUGraphData& gpuGraphData)
+{
+    shader.bind();
+    gpuGraphData._loopVBO.bind();
+
+    _componentDataTexels.bind(ElementShaders::glUnit(ElementShaders::Unit::ComponentData));
+    _nodeGeometry.bind(ElementShaders::glUnit(ElementShaders::Unit::NodeGeometry));
+    _loopOrientations.bind(ElementShaders::glUnit(ElementShaders::Unit::LoopOrientations));
+
+    shader.setUniformValue("firstLoopEdgeIndex", static_cast<GLint>(gpuGraphData.numEdges()));
+
+    gpuGraphData._loopQuad.vertexArrayObject()->bind();
+    glDrawElementsInstanced(GL_TRIANGLES, Primitive::ImpostorQuads::glIndexCount(1),
+        GL_UNSIGNED_INT, nullptr, static_cast<GLsizei>(gpuGraphData.numLoops()));
+    gpuGraphData._loopQuad.vertexArrayObject()->release();
+
+    _loopOrientations.release(ElementShaders::glUnit(ElementShaders::Unit::LoopOrientations));
+    _nodeGeometry.release(ElementShaders::glUnit(ElementShaders::Unit::NodeGeometry));
+    _componentDataTexels.release(ElementShaders::glUnit(ElementShaders::Unit::ComponentData));
+    gpuGraphData._loopVBO.release();
     shader.release();
 }
 
@@ -803,6 +897,10 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
     const auto anySplattedEdges = edges && narrowestShaft < thresholds._minimumApproximateTracedEdgeWidth;
     const auto approximateTracedEdges = anyTracedEdges && narrowestShaft < thresholds._minimumTracedEdgeWidth;
 
+    const bool loops = u::pref(u"visuals/showEdges"_s).toBool() && gpuGraphData.numLoops() > 0;
+    const auto narrowestLoop = 2.0f * extents._smallestLoopSize * pixelScale._minimum;
+    const auto widestLoop = 2.0f * extents._largestLoopSize * pixelScale._maximum;
+
     return
     {
         ._tracedNodes = nodes && widestNode >= thresholds._minimumTracedNodeWidth,
@@ -812,6 +910,8 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
         ._splattedEdges = (anySplattedEdges && widestShaft >= thresholds._minimumSplattedEdgeWidth) ||
             approximateTracedEdges,
         ._fastSplattedEdges = anySplattedEdges && narrowestShaft < thresholds._minimumSplattedEdgeWidth,
+        ._tracedLoops = loops && widestLoop >= thresholds._minimumApproximateTracedEdgeWidth,
+        ._splattedLoops = loops && narrowestLoop < thresholds._minimumTracedEdgeWidth,
     };
 }
 
@@ -819,6 +919,7 @@ DetailLevels GraphRendererCore::allDetailLevels(const GPUGraphData& gpuGraphData
 {
     const bool nodes = gpuGraphData.numNodes() > 0;
     const bool edges = gpuGraphData.numEdges() > 0 && u::pref(u"visuals/showEdges"_s).toBool();
+    const bool loops = gpuGraphData.numLoops() > 0 && u::pref(u"visuals/showEdges"_s).toBool();
 
     return
     {
@@ -828,6 +929,8 @@ DetailLevels GraphRendererCore::allDetailLevels(const GPUGraphData& gpuGraphData
         ._approximateTracedEdges = edges,
         ._splattedEdges = edges,
         ._fastSplattedEdges = edges,
+        ._tracedLoops = loops,
+        ._splattedLoops = loops,
     };
 }
 
@@ -856,6 +959,9 @@ void GraphRendererCore::renderEdges(GPUGraphData& gpuGraphData, const DetailLeve
         renderEdgesWithShader(_elementShaders._tracedEdges, gpuGraphData,
             culled ? CullingResults::VisibleRangesAndPrepassHits : CullingResults::None);
     }
+
+    if(levels._tracedLoops)
+        renderLoopsWithShader(_elementShaders._tracedLoops, gpuGraphData);
 }
 
 // What is too narrow to trace is drawn by how much of each pixel it covers,
@@ -893,6 +999,9 @@ void GraphRendererCore::renderSplats(GPUGraphData& gpuGraphData, const DetailLev
         renderEdgesWithShader(splattedShader, gpuGraphData);
         _approximateEdgeShading.release(ElementShaders::glUnit(ElementShaders::Unit::ApproximateShadingThirds));
     }
+
+    if(levels._splattedLoops)
+        renderLoopsWithShader(_elementShaders._splattedLoops, gpuGraphData);
 
     _splatCompositor.resolveInto(gpuGraphData._fbo);
 }
@@ -1062,7 +1171,7 @@ size_t GraphRendererCore::numElementsDrawn() const
     return std::accumulate(_gpuGraphData.begin(), _gpuGraphData.end(), size_t{0},
         [](size_t numElements, const auto& gpuGraphData)
         {
-            return numElements + gpuGraphData.numNodes() + gpuGraphData.numEdges();
+            return numElements + gpuGraphData.numNodes() + gpuGraphData.numEdges() + gpuGraphData.numLoops();
         });
 }
 
@@ -1135,6 +1244,7 @@ void GraphRendererCore::uploadNodeGeometry()
 {
     _frameAccumulator.restart();
     _nodeGeometry.upload();
+    _loopOrientations.upload();
 }
 
 Shading GraphRendererCore::shading() const

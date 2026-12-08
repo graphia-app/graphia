@@ -270,9 +270,11 @@ bool ScreenshotRenderer::copyState(const GraphRenderer& renderer)
     _componentViews.clear();
 
     for(size_t i = 0; i < renderer._gpuGraphData.size(); ++i)
-        _gpuGraphData.at(i).copyState(renderer._gpuGraphData.at(i), _elementShaders._nodes, _elementShaders._tracedEdges, _textShader);
+        _gpuGraphData.at(i).copyState(renderer._gpuGraphData.at(i), _elementShaders._nodes, _elementShaders._tracedEdges,
+            _elementShaders._tracedLoops, _textShader);
 
     _nodeGeometry.copyFrom(renderer._nodeGeometry);
+    _loopOrientations.copyFrom(renderer._loopOrientations);
 
     for(const auto& componentRendererRef : renderer.componentRenderers())
     {

@@ -28,6 +28,7 @@
 #include "edgecullresults.h"
 #include "elementshaders.h"
 #include "frameaccumulator.h"
+#include "looporientations.h"
 #include "nodegeometry.h"
 #include "screenpass.h"
 #include "screentexture.h"
@@ -73,15 +74,17 @@ struct GPUGraphData : OpenGLFunctions
 
     void initialise(QOpenGLShaderProgram& nodesShader,
         QOpenGLShaderProgram& edgesShader,
+        QOpenGLShaderProgram& loopsShader,
         QOpenGLShaderProgram& textShader);
     void prepareVertexBuffers();
     void prepareNodeVAO(QOpenGLShaderProgram& shader);
     void prepareEdgeVAO(QOpenGLShaderProgram& shader);
+    void prepareLoopVAO(QOpenGLShaderProgram& shader);
     void prepareTextVAO(QOpenGLShaderProgram& shader);
 
     bool prepareRenderBuffers(int width, int height, GLuint depthTexture);
     void copyState(const GPUGraphData &gpuGraphData, QOpenGLShaderProgram &nodesShader,
-        QOpenGLShaderProgram &edgesShader, QOpenGLShaderProgram &textShader);
+        QOpenGLShaderProgram &edgesShader, QOpenGLShaderProgram &loopsShader, QOpenGLShaderProgram &textShader);
 
     void reset();
     void resetNodes();
@@ -94,18 +97,22 @@ struct GPUGraphData : OpenGLFunctions
 
     struct NodeData;
     struct EdgeData;
+    struct LoopData;
     struct GlyphData;
 
     void addNode(const NodeData& nodeData, float size);
     void addEdge(const EdgeData& edgeData);
+    void addLoop(const LoopData& loopData);
     void addGlyph(const GlyphData& glyphData);
 
     size_t numNodes() const;
     size_t numEdges() const;
+    size_t numLoops() const;
     size_t numGlyphs() const;
 
     Primitive::ImpostorQuads _nodeQuad{1};
     Primitive::ImpostorQuads _edgeQuads{2};
+    Primitive::ImpostorQuads _loopQuad{1};
     EdgeCullResults _edgeCullResults;
     Primitive::Rectangle _rectangle;
 
@@ -148,6 +155,19 @@ struct GPUGraphData : OpenGLFunctions
         bool operator==(const EdgeData&) const = default;
     };
 
+    struct LoopData
+    {
+        int _nodeIndex = -1;
+        int _orientationIndex = -1;
+        int _component = -1;
+        float _size = -1.0f;
+        Color _outerColor = {};
+        Color _innerColor = {};
+        float _selected = 0.0f;
+
+        bool operator==(const LoopData&) const = default;
+    };
+
     struct GlyphData
     {
         int _component = -1;
@@ -180,6 +200,9 @@ struct GPUGraphData : OpenGLFunctions
         bool _hasArrowHeads = false;
         float _smallestEdgeSize = std::numeric_limits<float>::max();
         float _largestEdgeSize = 0.0f;
+
+        float _smallestLoopSize = std::numeric_limits<float>::max();
+        float _largestLoopSize = 0.0f;
     };
 
     ElementExtents _extents;
@@ -210,6 +233,12 @@ struct GPUGraphData : OpenGLFunctions
     ChangedRange _changedEdges;
     int _edgeVBOBytes = -1;
     QOpenGLBuffer _edgeVBO;
+
+    std::vector<LoopData> _loopData;
+    size_t _numLoopsAdded = 0;
+    ChangedRange _changedLoops;
+    int _loopVBOBytes = -1;
+    QOpenGLBuffer _loopVBO;
 
     TexelBuffer& elementComponents();
     TexelBuffer _elementComponents;
@@ -350,6 +379,7 @@ private:
 
     void renderEdgesWithShader(QOpenGLShaderProgram& shader, GPUGraphData& gpuGraphData,
         CullingResults cullingResults = CullingResults::None);
+    void renderLoopsWithShader(QOpenGLShaderProgram& shader, GPUGraphData& gpuGraphData);
     bool cullHiddenEdgeStretches(GPUGraphData& gpuGraphData);
     void fitEdgeShading(GPUGraphData& gpuGraphData);
     void renderAmbientOcclusion(GPUGraphData& gpuGraphData, float radius);
@@ -368,6 +398,7 @@ private:
 protected:
     FrameAccumulator _frameAccumulator;
     NodeGeometry _nodeGeometry;
+    LoopOrientations _loopOrientations;
 
     bool makeContextCurrent();
 

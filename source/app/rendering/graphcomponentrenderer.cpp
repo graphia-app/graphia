@@ -207,7 +207,10 @@ float GraphComponentRenderer::maxNodeDistanceFromPoint(const GraphModel& graphMo
     {
         const QVector3D nodePosition = nodePositions.at(i);
         const auto& nodeVisual = nodeVisuals.at(i);
-        const float distance = (centre - nodePosition).length() + nodeVisual._size;
+
+        // The ring reaches two node radii out, and its tube adds up to one more
+        const float reachMultiple = graphModel.graph().nodeHasLoop(nodeIds.at(i)) ? 3.0f : 1.0f;
+        const float distance = (centre - nodePosition).length() + (reachMultiple * nodeVisual._size);
 
         maxDistance = std::max(distance, maxDistance);
     }

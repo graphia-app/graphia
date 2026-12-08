@@ -40,6 +40,7 @@ public:
     void setPositions(const std::vector<NodeId>& nodeIds, const NodePositions& nodePositions);
     void setSize(NodeId nodeId, float size);
 
+    QVector3D position(NodeId nodeId) const;
     const BoundingBox3D& bounds() const { return _bounds; }
 
     void copyFrom(const NodeGeometry& other);
