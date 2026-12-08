@@ -38,7 +38,7 @@ if(UNIX AND NOT APPLE)
 endif()
 
 function(add_unit_test NAME)
-    cmake_parse_arguments(PARSE_ARGV 1 UNIT_TEST "NO_WASM;NO_CTEST;OPENGL_WINDOWS" "" "")
+    cmake_parse_arguments(PARSE_ARGV 1 UNIT_TEST "NO_WASM;NO_CTEST;NO_SCRAMBLE;OPENGL_WINDOWS" "" "")
     set(SOURCES ${UNIT_TEST_UNPARSED_ARGUMENTS})
 
     qt_add_executable(${NAME} ${SOURCES})
@@ -68,8 +68,6 @@ function(add_unit_test NAME)
         return()
     endif()
 
-    # Each test also runs with every translatable string scrambled, which exposes
-    # anything that relies on a translation's text, or on its word order
     set(COMMAND ${NAME})
     if(UNIT_TEST_OPENGL_WINDOWS AND XVFB_RUN)
         # A display of its own, so that the windows never appear on the desktop
@@ -77,14 +75,20 @@ function(add_unit_test NAME)
     endif()
 
     add_test(NAME ${NAME} COMMAND ${COMMAND})
-    add_test(NAME ${NAME}_scrambled COMMAND ${COMMAND})
-    set(TESTS ${NAME} ${NAME}_scrambled)
+    set(TESTS ${NAME})
+
+    # A copy with every translatable string scrambled exposes anything that
+    # relies on a translation's text or word order
+    if(NOT UNIT_TEST_NO_SCRAMBLE)
+        add_test(NAME ${NAME}_scrambled COMMAND ${COMMAND})
+        set_property(TEST ${NAME}_scrambled APPEND PROPERTY ENVIRONMENT "GRAPHIA_SCRAMBLE_TRANSLATIONS=1")
+        list(APPEND TESTS ${NAME}_scrambled)
+    endif()
 
     if(UNIT_TEST_OPENGL_WINDOWS AND XVFB_RUN)
         # xvfb-run -a picks a free display number racily when started concurrently
         set_tests_properties(${TESTS} PROPERTIES RESOURCE_LOCK xvfb)
     endif()
-    set_property(TEST ${NAME}_scrambled APPEND PROPERTY ENVIRONMENT "GRAPHIA_SCRAMBLE_TRANSLATIONS=1")
 
     # Without a console, Qt and QtTest log to the debugger or the journal instead
     set_property(TEST ${TESTS} APPEND PROPERTY ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1")
