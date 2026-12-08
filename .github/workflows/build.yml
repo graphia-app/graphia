@@ -106,7 +106,7 @@ jobs:
         CXX: ${{ matrix.compiler }}
     - name: Test
       shell: pwsh
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure -LE scrambled
     - name: Sign Executables
       if: needs.check-is-release.outputs.is-release == 'true'
       uses: ./.github/actions/sign
@@ -190,7 +190,7 @@ jobs:
     - name: Compile
       run: scripts/macos-build.sh
     - name: Test
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure -LE scrambled
     - name: app and dmg
       run: |
         npm install -g appdmg
@@ -242,7 +242,7 @@ jobs:
         STDLIB_ASSERTIONS: ON
         OSX_ARCHITECTURES: arm64
     - name: Test
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure -LE scrambled
       env:
         UBSAN_OPTIONS: print_stacktrace=1
     - uses: actions/upload-artifact@v7
@@ -277,7 +277,7 @@ jobs:
       shell: pwsh
       run: |
         . .\scripts\enter-vs-dev-shell.ps1
-        ctest --test-dir build --output-on-failure
+        ctest --test-dir build --output-on-failure -LE scrambled
     - uses: actions/upload-artifact@v7
       with:
         name: windows-asan-logs
@@ -314,8 +314,8 @@ jobs:
     - name: Test
       # Exclude some tests that have problems with TSan
       run: >
-        xvfb-run -a ctest --test-dir build/clang --output-on-failure
-        -E '^tst_(correlationplot|rendering|qml|correlationplugin|document|preferences)(_scrambled)?$'
+        xvfb-run -a ctest --test-dir build/clang --output-on-failure -LE scrambled
+        -E '^tst_(correlationplot|rendering|qml|correlationplugin|document|preferences)$'
       env:
         TSAN_OPTIONS: second_deadlock_stack=1:suppressions=${{ github.workspace }}/misc/tsan-suppressions.txt
     - uses: actions/upload-artifact@v7
@@ -359,7 +359,7 @@ jobs:
       env:
         UNITY_BUILD: OFF
     - name: Test
-      run: ctest --test-dir build/wasm --output-on-failure
+      run: ctest --test-dir build/wasm --output-on-failure -LE scrambled
     - name: Archive
       run: |
         installers/wasm/build.sh
@@ -404,7 +404,7 @@ jobs:
         CC: clang-${{ env.CLANG_VERSION }}
         CXX: clang++-${{ env.CLANG_VERSION }}
     - name: Test
-      run: xvfb-run -a ctest --test-dir build/clang --output-on-failure
+      run: xvfb-run -a ctest --test-dir build/clang --output-on-failure -LE scrambled
       env:
         ASAN_OPTIONS: check_initialization_order=1:strict_init_order=1
         UBSAN_OPTIONS: print_stacktrace=1

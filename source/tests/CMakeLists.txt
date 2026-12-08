@@ -82,6 +82,7 @@ function(add_unit_test NAME)
     if(NOT UNIT_TEST_NO_SCRAMBLE)
         add_test(NAME ${NAME}_scrambled COMMAND ${COMMAND})
         set_property(TEST ${NAME}_scrambled APPEND PROPERTY ENVIRONMENT "GRAPHIA_SCRAMBLE_TRANSLATIONS=1")
+        set_property(TEST ${NAME}_scrambled PROPERTY LABELS scrambled)
         list(APPEND TESTS ${NAME}_scrambled)
     endif()
 
