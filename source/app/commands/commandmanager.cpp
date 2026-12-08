@@ -176,7 +176,7 @@ void CommandManager::executeReal(ICommandPtr command, CommandAction action)
                         _stack.pop_front();
                 }
 
-                _lastExecutedIndex = static_cast<int>(_stack.size()) - 1;
+                _numExecuted = _stack.size();
             }
             else if(command->_notAllowedToChangeGraph && _graphChanged)
             {
@@ -201,7 +201,7 @@ void CommandManager::undoReal(NamedBool<"rollback"> rollback)
     if(!canUndoNoLocking())
         return;
 
-    auto* command = _stack.at(static_cast<size_t>(_lastExecutedIndex)).get();
+    auto* command = _stack.at(_numExecuted - 1).get();
 
     QString undoVerb = !command->description().isEmpty() ?
                 QObject::tr("Undoing %1").arg(command->description()) :
@@ -223,7 +223,7 @@ void CommandManager::undoReal(NamedBool<"rollback"> rollback)
         auto description = QObject::tr("Undo %1").arg(command->description());
 
         command->undo();
-        _lastExecutedIndex--;
+        _numExecuted--;
 
         runPostCommandFunction();
         clearCurrentCommand();
@@ -232,7 +232,7 @@ void CommandManager::undoReal(NamedBool<"rollback"> rollback)
         {
             // If rolling back, prevent redo, of this command and of any that were
             // undone before it, as they can't be redone without it
-            _stack.erase(_stack.begin() + (_lastExecutedIndex + 1), _stack.end());
+            _stack.resize(_numExecuted);
         }
 
         emit commandCompleted(true, description, {});
@@ -244,7 +244,7 @@ void CommandManager::redoReal()
     if(!canRedoNoLocking())
         return;
 
-    auto* command = _stack.at(static_cast<size_t>(++_lastExecutedIndex)).get();
+    auto* command = _stack.at(_numExecuted++).get();
 
     const QString redoVerb = !command->description().isEmpty() ?
                 QObject::tr("Redoing %1").arg(command->description()) :
@@ -302,12 +302,12 @@ std::vector<QString> CommandManager::undoableCommandDescriptions() const
 {
     const std::unique_lock<std::recursive_mutex> lock(_mutex, std::try_to_lock);
     std::vector<QString> commandDescriptions;
-    commandDescriptions.reserve(static_cast<size_t>(_lastExecutedIndex));
+    commandDescriptions.reserve(_numExecuted);
 
     if(lock.owns_lock() && canUndoNoLocking())
     {
-        for(int index = _lastExecutedIndex; index >= 0; index--)
-            commandDescriptions.push_back(_stack.at(static_cast<size_t>(index))->description());
+        for(auto index = _numExecuted; index > 0; index--)
+            commandDescriptions.push_back(_stack.at(index - 1)->description());
     }
 
     return commandDescriptions;
@@ -321,7 +321,7 @@ std::vector<QString> CommandManager::redoableCommandDescriptions() const
 
     if(lock.owns_lock() && canRedoNoLocking())
     {
-        for(size_t index = static_cast<size_t>(_lastExecutedIndex) + 1; index < _stack.size(); index++)
+        for(auto index = _numExecuted; index < _stack.size(); index++)
             commandDescriptions.push_back(_stack.at(index)->description());
     }
 
@@ -334,7 +334,7 @@ QString CommandManager::nextUndoAction() const
 
     if(lock.owns_lock() && canUndoNoLocking())
     {
-        const auto& command = _stack.at(static_cast<size_t>(_lastExecutedIndex));
+        const auto& command = _stack.at(_numExecuted - 1);
         if(!command->description().isEmpty())
             return QObject::tr("&Undo %1").arg(command->description());
     }
@@ -348,7 +348,7 @@ QString CommandManager::nextRedoAction() const
 
     if(lock.owns_lock() && canRedoNoLocking())
     {
-        const auto& command = _stack.at(static_cast<size_t>(_lastExecutedIndex) + 1);
+        const auto& command = _stack.at(_numExecuted);
         if(!command->description().isEmpty())
             return QObject::tr("&Redo %1").arg(command->description());
     }
@@ -426,7 +426,7 @@ void CommandManager::clearCommandStack()
 void CommandManager::clearCommandStackNoLocking()
 {
     _stack.clear();
-    _lastExecutedIndex = -1;
+    _numExecuted = 0;
 
     // Force a UI update
     emit commandStackCleared();
@@ -479,14 +479,14 @@ QString CommandManager::commandStackSummary() const
     // crashed, that could cause problems
 
     QString text;
-    int index = 0;
+    size_t position = 0;
 
     for(const auto& command : _stack)
     {
         if(!text.isEmpty())
             text.append("\n");
 
-        if(_lastExecutedIndex == index++)
+        if(++position == _numExecuted)
             text.append("*");
 
         text.append(command->debugDescription());
@@ -536,20 +536,20 @@ void CommandManager::timerEvent(QTimerEvent*)
 
 bool CommandManager::canUndoNoLocking() const
 {
-    return _lastExecutedIndex >= 0;
+    return _numExecuted > 0;
 }
 
 bool CommandManager::canRedoNoLocking() const
 {
-    return _lastExecutedIndex < static_cast<int>(_stack.size()) - 1;
+    return _numExecuted < _stack.size();
 }
 
 const ICommand* CommandManager::lastExecutedCommand() const
 {
-    if(_stack.empty() || _lastExecutedIndex < 0)
+    if(_numExecuted == 0)
         return nullptr;
 
-    return _stack.at(static_cast<size_t>(_lastExecutedIndex)).get();
+    return _stack.at(_numExecuted - 1).get();
 }
 
 bool CommandManager::commandsArePending() const

@@ -192,7 +192,7 @@ private:
 
     std::deque<PendingCommand> _pendingCommands;
     std::deque<ICommandPtr> _stack;
-    int _lastExecutedIndex = -1;
+    size_t _numExecuted = 0;
 
     std::thread _thread;
     bool _threadActive = false;
