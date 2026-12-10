@@ -1,5 +1,4 @@
 include_directories(SYSTEM ${CMAKE_CURRENT_LIST_DIR})
-include_directories(SYSTEM ${CMAKE_CURRENT_LIST_DIR}/blaze)
 include_directories(SYSTEM ${CMAKE_CURRENT_LIST_DIR}/lexy/include)
 include_directories(SYSTEM ${CMAKE_CURRENT_LIST_DIR}/json)
 include_directories(SYSTEM ${CMAKE_CURRENT_LIST_DIR}/hdf5)

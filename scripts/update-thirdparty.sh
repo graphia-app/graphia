@@ -51,15 +51,6 @@ fetch() # url ref destination
 #   own                 globs of the files Graphia adds
 #   notes               what the script can't do for it
 
-blaze()
-{
-    local url=https://bitbucket.org/blaze-lib/blaze.git
-    case $1 in
-        latest) latestTag $url '^v[0-9.]+$' ;;
-        stage) fetch $url "$2" "$WORK/upstream"; mv "$WORK/upstream/blaze" "$3/" ;;
-    esac
-}
-
 breakpad()
 {
     local url=https://chromium.googlesource.com/breakpad/breakpad
@@ -188,7 +179,7 @@ zlib()
     esac
 }
 
-libraries=(blaze breakpad cryptopp expat hdf5 json lexy matio qcustomplot utfcpp xlsxio zlib)
+libraries=(breakpad cryptopp expat hdf5 json lexy matio qcustomplot utfcpp xlsxio zlib)
 
 # The repository stores thirdparty text with LF endings, which the patches assume
 normaliseLineEndings() # directory

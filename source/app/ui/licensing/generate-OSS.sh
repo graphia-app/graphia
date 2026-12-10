@@ -82,9 +82,6 @@ function appendLicense
 # Clear the file
 > OSS.html
 
-appendLicenseFromHeader Blaze ../../../thirdparty/blaze/blaze/Blaze.h \
-  "^.*Copyright.*" ".*DAMAGE\.$" 2
-
 appendLicenseFromFile Breakpad ../../../thirdparty/breakpad/LICENSE
 
 appendLicenseFromFile Crypto++ ../../../thirdparty/cryptopp/License.txt
