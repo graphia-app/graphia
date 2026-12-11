@@ -224,7 +224,7 @@ private:
                 vectorB = vectorB->ranking();
             }
 
-            return algorithm.evaluate(size, vectorA, vectorB);
+            return algorithm.evaluate(size, *vectorA, *vectorB);
         });
 
         if(progressable != nullptr)
@@ -297,7 +297,7 @@ public:
 class PearsonAlgorithm
 {
 public:
-    double evaluate(size_t size, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const;
+    double evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const;
 
     static QString name() { return QObject::tr("Pearson"); }
     static QString description()
@@ -348,7 +348,7 @@ using SpearmanRankCorrelationKnn = CovarianceCorrelation<SpearmanRankAlgorithm, 
 class EuclideanSimilarityAlgorithm
 {
 public:
-    double evaluate(size_t, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const;
+    double evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const;
 
     static QString name() { return QObject::tr("Euclidean Similarity"); }
     static QString description()
@@ -373,7 +373,7 @@ using EuclideanSimilarityCorrelationKnn = CovarianceCorrelation<EuclideanSimilar
 class CosineSimilarityAlgorithm
 {
 public:
-    double evaluate(size_t, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const;
+    double evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const;
 
     static QString name() { return QObject::tr("Cosine Similarity"); }
     static QString description()
@@ -405,7 +405,7 @@ private:
 
 public:
     void preprocess(size_t size, const ContinuousDataVectors& vectors);
-    double evaluate(size_t, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const;
+    double evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const;
 
     static QString name() { return QObject::tr("Bicor"); }
     static QString description()
@@ -617,7 +617,7 @@ using SMCCorrelationKnn = MatchingCorrelation<1, SMCCorrelationInfo, KnnFilter>;
 class EuclideanDistanceAlgorithm
 {
 public:
-    double evaluate(size_t size, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const;
+    double evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const;
 
     static QString name() { return {}; }
     static QString description() { return {}; }
@@ -697,11 +697,11 @@ std::unique_ptr<ContinuousCorrelation> ContinuousCorrelation::createEuclideanDis
     return std::make_unique<EuclideanDistanceCorrelation>();
 }
 
-double PearsonAlgorithm::evaluate(size_t size, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const
+double PearsonAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    const double productSum = std::inner_product(vectorA->begin(), vectorA->end(), vectorB->begin(), 0.0);
-    const double numerator = (static_cast<double>(size) * productSum) - (vectorA->sum() * vectorB->sum());
-    const double denominator = vectorA->variability() * vectorB->variability();
+    const double productSum = std::inner_product(a.begin(), a.end(), b.begin(), 0.0);
+    const double numerator = (static_cast<double>(size) * productSum) - (a.sum() * b.sum());
+    const double denominator = a.variability() * b.variability();
 
     if(denominator == 0.0)
         return std::nan("1");
@@ -709,13 +709,13 @@ double PearsonAlgorithm::evaluate(size_t size, const ContinuousDataVector* vecto
     return numerator / denominator;
 }
 
-double EuclideanSimilarityAlgorithm::evaluate(size_t size, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const
+double EuclideanSimilarityAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
     double sum = 0.0;
 
     for(size_t i = 0; i < size; i++)
     {
-        auto diff = vectorA->valueAt(i) - vectorB->valueAt(i);
+        auto diff = a.valueAt(i) - b.valueAt(i);
         auto diffSq = diff * diff;
         sum += diffSq;
     }
@@ -725,13 +725,13 @@ double EuclideanSimilarityAlgorithm::evaluate(size_t size, const ContinuousDataV
     return 1.0 / (1.0 + sqrtSum);
 }
 
-double EuclideanDistanceAlgorithm::evaluate(size_t size, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const
+double EuclideanDistanceAlgorithm::evaluate(size_t size, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
     double sum = 0.0;
 
     for(size_t i = 0; i < size; i++)
     {
-        auto diff = vectorA->valueAt(i) - vectorB->valueAt(i);
+        auto diff = a.valueAt(i) - b.valueAt(i);
         auto diffSq = diff * diff;
         sum += diffSq;
     }
@@ -739,10 +739,10 @@ double EuclideanDistanceAlgorithm::evaluate(size_t size, const ContinuousDataVec
     return sum != 0.0 ? std::sqrt(sum) : 0.0;
 }
 
-double CosineSimilarityAlgorithm::evaluate(size_t, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const
+double CosineSimilarityAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    const double productSum = std::inner_product(vectorA->begin(), vectorA->end(), vectorB->begin(), 0.0);
-    const double magnitudeProduct = vectorA->magnitude() * vectorB->magnitude();
+    const double productSum = std::inner_product(a.begin(), a.end(), b.begin(), 0.0);
+    const double magnitudeProduct = a.magnitude() * b.magnitude();
 
     return magnitudeProduct > 0.0 ? productSum / magnitudeProduct : 0.0;
 }
@@ -783,12 +783,12 @@ void BicorAlgorithm::preprocess(size_t size, const ContinuousDataVectors& vector
     }
 }
 
-double BicorAlgorithm::evaluate(size_t, const ContinuousDataVector* vectorA, const ContinuousDataVector* vectorB) const
+double BicorAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    auto a = static_cast<size_t>(std::distance(_base, vectorA));
-    auto b = static_cast<size_t>(std::distance(_base, vectorB));
-    const auto& processedVectorA = _processedVectors.at(a);
-    const auto& processedVectorB = _processedVectors.at(b);
+    auto indexA = static_cast<size_t>(std::distance(_base, &a));
+    auto indexB = static_cast<size_t>(std::distance(_base, &b));
+    const auto& processedVectorA = _processedVectors.at(indexA);
+    const auto& processedVectorB = _processedVectors.at(indexB);
 
     const double productSum = std::inner_product(processedVectorA.begin(), processedVectorA.end(),
         processedVectorB.begin(), 0.0);
