@@ -137,7 +137,7 @@ public:
     EdgeId firstEdgeIdBetween(NodeId nodeIdA, NodeId nodeIdB) const override;
     bool edgeExistsBetween(NodeId nodeIdA, NodeId nodeIdB) const override;
 
-    void reserveNodeId(NodeId nodeId) override;
+    void reserveNodeId(NodeId nodeId) override; // NOLINT(misc-override-with-different-visibility)
 
     NodeId addNode() override;
     NodeId addNode(NodeId nodeId) override;
@@ -175,7 +175,7 @@ public:
         return set;
     }
 
-    void reserveEdgeId(EdgeId edgeId) override;
+    void reserveEdgeId(EdgeId edgeId) override; // NOLINT(misc-override-with-different-visibility)
 
     EdgeId addEdge(NodeId sourceId, NodeId targetId) override;
     EdgeId addEdge(EdgeId edgeId, NodeId sourceId, NodeId targetId) override;

@@ -43,6 +43,7 @@ private:
     std::map<QString, size_t> _dataColumnIndexes;
 
     QStringList columnNames() const override;
+    QVariant dataValue(size_t row, const QString& columnName) const override;
 
     void addDataColumnNames(const QString& attributeName, const std::vector<QString>& dataColumnNames);
 
@@ -51,8 +52,6 @@ public:
         const std::vector<QString>& dataColumnNames, std::vector<double>* dataValues);
     void addDiscreteDataColumns(const QString& attributeName,
         const std::vector<QString>& dataColumnNames, std::vector<QString>* dataValues);
-
-    QVariant dataValue(size_t row, const QString& columnName) const override;
 
     bool columnIsCalculated(const QString& columnName) const override;
     bool columnIsHiddenByDefault(const QString& columnName) const override;

@@ -239,7 +239,6 @@ public:
     explicit CorrelationPlot(QQuickItem* parent = nullptr);
     ~CorrelationPlot() override;
 
-    bool event(QEvent* event) override;
     void paint(QPainter* painter) override;
 
     Q_INVOKABLE void savePlotImage(const QUrl& url, const QString& extension);
@@ -279,6 +278,7 @@ public:
     void savePlotImage(const QString& filename);
 
 protected:
+    bool event(QEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;

@@ -84,7 +84,7 @@ private:
 public:
     explicit EnrichmentHeatmap(QQuickItem* parent = nullptr);
 
-    Q_INVOKABLE void buildPlot() override;
+    Q_INVOKABLE void buildPlot() override; // NOLINT(misc-override-with-different-visibility)
     Q_INVOKABLE void savePlotImage(const QUrl &url, const QStringList& extensions);
 
 protected:

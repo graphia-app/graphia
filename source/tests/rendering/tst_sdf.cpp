@@ -133,9 +133,9 @@ public:
         return layers;
     }
 
+private:
     GLuint sdfTexture() const override { return 0; }
 
-private:
     QImage read(QSize size)
     {
         QImage image(size, QImage::Format_RGBA8888);
