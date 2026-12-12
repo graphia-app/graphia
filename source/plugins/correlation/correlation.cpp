@@ -24,6 +24,7 @@
 #include "knnprotograph.h"
 
 #include "shared/utils/cancellable.h"
+#include "shared/utils/noinline.h"
 #include "shared/utils/progressable.h"
 #include "shared/utils/redirects.h"
 
@@ -204,10 +205,12 @@ struct SquaredDifference
 
 // Several partial sums, so that the additions are independent and can be vectorised
 template<typename Term>
-static double sumOf(const ContinuousDataVector& a, const ContinuousDataVector& b)
+NOINLINE static double sumOf(const ContinuousDataVector& vectorA, const ContinuousDataVector& vectorB)
 {
     const size_t numSums = 8;
-    const size_t size = a.size();
+    const size_t size = vectorA.size();
+    const double* __restrict a = vectorA.data().data();
+    const double* __restrict b = vectorB.data().data();
     size_t i = 0;
     std::array<double, numSums> sums{};
 
@@ -217,12 +220,13 @@ static double sumOf(const ContinuousDataVector& a, const ContinuousDataVector& b
             sums[j] += Term::of(a[i + j], b[i + j]); // NOLINT(cppcoreguidelines-pro-bounds-constant-array-index)
     }
 
+    double remainder = 0.0;
     for(; i < size; i++)
-        sums[0] += Term::of(a[i], b[i]);
+        remainder += Term::of(a[i], b[i]);
 
-    return
-        ((sums[0] + sums[1]) + (sums[2] + sums[3])) +
-        ((sums[4] + sums[5]) + (sums[6] + sums[7]));
+    return remainder + (
+        ((sums[0] + sums[2]) + (sums[4] + sums[6])) +
+        ((sums[1] + sums[3]) + (sums[5] + sums[7])));
 }
 
 template<typename Algorithm, template<typename> class FilterMethod>
