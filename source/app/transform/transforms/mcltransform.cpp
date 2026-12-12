@@ -115,7 +115,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
 
     size_t nonzeros = 0;
 
-    size_t minIndex = std::numeric_limits<size_t>::infinity();
+    size_t minIndex = std::numeric_limits<size_t>::max();
     size_t maxIndex = 0UL;
 
     // Perform multiply and populate prune dependant data structures
