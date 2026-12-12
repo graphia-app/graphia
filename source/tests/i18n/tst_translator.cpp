@@ -44,6 +44,8 @@ void installAppTranslator(const QLocale& locale)
 }
 } // namespace
 
+namespace
+{
 // The test catalogues are graphia_fr_FR, graphia_es_ES, and testplugin_ in fr_FR, de_DE and en_GB
 class TestTranslator : public QObject
 {
@@ -154,6 +156,7 @@ private slots:
         QCOMPARE(translated("Shared"), u"Partagé (application)"_s);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestTranslator)
 #include "tst_translator.moc"

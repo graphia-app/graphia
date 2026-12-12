@@ -27,6 +27,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestColor : public QObject
 {
     Q_OBJECT
@@ -103,6 +105,7 @@ private slots:
         QVERIFY(maxHue > 300);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestColor)
 #include "tst_color.moc"

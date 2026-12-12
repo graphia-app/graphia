@@ -38,6 +38,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestCrypto : public QObject
 {
     Q_OBJECT
@@ -214,6 +216,7 @@ private slots:
         QCOMPARE(u::aesDecryptString(u::hexToString(u::aesEncryptString(string, key)), u::AesKey(bytes.data())), string);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestCrypto)
 #include "tst_crypto.moc"

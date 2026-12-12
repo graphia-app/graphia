@@ -55,6 +55,8 @@ auto valueFnFor(const std::array<T, NumNodes>& values)
 }
 } // namespace
 
+namespace
+{
 class TestConditionFnCreator : public QObject
 {
     Q_OBJECT
@@ -238,6 +240,7 @@ private slots:
         QCOMPARE(evaluate(condition), expected);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestConditionFnCreator)
 #include "tst_conditionfncreator.moc"

@@ -53,6 +53,8 @@ const QByteArray Csv =
     "c,3,3.5,y,s,6\n";
 } // namespace
 
+namespace
+{
 // The parsers the dialogs for importing tables, and for opening pairwise and matrix files, use
 class TestTabularDataParser : public QObject
 {
@@ -278,6 +280,7 @@ private slots:
             TestEnvironment::translated("Matrix has non-numeric values."));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestTabularDataParser)
 #include "tst_tabulardataparser.moc"

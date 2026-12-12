@@ -74,6 +74,8 @@ QStringList namesOf(TestGraphModel& model, const NodeIdSet& nodeIds)
 }
 } // namespace
 
+namespace
+{
 class TestSearchManager : public QObject
 {
     Q_OBJECT
@@ -198,6 +200,7 @@ private slots:
         QCOMPARE(namesOf(*model, searchManager.foundNodeIds()), (QStringList{u"a"_s, u"b"_s, u"c"_s}));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestSearchManager)
 #include "tst_searchmanager.moc"

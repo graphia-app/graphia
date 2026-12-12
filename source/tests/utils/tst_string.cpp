@@ -63,6 +63,8 @@ QString localised(const QString& string)
 }
 } // namespace
 
+namespace
+{
 class TestString : public QObject
 {
     Q_OBJECT
@@ -271,6 +273,7 @@ private slots:
         QCOMPARE(values, (QStringList{u"x"_s, u"x1"_s, u"x9"_s, u"x10"_s, u"y"_s}));
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestString)
 #include "tst_string.moc"

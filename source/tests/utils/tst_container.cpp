@@ -25,6 +25,8 @@
 #include <set>
 #include <vector>
 
+namespace
+{
 class TestContainer : public QObject
 {
     Q_OBJECT
@@ -162,6 +164,7 @@ private slots:
         QVERIFY(u::hasUniqueValues(std::vector<int>{}));
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestContainer)
 #include "tst_container.moc"

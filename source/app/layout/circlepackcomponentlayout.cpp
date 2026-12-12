@@ -45,11 +45,14 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 struct Links
 {
     ComponentId _prev;
     ComponentId _next;
 };
+} // namespace
 
 static void insert(ComponentArray<Links>& links, ComponentId position, ComponentId value)
 {

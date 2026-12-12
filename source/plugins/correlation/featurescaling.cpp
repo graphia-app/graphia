@@ -28,6 +28,8 @@
 #include <cmath>
 #include <vector>
 
+namespace
+{
 struct StandardNormalisationValues
 {
     std::vector<double>* mins = nullptr;
@@ -36,6 +38,7 @@ struct StandardNormalisationValues
     std::vector<double>* means = nullptr;
     std::vector<double>* stddevs = nullptr;
 };
+} // namespace
 
 static bool calcStandardValues(const ContinuousDataVectors& dataRows,
     const StandardNormalisationValues& values, IParser* parser = nullptr)

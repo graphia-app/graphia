@@ -561,6 +561,8 @@ void ComponentManager::onGraphChanged(const Graph* graph, bool changeOccurred)
         update(graph);
 }
 
+namespace
+{
 template<typename T> class unique_lock_with_warning
 {
 public:
@@ -600,6 +602,7 @@ public:
 private:
     std::unique_lock<T> _lock;
 };
+} // namespace
 
 const std::vector<ComponentId>& ComponentManager::componentIds() const
 {

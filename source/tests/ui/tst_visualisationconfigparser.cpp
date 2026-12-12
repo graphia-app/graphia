@@ -31,6 +31,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestVisualisationConfigParser : public QObject
 {
     Q_OBJECT
@@ -146,6 +148,7 @@ private slots:
             translated("%1 using %2").arg(u"Node Degree"_s, u"Size"_s));
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestVisualisationConfigParser)
 #include "tst_visualisationconfigparser.moc"

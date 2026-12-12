@@ -325,6 +325,8 @@ double referenceCorrelation(CorrelationType type, bool treatAsBinary, const QStr
 }
 } // namespace
 
+namespace
+{
 class TestCorrelation : public QObject
 {
     Q_OBJECT
@@ -1131,6 +1133,7 @@ private:
         }
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestCorrelation)
 #include "tst_correlation.moc"

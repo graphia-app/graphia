@@ -29,6 +29,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestGraphTransformConfigParser : public QObject
 {
     Q_OBJECT
@@ -210,6 +212,7 @@ private slots:
         QVERIFY(!parser.success());
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestGraphTransformConfigParser)
 #include "tst_graphtransformconfigparser.moc"

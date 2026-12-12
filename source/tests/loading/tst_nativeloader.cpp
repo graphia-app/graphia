@@ -234,6 +234,8 @@ QString jsonString(const json& value)
 }
 } // namespace
 
+namespace
+{
 class TestNativeLoader : public QObject
 {
     Q_OBJECT
@@ -894,6 +896,7 @@ private slots:
             QVERIFY2(actualFailureReason.contains(failureReason), qPrintable(actualFailureReason));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestNativeLoader)
 #include "tst_nativeloader.moc"

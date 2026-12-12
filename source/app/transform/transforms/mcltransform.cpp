@@ -44,11 +44,14 @@ using namespace Qt::Literals::StringLiterals;
 static const float MCL_PRUNE_LIMIT = 1e-4f;
 static const float MCL_CONVERGENCE_LIMIT = 1e-3f;
 
+namespace
+{
 struct MCLMatrixEntry
 {
     uint32_t _row;
     float _value;
 };
+} // namespace
 
 // Each column's entries are in ascending order of row
 using MCLColumn = std::vector<MCLMatrixEntry>;
@@ -91,6 +94,8 @@ static bool columnHasConverged(const MCLColumn& column)
     return (max - sumOfSquares) * static_cast<float>(column.size()) <= MCL_CONVERGENCE_LIMIT;
 }
 
+namespace
+{
 struct MCLRowData
 {
     // Matrix values are never negative, so a negative value marks a row the column hasn't reached
@@ -101,6 +106,7 @@ struct MCLRowData
     explicit MCLRowData(size_t columnCount) : values(columnCount, Unreached),
         indices(columnCount, 0UL) {}
 };
+} // namespace
 
 template<typename CancelledFn>
 static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
@@ -309,6 +315,8 @@ void MCLTransform::apply(TransformedGraph& target)
         calculateMCL(static_cast<float>(granularity), target);
 }
 
+namespace
+{
 class ColumnsIterator
 {
 public:
@@ -351,6 +359,7 @@ public:
 private:
     const MCLMatrix* _matrix;
 };
+} // namespace
 
 static size_t numNonZeros(const MCLMatrix& matrix)
 {

@@ -93,7 +93,6 @@ QString box(const QCPStatisticalBoxData& data)
     return u"%1 %2 %3 %4 %5"_s.arg(number(data.minimum), number(data.lowerQuartile),
         number(data.median), number(data.upperQuartile), number(data.maximum));
 }
-} // namespace
 
 // Stands in for the desktop, which is asked to show the images the plot saves
 class UrlCatcher : public QObject
@@ -1720,6 +1719,7 @@ private slots:
         QCOMPARE(plottableNames<QCPGraph>(), (QStringList{u"r1"_s, u"r2"_s, u"r3"_s}));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestCorrelationPlot)
 #include "tst_correlationplot.moc"

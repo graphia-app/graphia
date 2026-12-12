@@ -35,6 +35,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestPreferencesStore : public QObject
 {
     Q_OBJECT
@@ -144,6 +146,7 @@ private slots:
         QCOMPARE(u::getPref(u"test/savedOnDestruction"_s).toInt(), 6);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestPreferencesStore)
 #include "tst_preferencesstore.moc"

@@ -50,6 +50,8 @@ std::vector<T> contentsOf(const CircularBuffer<T, Size>& buffer)
 }
 } // namespace
 
+namespace
+{
 class TestDataStructures : public QObject
 {
     Q_OBJECT
@@ -182,6 +184,7 @@ private slots:
         QVERIFY(Flags<Colour>(Colour::Green).test(Colour::Cyan));
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestDataStructures)
 #include "tst_datastructures.moc"

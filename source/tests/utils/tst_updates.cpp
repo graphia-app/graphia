@@ -79,6 +79,8 @@ QString valueOf(const json& object, const char* key)
 }
 } // namespace
 
+namespace
+{
 class TestUpdates : public QObject
 {
     Q_OBJECT
@@ -266,6 +268,7 @@ private slots:
         QVERIFY(updateStringToJson(manifest(json::array({::update("1.0")}))).is_null());
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestUpdates)
 #include "tst_updates.moc"

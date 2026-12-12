@@ -67,6 +67,8 @@ qsizetype mnemonicsIn(const QString& text)
 }
 } // namespace
 
+namespace
+{
 class TestCatalogues : public QObject
 {
     Q_OBJECT
@@ -309,6 +311,7 @@ private slots:
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join(u'\n')));
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestCatalogues)
 #include "tst_catalogues.moc"

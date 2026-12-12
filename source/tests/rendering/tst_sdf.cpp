@@ -39,6 +39,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // Draws the SDF of a glyph map, and the reference that it must match
 class SdfRenderer : public GraphRendererCore
 {
@@ -200,6 +202,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_MAIN(TestSdf)
 #include "tst_sdf.moc"

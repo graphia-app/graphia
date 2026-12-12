@@ -42,6 +42,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestInteraction : public RenderTest
 {
     Q_OBJECT
@@ -483,6 +485,7 @@ private slots:
         QVERIFY(find(image, Qt::magenta)._pixels > d._pixels * 1.2);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestInteraction)
 #include "tst_interaction.moc"

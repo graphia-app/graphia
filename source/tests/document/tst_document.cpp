@@ -110,6 +110,8 @@ const QByteArray JsonGraph =
     "\"edges\": [{\"source\": \"a\", \"target\": \"b\"}, {\"source\": \"b\", \"target\": \"c\"}]}}";
 } // namespace
 
+namespace
+{
 // Document, as the UI uses it
 class TestDocument_ : public DocumentTest
 {
@@ -1850,6 +1852,7 @@ private slots:
         QCOMPARE(QGuiApplication::clipboard()->text(), u"20\n0\n"_s);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestDocument_)
 #include "tst_document.moc"

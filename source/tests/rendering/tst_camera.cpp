@@ -76,6 +76,8 @@ bool fuzzyEqual(const QPointF& a, const QPointF& b) { return QLineF(a, b).length
 bool fuzzyEqual(const QVector3D& a, const QVector3D& b) { return a.distanceToPoint(b) < 1e-3f; }
 } // namespace
 
+namespace
+{
 class TestCamera : public QObject
 {
     Q_OBJECT
@@ -168,6 +170,7 @@ private:
         QTest::newRow("orthographic") << false;
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestCamera)
 #include "tst_camera.moc"

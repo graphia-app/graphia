@@ -106,6 +106,8 @@ public:
 std::vector<QString> toVector(const std::vector<QString>& descriptions) { return descriptions; }
 } // namespace
 
+namespace
+{
 class TestCommandManager : public QObject
 {
     Q_OBJECT
@@ -485,6 +487,7 @@ private slots:
         QVERIFY(!copy(command));
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestCommandManager)
 #include "tst_commandmanager.moc"

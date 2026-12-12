@@ -85,6 +85,8 @@ void sendMouseEvent(QQuickItem* item, QEvent::Type type, const QPointF& position
 }
 } // namespace
 
+namespace
+{
 // The plots drawn with QCustomPlot in QML: the graph size estimate when opening
 // a matrix or correlation data, the curve of a visualisation's mapping, and the
 // heat map of enrichment results
@@ -386,6 +388,7 @@ private slots:
         QVERIFY(!hoverLabel->visible());
     }
 };
+} // namespace
 
 QTEST_MAIN(TestPlots)
 #include "tst_plots.moc"

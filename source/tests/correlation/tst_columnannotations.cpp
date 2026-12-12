@@ -29,6 +29,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestColumnAnnotations : public QObject
 {
     Q_OBJECT
@@ -66,6 +68,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_MAIN(TestColumnAnnotations)
 #include "tst_columnannotations.moc"

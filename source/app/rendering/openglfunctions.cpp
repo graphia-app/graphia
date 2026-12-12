@@ -70,6 +70,8 @@ void OpenGLFunctions::requestMinimumFormat()
 #endif
 }
 
+namespace
+{
 class QueryFunctions
 {
 private:
@@ -120,6 +122,7 @@ public:
 
     QOpenGLExtraFunctions* operator->() { return _f; }
 };
+} // namespace
 
 bool OpenGLFunctions::hasOpenGLSupport() { return QueryFunctions(OpenGLFunctions::minimumFormat()).valid(); }
 

@@ -34,6 +34,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // The cache of transforms' results, which lets transforms that are unaffected by a
 // change keep their results rather than being applied again
 class TestTransformCache : public QObject
@@ -123,6 +125,7 @@ private slots:
         QVERIFY(cache.empty());
     }
 };
+} // namespace
 
 QTEST_MAIN(TestTransformCache)
 #include "tst_transformcache.moc"

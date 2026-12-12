@@ -39,6 +39,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // The attributes of nodes, edges and components, through which transforms,
 // visualisations and the UI read the values of elements
 class TestAttribute : public QObject
@@ -543,6 +545,7 @@ private slots:
         QCOMPARE(model.graphModel().attributeStoredValue(u"Missing"_s, u"Sant"_s), u"Sant"_s);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestAttribute)
 #include "tst_attribute.moc"

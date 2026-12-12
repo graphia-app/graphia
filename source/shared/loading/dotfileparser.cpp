@@ -50,6 +50,8 @@
 
 namespace LexyDotParser
 {
+namespace
+{
 struct DotSubGraph;
 
 struct KeyValue
@@ -460,6 +462,7 @@ struct DotGraph
     static constexpr auto value = lexy::construct<LexyDotParser::DotGraph>;
 };
 } // namespace grammar
+} // namespace
 
 static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graphModel,
     IUserNodeData& userNodeData, IUserEdgeData& userEdgeData)

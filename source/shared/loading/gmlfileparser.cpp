@@ -52,6 +52,8 @@ using namespace Qt::Literals::StringLiterals;
 
 namespace LexyGmlParser
 {
+namespace
+{
 struct KeyValue;
 using List = std::vector<RecursiveValue<KeyValue>>;
 
@@ -132,6 +134,7 @@ struct Attribute
     QString _name;
     QString _value;
 };
+} // namespace
 
 using AttributeVector = std::vector<Attribute>;
 

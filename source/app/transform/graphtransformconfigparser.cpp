@@ -79,6 +79,8 @@ constexpr auto keywordUsing = LEXY_KEYWORD("using", idPattern);
 constexpr auto keywordWith = LEXY_KEYWORD("with", idPattern);
 constexpr auto keywordWhere = LEXY_KEYWORD("where", idPattern);
 
+namespace
+{
 // Note the attribute name productions are token productions, so that no
 // whitespace is skipped between the name and any of its parameters
 
@@ -232,6 +234,7 @@ struct Transform
 
     static constexpr auto value = lexy::construct<GraphTransformConfig>;
 };
+} // namespace
 
 template<typename Table>
 static void appendOps(QStringList& list, const Table& table)

@@ -50,11 +50,14 @@ static QMessageBox::Icon parseIcon(const QString& text)
     return QMessageBox::NoIcon;
 }
 
+namespace
+{
 struct Button
 {
     QString _text;
     QMessageBox::ButtonRole _role = QMessageBox::InvalidRole;
 };
+} // namespace
 
 static QMessageBox::ButtonRole parseRole(const QString& text)
 {

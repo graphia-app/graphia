@@ -25,6 +25,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestScramblingTranslator : public QObject
 {
     Q_OBJECT
@@ -39,6 +41,7 @@ private slots:
         QCOMPARE(QCoreApplication::translate("TestScramblingTranslator", "Text"), expected);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestScramblingTranslator)
 #include "tst_scramblingtranslator.moc"

@@ -37,6 +37,8 @@ u::Statistics sampleStatistics()
 }
 } // namespace
 
+namespace
+{
 class TestVisualisationMapping : public QObject
 {
     Q_OBJECT
@@ -102,6 +104,7 @@ private slots:
         QCOMPARE(mapping.map(3.0), 0.0);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestVisualisationMapping)
 #include "tst_visualisationmapping.moc"

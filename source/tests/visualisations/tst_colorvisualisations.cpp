@@ -37,6 +37,8 @@ bool colorsClose(const QColor& a, const QColor& b)
 }
 } // namespace
 
+namespace
+{
 class TestColorVisualisations : public QObject
 {
     Q_OBJECT
@@ -154,6 +156,7 @@ private slots:
         QCOMPARE(nonStringFixedColor.get(u"a"_s, 0).name(), u::colorForString(u"a"_s).name());
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestColorVisualisations)
 #include "tst_colorvisualisations.moc"

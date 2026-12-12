@@ -93,17 +93,6 @@ static void updateTextVisualPositions(TextVisuals& textVisuals, const NodePositi
     }
 }
 
-struct PendingVisualUpdate
-{
-    bool _full = false; // Something that every element's visual depends on has changed
-    bool _force = false;
-
-    std::optional<NodeIdSet> _selectedNodeIds;
-    std::optional<bool> _nodesMaskActive;
-    std::optional<NodeIdSet> _foundNodeIds;
-    std::optional<NodeIdSet> _highlightedNodeIds;
-};
-
 class GraphModelImpl
 {
     friend class GraphModel;
@@ -226,6 +215,17 @@ private:
     NodeIdSet _foundNodeIds;
     NodeIdSet _highlightedNodeIds;
     bool _nodesMaskActive = false;
+
+    struct PendingVisualUpdate
+    {
+        bool _full = false; // Something that every element's visual depends on has changed
+        bool _force = false;
+
+        std::optional<NodeIdSet> _selectedNodeIds;
+        std::optional<bool> _nodesMaskActive;
+        std::optional<NodeIdSet> _foundNodeIds;
+        std::optional<NodeIdSet> _highlightedNodeIds;
+    };
 
     std::mutex _pendingVisualUpdateMutex;
     PendingVisualUpdate _pendingVisualUpdate;
@@ -1331,7 +1331,7 @@ void GraphModel::applyPendingVisualUpdates()
     // Nothing locks the graph while it is read here: after loading it only ever changes
     // in commands, and this only ever runs between them, or at the end of one
 
-    PendingVisualUpdate pending;
+    GraphModelImpl::PendingVisualUpdate pending;
     NodeIdSet previousSelectedNodeIds;
     bool maskChanged = false;
 

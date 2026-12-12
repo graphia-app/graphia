@@ -124,6 +124,8 @@ std::map<QString, QString> namesByAttribute(TestGraphModel& model, const QString
 }
 } // namespace
 
+namespace
+{
 class TestSavers : public QObject
 {
     Q_OBJECT
@@ -445,6 +447,7 @@ private slots:
         check(u"Pairwise"_s, *pairwise, sameNames, false);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestSavers)
 #include "tst_savers.moc"

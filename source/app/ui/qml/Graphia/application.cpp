@@ -108,6 +108,8 @@ using namespace Qt::Literals::StringLiterals;
 
 QString Application::_appDir = u"."_s;
 
+namespace
+{
 struct UrlType
 {
     QString _name;
@@ -123,6 +125,7 @@ struct UrlType
                _extensions == other._extensions;
     }
 };
+} // namespace
 
 static std::vector<UrlType> urlTypesForPlugins(const std::vector<LoadedPlugin>& plugins, const QStringList& filter = {})
 {

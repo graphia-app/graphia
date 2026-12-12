@@ -43,6 +43,8 @@ public:
 };
 } // namespace
 
+namespace
+{
 // json values are compared as strings, as QCOMPARE can't compare them on all platforms
 class TestJson : public QObject
 {
@@ -114,6 +116,7 @@ private slots:
         QVERIFY(!parser.failureReason().isEmpty());
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestJson)
 #include "tst_json.moc"

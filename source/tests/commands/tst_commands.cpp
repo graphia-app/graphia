@@ -181,6 +181,8 @@ public:
 };
 } // namespace
 
+namespace
+{
 class TestCommands : public QObject
 {
     Q_OBJECT
@@ -876,6 +878,7 @@ private slots:
             (QStringList{u"a-c"_s, u"b-c"_s, u"c-c"_s}));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestCommands)
 #include "tst_commands.moc"

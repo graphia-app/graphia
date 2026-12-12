@@ -29,6 +29,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestThreadPool : public QObject
 {
     Q_OBJECT
@@ -75,6 +77,7 @@ private slots:
         QCOMPARE(elementsGivenToFirstOfTwoThreads(elements), 50);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestThreadPool)
 #include "tst_threadpool.moc"

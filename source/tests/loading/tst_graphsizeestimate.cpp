@@ -47,6 +47,8 @@ QVector<double> valuesOf(const QVariantMap& estimate, const QString& key)
 }
 } // namespace
 
+namespace
+{
 class TestGraphSizeEstimate : public QObject
 {
     Q_OBJECT
@@ -137,6 +139,7 @@ private slots:
         QVERIFY(graphSizeEstimateKnn(cycle(), 0).isEmpty());
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestGraphSizeEstimate)
 #include "tst_graphsizeestimate.moc"

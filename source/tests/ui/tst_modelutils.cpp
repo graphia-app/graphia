@@ -79,6 +79,8 @@ QStringList namesOf(const QList<QModelIndex>& indexes)
 }
 } // namespace
 
+namespace
+{
 // The models QML uses to sort, filter and complete lists
 class TestModelUtils : public QObject
 {
@@ -173,6 +175,7 @@ private slots:
         QVERIFY(!completer.property("closestMatch").toModelIndex().isValid());
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestModelUtils)
 #include "tst_modelutils.moc"

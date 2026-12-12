@@ -50,6 +50,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // As GenericPlugin, which is built as a plugin, so can't be linked
 class TestGenericPluginInstance : public BaseGenericPluginInstance
 {
@@ -317,6 +319,7 @@ private slots:
         QVERIFY(GraphTransformConfigParser().parse(transform));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestGenericPlugin_)
 #include "tst_genericplugin.moc"

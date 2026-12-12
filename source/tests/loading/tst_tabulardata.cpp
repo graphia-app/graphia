@@ -103,6 +103,8 @@ Cells cellsFrom(const QString& csv)
 }
 } // namespace
 
+namespace
+{
 class TestTabularData : public QObject
 {
     Q_OBJECT
@@ -585,6 +587,7 @@ private slots:
         QCOMPARE(TabularData::contentIdentityOf(writeFile(content)), expected);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestTabularData)
 #include "tst_tabulardata.moc"

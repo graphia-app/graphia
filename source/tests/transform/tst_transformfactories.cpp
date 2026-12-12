@@ -119,6 +119,8 @@ QString configFor(const QString& name, const GraphTransformFactory& factory)
 }
 } // namespace
 
+namespace
+{
 // What every transform says of itself: what the UI shows, the parameters it takes,
 // and the attributes it creates and visualises by default
 class TestTransformFactories : public QObject
@@ -290,6 +292,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_MAIN(TestTransformFactories)
 #include "tst_transformfactories.moc"

@@ -54,6 +54,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 template<typename DataVectors>
 class ThresholdFilter
 {
@@ -103,6 +105,7 @@ public:
 
     KnnProtoGraph<DataVectors>&& results() { return std::move(_protoGraph); }
 };
+} // namespace
 
 template<typename DataVectors, typename FilterMethod, typename Correlate>
 static auto correlateVectorPairs(ThreadPool& threadPool, const DataVectors& vectors,
@@ -187,6 +190,8 @@ static auto correlateVectorPairs(ThreadPool& threadPool, const DataVectors& vect
     });
 }
 
+namespace
+{
 struct RequiresRanking {};
 
 struct Product
@@ -202,6 +207,7 @@ struct SquaredDifference
         return difference * difference;
     }
 };
+} // namespace
 
 // Several partial sums, so that the additions are independent and can be vectorised
 template<typename Term>
@@ -229,6 +235,8 @@ NOINLINE static double sumOf(const ContinuousDataVector& vectorA, const Continuo
         ((sums[1] + sums[3]) + (sums[5] + sums[7])));
 }
 
+namespace
+{
 template<typename Algorithm, template<typename> class FilterMethod>
 class CovarianceCorrelation : public ContinuousCorrelation
 {
@@ -718,6 +726,7 @@ public:
     static QString attributeDisplayName() { return {}; }
     static QString attributeDescription() { return {}; }
 };
+} // namespace
 
 using EuclideanDistanceCorrelation = CovarianceCorrelation<EuclideanDistanceAlgorithm, ThresholdFilter>;
 

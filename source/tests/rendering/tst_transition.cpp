@@ -28,6 +28,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestTransition : public QObject
 {
     Q_OBJECT
@@ -164,6 +166,7 @@ private slots:
         QCOMPARE(finished.size(), 1);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestTransition)
 #include "tst_transition.moc"

@@ -57,6 +57,8 @@ bool finite(const QVector3D& v)
 }
 } // namespace
 
+namespace
+{
 class TestLayoutThread : public QObject
 {
     Q_OBJECT
@@ -349,6 +351,7 @@ private slots:
         create(path(u"n"_s, 3));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestLayoutThread)
 #include "tst_layoutthread.moc"

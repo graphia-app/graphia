@@ -31,7 +31,6 @@
 
 #include <stack>
 #include <map>
-#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -109,15 +108,14 @@ BiopaxFileParser::BiopaxFileParser(IUserNodeData* userNodeData) : _userNodeData(
     userNodeData->add(nodeNameAttribute());
 }
 
+namespace
+{
 struct TempEdge
 {
     QStringList _sources;
     QStringList _targets;
-    friend bool operator<(const TempEdge& l, const TempEdge& r)
-    {
-        return std::tie(l._sources, l._targets) < std::tie(r._sources, r._targets);
-    }
 };
+} // namespace
 
 bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
 {

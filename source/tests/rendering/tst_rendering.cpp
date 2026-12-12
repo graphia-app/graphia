@@ -40,6 +40,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // Stands in for the desktop, which would otherwise be asked to open each screenshot taken
 class OpenedUrls : public QObject
 {
@@ -598,6 +600,7 @@ private slots:
         QVERIFY(draws(after, {Qt::red, Qt::green, Qt::yellow}, 20));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestRendering)
 #include "tst_rendering.moc"

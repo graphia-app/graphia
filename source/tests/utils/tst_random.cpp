@@ -27,6 +27,8 @@
 #include <random>
 #include <vector>
 
+namespace
+{
 class TestRandom : public QObject
 {
     Q_OBJECT
@@ -103,6 +105,7 @@ private slots:
         QVERIFY(std::abs(a.at(2) - 0.3) < 0.02);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestRandom)
 #include "tst_random.moc"

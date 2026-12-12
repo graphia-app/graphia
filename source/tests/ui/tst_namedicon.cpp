@@ -35,6 +35,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // Runs on the screens in namedicon_screens.json, as what's drawn depends on the
 // window's screen differing from the application's highest device pixel ratio
 class TestNamedIcon : public QObject
@@ -138,6 +140,7 @@ private slots:
         QCOMPARE(spy.count(), 2);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestNamedIcon)
 #include "tst_namedicon.moc"

@@ -120,6 +120,8 @@ QStringList disconnectedClusters(TestGraphModel& model, const QString& attribute
 }
 } // namespace
 
+namespace
+{
 class TestAnalysisTransforms : public QObject
 {
     Q_OBJECT
@@ -488,6 +490,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_MAIN(TestAnalysisTransforms)
 #include "tst_analysistransforms.moc"

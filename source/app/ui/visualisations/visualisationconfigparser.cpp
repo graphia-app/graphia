@@ -44,6 +44,8 @@ using LexyConfigGrammar::String;
 
 constexpr auto keywordWith = LEXY_KEYWORD("with", LexyConfigGrammar::idPattern);
 
+namespace
+{
 struct Double
 {
     static constexpr auto rule = dsl::capture(lexyutils::number);
@@ -81,6 +83,7 @@ struct Visualisation
 
     static constexpr auto value = lexy::construct<VisualisationConfig>;
 };
+} // namespace
 } // namespace LexyVisualisationParser
 
 bool VisualisationConfigParser::parse(const QString& text, NamedBool<"warnOnFailure"> warnOnFailure)

@@ -23,6 +23,8 @@
 
 #include <QObject>
 
+namespace
+{
 struct MatLabMatrix
 {
     matvar_t* _var = nullptr;
@@ -35,6 +37,7 @@ struct MatLabMatrix
         return area > otherArea;
     }
 };
+} // namespace
 
 static MatLabMatrix findBiggestMatrix(matvar_t* v, MatLabMatrix& m, bool& complexFound)
 {

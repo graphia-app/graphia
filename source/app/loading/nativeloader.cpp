@@ -200,12 +200,15 @@ static bool load(const QString& filePath, QByteArray& byteArray,
     return true;
 }
 
+namespace
+{
 struct Header
 {
     int _version = -1;
     QString _pluginName;
     int _pluginDataVersion = -1;
 };
+} // namespace
 
 static bool parseHeader(const QUrl& url, Header* header = nullptr)
 {

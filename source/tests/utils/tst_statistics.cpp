@@ -24,6 +24,8 @@
 #include <cmath>
 #include <vector>
 
+namespace
+{
 class TestStatistics : public QObject
 {
     Q_OBJECT
@@ -112,6 +114,7 @@ private slots:
         QCOMPARE(u::medianOf(values), expected);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestStatistics)
 #include "tst_statistics.moc"

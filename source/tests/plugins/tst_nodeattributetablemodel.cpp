@@ -60,6 +60,8 @@ const QByteArray Gml = R"(graph
 ])";
 } // namespace
 
+namespace
+{
 class TestNodeAttributeTableModel : public QObject
 {
     Q_OBJECT
@@ -648,6 +650,7 @@ private slots:
         QVERIFY(QTest::qWaitFor([&] { return selectedNames(display) == QStringList{u"a"_s, u"b"_s}; }));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestNodeAttributeTableModel)
 #include "tst_nodeattributetablemodel.moc"

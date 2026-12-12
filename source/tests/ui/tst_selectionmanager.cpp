@@ -33,6 +33,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 class TestSelectionManager : public QObject
 {
     Q_OBJECT
@@ -303,6 +305,7 @@ private slots:
         QCOMPARE(count, 1);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestSelectionManager)
 #include "tst_selectionmanager.moc"

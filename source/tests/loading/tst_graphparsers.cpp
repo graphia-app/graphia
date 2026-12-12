@@ -240,6 +240,8 @@ std::unique_ptr<TestGraphModel> parse(const QString& format, const QByteArray& c
 }
 } // namespace
 
+namespace
+{
 class TestGraphParsers : public QObject
 {
     Q_OBJECT
@@ -1126,6 +1128,7 @@ private slots:
             AdjacencyMatrixCSVFileParser::canLoad(url), expected);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestGraphParsers)
 #include "tst_graphparsers.moc"

@@ -51,6 +51,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // Times the frames drawn while a large graph, named by GRAPHIA_BENCHMARK_FILE, is interacted with
 class TestRenderPerformance : public RenderTest
 {
@@ -786,6 +788,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_MAIN(TestRenderPerformance)
 #include "tst_renderperformance.moc"

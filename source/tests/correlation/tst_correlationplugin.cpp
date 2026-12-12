@@ -169,6 +169,8 @@ QString dataFrame(int column, int row, int width, int height)
 }
 } // namespace
 
+namespace
+{
 // The correlation plugin, used through a Document, as in the UI
 class TestCorrelationPlugin : public DocumentTest
 {
@@ -1616,6 +1618,7 @@ private slots:
         QVERIFY(keyDetection->property("result").toMap().isEmpty());
     }
 };
+} // namespace
 
 QTEST_MAIN(TestCorrelationPlugin)
 #include "tst_correlationplugin.moc"

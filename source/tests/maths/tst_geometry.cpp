@@ -49,6 +49,8 @@ static bool fuzzyEqual(const QVector3D& a, const QVector3D& b)
             .arg((actual).x()).arg((actual).y()).arg((actual).z()) \
             .arg((expected).x()).arg((expected).y()).arg((expected).z())))
 
+namespace
+{
 class TestGeometry : public QObject
 {
     Q_OBJECT
@@ -395,6 +397,7 @@ private slots:
         QVERIFY(a != b);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestGeometry)
 #include "tst_geometry.moc"

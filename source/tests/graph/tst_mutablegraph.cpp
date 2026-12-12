@@ -90,6 +90,8 @@ struct NamedGraph
 };
 } // namespace
 
+namespace
+{
 class TestMutableGraph : public QObject
 {
     Q_OBJECT
@@ -397,6 +399,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestMutableGraph)
 #include "tst_mutablegraph.moc"

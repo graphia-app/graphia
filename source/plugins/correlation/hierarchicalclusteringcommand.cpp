@@ -31,6 +31,8 @@
 #include <cstdint>
 #include <limits>
 
+namespace
+{
 class Unions
 {
 private:
@@ -68,6 +70,7 @@ struct Link
     size_t _index;
     size_t _pi;
 };
+} // namespace
 
 HierarchicalClusteringCommand::HierarchicalClusteringCommand(const std::vector<double>& data,
     size_t numColumns, size_t numRows, CorrelationPluginInstance& correlationPluginInstance) :

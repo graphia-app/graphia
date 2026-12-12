@@ -46,6 +46,8 @@ const auto legacyTemplates = u"[{\"name\": \"t\", "
     "\"visualisations\": [\"\\\"Node Degree\\\" \\\"Colour\\\"\"]}]"_s;
 } // namespace
 
+namespace
+{
 // Preferences, as stored in the settings file, and as the UI's Preferences items
 // keep their properties in step with them
 class TestPreferences : public QObject
@@ -177,6 +179,7 @@ private slots:
         QCOMPARE(a->property("count").toInt(), 6);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestPreferences)
 #include "tst_preferences.moc"

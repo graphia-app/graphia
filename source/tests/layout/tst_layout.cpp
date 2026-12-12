@@ -101,6 +101,8 @@ static std::vector<QVector3D> testPositions(size_t numPositions, bool twoDee)
     return positions;
 }
 
+namespace
+{
 class TestLayout : public QObject
 {
     Q_OBJECT
@@ -771,6 +773,7 @@ private:
         return names;
     }
 };
+} // namespace
 
 QTEST_MAIN(TestLayout)
 #include "tst_layout.moc"

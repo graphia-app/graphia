@@ -86,6 +86,8 @@ public:
 };
 } // namespace
 
+namespace
+{
 class TestEnrichmentCalculator : public QObject
 {
     Q_OBJECT
@@ -242,6 +244,7 @@ private slots:
         }
     }
 };
+} // namespace
 
 QTEST_MAIN(TestEnrichmentCalculator)
 #include "tst_enrichmentcalculator.moc"

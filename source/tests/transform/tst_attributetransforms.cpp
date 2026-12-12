@@ -108,6 +108,8 @@ QStringList mergedNodeNames(const TestGraphModel& model, const QString& nodeName
 }
 } // namespace
 
+namespace
+{
 class TestAttributeTransforms : public QObject
 {
     Q_OBJECT
@@ -563,6 +565,7 @@ private slots:
         QVERIFY(model->graphModel().attributeNames() == attributeNames);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestAttributeTransforms)
 #include "tst_attributetransforms.moc"

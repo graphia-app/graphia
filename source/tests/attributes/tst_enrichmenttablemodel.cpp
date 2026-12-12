@@ -53,6 +53,8 @@ QStringList column(const EnrichmentTableModel& model, Results result)
 }
 } // namespace
 
+namespace
+{
 class TestEnrichmentTableModel : public QObject
 {
     Q_OBJECT
@@ -160,6 +162,7 @@ private slots:
         QCOMPARE(model.rowFromAttributeSets(u"a2"_s, u"b1"_s), 2);
     }
 };
+} // namespace
 
 QTEST_GUILESS_MAIN(TestEnrichmentTableModel)
 #include "tst_enrichmenttablemodel.moc"

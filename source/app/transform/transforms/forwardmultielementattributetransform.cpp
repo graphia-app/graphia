@@ -34,6 +34,8 @@ static Alert forwardMultiElementAttributeTransformConfigIsValid(const GraphTrans
     return {AlertType::None, {}};
 }
 
+namespace
+{
 template<typename E, typename V>
 struct AttributeProxyFunctor
 {
@@ -48,6 +50,7 @@ struct AttributeProxyFunctor
         return _proxiedAttribute.valueOf<V>(headElementId);
     }
 };
+} // namespace
 
 void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
 {

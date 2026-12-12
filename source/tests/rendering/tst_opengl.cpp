@@ -31,6 +31,8 @@
 #include <thread>
 #include <utility>
 
+namespace
+{
 class TestOpenGL : public QObject
 {
     Q_OBJECT
@@ -137,6 +139,7 @@ private slots:
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestOpenGL)
 #include "tst_opengl.moc"

@@ -48,6 +48,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
+namespace
+{
 // Translates the names of clusters, so they're displayed differently to how they're stored
 class ClusterNameTranslator : public QTranslator
 {
@@ -266,6 +268,7 @@ public slots:
         engine->rootContext()->setContextProperty(u"testHelper"_s, this);
     }
 };
+} // namespace
 
 int main(int argc, char** argv)
 {

@@ -113,6 +113,8 @@ QStringList sharedTextOf(TestGraphModel& model)
 }
 } // namespace
 
+namespace
+{
 class TestVisualisations : public QObject
 {
     Q_OBJECT
@@ -412,6 +414,7 @@ private slots:
         QCOMPARE(gradientPositionOf(*model, u"h"_s), 1.0);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestVisualisations)
 #include "tst_visualisations.moc"

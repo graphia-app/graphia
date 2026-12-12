@@ -43,8 +43,9 @@
 
 using namespace Qt::Literals::StringLiterals;
 
-// Accepts the data of any version of the real plugins; not in an anonymous namespace,
-// as it's the type of one of TestHeadless's members
+namespace
+{
+// Accepts the data of any version of the real plugins
 class AnyVersionPlugin : public TestPlugin
 {
     Q_OBJECT
@@ -361,6 +362,7 @@ private slots:
         QVERIFY(!QFileInfo::exists(dir.filePath(u"edges.%1"_s.arg(Application::nativeExtension()))));
     }
 };
+} // namespace
 
 QTEST_MAIN(TestHeadless)
 #include "tst_headless.moc"

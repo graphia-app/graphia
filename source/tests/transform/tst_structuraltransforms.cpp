@@ -57,6 +57,8 @@ std::unique_ptr<TestGraphModel> createTailGraph()
 }
 } // namespace
 
+namespace
+{
 class TestStructuralTransforms : public QObject
 {
     Q_OBJECT
@@ -312,6 +314,7 @@ private slots:
             QCOMPARE(model->nodeValue(u"High Degree"_s, node), value);
     }
 };
+} // namespace
 
 QTEST_MAIN(TestStructuralTransforms)
 #include "tst_structuraltransforms.moc"
