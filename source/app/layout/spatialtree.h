@@ -159,24 +159,24 @@ private:
             const auto zh = _boundingBox.zLength() * 0.5f;
 
             // clang-format off
-            _subVolumes[0]._boundingBox = {{cx - xh, cy - yh, cz - zh}, {cx,      cy,      cz     }};
-            _subVolumes[1]._boundingBox = {{cx,      cy - yh, cz - zh}, {cx + xh, cy,      cz     }};
-            _subVolumes[2]._boundingBox = {{cx - xh, cy,      cz - zh}, {cx,      cy + yh, cz     }};
-            _subVolumes[3]._boundingBox = {{cx,      cy,      cz - zh}, {cx + xh, cy + yh, cz     }};
+            _subVolumes.at(0)._boundingBox = {{cx - xh, cy - yh, cz - zh}, {cx,      cy,      cz     }};
+            _subVolumes.at(1)._boundingBox = {{cx,      cy - yh, cz - zh}, {cx + xh, cy,      cz     }};
+            _subVolumes.at(2)._boundingBox = {{cx - xh, cy,      cz - zh}, {cx,      cy + yh, cz     }};
+            _subVolumes.at(3)._boundingBox = {{cx,      cy,      cz - zh}, {cx + xh, cy + yh, cz     }};
 
-            _subVolumes[4]._boundingBox = {{cx - xh, cy - yh, cz     }, {cx,      cy,      cz + zh}};
-            _subVolumes[5]._boundingBox = {{cx,      cy - yh, cz     }, {cx + xh, cy,      cz + zh}};
-            _subVolumes[6]._boundingBox = {{cx - xh, cy,      cz     }, {cx,      cy + yh, cz + zh}};
-            _subVolumes[7]._boundingBox = {{cx,      cy,      cz     }, {cx + xh, cy + yh, cz + zh}};
+            _subVolumes.at(4)._boundingBox = {{cx - xh, cy - yh, cz     }, {cx,      cy,      cz + zh}};
+            _subVolumes.at(5)._boundingBox = {{cx,      cy - yh, cz     }, {cx + xh, cy,      cz + zh}};
+            _subVolumes.at(6)._boundingBox = {{cx - xh, cy,      cz     }, {cx,      cy + yh, cz + zh}};
+            _subVolumes.at(7)._boundingBox = {{cx,      cy,      cz     }, {cx + xh, cy + yh, cz + zh}};
             // clang-format on
         }
         else if constexpr(NumDimensions == 2)
         {
             // clang-format off
-            _subVolumes[0]._boundingBox = {{cx - xh, cy - yh}, {cx,      cy,    }};
-            _subVolumes[1]._boundingBox = {{cx,      cy - yh}, {cx + xh, cy,    }};
-            _subVolumes[2]._boundingBox = {{cx - xh, cy,    }, {cx,      cy + yh}};
-            _subVolumes[3]._boundingBox = {{cx,      cy,    }, {cx + xh, cy + yh}};
+            _subVolumes.at(0)._boundingBox = {{cx - xh, cy - yh}, {cx,      cy,    }};
+            _subVolumes.at(1)._boundingBox = {{cx,      cy - yh}, {cx + xh, cy,    }};
+            _subVolumes.at(2)._boundingBox = {{cx - xh, cy,    }, {cx,      cy + yh}};
+            _subVolumes.at(3)._boundingBox = {{cx,      cy,    }, {cx + xh, cy + yh}};
             // clang-format on
         }
 
@@ -189,7 +189,7 @@ private:
         initialiseSubVolumes();
 
         bool distinctPositions = false;
-        const QVector3D lastPosition = nodePositions.get(nodeIds[0]);
+        const QVector3D lastPosition = nodePositions.get(nodeIds.at(0));
 
         // Distribute NodeIds over SubVolumes
         for(const NodeId nodeId : nodeIds)

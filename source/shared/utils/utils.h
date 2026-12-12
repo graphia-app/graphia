@@ -69,12 +69,12 @@ namespace u
             if((a * r) < (b * c))
             {
                 a++;
-                out[i] = q;
+                out.at(i) = q;
             }
             else
             {
                 b++;
-                out[i] = q + 1;
+                out.at(i) = q + 1;
             }
         }
 

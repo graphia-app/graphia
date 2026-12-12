@@ -178,17 +178,17 @@ private slots:
         for(int i = 0; i < 6; i++)
             n.push_back(graph.addNode());
 
-        auto e02 = graph.addEdge(n[0], n[2]);
-        auto e24 = graph.addEdge(n[2], n[4]);
-        auto e13 = graph.addEdge(n[1], n[3]);
+        auto e02 = graph.addEdge(n.at(0), n.at(2));
+        auto e24 = graph.addEdge(n.at(2), n.at(4));
+        auto e13 = graph.addEdge(n.at(1), n.at(3));
 
         // A: 0-2-4, B: 1-3, C: 5
         QCOMPARE(graph.numComponents(), 3);
         const std::map<ComponentId, QString> names
         {
-            {graph.componentIdOfNode(n[0]), u"A"_s},
-            {graph.componentIdOfNode(n[1]), u"B"_s},
-            {graph.componentIdOfNode(n[5]), u"C"_s}
+            {graph.componentIdOfNode(n.at(0)), u"A"_s},
+            {graph.componentIdOfNode(n.at(1)), u"B"_s},
+            {graph.componentIdOfNode(n.at(5)), u"C"_s}
         };
 
         QStringList events;
@@ -219,18 +219,18 @@ private slots:
         EdgeId e23;
         graph.performTransaction([&](IMutableGraph& mutableGraph)
         {
-            e23 = mutableGraph.addEdge(n[2], n[3]);
+            e23 = mutableGraph.addEdge(n.at(2), n.at(3));
             mutableGraph.removeEdge(e02);
         });
 
         QVERIFY(GraphConsistencyChecker::isConsistent(graph));
         QCOMPARE(graph.numComponents(), 3);
-        QCOMPARE(names.at(graph.componentIdOfNode(n[0])), u"A"_s);
-        QCOMPARE(names.at(graph.componentIdOfNode(n[2])), u"B"_s);
-        QCOMPARE(names.at(graph.componentIdOfNode(n[4])), u"B"_s);
+        QCOMPARE(names.at(graph.componentIdOfNode(n.at(0))), u"A"_s);
+        QCOMPARE(names.at(graph.componentIdOfNode(n.at(2))), u"B"_s);
+        QCOMPARE(names.at(graph.componentIdOfNode(n.at(4))), u"B"_s);
         QCOMPARE(names.at(graph.componentIdOfEdge(e24)), u"B"_s);
         QCOMPARE(names.at(graph.componentIdOfEdge(e13)), u"B"_s);
-        QCOMPARE(graph.componentById(graph.componentIdOfNode(n[1]))->numNodes(), 4);
+        QCOMPARE(graph.componentById(graph.componentIdOfNode(n.at(1)))->numNodes(), 4);
 
         // The removed edge no longer has a component
         QVERIFY(graph.componentIdOfEdge(e02).isNull());
@@ -241,8 +241,8 @@ private slots:
             u"edge added %1 B"_s.arg(static_cast<int>(e23)),
             u"edge moved %1 A->B"_s.arg(static_cast<int>(e24)),
             u"edge removed %1 A"_s.arg(static_cast<int>(e02)),
-            u"node moved %1 A->B"_s.arg(static_cast<int>(n[2])),
-            u"node moved %1 A->B"_s.arg(static_cast<int>(n[4]))
+            u"node moved %1 A->B"_s.arg(static_cast<int>(n.at(2))),
+            u"node moved %1 A->B"_s.arg(static_cast<int>(n.at(4)))
         }));
     }
 

@@ -182,11 +182,11 @@ static QString stripZeroes(QString value)
     int i = 0;
 
     // Skip leading non-digits (+/- etc.)
-    while(i < (indexOfLastDigit + 1) && !value[i].isDigit())
+    while(i < (indexOfLastDigit + 1) && !value.at(i).isDigit())
         i++;
 
     // Strip leading zeroes
-    while(i < indexOfLastDigit && value[i].isDigit() && value[i] == '0')
+    while(i < indexOfLastDigit && value.at(i).isDigit() && value.at(i) == '0')
     {
         value.remove(i, 1);
         indexOfDecimalPoint--;
@@ -196,7 +196,7 @@ static QString stripZeroes(QString value)
     if(indexOfDecimalPoint >= 0)
     {
         // Strip trailing zeroes
-        while(value[value.length() - 1] == '0')
+        while(value.at(value.length() - 1) == '0')
             value.chop(1);
 
         // Strip trailing decimal point
@@ -256,7 +256,7 @@ QString u::formatNumberScientific(double value, int minDecimalPlaces, int maxDec
         const QString superScript = u"⁰¹²³⁴⁵⁶⁷⁸⁹"_s;
         if(splitString.length() > 1)
         {
-            auto exponentValueString = stripZeroes(splitString[1]);
+            auto exponentValueString = stripZeroes(splitString.at(1));
 
             exponentValueString.replace(locale.negativeSign(), u"⁻"_s);
             exponentValueString.replace(u"-"_s, u"⁻"_s);
@@ -266,10 +266,10 @@ QString u::formatNumberScientific(double value, int minDecimalPlaces, int maxDec
             for(auto& character : exponentValueString)
             {
                 if(character.isDigit())
-                    character = superScript[character.digitValue()];
+                    character = superScript.at(character.digitValue());
             }
 
-            formattedString = splitString[0] + u"×10"_s + exponentValueString;
+            formattedString = splitString.at(0) + u"×10"_s + exponentValueString;
         }
     }
     else
@@ -378,7 +378,7 @@ static int numericCompare(const QString& a, const QString& b, Qt::CaseSensitivit
 
         for(qsizetype i = 1; i < s.size(); i++)
         {
-            if(s[i].isDigit() != s[i - 1].isDigit())
+            if(s.at(i).isDigit() != s.at(i - 1).isDigit())
                 indices.push_back(i);
         }
 

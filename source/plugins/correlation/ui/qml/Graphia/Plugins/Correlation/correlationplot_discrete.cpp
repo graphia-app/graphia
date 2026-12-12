@@ -60,7 +60,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
 
     for(size_t column = 0; column < numColumns; column++)
     {
-        auto& m = columnData[column];
+        auto& m = columnData.at(column);
 
         for(auto row : std::as_const(_selectedRows))
         {
@@ -75,7 +75,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
                     continue;
 
                 m[value]++;
-                columnTotals[column]++;
+                columnTotals.at(column)++;
             }
         }
     }
@@ -86,7 +86,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
 
     for(size_t column = 0; column < numColumns; column++)
     {
-        const auto& m = columnData[column];
+        const auto& m = columnData.at(column);
         QCPBars* last = nullptr;
 
         auto addBars = [&](const QString& value, double size, QColor color = {})

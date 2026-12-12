@@ -107,7 +107,7 @@ static void circlePack(const std::vector<ComponentId>& componentIds,
 
     auto numComponents = componentIds.size();
 
-    ComponentId a = componentIds[0];
+    ComponentId a = componentIds.at(0);
     ComponentId b;
     ComponentId c;
     componentLayoutData[a].setX(-componentLayoutData[a].radius());
@@ -115,14 +115,14 @@ static void circlePack(const std::vector<ComponentId>& componentIds,
 
     if(numComponents > 1)
     {
-        b = componentIds[1];
+        b = componentIds.at(1);
         componentLayoutData[b].setX(componentLayoutData[b].radius());
         componentLayoutData[b].setY(0.0f);
     }
 
     if(numComponents > 2)
     {
-        c = componentIds[2];
+        c = componentIds.at(2);
         placeThirdCircleTangentially(componentLayoutData[a],
                                      componentLayoutData[b],
                                      componentLayoutData[c]);
@@ -141,7 +141,7 @@ static void circlePack(const std::vector<ComponentId>& componentIds,
 
     for(size_t i = 3; i < numComponents; i++)
     {
-        c = componentIds[i];
+        c = componentIds.at(i);
         placeThirdCircleTangentially(componentLayoutData[a],
                                      componentLayoutData[b],
                                      componentLayoutData[c]);

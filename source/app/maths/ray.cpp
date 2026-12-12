@@ -33,9 +33,9 @@ void Ray::initialise()
     };
 
     _invDir = QVector3D(reciprocal(_dir.x()), reciprocal(_dir.y()), reciprocal(_dir.z()));
-    _sign[0] = (_invDir.x() < 0.0f) ? 1 : 0;
-    _sign[1] = (_invDir.y() < 0.0f) ? 1 : 0;
-    _sign[2] = (_invDir.z() < 0.0f) ? 1 : 0;
+    _sign.at(0) = (_invDir.x() < 0.0f) ? 1 : 0;
+    _sign.at(1) = (_invDir.y() < 0.0f) ? 1 : 0;
+    _sign.at(2) = (_invDir.z() < 0.0f) ? 1 : 0;
 }
 
 QVector3D Ray::closestPointTo(const QVector3D& point) const

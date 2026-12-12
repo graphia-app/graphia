@@ -48,13 +48,13 @@ void VisualisationsBuilder<ElementId>::apply(const T& value, const Visualisation
     auto oldVisual = visual;
     channel.apply(value, visual);
 
-    Q_ASSERT(index < _applications[0].size());
+    Q_ASSERT(index < _applications.at(0).size());
 
     // Must not exceed NumChannels
-    _applications[0].at(index)._array.set(elementId, oldVisual._size  != visual._size);
-    _applications[1].at(index)._array.set(elementId, oldVisual._innerColor != visual._innerColor ||
+    _applications.at(0).at(index)._array.set(elementId, oldVisual._size  != visual._size);
+    _applications.at(1).at(index)._array.set(elementId, oldVisual._innerColor != visual._innerColor ||
             oldVisual._outerColor != visual._outerColor);
-    _applications[2].at(index)._array.set(elementId, oldVisual._text  != visual._text);
+    _applications.at(2).at(index)._array.set(elementId, oldVisual._text  != visual._text);
 }
 
 template<typename ElementId>

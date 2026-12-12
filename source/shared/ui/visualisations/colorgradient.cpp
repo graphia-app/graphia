@@ -69,12 +69,12 @@ QColor ColorGradient::get(double value) const
         return {};
 
     if(_stops.size() == 1)
-        return _stops[0]._color;
+        return _stops.at(0)._color;
 
     for(size_t i = 0; i < _stops.size() - 1; i++)
     {
-        const auto& from = _stops[i];
-        const auto& to =   _stops[i + 1];
+        const auto& from = _stops.at(i);
+        const auto& to =   _stops.at(i + 1);
 
         if(value >= from._value && value < to._value)
         {

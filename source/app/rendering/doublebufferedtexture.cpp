@@ -27,7 +27,7 @@ DoubleBufferedTexture::DoubleBufferedTexture()
 
 DoubleBufferedTexture::~DoubleBufferedTexture()
 {
-    if(_textures[0] != 0)
+    if(_textures.at(0) != 0)
     {
         glDeleteTextures(static_cast<GLsizei>(_textures.size()), _textures.data());
         _textures = {};

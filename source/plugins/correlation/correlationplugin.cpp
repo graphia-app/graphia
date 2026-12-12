@@ -116,7 +116,7 @@ bool CorrelationPluginInstance::loadUserData(const TabularData& tabularData,
     {
         auto columnName = tabularData.valueAt(columnIndex, 0);
         columnName = u::findUniqueName(rowAttributeColumnNames, columnName);
-        rowAttributeColumnNames[columnIndex] = columnName;
+        rowAttributeColumnNames.at(columnIndex) = columnName;
     }
 
     for(size_t rowIndex = 0; rowIndex < tabularData.numRows(); rowIndex++)
@@ -871,7 +871,7 @@ void CorrelationPluginInstance::copyNodeColors()
     _graphModel->readNodeVisuals(nodeIds,
     [&userNodeData, &nodeColors](NodeId nodeId, const IElementVisual& visual)
     {
-        nodeColors[userNodeData.indexFor(nodeId)] = visual.outerColor();
+        nodeColors.at(userNodeData.indexFor(nodeId)) = visual.outerColor();
     });
 
     const std::unique_lock<std::mutex> lock(_nodeColorsMutex);

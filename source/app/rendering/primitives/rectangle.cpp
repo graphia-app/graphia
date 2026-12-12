@@ -63,33 +63,33 @@ static void generateVertexData(std::vector<float>& vertices, std::vector<float>&
     for(size_t i = 0; i < 4; ++i)
     {
         auto index = i*3;
-        vertices[index] = verts.at(index);
-        vertices[index+1] = verts.at(index+1);
-        vertices[index+2] = verts.at(index+2);
+        vertices.at(index) = verts.at(index);
+        vertices.at(index+1) = verts.at(index+1);
+        vertices.at(index+2) = verts.at(index+2);
 
-        normals[index] = norm.at(0);
-        normals[index+1] = norm.at(1);
-        normals[index+2] = norm.at(2);
+        normals.at(index) = norm.at(0);
+        normals.at(index+1) = norm.at(1);
+        normals.at(index+2) = norm.at(2);
 
         auto tindex = i*4;
-        tangents[tindex] = tangs.at(0);
-        tangents[tindex+1] = tangs.at(1);
-        tangents[tindex+2] = tangs.at(2);
-        tangents[tindex+3] = tangs.at(3);
+        tangents.at(tindex) = tangs.at(0);
+        tangents.at(tindex+1) = tangs.at(1);
+        tangents.at(tindex+2) = tangs.at(2);
+        tangents.at(tindex+3) = tangs.at(3);
 
         auto texIndex = i*2;
-        texCoords[texIndex] = verts.at(i*3);
-        texCoords[texIndex+1] = verts.at((i*3)+1);
+        texCoords.at(texIndex) = verts.at(i*3);
+        texCoords.at(texIndex+1) = verts.at((i*3)+1);
     }
 
     // Build two triangles
-    indices[0] = 0;
-    indices[1] = 1;
-    indices[2] = 2;
+    indices.at(0) = 0;
+    indices.at(1) = 1;
+    indices.at(2) = 2;
 
-    indices[3] = 2;
-    indices[4] = 3;
-    indices[5] = 0;
+    indices.at(3) = 2;
+    indices.at(4) = 3;
+    indices.at(5) = 0;
 }
 
 void Rectangle::create(QOpenGLShaderProgram &shader)

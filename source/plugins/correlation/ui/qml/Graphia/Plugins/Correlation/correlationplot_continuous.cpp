@@ -616,8 +616,8 @@ void CorrelationPlot::plotDispersion(QCPAbstractPlottable* meanPlot,
 
         for(int i = 0; i < static_cast<int>(_pluginInstance->numContinuousColumns()); i++)
         {
-            topErr[i] = meanPlot->interface1D()->dataMainValue(i) + stdDevs[i];
-            bottomErr[i] = meanPlot->interface1D()->dataMainValue(i) - stdDevs[i];
+            topErr[i] = meanPlot->interface1D()->dataMainValue(i) + stdDevs.at(i);
+            bottomErr[i] = meanPlot->interface1D()->dataMainValue(i) - stdDevs.at(i);
         }
 
         // xData is just the column indices
@@ -630,8 +630,8 @@ void CorrelationPlot::plotDispersion(QCPAbstractPlottable* meanPlot,
 
     for(int i = 0; i < static_cast<int>(_pluginInstance->numContinuousColumns()); i++)
     {
-        minY = std::min(minY, meanPlot->interface1D()->dataMainValue(i) - stdDevs[i]);
-        maxY = std::max(maxY, meanPlot->interface1D()->dataMainValue(i) + stdDevs[i]);
+        minY = std::min(minY, meanPlot->interface1D()->dataMainValue(i) - stdDevs.at(i));
+        maxY = std::max(maxY, meanPlot->interface1D()->dataMainValue(i) + stdDevs.at(i));
     }
 }
 

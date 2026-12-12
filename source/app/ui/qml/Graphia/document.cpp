@@ -2439,10 +2439,10 @@ static bool transformsDiffer(const QStringList& a, const QStringList& b,
     {
         GraphTransformConfig ai, bi;
 
-        if(p.parse(a[i]))
+        if(p.parse(a.at(i)))
             ai = p.result();
 
-        if(p.parse(b[i]))
+        if(p.parse(b.at(i)))
             bi = p.result();
 
         if(!ai.equals(bi, ignoreInertFlags))
@@ -2627,10 +2627,10 @@ static bool visualisationsDiffer(const QStringList& a, const QStringList& b)
     {
         VisualisationConfig ai, bi;
 
-        if(p.parse(a[i]))
+        if(p.parse(a.at(i)))
             ai = p.result();
 
-        if(p.parse(b[i]))
+        if(p.parse(b.at(i)))
             bi = p.result();
 
         if(!ai.equals(bi))

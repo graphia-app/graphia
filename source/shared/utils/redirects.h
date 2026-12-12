@@ -16,7 +16,7 @@ static QString redirectLink(const char* shortName, QString linkText = {})
     if(linkText.isEmpty())
     {
         linkText = shortName;
-        linkText[0] = linkText[0].toUpper();
+        linkText[0] = linkText.at(0).toUpper();
     }
 
     return uR"(<a href="%1/%2">%3</a>)"_s.arg(baseUrl, shortName, linkText);

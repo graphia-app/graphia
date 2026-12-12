@@ -433,8 +433,8 @@ void NodeAttributeTableDisplayModel::sortSourceRows()
 
     auto lessThan = [&](size_t a, size_t b)
     {
-        auto rowOrderA = _rowOrderMap.find(_sourceRows[a]);
-        auto rowOrderB = _rowOrderMap.find(_sourceRows[b]);
+        auto rowOrderA = _rowOrderMap.find(_sourceRows.at(a));
+        auto rowOrderB = _rowOrderMap.find(_sourceRows.at(b));
 
         auto rowOrderMapContainsA = rowOrderA != _rowOrderMap.end();
         auto rowOrderMapContainsB = rowOrderB != _rowOrderMap.end();
@@ -450,8 +450,8 @@ void NodeAttributeTableDisplayModel::sortSourceRows()
 
         for(const auto& [values, order] : sortValues)
         {
-            const auto& valueA = values[a];
-            const auto& valueB = values[b];
+            const auto& valueA = values.at(a);
+            const auto& valueB = values.at(b);
 
             if(valueA == valueB)
                 continue;
@@ -484,7 +484,7 @@ void NodeAttributeTableDisplayModel::sortSourceRows()
     std::vector<int> sortedSourceRows;
     sortedSourceRows.reserve(_sourceRows.size());
 
-    std::ranges::transform(order, std::back_inserter(sortedSourceRows), [this](size_t i) { return _sourceRows[i]; });
+    std::ranges::transform(order, std::back_inserter(sortedSourceRows), [this](size_t i) { return _sourceRows.at(i); });
 
     _sourceRows = std::move(sortedSourceRows);
 }
@@ -532,7 +532,7 @@ bool NodeAttributeTableDisplayModel::updateSourceRows()
     _rowForSourceRow.resize(static_cast<size_t>(numSourceRows), -1);
 
     for(size_t row = 0; row < _sourceRows.size(); row++)
-        _rowForSourceRow[static_cast<size_t>(_sourceRows[row])] = static_cast<int>(row);
+        _rowForSourceRow.at(static_cast<size_t>(_sourceRows.at(row))) = static_cast<int>(row);
 
     _rowSelected.assign(_sourceRows.size(), allSelected);
 

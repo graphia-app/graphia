@@ -137,12 +137,12 @@ void NodeAttributeTableModel::updateColumn(int role, NodeAttributeTableModel::Co
         {
             // The graph doesn't necessarily have a node for every row since
             // it may have been transformed, leaving empty rows
-            column[row] = {};
+            column.at(row) = {};
         }
         else if(role == Roles::NodeSelectedRole)
-            column[row] = u::contains(selectedNodeIds, nodeId);
+            column.at(row) = u::contains(selectedNodeIds, nodeId);
         else
-            column[row] = dataValue(row, columnName);
+            column.at(row) = dataValue(row, columnName);
     }
 }
 
@@ -208,7 +208,7 @@ void NodeAttributeTableModel::onUpdateComplete(Table data, QStringList columnNam
 
         std::vector<bool> columnChanged(data.size());
         for(size_t column = 0; column < data.size(); column++)
-            columnChanged[column] = data.at(column) != _data.at(column);
+            columnChanged.at(column) = data.at(column) != _data.at(column);
 
         _data = std::move(data);
         _nodeSelectedColumn = std::move(nodeSelectedColumn);

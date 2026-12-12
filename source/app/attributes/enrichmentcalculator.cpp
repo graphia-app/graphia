@@ -148,7 +148,7 @@ EnrichmentTableModel::Table EnrichmentCalculator::overRepAgainstEachAttribute(
 
             auto expectedNo = (static_cast<double>(r1) / static_cast<double>(n)) *
                 static_cast<double>(selectedNodes.size());
-            auto expectedDev = stdevs[0] * static_cast<double>(selectedNodes.size());
+            auto expectedDev = stdevs.at(0) * static_cast<double>(selectedNodes.size());
 
             auto nonSelectedInCategory = r1 - selectedInCategory;
             auto c1 = selectedNodes.size();
@@ -157,18 +157,18 @@ EnrichmentTableModel::Table EnrichmentCalculator::overRepAgainstEachAttribute(
             auto nonSelectedNotInCategory = c2 - nonSelectedInCategory;
             auto f = fishers(selectedInCategory, nonSelectedInCategory, selectedNotInCategory, nonSelectedNotInCategory);
 
-            row[EnrichmentTableModel::Results::SelectionA] = attributeValueA;
-            row[EnrichmentTableModel::Results::SelectionB] = attributeValueB;
-            row[EnrichmentTableModel::Results::Observed] = u"%1 of %2"_s
+            row.at(EnrichmentTableModel::Results::SelectionA) = attributeValueA;
+            row.at(EnrichmentTableModel::Results::SelectionB) = attributeValueB;
+            row.at(EnrichmentTableModel::Results::Observed) = u"%1 of %2"_s
                 .arg(selectedInCategory)
                 .arg(selectedNodes.size());
-            row[EnrichmentTableModel::Results::ExpectedTrial] = u"%1 ± %2 of %3"_s
+            row.at(EnrichmentTableModel::Results::ExpectedTrial) = u"%1 ± %2 of %3"_s
                 .arg(QString::number(expectedNo, 'f', 2),
                 QString::number(expectedDev, 'f', 2),
                 QString::number(selectedNodes.size()));
-            row[EnrichmentTableModel::Results::OverRep] = static_cast<double>(selectedInCategory) / expectedNo;
-            row[EnrichmentTableModel::Results::Fishers] = f;
-            row[EnrichmentTableModel::Results::BonferroniAdjusted] =
+            row.at(EnrichmentTableModel::Results::OverRep) = static_cast<double>(selectedInCategory) / expectedNo;
+            row.at(EnrichmentTableModel::Results::Fishers) = f;
+            row.at(EnrichmentTableModel::Results::BonferroniAdjusted) =
                 std::min(1.0, f * static_cast<double>(iterations));
 
             tableModel.push_back(row);

@@ -345,15 +345,15 @@ class TestRenderPerformance : public RenderTest
 
                 if(drew)
                 {
-                    const bool showsInput = firstUnshown < sent.size() && sent[firstUnshown] <= syncedAt;
+                    const bool showsInput = firstUnshown < sent.size() && sent.at(firstUnshown) <= syncedAt;
 
                     if(showsInput && lastDrawnSwap >= 0 && lastDrawnSwap - lastSentBy(lastDrawnSwap) < SteadyNs)
                         result._drawnMs.push_back(static_cast<double>(ns - lastDrawnSwap) / 1e6);
 
                     lastDrawnSwap = ns;
 
-                    for(; firstUnshown < sent.size() && sent[firstUnshown] <= syncedAt; firstUnshown++)
-                        result._latencyMs.push_back(static_cast<double>(ns - sent[firstUnshown]) / 1e6);
+                    for(; firstUnshown < sent.size() && sent.at(firstUnshown) <= syncedAt; firstUnshown++)
+                        result._latencyMs.push_back(static_cast<double>(ns - sent.at(firstUnshown)) / 1e6);
                 }
 
                 lastSwap = ns;

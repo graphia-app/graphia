@@ -1410,7 +1410,7 @@ bool CorrelationPlot::updateSortMap()
         });
 
         for(size_t i = 0; i < inverseDataValueOrdering.size(); i++)
-            _columnDataValueSortOrder[inverseDataValueOrdering.at(i)] = i;
+            _columnDataValueSortOrder.at(inverseDataValueOrdering.at(i)) = i;
     }
 
     std::ranges::sort(_sortMap,

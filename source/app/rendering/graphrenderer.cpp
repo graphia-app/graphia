@@ -264,8 +264,8 @@ void GraphRenderer::createGPUGlyphData(const QString& text, const GPUGraphData::
 
         glyphData._component = componentIndex;
 
-        glyphData._glyphOffset[0] = baseOffset[0] + (static_cast<float>(glyph._advance) * textScale);
-        glyphData._glyphOffset[1] = baseOffset[1] - ((textureGlyph._height + textureGlyph._ascent) * textScale);
+        glyphData._glyphOffset[0] = baseOffset.at(0) + (static_cast<float>(glyph._advance) * textScale);
+        glyphData._glyphOffset[1] = baseOffset.at(1) - ((textureGlyph._height + textureGlyph._ascent) * textScale);
         glyphData._glyphSize[0] = textureGlyph._width;
         glyphData._glyphSize[1] = textureGlyph._height;
         glyphData._glyphScale = textScale;
@@ -275,16 +275,16 @@ void GraphRenderer::createGPUGlyphData(const QString& text, const GPUGraphData::
         glyphData._textureCoord[1] = textureGlyph._v;
         glyphData._textureLayer = textureGlyph._layer;
 
-        glyphData._anchorNodes[0] = static_cast<int>(anchor._nodeIds[0]);
-        glyphData._anchorNodes[1] = static_cast<int>(anchor._nodeIds[1]);
+        glyphData._anchorNodes[0] = static_cast<int>(anchor._nodeIds.at(0));
+        glyphData._anchorNodes[1] = static_cast<int>(anchor._nodeIds.at(1));
 
         glyphData._basePosition[0] = anchor._position.x();
         glyphData._basePosition[1] = anchor._position.y();
         glyphData._basePosition[2] = anchor._position.z();
 
-        glyphData._color[0] = static_cast<float>(textColor[0]) / 255.0f;
-        glyphData._color[1] = static_cast<float>(textColor[1]) / 255.0f;
-        glyphData._color[2] = static_cast<float>(textColor[2]) / 255.0f;
+        glyphData._color[0] = static_cast<float>(textColor.at(0)) / 255.0f;
+        glyphData._color[1] = static_cast<float>(textColor.at(1)) / 255.0f;
+        glyphData._color[2] = static_cast<float>(textColor.at(2)) / 255.0f;
 
         gpuGraphData->addGlyph(glyphData);
     }

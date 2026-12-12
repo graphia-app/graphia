@@ -136,7 +136,7 @@ static std::string crashedModule(const QString& dmpFile)
         // Treat module names that look like pointers as empty
         // It's unclear if this actually happens in practice, but
         // it doesn't hurt to test for it
-        if(module.length() >= 2 && module[0] == '0' && module[1] == 'x')
+        if(module.length() >= 2 && module.at(0) == '0' && module.at(1) == 'x')
             module.clear();
 
         std::smatch match;

@@ -65,7 +65,7 @@ private:
         if(!isSet(color))
             return {};
 
-        return {color[0], color[1], color[2], color[3]};
+        return {color.at(0), color.at(1), color.at(2), color.at(3)};
     }
 };
 

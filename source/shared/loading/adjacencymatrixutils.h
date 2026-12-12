@@ -63,7 +63,7 @@ inline MatrixTypeResult isAdjacencyMatrix(const TabularData& tabularData, QPoint
             if(columnIndex == 0)
             {
                 if(rowIndex >= potentialColumnHeaders.size() ||
-                   potentialColumnHeaders[rowIndex] != value)
+                   potentialColumnHeaders.at(rowIndex) != value)
                 {
                     headerMatch = false;
                 }
