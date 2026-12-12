@@ -120,5 +120,7 @@ CheckOptions:
     value:  false
   - key:    misc-override-with-different-visibility.DisallowedVisibilityChange
     value:  widening
+  - key:    cppcoreguidelines-pro-bounds-avoid-unchecked-container-access.ExcludeClasses
+    value:  '::std::map;::std::unordered_map;::std::flat_map;::nlohmann::basic_json;::QMap;::QHash;::QVector3D;::lexy::_symbol_table;::GenericGraphArray;::QList;::QString;::QByteArray'
 
 HeaderFilterRegex: '^.*source\/(app|shared|plugins).*$'
