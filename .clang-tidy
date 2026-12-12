@@ -58,6 +58,7 @@ Checks: >
     -readability-function-cognitive-complexity,
     -readability-identifier-length,
     -readability-identifier-naming,
+    -readability-inconsistent-ifelse-braces,
     -readability-isolate-declaration,
     -readability-magic-numbers,
     -readability-misleading-indentation,
