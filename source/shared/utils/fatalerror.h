@@ -20,13 +20,12 @@
 #ifndef FATALERROR_H
 #define FATALERROR_H
 
+#include "noinline.h"
+
 #include <iostream>
 
 #if defined(_MSC_VER)
 #include <intrin.h>
-#define NOINLINE __declspec(noinline)
-#elif defined(__GNUC__)
-#define NOINLINE __attribute__ ((noinline))
 #endif
 
 namespace u
