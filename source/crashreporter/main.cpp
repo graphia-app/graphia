@@ -329,6 +329,7 @@ static void uploadReport(const QString& email, const QString& text,
     delete multiPart;
 }
 
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(int argc, char *argv[])
 {
     const QApplication app(argc, argv);
