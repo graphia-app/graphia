@@ -24,14 +24,14 @@
 
 #include <iostream>
 
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 #include <intrin.h>
 #endif
 
 namespace u
 {
 // Inlined so that the crashing frame is the one FATAL_ERROR names
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 __forceinline void trap() { __ud2(); }
 #elif defined(__GNUC__)
 __attribute__ ((always_inline)) inline void trap() { __builtin_trap(); }

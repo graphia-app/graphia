@@ -42,7 +42,7 @@ inline int u::currentThreadId()
     return static_cast<int>(std::hash<std::thread::id>()(std::this_thread::get_id()));
 }
 
-#if defined(__APPLE__)
+#ifdef __APPLE__
 
 #include <sys/types.h>
 #include <sys/proc_info.h>

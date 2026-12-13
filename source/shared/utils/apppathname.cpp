@@ -32,7 +32,7 @@ void u::setAppPathName(const QString& exe)
     // Default
     appPath = QFileInfo(exe).absoluteFilePath();
 
-#if defined(Q_OS_LINUX)
+#ifdef Q_OS_LINUX
     if(qEnvironmentVariableIsSet("APPIMAGE"))
         appPath = qgetenv("APPIMAGE");
 #elif defined(Q_OS_MACOS)

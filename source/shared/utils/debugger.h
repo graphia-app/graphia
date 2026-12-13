@@ -28,7 +28,7 @@
 #include <vector>
 #include <algorithm>
 
-#if defined(Q_OS_WIN)
+#ifdef Q_OS_WIN
 #include <Windows.h>
 #elif defined(Q_OS_MACOS)
 #include <array>
@@ -44,7 +44,7 @@ namespace u
 {
 inline bool isBeingTraced()
 {
-#if defined(Q_OS_LINUX)
+#ifdef Q_OS_LINUX
     QFile statusFile(u"/proc/self/status"_s);
     if(!statusFile.open(QIODevice::ReadOnly | QIODevice::Text))
         return false;
@@ -75,7 +75,7 @@ inline bool isBeingTraced()
 
 inline bool isDebuggerPresent()
 {
-#if defined(Q_OS_WIN)
+#ifdef Q_OS_WIN
     return static_cast<bool>(IsDebuggerPresent());
 #else
     if(isBeingTraced())

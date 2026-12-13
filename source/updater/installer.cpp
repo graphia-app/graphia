@@ -137,7 +137,7 @@ void Installer::start()
                 .replace(u"INSTALLER_FILE"_s, _installerFileName);
 
             QStringList arguments(
-#if defined(Q_OS_UNIX)
+#ifdef Q_OS_UNIX
                 {"/bin/bash", "-c"}
 #elif defined(Q_OS_WIN)
                 {"cmd.exe", "/C"}

@@ -661,7 +661,7 @@ QStringList Application::linkArgumentsFor(const QUrl& url) const
     return arguments;
 }
 
-#if defined(Q_OS_WIN32)
+#ifdef Q_OS_WIN32
 #include <Windows.h>
 #endif
 
@@ -758,7 +758,7 @@ void Application::crash(int crashType)
         hitch();
         break;
 
-#if defined(Q_OS_WIN32)
+#ifdef Q_OS_WIN32
     case CrashType::Win32Exception:
     case CrashType::Win32ExceptionNonContinuable:
         RaiseException(EXCEPTION_ILLEGAL_INSTRUCTION,
@@ -786,7 +786,7 @@ void Application::testConsoleOutput()
     qDebug() << "qDebug()";
     qCritical() << "qCritical()";
 
-#if defined(Q_OS_WIN32)
+#ifdef Q_OS_WIN32
     OutputDebugString(L"OutputDebugString\n");
 #endif
 }
@@ -898,7 +898,7 @@ void Application::loadPlugins()
             QStandardPaths::StandardLocation::AppDataLocation) + u"/plugins"_s
     };
 
-#if defined(Q_OS_MACOS)
+#ifdef Q_OS_MACOS
     QDir dotAppDir(Application::_appDir);
 
     // Within the bundle itself

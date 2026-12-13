@@ -52,7 +52,7 @@ using namespace Qt::Literals::StringLiterals;
 
 static QString existingInstallation(const QString& exe)
 {
-#if defined(Q_OS_WIN)
+#ifdef Q_OS_WIN
     return QFileInfo(exe).absoluteDir().absolutePath();
 #elif defined(Q_OS_LINUX)
     if(qEnvironmentVariableIsSet("APPIMAGE"))
