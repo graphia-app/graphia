@@ -30,6 +30,27 @@ function createQmlItem(itemName, parent)
         itemName + " {}", parent);
 }
 
+// When a MenuItem is inserted into a native Menu (e.g. one in a macOS MenuBar), Qt
+// doesn't copy its properties to the native item, so it has no text until one of them
+// changes (QTBUG-153368); toggling checkable forces that sync, leaving any text
+// binding intact
+function syncNativeMenuItem(item)
+{
+    if(!(item instanceof QtQuickControls.MenuItem))
+        return;
+
+    let checkable = item.checkable;
+    item.checkable = !checkable;
+    item.checkable = checkable;
+}
+
+// Use in place of Menu.insertIten
+function insertItemInto(menu, index, item)
+{
+    menu.insertItem(index, item);
+    syncNativeMenuItem(item);
+}
+
 function addSeparatorTo(menu)
 {
     menu.addItem(createQmlItem("MenuSeparator", menu));
@@ -43,6 +64,7 @@ function addItemTo(menu, text)
         menuItem.text = text;
 
     menu.addItem(menuItem);
+    syncNativeMenuItem(menuItem);
     return menuItem;
 }
 

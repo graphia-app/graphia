@@ -754,7 +754,7 @@ Item
                                 text: root.document.attributeDisplayName(modelData)
                                 onTriggered: { root.selectBySharedAttributeValue(modelData, contextMenu.clickedNodeId, false); }
                             }
-                            onObjectAdded: (index, object) => { sharedValuesOfNodeContextMenu.insertItem(index, object); }
+                            onObjectAdded: (index, object) => { MenuUtils.insertItemInto(sharedValuesOfNodeContextMenu, index, object); }
                             onObjectRemoved: (index, object) => { sharedValuesOfNodeContextMenu.removeItem(object); }
                         }
                     }
@@ -807,7 +807,7 @@ Item
                                 text: root.document.attributeDisplayName(modelData)
                                 onTriggered: { root.selectBySharedAttributeValue(modelData); }
                             }
-                            onObjectAdded: (index, object) => { sharedValuesSelectionContextMenu.insertItem(index, object); }
+                            onObjectAdded: (index, object) => { MenuUtils.insertItemInto(sharedValuesSelectionContextMenu, index, object); }
                             onObjectRemoved: (index, object) => { sharedValuesSelectionContextMenu.removeItem(object); }
                         }
                     }

@@ -80,7 +80,7 @@ Item
                 }
             }
 
-            onObjectAdded: (index, object) => { menu.insertItem(index, object); }
+            onObjectAdded: (index, object) => { MenuUtils.insertItemInto(menu, index, object); }
             onObjectRemoved: (index, object) => { menu.removeItem(object); }
         }
     }

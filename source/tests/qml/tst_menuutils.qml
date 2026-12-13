@@ -150,6 +150,44 @@ TestCase
         compare(subMenu.title, "Sub Menu");
     }
 
+    Component
+    {
+        id: boundMenuItemComponent
+
+        MenuItem
+        {
+            property string source: "Bound"
+            text: source
+        }
+    }
+
+    function test_insertItemInto()
+    {
+        let menu = createTemporaryObject(menuComponent, this);
+        let first = MenuUtils.addItemTo(menu, "First");
+        let last = MenuUtils.addItemTo(menu, "Last");
+
+        let bound = boundMenuItemComponent.createObject(null);
+        MenuUtils.insertItemInto(menu, 1, bound);
+
+        let checked = boundMenuItemComponent.createObject(null, {checkable: true, checked: true});
+        MenuUtils.insertItemInto(menu, 2, checked);
+
+        compare(menu.count, 4);
+        compare(menu.itemAt(0), first);
+        compare(menu.itemAt(1), bound);
+        compare(menu.itemAt(2), checked);
+        compare(menu.itemAt(3), last);
+
+        // Forcing the native sync leaves the item as it was
+        verify(!bound.checkable);
+        verify(checked.checkable);
+        verify(checked.checked);
+
+        bound.source = "Rebound";
+        compare(bound.text, "Rebound");
+    }
+
     function test_fitToItems()
     {
         let menu = createTemporaryObject(menuComponent, this);

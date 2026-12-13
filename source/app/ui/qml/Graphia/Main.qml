@@ -2131,7 +2131,7 @@ ApplicationWindow
                             mainWindow.openUrl(NativeUtils.urlForFileName(text), true);
                         }
                     }
-                    onObjectAdded: (index, object) => { recentFileMenu.insertItem(index, object); }
+                    onObjectAdded: (index, object) => { MenuUtils.insertItemInto(recentFileMenu, index, object); }
                     onObjectRemoved: (index, object) => { recentFileMenu.removeItem(object); }
                 }
             }
@@ -2192,7 +2192,7 @@ ApplicationWindow
                         text: mainWindow.currentTab?.document.attributeDisplayName(modelData)
                         onTriggered: { mainWindow.currentTab?.selectBySharedAttributeValue(modelData); }
                     }
-                    onObjectAdded: (index, object) => { sharedValuesMenu.insertItem(index, object); }
+                    onObjectAdded: (index, object) => { MenuUtils.insertItemInto(sharedValuesMenu, index, object); }
                     onObjectRemoved: (index, object) => { sharedValuesMenu.removeItem(object); }
                 }
             }
@@ -2387,7 +2387,7 @@ ApplicationWindow
                     }
                 }
 
-                onObjectAdded: (index, object) => { bookmarksMenu.insertItem(4/* first menu items */ + index, object); }
+                onObjectAdded: (index, object) => { MenuUtils.insertItemInto(bookmarksMenu, 4/* first menu items */ + index, object); }
                 onObjectRemoved: (index, object) => { bookmarksMenu.removeItem(object); }
             }
         }
@@ -2434,7 +2434,7 @@ ApplicationWindow
                     onTriggered: { mainWindow.currentTab.applyTemplate(templateMenuItem.text); }
                 }
 
-                onObjectAdded: (index, object) => { templatesMenu.insertItem(3/* first menu items */ + index, object); }
+                onObjectAdded: (index, object) => { MenuUtils.insertItemInto(templatesMenu, 3/* first menu items */ + index, object); }
                 onObjectRemoved: (index, object) => { templatesMenu.removeItem(object); }
             }
         }
