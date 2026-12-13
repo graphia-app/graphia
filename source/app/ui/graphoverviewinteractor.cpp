@@ -152,7 +152,7 @@ NodeIdSet GraphOverviewInteractor::selectionForRect(const QRectF& rect) const
     {
         auto layoutRect = componentLayout[componentId].boundingBox();
 
-        if(rect.intersects((layoutRect)))
+        if(rect.intersects(layoutRect))
         {
             const auto* renderer = _graphRenderer->componentRendererForId(componentId);
             auto subRect = rect.intersected(layoutRect).translated(-layoutRect.topLeft());
