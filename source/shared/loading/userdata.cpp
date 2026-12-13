@@ -79,6 +79,11 @@ void UserData::add(const QString& name)
 void UserData::add(const AttributeDeclaration& declaration)
 {
     add(declaration._name);
+    declare(declaration);
+}
+
+void UserData::declare(const AttributeDeclaration& declaration)
+{
     _declaredVectorNames.insert(normalise(declaration._name));
 }
 
