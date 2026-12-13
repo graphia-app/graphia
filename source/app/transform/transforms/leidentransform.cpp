@@ -156,6 +156,7 @@ void LeidenTransform::apply(TransformedGraph& target)
     auto degreeOf = [&](CommunityId community) { return communityDegrees.at(static_cast<size_t>(community)); };
     auto sizeOf = [&](CommunityId community) { return communitySizes.at(static_cast<size_t>(community)); };
 
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     auto add = [&](CommunityId community, NodeId nodeId)
     {
         auto index = static_cast<size_t>(community);
@@ -213,6 +214,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
         neighbourCommunityIds.clear();
     };
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
     // The modularity gained by joining two groups of nodes, scaled by the total weight
     auto deltaQ = [&](double weightBetween, double degreeA, double degreeB)
@@ -242,10 +244,10 @@ void LeidenTransform::apply(TransformedGraph& target)
             if(index >= idMap.size())
                 idMap.resize(index + 1);
 
-            if(idMap[index].isNull())
-                idMap[index] = nextRelabelledId++;
+            if(idMap.at(index).isNull())
+                idMap.at(index) = nextRelabelledId++;
 
-            communityIds[nodeId] = idMap[index];
+            communityIds[nodeId] = idMap.at(index);
         }
     };
 
@@ -259,7 +261,7 @@ void LeidenTransform::apply(TransformedGraph& target)
             if(index >= communityMembers.size())
                 communityMembers.resize(index + 1);
 
-            communityMembers[index].push_back(nodeId); // clazy:exclude=reserve-candidates
+            communityMembers.at(index).push_back(nodeId); // clazy:exclude=reserve-candidates
         }
 
         auto coarseLevel = emptyLevel();

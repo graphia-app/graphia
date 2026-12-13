@@ -47,12 +47,12 @@ public:
         _flags(capacity)
     {
         for(auto componentId : componentIds)
-            _flags[static_cast<size_t>(componentId)] = true;
+            _flags.at(static_cast<size_t>(componentId)) = true;
     }
 
     bool operator()(ComponentId componentId) const
     {
-        return !componentId.isNull() && _flags[static_cast<size_t>(componentId)];
+        return !componentId.isNull() && _flags.at(static_cast<size_t>(componentId));
     }
 
 private:
@@ -105,7 +105,7 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
 
     for(size_t head = 0; head < nodeIds.size(); head++)
     {
-        auto nodeId = nodeIds[head];
+        auto nodeId = nodeIds.at(head);
 
         // Neighbouring nodes mostly share an old component
         auto oldComponentId = _nodesComponentId.at(nodeId);
@@ -364,13 +364,13 @@ void ComponentManager::update(const Graph* graph)
 
     std::vector<size_t> componentSizes(componentArrayCapacity());
     for(auto componentId : _componentIds)
-        componentSizes[static_cast<size_t>(componentId)] = componentFor(componentId)->numNodes();
+        componentSizes.at(static_cast<size_t>(componentId)) = componentFor(componentId)->numNodes();
 
     std::ranges::stable_sort(_componentIds,
     [&componentSizes](auto a, auto b)
     {
-        auto sizeA = componentSizes[static_cast<size_t>(a)];
-        auto sizeB = componentSizes[static_cast<size_t>(b)];
+        auto sizeA = componentSizes.at(static_cast<size_t>(a));
+        auto sizeB = componentSizes.at(static_cast<size_t>(b));
 
         if(sizeA == sizeB)
             return a < b;
@@ -539,7 +539,7 @@ void ComponentManager::setComponentFor(ComponentId componentId, std::unique_ptr<
         _components.resize(newSize);
     }
 
-    _components[index] = std::move(graphComponent);
+    _components.at(index) = std::move(graphComponent);
 }
 
 void ComponentManager::shrinkComponentsArrayToFit()

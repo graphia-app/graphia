@@ -108,6 +108,7 @@ struct MCLRowData
 };
 } // namespace
 
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 template<typename CancelledFn>
 static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
     MCLColumn& expandedColumn, MCLRowData& rowData,
@@ -298,6 +299,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
         }
     }
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 void MCLTransform::apply(TransformedGraph& target)
 {
@@ -346,9 +348,9 @@ public:
         // The number of multiplications needed to expand the column
         uint64_t computeCostHint() const
         {
-            const auto& column = (*_matrix)[_num];
+            const auto& column = (*_matrix).at(_num);
             return std::accumulate(column.begin(), column.end(), uint64_t{1},
-                [this](uint64_t sum, const auto& entry) { return sum + (*_matrix)[entry._row].size(); });
+                [this](uint64_t sum, const auto& entry) { return sum + (*_matrix).at(entry._row).size(); });
         }
     };
 
@@ -393,7 +395,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
         const auto duplicates = std::ranges::unique(connectedIndexes);
         connectedIndexes.erase(duplicates.begin(), duplicates.end());
 
-        auto& column = clusterMatrix[nodeIndex];
+        auto& column = clusterMatrix.at(nodeIndex);
         column.reserve(connectedIndexes.size());
         std::ranges::transform(connectedIndexes, std::back_inserter(column),
             [](uint32_t connectedIndex) { return MCLMatrixEntry{._row = connectedIndex, ._value = 1.0f}; });
@@ -444,7 +446,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
         parallel_for(colIterator.begin(), colIterator.end(),
         [&, rowData](size_t column) mutable
         {
-            auto& expandedColumn = expandedMatrix[column];
+            auto& expandedColumn = expandedMatrix.at(column);
             expandedColumn.clear();
 
             expandAndPruneRow(clusterMatrix, column, expandedColumn,
@@ -486,15 +488,15 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     std::vector<bool> clusterGroupAssigned(nodeCount, false);
     for(size_t k = 0; k < clusterMatrix.size(); ++k)
     {
-        for(const auto& entry : clusterMatrix[k])
+        for(const auto& entry : clusterMatrix.at(k))
         {
             if(entry._value < MCL_PRUNE_LIMIT)
                 continue;
 
-            auto rowCluster = clusterGroups[entry._row];
-            auto columnCluster = clusterGroups[k];
-            auto rowClusterAssigned = clusterGroupAssigned[entry._row];
-            auto columnClusterAssigned = clusterGroupAssigned[k];
+            auto rowCluster = clusterGroups.at(entry._row);
+            auto columnCluster = clusterGroups.at(k);
+            auto rowClusterAssigned = clusterGroupAssigned.at(entry._row);
+            auto columnClusterAssigned = clusterGroupAssigned.at(k);
 
             // If no cluster exists, make one
             if(!rowClusterAssigned && !columnClusterAssigned)
@@ -505,10 +507,10 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
                 clusters.emplace_back(std::move(newClusterNodeIndex));
 
                 auto index = clusters.size() - 1;
-                clusterGroups[entry._row] = index;
-                clusterGroups[k] = index;
-                clusterGroupAssigned[entry._row] = true;
-                clusterGroupAssigned[k] = true;
+                clusterGroups.at(entry._row) = index;
+                clusterGroups.at(k) = index;
+                clusterGroupAssigned.at(entry._row) = true;
+                clusterGroupAssigned.at(k) = true;
             }
             else if(rowClusterAssigned)
             {
@@ -524,17 +526,17 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
                 else
                 {
                     // Add to row cluster
-                    clusterGroups[k] = rowCluster;
-                    clusterGroupAssigned[k] = true;
-                    clusters[rowCluster].insert(k);
+                    clusterGroups.at(k) = rowCluster;
+                    clusterGroupAssigned.at(k) = true;
+                    clusters.at(rowCluster).insert(k);
                 }
             }
             else if(columnClusterAssigned)
             {
                 // Add to Column Cluster
-                clusterGroups[entry._row] = columnCluster;
-                clusterGroupAssigned[entry._row] = true;
-                clusters[columnCluster].insert(entry._row);
+                clusterGroups.at(entry._row) = columnCluster;
+                clusterGroupAssigned.at(entry._row) = true;
+                clusters.at(columnCluster).insert(entry._row);
             }
         }
     }

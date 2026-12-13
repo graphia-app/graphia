@@ -43,7 +43,7 @@ bool QuantileNormaliser::process(ContinuousDataVectors& dataRows, IParser* parse
         if(parser != nullptr && parser->cancelled())
             return false;
 
-        auto& sortedValues = sortedColumnValues[column];
+        auto& sortedValues = sortedColumnValues.at(column);
         sortedValues.reserve(dataRows.size());
 
         // Get column values
@@ -68,9 +68,9 @@ bool QuantileNormaliser::process(ContinuousDataVectors& dataRows, IParser* parse
     for(size_t row = 0; row < rowMeans.size(); row++)
     {
         const double rowSum = std::accumulate(sortedColumnValues.begin(), sortedColumnValues.end(), 0.0,
-            [row](double sum, const auto& columnValues) { return sum + columnValues[row]; });
+            [row](double sum, const auto& columnValues) { return sum + columnValues.at(row); });
 
-        rowMeans[row] = rowSum / static_cast<double>(numColumns);
+        rowMeans.at(row) = rowSum / static_cast<double>(numColumns);
     }
 
     // So that the mean of a range of row means can be found quickly
@@ -84,15 +84,15 @@ bool QuantileNormaliser::process(ContinuousDataVectors& dataRows, IParser* parse
 
         for(size_t column = 0; column < numColumns; column++)
         {
-            const auto& sortedValues = sortedColumnValues[column];
+            const auto& sortedValues = sortedColumnValues.at(column);
             auto [first, last] = std::ranges::equal_range(sortedValues, dataRow.valueAt(column));
             auto lo = static_cast<size_t>(std::distance(sortedValues.begin(), first));
             auto hi = static_cast<size_t>(std::distance(sortedValues.begin(), last));
             Q_ASSERT(lo < hi && hi <= rowMeans.size());
 
             // Tied values are given the mean of the row means for the ranks they span
-            auto value = (hi - lo) == 1 ? rowMeans[lo] :
-                (cumulativeRowMeans[hi] - cumulativeRowMeans[lo]) / static_cast<double>(hi - lo);
+            auto value = (hi - lo) == 1 ? rowMeans.at(lo) :
+                (cumulativeRowMeans.at(hi) - cumulativeRowMeans.at(lo)) / static_cast<double>(hi - lo);
 
             dataRow.setValueAt(column, value);
         }

@@ -415,16 +415,16 @@ static QRect findLargestDataRect(const TabularData& tabularData, Fn predicate, P
 
     for(size_t index = 0; index < heightHistogram.size(); index++)
     {
-        if(heights.empty() || heightHistogram[index] > heights.top())
+        if(heights.empty() || heightHistogram.at(index) > heights.top())
         {
-            heights.push(heightHistogram[index]);
+            heights.push(heightHistogram.at(index));
             indexes.push(index);
         }
-        else if(heightHistogram[index] < heights.top())
+        else if(heightHistogram.at(index) < heights.top())
         {
             size_t lastIndex = 0;
 
-            while(!heights.empty() && heightHistogram[index] < heights.top())
+            while(!heights.empty() && heightHistogram.at(index) < heights.top())
             {
                 lastIndex = indexes.top(); indexes.pop();
                 auto height = heights.top(); heights.pop();
@@ -439,7 +439,7 @@ static QRect findLargestDataRect(const TabularData& tabularData, Fn predicate, P
                 }
             }
 
-            heights.push(heightHistogram[index]);
+            heights.push(heightHistogram.at(index));
             indexes.push(lastIndex);
         }
     }

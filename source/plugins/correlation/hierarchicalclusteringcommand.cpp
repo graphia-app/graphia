@@ -49,7 +49,7 @@ public:
         if(_unions.at(i) == i)
             return i;
 
-        _unions[i] = find(_unions[i]);
+        _unions.at(i) = find(_unions.at(i));
         return _unions.at(i);
     }
 
@@ -59,9 +59,9 @@ public:
         auto parentB = find(b);
 
         if(parentB > parentA)
-            _unions[parentA] = parentB;
+            _unions.at(parentA) = parentB;
         else
-            _unions[parentB] = parentA;
+            _unions.at(parentB) = parentA;
     }
 };
 
@@ -104,12 +104,13 @@ bool HierarchicalClusteringCommand::execute()
     std::vector<size_t> ps(dataColumns.size());
     std::vector<double> ms(dataColumns.size());
 
-    ps[0] = 0;
-    ls[0] = std::numeric_limits<double>::infinity();
+    ps.at(0) = 0;
+    ls.at(0) = std::numeric_limits<double>::infinity();
 
     uint64_t progress = 0;
     const uint64_t total = (dataColumns.size() * (dataColumns.size() - 1)) / 2;
 
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     for(size_t i = 1; i < dataColumns.size(); i++)
     {
         ps[i] = i;
@@ -145,6 +146,7 @@ bool HierarchicalClusteringCommand::execute()
         if(cancelled())
             return false;
     }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
     setProgress(-1);
 
@@ -178,7 +180,7 @@ bool HierarchicalClusteringCommand::execute()
     size_t orderingIndex = 0;
     size_t i = 0;
     std::vector<size_t> current(dataColumns.size());
-    current[0] = (dataColumns.size() * 2) - 2;
+    current.at(0) = (dataColumns.size() * 2) - 2;
     std::vector<bool> visited(dataColumns.size() * 2);
     std::vector<size_t> ordering(dataColumns.size());
 
@@ -187,20 +189,20 @@ bool HierarchicalClusteringCommand::execute()
         if(visited.at(index))
             return false;
 
-        visited[index] = true;
+        visited.at(index) = true;
         if(index >= dataColumns.size())
         {
-            current[++i] = index;
+            current.at(++i) = index;
             return true;
         }
 
-        ordering[index] = orderingIndex++;
+        ordering.at(index) = orderingIndex++;
         return false;
     };
 
     while(true)
     {
-        const auto& link = links.at(current[i] - dataColumns.size());
+        const auto& link = links.at(current.at(i) - dataColumns.size());
 
         if(add(link._index) || add(link._pi))
             continue;

@@ -242,7 +242,7 @@ void NodeAttributeTableDisplayModel::setRowOrder(const std::vector<int>& sourceR
     _rowOrderMap.clear();
 
     for(size_t i = 0; i < sourceRows.size(); i++)
-        _rowOrderMap[sourceRows[i]] = i;
+        _rowOrderMap[sourceRows.at(i)] = i;
 
     resort();
     emit isRowOrderSetChanged();

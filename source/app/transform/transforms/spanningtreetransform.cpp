@@ -67,7 +67,7 @@ void SpanningTreeTransform::apply(TransformedGraph& target)
                 routes.pop_back();
             }
             else
-                route = routes[head++];
+                route = routes.at(head++);
 
             auto nodeId = route._nodeId;
             auto traversedEdgeId = route._edgeId;

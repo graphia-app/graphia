@@ -61,6 +61,7 @@ protected:
     mutable std::recursive_mutex _mutex;
     Element _defaultValue;
 
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const Element& elementFor(Index index) const
     {
         assert(!index.isNull() && static_cast<size_t>(index) < size());
@@ -72,6 +73,7 @@ protected:
         assert(!index.isNull() && static_cast<size_t>(index) < size());
         return _array[static_cast<size_t>(index)];
     }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 public:
     explicit GenericGraphArray(const IGraphArrayClient& graph) :
@@ -144,6 +146,7 @@ public:
     }
 
     // get and set have to be implemented without elementFor because of std::vector<bool>
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     Element get(Index index) const
     {
         const MaybeLock lock(_mutex);
@@ -157,6 +160,7 @@ public:
         assert(!index.isNull() && static_cast<size_t>(index) < size());
         _array[static_cast<size_t>(index)] = value;
     }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
     bool operator==(const GenericGraphArray& other) const
     {
@@ -193,8 +197,10 @@ public:
     {
         const MaybeLock lock(_mutex);
 
+        // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
         for(size_t i = 0; i < _array.size(); i++)
             _array[i] = generator(static_cast<int>(i));
+        // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     }
 
 

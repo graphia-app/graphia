@@ -82,7 +82,7 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
         for(size_t head = 0; head < visitOrder.size() && !cancelled(); head++)
         {
-            auto other = visitOrder[head];
+            auto other = visitOrder.at(head);
 
             for(auto neighbour : target.neighboursOf(other))
             {

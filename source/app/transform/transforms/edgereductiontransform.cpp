@@ -56,8 +56,8 @@ void EdgeReductionTransform::apply(TransformedGraph& target)
         for(size_t i = 0u; i < numEdgesToRetain; i++)
         {
             auto index = i + static_cast<size_t>(generator() % (edgeIds.size() - i));
-            std::swap(edgeIds[i], edgeIds[index]);
-            removees.set(edgeIds[i], false);
+            std::swap(edgeIds.at(i), edgeIds.at(index));
+            removees.set(edgeIds.at(i), false);
         }
 
         setProgress(static_cast<int>((progress++ * 100u) /

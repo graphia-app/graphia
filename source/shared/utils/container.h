@@ -244,7 +244,7 @@ namespace u
         std::sort(std::begin(index), std::end(index),
         [&container](size_t a, size_t b)
         {
-            return container[a] < container[b];
+            return container[a] < container[b]; // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
         });
 
         return index;
@@ -260,13 +260,13 @@ namespace u
         for(size_t i = 0; i < index.size();)
         {
             auto j = i + 1;
-            while(j < index.size() && container[index[j]] == container[index[i]])
+            while(j < index.size() && container.at(index.at(j)) == container.at(index.at(i)))
                 j++;
 
             // The values at i to j - 1 have ranks i + 1 to j
             auto rank = static_cast<double>(i + 1 + j) * 0.5;
             for(auto k = i; k < j; k++)
-                ranking[index[k]] = rank;
+                ranking.at(index.at(k)) = rank;
 
             i = j;
         }

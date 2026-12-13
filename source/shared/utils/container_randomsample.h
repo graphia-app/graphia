@@ -43,7 +43,7 @@ C<T, Args...> randomSample(const C<T, Args...>& container, size_t numSamples)
     {
         const int high = static_cast<int>(sample.size() - i) - 1;
         std::uniform_int_distribution uid(0, high);
-        std::swap(sample[i], sample[i + static_cast<size_type>(uid(dre))]);
+        std::swap(sample[i], sample[i + static_cast<size_type>(uid(dre))]); // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     }
 
     sample.resize(static_cast<size_type>(numSamples));

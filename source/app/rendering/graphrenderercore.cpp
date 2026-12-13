@@ -387,10 +387,10 @@ static void _write(std::vector<T>& elements, size_t& numAdded, GPUGraphData::Cha
 
     if(index < elements.size())
     {
-        if(elements[index] == element) // clazy:exclude=compare-member-check
+        if(elements.at(index) == element) // clazy:exclude=compare-member-check
             return;
 
-        elements[index] = element;
+        elements.at(index) = element;
     }
     else
         elements.push_back(element);

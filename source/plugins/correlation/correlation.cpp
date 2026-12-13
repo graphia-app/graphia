@@ -169,7 +169,7 @@ static auto correlateVectorPairs(ThreadPool& threadPool, const DataVectors& vect
                     continue;
 
                 const auto vectorAIt = vectors.begin() + static_cast<std::ptrdiff_t>(aIndex);
-                auto* results = &resultsPerVector[aIndex - block._first];
+                auto* results = &resultsPerVector.at(aIndex - block._first);
 
                 filterMethod.add(results, vectorAIt, vectorBIt, r);
             }
@@ -223,7 +223,7 @@ NOINLINE static double sumOf(const ContinuousDataVector& vectorA, const Continuo
     for(; i + numSums <= size; i += numSums)
     {
         for(size_t j = 0; j < numSums; j++)
-            sums[j] += Term::of(a[i + j], b[i + j]); // NOLINT(cppcoreguidelines-pro-bounds-constant-array-index)
+            sums[j] += Term::of(a[i + j], b[i + j]); // NOLINT(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     }
 
     double remainder = 0.0;
@@ -231,8 +231,8 @@ NOINLINE static double sumOf(const ContinuousDataVector& vectorA, const Continuo
         remainder += Term::of(a[i], b[i]);
 
     return remainder + (
-        ((sums[0] + sums[2]) + (sums[4] + sums[6])) +
-        ((sums[1] + sums[3]) + (sums[5] + sums[7])));
+        ((sums.at(0) + sums.at(2)) + (sums.at(4) + sums.at(6))) +
+        ((sums.at(1) + sums.at(3)) + (sums.at(5) + sums.at(7))));
 }
 
 namespace
@@ -267,8 +267,8 @@ private:
             cancellable, progressable,
         [&](size_t a, size_t b)
         {
-            const auto* vectorA = &vectors[a];
-            const auto* vectorB = &vectors[b];
+            const auto* vectorA = &vectors.at(a);
+            const auto* vectorB = &vectors.at(b);
 
             if constexpr(std::is_base_of_v<RequiresRanking, Algorithm>)
             {
@@ -519,7 +519,7 @@ private:
                 for(size_t i = 0; i < _size; i++)
                 {
                     if(vector.valueAt(i) != 0)
-                        _words[(v * _numWords) + (i / WordSize)] |= Word{1} << (i % WordSize);
+                        _words.at((v * _numWords) + (i / WordSize)) |= Word{1} << (i % WordSize);
                 }
 
                 v++;
@@ -528,8 +528,8 @@ private:
 
         Fraction fractionOf(size_t a, size_t b) const
         {
-            const auto* wordsA = &_words[a * _numWords];
-            const auto* wordsB = &_words[b * _numWords];
+            const auto* wordsA = &_words.at(a * _numWords);
+            const auto* wordsB = &_words.at(b * _numWords);
 
             size_t bothNonZero = 0;
             size_t eitherNonZero = 0;
@@ -566,8 +566,8 @@ private:
 
         Fraction fractionOf(size_t a, size_t b) const
         {
-            const auto* tokensA = &_tokens[a * _size];
-            const auto* tokensB = &_tokens[b * _size];
+            const auto* tokensA = &_tokens.at(a * _size);
+            const auto* tokensB = &_tokens.at(b * _size);
 
             uint32_t bothZero = 0;
             uint32_t equal = 0;
@@ -847,8 +847,8 @@ void BicorAlgorithm::preprocess(size_t size, const ContinuousDataVectors& vector
 
         for(size_t j = 0; auto value : vector)
         {
-            intermediate[j] = value - median;
-            absDiffs[j] = std::abs(intermediate[j]);
+            intermediate.at(j) = value - median;
+            absDiffs.at(j) = std::abs(intermediate.at(j));
             j++;
         }
 
@@ -860,7 +860,7 @@ void BicorAlgorithm::preprocess(size_t size, const ContinuousDataVectors& vector
             auto v = 1 - (u * u);
             auto newValue = value * (v * v) * (v > 0.0 ? 1.0 : 0.0);
 
-            intermediate[j++] = newValue;
+            intermediate.at(j++) = newValue;
         }
 
         auto& processedVector = _processedVectors.at(i++);
@@ -873,8 +873,10 @@ double BicorAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const Con
 {
     auto indexA = static_cast<size_t>(std::distance(_base, &a));
     auto indexB = static_cast<size_t>(std::distance(_base, &b));
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto& processedVectorA = _processedVectors[indexA];
     const auto& processedVectorB = _processedVectors[indexB];
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
     const auto productSum = sumOf<Product>(processedVectorA, processedVectorB);
     return productSum / (processedVectorA.magnitude() * processedVectorB.magnitude());

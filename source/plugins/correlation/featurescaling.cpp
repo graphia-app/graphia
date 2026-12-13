@@ -40,6 +40,7 @@ struct StandardNormalisationValues
 };
 } // namespace
 
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 static bool calcStandardValues(const ContinuousDataVectors& dataRows,
     const StandardNormalisationValues& values, IParser* parser = nullptr)
 {
@@ -94,7 +95,7 @@ static bool calcStandardValues(const ContinuousDataVectors& dataRows,
     if(values.ranges != nullptr && values.mins != nullptr && values.maxs != nullptr)
     {
         for(size_t column = 0; column < numColumns; column++)
-            (*values.ranges)[column] = (*values.maxs)[column] - (*values.mins)[column];
+            (*values.ranges).at(column) = (*values.maxs).at(column) - (*values.mins).at(column);
     }
 
     if(values.stddevs != nullptr && values.means != nullptr)
@@ -121,7 +122,7 @@ static bool calcStandardValues(const ContinuousDataVectors& dataRows,
 
         // Variance -> Std. Deviations
         for(size_t column = 0; column < numColumns; column++)
-            (*values.stddevs)[column] = std::sqrt((*values.stddevs)[column]);
+            (*values.stddevs).at(column) = std::sqrt((*values.stddevs).at(column));
     }
 
     return true;
@@ -163,6 +164,7 @@ static bool normalise(ContinuousDataVectors& dataRows,
 
     return true;
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 bool MinMaxNormaliser::process(ContinuousDataVectors& dataRows,
     IParser* parser) const
@@ -215,6 +217,7 @@ bool StandardisationNormaliser::process(ContinuousDataVectors& dataRows, IParser
     return normalise(dataRows, means, stddevs, parser);
 }
 
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 bool UnitScalingNormaliser::process(ContinuousDataVectors& dataRows, IParser* parser) const
 {
     if(dataRows.empty())
@@ -247,7 +250,7 @@ bool UnitScalingNormaliser::process(ContinuousDataVectors& dataRows, IParser* pa
         parser->setProgress(-1);
 
     for(size_t column = 0; column < numColumns; column++)
-        vectorLengthColumn[column] = std::sqrt(vectorLengthColumn[column]);
+        vectorLengthColumn.at(column) = std::sqrt(vectorLengthColumn.at(column));
 
     i = 0;
 
@@ -271,3 +274,4 @@ bool UnitScalingNormaliser::process(ContinuousDataVectors& dataRows, IParser* pa
 
     return true;
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

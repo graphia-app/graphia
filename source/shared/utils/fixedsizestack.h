@@ -41,7 +41,7 @@ public:
     void push(const T& t)
     {
         if(_top + 1 < static_cast<int>(_size))
-            _vector[static_cast<size_t>(++_top)] = t;
+            _vector.at(static_cast<size_t>(++_top)) = t;
         else
             std::abort(); // Top of stack breached
     }

@@ -212,7 +212,7 @@ void LouvainTransform::apply(TransformedGraph& target)
             if(index >= communityMembers.size())
                 communityMembers.resize(index + 1);
 
-            communityMembers[index].push_back(nodeId); // clazy:exclude=reserve-candidates
+            communityMembers.at(index).push_back(nodeId); // clazy:exclude=reserve-candidates
         }
 
         auto coarseLevel = emptyLevel();

@@ -58,5 +58,5 @@ void CovarianceMatrix::setValueAt(size_t column, size_t row, double value)
     if(column == row)
         return;
 
-    _values[indexOf(column, row, _size)] = value;
+    _values.at(indexOf(column, row, _size)) = value;
 }

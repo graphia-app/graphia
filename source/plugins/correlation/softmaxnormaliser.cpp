@@ -48,7 +48,7 @@ bool SoftmaxNormaliser::process(ContinuousDataVectors& dataRows, IParser* parser
         for(size_t column = 0; column < numColumns; column++)
         {
             auto value = dataRow.valueAt(column);
-            maxs[column] = std::max(maxs[column], value);
+            maxs.at(column) = std::max(maxs.at(column), value);
         }
 
         if(parser != nullptr)

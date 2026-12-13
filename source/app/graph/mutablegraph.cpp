@@ -73,9 +73,10 @@ size_t MutableGraph::numNodes() const
     return _nodeIds.size();
 }
 
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 const Node& MutableGraph::nodeById(NodeId nodeId) const
 {
-    Q_ASSERT(_n._nodeIdsInUse[static_cast<size_t>(nodeId)]);
+    Q_ASSERT(_n._nodeIdsInUse.at(static_cast<size_t>(nodeId)));
     return _n._nodes[static_cast<size_t>(nodeId)];
 }
 
@@ -99,6 +100,7 @@ int MutableGraph::multiplicityOf(NodeId nodeId) const
 {
     return _n._multiplicities[static_cast<size_t>(nodeId)];
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 std::vector<EdgeId> MutableGraph::edgeIdsBetween(NodeId nodeIdA, NodeId nodeIdB) const
 {
@@ -142,6 +144,7 @@ NodeId MutableGraph::addNode()
     return addNode(nextNodeId());
 }
 
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 Node& MutableGraph::nodeBy(NodeId nodeId)
 {
     return _n._nodes[static_cast<size_t>(nodeId)];
@@ -181,6 +184,7 @@ void MutableGraph::releaseEdgeId(EdgeId edgeId)
 {
     _e._edgeIdsInUse[static_cast<size_t>(edgeId)] = false;
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 void MutableGraph::reserveNodeId(NodeId nodeId)
 {
@@ -261,6 +265,7 @@ size_t MutableGraph::numEdges() const
     return _edgeIds.size();
 }
 
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 const Edge& MutableGraph::edgeById(EdgeId edgeId) const
 {
     Q_ASSERT(containsEdgeId(edgeId));
@@ -287,6 +292,7 @@ int MutableGraph::multiplicityOf(EdgeId edgeId) const
 {
     return _e._multiplicities[static_cast<size_t>(edgeId)];
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 EdgeIdDistinctSets MutableGraph::edgeIdsForNodeId(NodeId nodeId) const
 {
@@ -354,8 +360,8 @@ NodeId MutableGraph::mergeNodes(const std::vector<NodeId>& nodeIds)
 EdgeId MutableGraph::addEdge(EdgeId edgeId, NodeId sourceId, NodeId targetId)
 {
     Q_ASSERT(!edgeId.isNull());
-    Q_ASSERT(_n._nodeIdsInUse[static_cast<size_t>(sourceId)]);
-    Q_ASSERT(_n._nodeIdsInUse[static_cast<size_t>(targetId)]);
+    Q_ASSERT(_n._nodeIdsInUse.at(static_cast<size_t>(sourceId)));
+    Q_ASSERT(_n._nodeIdsInUse.at(static_cast<size_t>(targetId)));
 
     beginTransaction();
 
@@ -629,6 +635,7 @@ bool MutableGraph::update()
 
     _updateRequired = false;
 
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     _nodeIds.clear();
     _unusedNodeIds.clear();
     std::ranges::fill(_n._multiplicities, 0);
@@ -674,6 +681,7 @@ bool MutableGraph::update()
         else
             _unusedEdgeIds.emplace_back(edgeId);
     }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
     return true;
 }

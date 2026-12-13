@@ -93,7 +93,7 @@ public:
 
     size_t size() const { return _data.size(); }
     const T& valueAt(size_t index) const { return _data.at(index); }
-    void setValueAt(size_t index, const T& value) { _data[index] = value; }
+    void setValueAt(size_t index, const T& value) { _data.at(index) = value; }
 
     const T& operator[](size_t index) const { return _data[index]; }
 
