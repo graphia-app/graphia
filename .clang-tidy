@@ -53,6 +53,7 @@ Checks: >
     -modernize-use-nodiscard,
     -modernize-use-trailing-return-type,
     -performance-no-automatic-move,
+    -portability-template-virtual-member-function,
     -readability-braces-around-statements,
     -readability-convert-member-functions-to-static,
     -readability-function-cognitive-complexity,
