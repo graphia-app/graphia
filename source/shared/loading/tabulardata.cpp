@@ -556,7 +556,7 @@ TextDelimitedTabularDataParser::TextDelimitedTabularDataParser(EmptyCellPolicy e
     std::string delimiters, IParser* parent) :
     _emptyCellPolicy(emptyCellPolicy), _delimiters(std::move(delimiters))
 {
-    Q_ASSERT(_delimiters.find('"') == std::string::npos); // Delimiter cannot be a quotemark
+    Q_ASSERT(!_delimiters.contains('"')); // Delimiter cannot be a quotemark
 
     if(parent != nullptr)
         setProgressFn([parent](int percent) { parent->setProgress(percent); });
@@ -566,7 +566,7 @@ bool TextDelimitedTabularDataParser::isDelimiter(uint32_t codePoint) const
 {
     // The delimiters are always ASCII, so nothing outside it can be one
     return codePoint < 0x80 &&
-        _delimiters.find(static_cast<char>(codePoint)) != std::string::npos;
+        _delimiters.contains(static_cast<char>(codePoint));
 }
 
 bool TextDelimitedTabularDataParser::parse(const QUrl& url, IGraphModel*)

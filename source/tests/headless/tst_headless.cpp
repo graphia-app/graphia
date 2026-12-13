@@ -325,7 +325,7 @@ private slots:
         std::cerr.rdbuf(previous);
 
         QVERIFY(ran);
-        QVERIFY2(errors.str().find("is not writable") != std::string::npos, errors.str().c_str());
+        QVERIFY2(errors.str().contains("is not writable"), errors.str().c_str());
     }
 
     void failures()
