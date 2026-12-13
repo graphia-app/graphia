@@ -663,7 +663,7 @@ bool CorrelationPlot::updateTooltip()
     if(_tooltipLayer == nullptr)
         return false;
 
-    QCPAbstractPlottable* plottableUnderCursor = nullptr;
+    const QCPAbstractPlottable* plottableUnderCursor = nullptr;
     const QCPAxisRect* axisRectUnderCursor = nullptr;
 
     double xCoord = -1.0;

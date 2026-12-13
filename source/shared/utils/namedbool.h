@@ -30,7 +30,7 @@ struct String
     // cppcheck-suppress noExplicitConstructor
     consteval String(const char (&string)[N]) // NOLINT(google-explicit-constructor)
     {
-        char *dst = _data;
+        char *dst = _data; // NOLINT(misc-const-correctness)
         const char *src = string;
         while((*dst++ = *src++) != '\0');
     }

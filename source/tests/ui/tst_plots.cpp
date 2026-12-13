@@ -336,7 +336,7 @@ private slots:
         QCOMPARE(tickLabels(customPlot->xAxis), (QStringList{u"A1"_s, u"A2"_s, u"A10"_s}));
         QCOMPARE(tickLabels(customPlot->yAxis2), (QStringList{u"B2"_s, u"B1"_s}));
 
-        QCPColorMap* colorMap = nullptr;
+        const QCPColorMap* colorMap = nullptr;
         for(int i = 0; i < customPlot->plottableCount(); i++)
         {
             if(auto* map = qobject_cast<QCPColorMap*>(customPlot->plottable(i)); map != nullptr)
@@ -366,7 +366,7 @@ private slots:
         QCOMPARE(tableModel.data(clickedRow, EnrichmentTableModel::Results::SelectionB).toString(), u"B1"_s);
 
         // Hovering over a cell shows its p-value
-        QCPItemText* hoverLabel = nullptr;
+        const QCPItemText* hoverLabel = nullptr;
         for(int i = 0; i < customPlot->itemCount(); i++)
         {
             if(auto* text = qobject_cast<QCPItemText*>(customPlot->item(i)); text != nullptr)
