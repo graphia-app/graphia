@@ -279,12 +279,12 @@ public:
             this->_graph->eraseNodeArray(this);
     }
 
-    typename std::vector<Element>::const_iterator begin() const
+    std::vector<Element>::const_iterator begin() const
     {
         return this->_array.begin();
     }
 
-    typename std::vector<Element>::const_iterator end() const
+    std::vector<Element>::const_iterator end() const
     {
         auto highest = static_cast<int>(this->_graph->lastNodeIdInUse());
         return begin() + (highest + 1);
@@ -342,12 +342,12 @@ public:
             this->_graph->eraseEdgeArray(this);
     }
 
-    typename std::vector<Element>::const_iterator begin() const
+    std::vector<Element>::const_iterator begin() const
     {
         return this->_array.begin();
     }
 
-    typename std::vector<Element>::const_iterator end() const
+    std::vector<Element>::const_iterator end() const
     {
         auto highest = static_cast<int>(this->_graph->lastEdgeIdInUse());
         return begin() + (highest + 1);
@@ -409,8 +409,8 @@ public:
             this->_graph->eraseComponentArray(this);
     }
 
-    typename std::vector<Element>::const_iterator begin() const { return this->_array.begin(); }
-    typename std::vector<Element>::const_iterator end() const { return this->_array.end(); }
+    std::vector<Element>::const_iterator begin() const { return this->_array.begin(); }
+    std::vector<Element>::const_iterator end() const { return this->_array.end(); }
 };
 
 template<typename ElementId, typename Element>
@@ -428,6 +428,6 @@ struct _ElementIdArray<ComponentId, Element> { using type = ComponentArray<Eleme
 // Use this to generically create Node/Edge/ComponentArrays
 // e.g. ElementIdArray<NodeId, Element> = NodeArray<Element>
 template<typename ElementId, typename Element>
-using ElementIdArray = typename _ElementIdArray<ElementId, Element>::type;
+using ElementIdArray = _ElementIdArray<ElementId, Element>::type;
 
 #endif // GRAPHARRAY_H

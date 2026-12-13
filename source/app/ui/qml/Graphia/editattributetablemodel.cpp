@@ -42,7 +42,7 @@ static auto rowToElementIds(int row, const IAttribute* attribute,
 {
     const auto& sharedValue = sharedValues.at(static_cast<size_t>(row))._value;
 
-    using E = typename std::remove_reference_t<decltype(elementIds)>::value_type;
+    using E = std::remove_reference_t<decltype(elementIds)>::value_type;
     std::vector<E> matches;
 
     for(auto elementId : elementIds)

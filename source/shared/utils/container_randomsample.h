@@ -29,7 +29,7 @@ namespace u
 template<typename T, template<typename, typename...> typename C, typename... Args>
 C<T, Args...> randomSample(const C<T, Args...>& container, size_t numSamples)
 {
-    using size_type = typename C<T>::size_type;
+    using size_type = C<T>::size_type;
 
     if(container.empty() || numSamples > static_cast<size_t>(container.size()))
         return container;

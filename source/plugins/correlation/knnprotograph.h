@@ -51,7 +51,7 @@ private:
 
         struct ProtoEdge
         {
-            typename DataVectors::const_iterator _it;
+            DataVectors::const_iterator _it;
             double _r = 0.0;
             double _strength = 0.0;
 
@@ -71,7 +71,7 @@ private:
         // This only ever rises, so a weaker edge can be rejected without taking the lock
         std::atomic<double> _leastRetainedStrength = std::numeric_limits<double>::lowest();
 
-        void add(typename DataVectors::const_iterator it, double r)
+        void add(DataVectors::const_iterator it, double r)
         {
             if(!correlationExceedsThreshold(_protoGraph->_polarity, r, _protoGraph->_threshold))
                 return;
@@ -99,7 +99,7 @@ private:
 
     std::vector<ProtoNode> _protoNodes;
 
-    typename DataVectors::const_iterator _begin;
+    DataVectors::const_iterator _begin;
     CorrelationPolarity _polarity = CorrelationPolarity::Positive;
     size_t _k = 0;
     double _threshold = 0.0;
@@ -132,8 +132,8 @@ public:
     {
     private:
         const KnnProtoGraph* _protoGraph = nullptr;
-        typename std::vector<ProtoNode>::const_iterator _protoNodeIt{};
-        typename std::vector<typename ProtoNode::ProtoEdge>::const_iterator _protoEdgeIt{};
+        std::vector<ProtoNode>::const_iterator _protoNodeIt{};
+        std::vector<typename ProtoNode::ProtoEdge>::const_iterator _protoEdgeIt{};
 
     public:
         using self_type = iterator;
@@ -225,7 +225,7 @@ public:
     };
 
     // Whether or not b is one of the k nearest neighbours of a
-    bool retains(typename DataVectors::const_iterator a, typename DataVectors::const_iterator b) const
+    bool retains(DataVectors::const_iterator a, DataVectors::const_iterator b) const
     {
         const auto& protoEdges = _protoNodes.at(static_cast<size_t>(a - _begin))._protoEdges;
         return std::ranges::any_of(protoEdges, [&b](const auto& protoEdge) { return protoEdge._it == b; });
@@ -234,7 +234,7 @@ public:
     iterator begin() const { return {this, false}; }
     iterator end() const   { return {this, true}; }
 
-    void add(typename DataVectors::const_iterator a, typename DataVectors::const_iterator b, double r)
+    void add(DataVectors::const_iterator a, DataVectors::const_iterator b, double r)
     {
         auto aOffset = static_cast<size_t>(a - _begin);
         auto bOffset = static_cast<size_t>(b - _begin);

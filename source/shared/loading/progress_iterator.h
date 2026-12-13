@@ -36,10 +36,10 @@ class progress_iterator
 {
 public:
     using iterator_category = std::forward_iterator_tag;
-    using value_type = typename std::iterator_traits<BaseItType>::value_type;
-    using difference_type = typename std::iterator_traits<BaseItType>::difference_type;
-    using pointer = typename std::iterator_traits<BaseItType>::pointer;
-    using reference = typename std::iterator_traits<BaseItType>::reference;
+    using value_type = std::iterator_traits<BaseItType>::value_type;
+    using difference_type = std::iterator_traits<BaseItType>::difference_type;
+    using pointer = std::iterator_traits<BaseItType>::pointer;
+    using reference = std::iterator_traits<BaseItType>::reference;
 
 private:
     // Number of increments between successive polls; calling out on every single

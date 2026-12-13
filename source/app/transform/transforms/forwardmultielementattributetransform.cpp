@@ -75,7 +75,7 @@ void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
 
     auto setProxyFunctor = [&](const auto& elementIds, auto Graph::* mergedElementIdsForElementId)
     {
-        using E = typename std::remove_reference<decltype(elementIds)>::type::value_type;
+        using E = std::remove_reference<decltype(elementIds)>::type::value_type;
         ElementIdArray<E, E> headMap(target);
 
         // Create a map of merged element IDs to respective head IDs

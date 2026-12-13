@@ -52,7 +52,7 @@ void ConditionalAttributeTransform::apply(TransformedGraph& target)
     auto synthesise =
     [&](const auto& elementIds)
     {
-        using E = typename std::remove_reference<decltype(elementIds)>::type::value_type;
+        using E = std::remove_reference<decltype(elementIds)>::type::value_type;
 
         ElementIdArray<E, QString> newValues(target);
 

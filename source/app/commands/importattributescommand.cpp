@@ -101,7 +101,7 @@ bool ImportAttributesCommand::execute()
 
     auto createAttributes = [&](const auto& elementIds)
     {
-        using E = typename std::remove_reference_t<decltype(elementIds)>::value_type;
+        using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
         std::map<E, size_t> map;
 

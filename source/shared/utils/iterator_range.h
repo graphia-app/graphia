@@ -26,7 +26,7 @@
 template<typename Iterator>
 struct is_const_iterator
 {
-    using pointer = typename std::iterator_traits<Iterator>::pointer;
+    using pointer = std::iterator_traits<Iterator>::pointer;
     static constexpr bool value =
         std::is_const_v<typename std::remove_pointer_t<pointer>>;
 };

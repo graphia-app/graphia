@@ -34,7 +34,7 @@ template<typename Enum>
 requires EnableBitMaskOperators<Enum>
 Enum operator|(Enum lhs, Enum rhs)
 {
-    using underlying = typename std::underlying_type_t<Enum>;
+    using underlying = std::underlying_type_t<Enum>;
 
     return static_cast<Enum>(
         static_cast<underlying>(lhs) |
@@ -46,7 +46,7 @@ template<typename Enum>
 requires EnableBitMaskOperators<Enum>
 Enum operator&(Enum lhs, Enum rhs)
 {
-    using underlying = typename std::underlying_type_t<Enum>;
+    using underlying = std::underlying_type_t<Enum>;
 
     return static_cast<Enum>(
         static_cast<underlying>(lhs) &
@@ -58,7 +58,7 @@ template<typename Lhs, typename Enum>
 requires EnableBitMaskOperators<Enum>
 bool operator&&(Lhs lhs, Enum rhs)
 {
-    using underlying = typename std::underlying_type_t<Enum>;
+    using underlying = std::underlying_type_t<Enum>;
 
     return lhs && (
         static_cast<underlying>(rhs) !=
@@ -70,7 +70,7 @@ template<typename Enum, typename Rhs>
 requires EnableBitMaskOperators<Enum>
 bool operator&&(Enum lhs, Rhs rhs)
 {
-    using underlying = typename std::underlying_type_t<Enum>;
+    using underlying = std::underlying_type_t<Enum>;
 
     return (
         static_cast<underlying>(lhs) !=

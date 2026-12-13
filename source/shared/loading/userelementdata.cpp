@@ -301,7 +301,7 @@ const UserDataVector* UserElementData<E>::vectorForAttributeName(const QString& 
 }
 
 template<typename E>
-typename UserElementData<E>::RemovedVector UserElementData<E>::removeByAttributeName(const QString& attributeName)
+UserElementData<E>::RemovedVector UserElementData<E>::removeByAttributeName(const QString& attributeName)
 {
     RemovedVector removee;
 

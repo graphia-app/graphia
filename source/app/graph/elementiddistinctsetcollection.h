@@ -389,7 +389,7 @@ public:
     private:
         const ElementIdDistinctSet* _set = nullptr;
 
-        const typename ElementIdDistinctSetCollection<T>::ListNode& listNode() const
+        const ElementIdDistinctSetCollection<T>::ListNode& listNode() const
         {
             return _set->_collection->listNodeFor(_p);
         }
@@ -432,14 +432,14 @@ public:
     {
     public:
         using iterator_base<iterator>::iterator_base;
-        typename iterator_base<iterator>::reference operator*() const { return this->_p; }
+        iterator_base<iterator>::reference operator*() const { return this->_p; }
     };
 
     class const_iterator : public iterator_base<const_iterator>
     {
     public:
         using iterator_base<const_iterator>::iterator_base;
-        typename iterator_base<const_iterator>::reference operator*() const { return this->_p; }
+        iterator_base<const_iterator>::reference operator*() const { return this->_p; }
     };
 
     iterator begin() { return iterator(this); }
@@ -522,7 +522,7 @@ public:
     {
     public:
         using self_type = Derived;
-        using value_type = typename T::value_type;
+        using value_type = T::value_type;
         using reference = value_type;
         using pointer = value_type;
         using iterator_category = std::forward_iterator_tag;
@@ -536,7 +536,7 @@ public:
         pointer _p;
 
     private:
-        const typename ElementIdDistinctSetCollection<typename T::value_type>::ListNode& listNode() const
+        const ElementIdDistinctSetCollection<typename T::value_type>::ListNode& listNode() const
         {
             return _sets->setAt(_i)->_collection->listNodeFor(_p);
         }
@@ -595,14 +595,14 @@ public:
     {
     public:
         using iterator_base<iterator>::iterator_base;
-        typename iterator_base<iterator>::reference operator*() const { return this->_p; }
+        iterator_base<iterator>::reference operator*() const { return this->_p; }
     };
 
     class const_iterator : public iterator_base<const_iterator>
     {
     public:
         using iterator_base<const_iterator>::iterator_base;
-        typename iterator_base<const_iterator>::reference operator*() const { return this->_p; }
+        iterator_base<const_iterator>::reference operator*() const { return this->_p; }
     };
 
     iterator begin() { return iterator(this); }

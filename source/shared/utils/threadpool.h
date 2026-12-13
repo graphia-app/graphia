@@ -120,12 +120,12 @@ private:
             requires(is_std_sequence_container_v<typename T::value_type>)
         struct IteratorImpl<T>
         {
-            typename std::vector<T>::iterator _threadIt;
-            typename std::vector<T>::iterator _threadEndIt;
-            typename T::iterator _resultsIt;
-            typename T::value_type::iterator _containerIt;
+            std::vector<T>::iterator _threadIt;
+            std::vector<T>::iterator _threadEndIt;
+            T::iterator _resultsIt;
+            T::value_type::iterator _containerIt;
 
-            using value_type = typename T::value_type::value_type;
+            using value_type = T::value_type::value_type;
 
             void increment()
             {
@@ -218,11 +218,11 @@ private:
             requires(!is_std_sequence_container_v<typename T::value_type>)
         struct IteratorImpl<T>
         {
-            typename std::vector<T>::iterator _threadIt;
-            typename std::vector<T>::iterator _threadEndIt;
-            typename T::iterator _resultsIt;
+            std::vector<T>::iterator _threadIt;
+            std::vector<T>::iterator _threadEndIt;
+            T::iterator _resultsIt;
 
-            using value_type = typename T::value_type;
+            using value_type = T::value_type;
 
             void increment()
             {
@@ -302,7 +302,7 @@ private:
             IteratorImpl<ResultsVectorOrVoid> _iteratorImpl;
 
         public:
-            using value_type = typename IteratorImpl<ResultsVectorOrVoid>::value_type;
+            using value_type = IteratorImpl<ResultsVectorOrVoid>::value_type;
             using reference = value_type&;
             using pointer = value_type*;
             using iterator_category = std::forward_iterator_tag;
@@ -460,9 +460,9 @@ public:
     }
 
     template<typename Fn> using FirstArgumentType =
-        typename function_traits<Fn>::template arg<0>::type;
+        function_traits<Fn>::template arg<0>::type;
     template<typename Fn> using LastArgumentType =
-        typename function_traits<Fn>::template arg<function_traits<Fn>::arity - 1>::type;
+        function_traits<Fn>::template arg<function_traits<Fn>::arity - 1>::type;
 
     template<typename Fn> static constexpr bool HasThreadIndexArgument =
         function_traits<Fn>::arity == 2 &&

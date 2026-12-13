@@ -43,7 +43,7 @@ struct _function_traits
     template<size_t i>
     struct arg
     {
-        using type = typename std::tuple_element<i, std::tuple<Args...>>::type;
+        using type = std::tuple_element<i, std::tuple<Args...>>::type;
         // the i-th argument is equivalent to the i-th tuple element of a tuple
         // composed of those arguments.
     };

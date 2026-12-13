@@ -48,7 +48,7 @@ public:
 };
 
 template<size_t NumDimensions>
-using BoundingBox = typename std::conditional_t<NumDimensions == 3,
+using BoundingBox = std::conditional_t<NumDimensions == 3,
     BoundingBox3D, typename std::conditional_t<NumDimensions == 2,
     BoundingBox2D, void>>;
 
@@ -238,7 +238,7 @@ private:
         std::vector<NewTree> newTrees;
         newTrees.emplace_back(this, nodeIds);
 
-        auto distribute = [&nodePositions](typename std::vector<NewTree>::iterator it)
+        auto distribute = [&nodePositions](std::vector<NewTree>::iterator it)
         {
             auto* subTree = it->_tree;
             const auto& nodeIdsToDistribute = it->_nodeIds;

@@ -42,9 +42,9 @@ protected:
     NodeId _nodeId;
 
 public:
-    using ConstDataIterator = typename decltype(_data)::const_iterator;
-    using DataIterator = typename decltype(_data)::iterator;
-    using DataOffset = typename decltype(_data)::size_type;
+    using ConstDataIterator = decltype(_data)::const_iterator;
+    using DataIterator = decltype(_data)::iterator;
+    using DataOffset = decltype(_data)::size_type;
 
     CorrelationDataVector() = default;
     CorrelationDataVector(const CorrelationDataVector&) = default;
@@ -71,8 +71,8 @@ public:
     template<typename U>
     CorrelationDataVector(const std::vector<U>& data, size_t row, size_t numColumns,
         NodeId nodeId) :
-        _data({data.cbegin() + static_cast<typename std::vector<U>::difference_type>(row * numColumns),
-            data.cbegin() + static_cast<typename std::vector<U>::difference_type>((row * numColumns) + numColumns)}),
+        _data({data.cbegin() + static_cast<std::vector<U>::difference_type>(row * numColumns),
+            data.cbegin() + static_cast<std::vector<U>::difference_type>((row * numColumns) + numColumns)}),
         _nodeId(nodeId)
     {
         Q_ASSERT((numColumns * (row + 1)) <= data.size());
@@ -148,8 +148,8 @@ using TokenisedDataVectors = std::vector<TokenisedDataVector>;
 template<typename CDVType>
 struct CorrelationDataVectorRelation
 {
-    typename CDVType::const_iterator _a;
-    typename CDVType::const_iterator _b;
+    CDVType::const_iterator _a;
+    CDVType::const_iterator _b;
     double _r = 0.0;
 };
 
@@ -159,7 +159,7 @@ using CorrelationVector = std::vector<CorrelationDataVectorRelation<CDVType>>;
 template<typename DataVectors>
 TokenisedDataVectors tokeniseDataVectors(const DataVectors& dataVectors)
 {
-    using T = typename DataVectors::value_type::ConstDataIterator::value_type;
+    using T = DataVectors::value_type::ConstDataIterator::value_type;
 
     TokenisedDataVectors tokenisedDataVectors;
 

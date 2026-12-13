@@ -251,7 +251,7 @@ static QString opAsString(const Table& table, Op op)
 }
 
 template<typename Table>
-static const typename Table::mapped_type* findOp(const Table& table, const QString& s)
+static const Table::mapped_type* findOp(const Table& table, const QString& s)
 {
     const auto bytes = s.toUtf8();
     const auto input = lexy::string_input<lexy::default_encoding>(

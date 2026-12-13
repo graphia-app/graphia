@@ -92,7 +92,7 @@ void AverageAttributeTransform::apply(TransformedGraph& target)
 
     auto setAverageFunction = [&](const auto& elementIds)
     {
-        using E = typename std::remove_reference<decltype(elementIds)>::type::value_type;
+        using E = std::remove_reference<decltype(elementIds)>::type::value_type;
 
         struct SharedValue
         {

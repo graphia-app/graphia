@@ -28,7 +28,7 @@ private:
     };
 
     using ContainerTypes = std::tuple<Containers...>;
-    using ContainerIteratorPairs = typename iterator_pairs<ContainerTypes>::type;
+    using ContainerIteratorPairs = iterator_pairs<ContainerTypes>::type;
 
     // A tuple of pairs of begin/end iterators
     ContainerIteratorPairs _its;
@@ -43,8 +43,8 @@ public:
 
     combine(const Containers&&... cs) = delete;
 
-    using iterator_type = typename std::tuple_element_t<0, ContainerIteratorPairs>::first_type;
-    using value_type = typename std::iterator_traits<iterator_type>::value_type;
+    using iterator_type = std::tuple_element_t<0, ContainerIteratorPairs>::first_type;
+    using value_type = std::iterator_traits<iterator_type>::value_type;
 
     class iterator
     {

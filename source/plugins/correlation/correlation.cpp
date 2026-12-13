@@ -73,8 +73,8 @@ public:
     using Results = CorrelationVector<DataVectors>;
 
     void add(Results* results,
-        typename DataVectors::const_iterator a,
-        typename DataVectors::const_iterator b,
+        DataVectors::const_iterator a,
+        DataVectors::const_iterator b,
         double r)
     {
         if(correlationExceedsThreshold(_polarity, r, _threshold))
@@ -96,8 +96,8 @@ public:
     using Results = std::monostate;
 
     void add(Results*,
-        typename DataVectors::const_iterator a,
-        typename DataVectors::const_iterator b,
+        DataVectors::const_iterator a,
+        DataVectors::const_iterator b,
         double r)
     {
         _protoGraph.add(a, b, r);
@@ -150,7 +150,7 @@ static auto correlateVectorPairs(ThreadPool& threadPool, const DataVectors& vect
     return threadPool.parallel_for(blocks.begin(), blocks.end(),
     [&](const VectorBlock& block)
     {
-        using Results = typename FilterMethod::Results;
+        using Results = FilterMethod::Results;
         Results blockResults;
         std::vector<Results> resultsPerVector(block.size());
 

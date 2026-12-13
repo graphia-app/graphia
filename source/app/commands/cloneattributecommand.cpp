@@ -74,7 +74,7 @@ bool CloneAttributeCommand::execute()
 
     auto createAttribute = [&](const auto& elementIds)
     {
-        using E = typename std::remove_reference_t<decltype(elementIds)>::value_type;
+        using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
         UserElementData<E>* userData = nullptr;
 
