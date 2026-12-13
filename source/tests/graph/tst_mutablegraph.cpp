@@ -117,6 +117,18 @@ private slots:
         QVERIFY(GraphConsistencyChecker::isConsistent(graph));
     }
 
+    void nullIdsAreNotContained()
+    {
+        MutableGraph graph;
+
+        auto a = graph.addNode();
+        auto b = graph.addNode();
+        graph.addEdge(a, b);
+
+        QVERIFY(!graph.containsNodeId({}));
+        QVERIFY(!graph.containsEdgeId({}));
+    }
+
     void removeNodeRemovesItsEdges()
     {
         MutableGraph graph;

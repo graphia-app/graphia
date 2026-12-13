@@ -82,7 +82,8 @@ const Node& MutableGraph::nodeById(NodeId nodeId) const
 
 bool MutableGraph::containsNodeId(NodeId nodeId) const
 {
-    return static_cast<size_t>(nodeId) < static_cast<size_t>(_n._nodeIdsInUse.size()) &&
+    return !nodeId.isNull() &&
+        static_cast<size_t>(nodeId) < static_cast<size_t>(_n._nodeIdsInUse.size()) &&
         _n._nodeIdsInUse[static_cast<size_t>(nodeId)];
 }
 
@@ -274,7 +275,8 @@ const Edge& MutableGraph::edgeById(EdgeId edgeId) const
 
 bool MutableGraph::containsEdgeId(EdgeId edgeId) const
 {
-    return static_cast<int>(edgeId) < static_cast<int>(_e._edgeIdsInUse.size()) &&
+    return !edgeId.isNull() &&
+        static_cast<size_t>(edgeId) < static_cast<size_t>(_e._edgeIdsInUse.size()) &&
         _e._edgeIdsInUse[static_cast<size_t>(edgeId)];
 }
 
