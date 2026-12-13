@@ -165,8 +165,8 @@ bool FastInitialLayout::execute(bool, Dimensionality dimensionality)
             auto h = -1.0f + ((2.0f * (static_cast<float>(i) - 1.0f)) / static_cast<float>(
                 static_cast<int>(edgeIds.size()) - 1 + edgeCountOffset));
             auto theta = std::acos(h);
-            phi = phi + 3.6f / (std::sqrt((static_cast<float>(
-                static_cast<int>(edgeIds.size()) + edgeCountOffset)) * (1.0f - h * h)));
+            phi = phi + (3.6f / (std::sqrt((static_cast<float>(
+                static_cast<int>(edgeIds.size()) + edgeCountOffset)) * (1.0f - (h * h)))));
             phi = std::fmod(phi, 2.0f * static_cast<float>(std::numbers::pi_v<float>));
 
             QVector3D offsetPosition(h, std::cos(phi) * std::sin(theta), std::sin(phi) * std::sin(theta));

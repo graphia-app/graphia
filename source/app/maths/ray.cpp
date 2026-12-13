@@ -55,7 +55,7 @@ QVector3D Ray::closestPointTo(const Ray& other) const
     const float c = QVector3D::dotProduct(v, v);
     const float d = QVector3D::dotProduct(u, w);
     const float e = QVector3D::dotProduct(w, w);
-    const float t = (a * b - c * d) / (c * e - b * b);
+    const float t = ((a * b) - (c * d)) / ((c * e) - (b * b));
 
     return _origin + (_dir * t);
 }

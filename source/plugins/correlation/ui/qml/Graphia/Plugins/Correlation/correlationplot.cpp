@@ -741,7 +741,7 @@ bool CorrelationPlot::updateTooltip()
             targetPosition.rx() = xBounds - hoverlabelWidth - COLOR_RECT_WIDTH - 1.0;
 
             // If moving the label above marker is less than 0, clip to 0 + labelHeight/2;
-            if(targetPosition.y() - (hoverlabelHeight * 0.5) - HOVER_MARGIN * 2.0 < 0.0)
+            if(targetPosition.y() - (hoverlabelHeight * 0.5) - (HOVER_MARGIN * 2.0) < 0.0)
                 targetPosition.setY(hoverlabelHeight * 0.5);
             else
                 targetPosition.ry() -= HOVER_MARGIN * 2.0;
