@@ -433,7 +433,7 @@ void CorrelationTabularDataParser::setDataRectangle(size_t column, size_t row)
 void CorrelationTabularDataParser::clearData()
 {
     if(_dataPtr != nullptr)
-        _dataPtr->reset();
+        (*_dataPtr).reset();
 }
 
 static std::vector<size_t> randomRowIndices(size_t first, size_t numRows, size_t numSamples)

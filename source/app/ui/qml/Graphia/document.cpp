@@ -867,7 +867,7 @@ void Document::onLoadPhaseChanged(const QString& phase)
 
 void Document::onLoadComplete(const QUrl&, bool success)
 {
-    _graphFileParserThread->reset();
+    (*_graphFileParserThread).reset();
 
     if(!success)
     {

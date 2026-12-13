@@ -168,7 +168,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
 
         auto tryToParseUsing = [fileUrl, this](auto&& parser)
         {
-            _dataPtr->reset();
+            (*_dataPtr).reset();
             _cancellableParser = &parser;
             auto atExit = std::experimental::make_scope_exit([this] { _cancellableParser = nullptr; });
 
@@ -227,7 +227,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
 
         if(!success)
         {
-            _dataPtr->reset();
+            (*_dataPtr).reset();
 
             if(_failureReason.isEmpty())
             {
@@ -241,7 +241,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
 
             if(!result)
             {
-                _dataPtr->reset();
+                (*_dataPtr).reset();
                 _failureReason = result._reason;
             }
         }
@@ -263,7 +263,7 @@ void TabularDataParser::reset()
 {
     if(!_dataPtr->empty())
     {
-        _dataPtr->reset();
+        (*_dataPtr).reset();
         emit dataChanged();
     }
 
