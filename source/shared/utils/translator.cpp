@@ -63,7 +63,7 @@ void Translator::addPluginCatalogue(const QString& pluginName, const QObject* pl
     connect(plugin, &QObject::destroyed, this, [this, plugin] { removePluginCatalogue(plugin); });
 
     const QWriteLocker locker(&_lock);
-    _pluginCatalogues.push_back({plugin, std::move(translator)});
+    _pluginCatalogues.push_back({._plugin = plugin, ._translator = std::move(translator)});
 }
 
 void Translator::removePluginCatalogue(const QObject* plugin)

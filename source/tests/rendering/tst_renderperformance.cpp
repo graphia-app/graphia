@@ -81,7 +81,7 @@ class TestRenderPerformance : public RenderTest
             return;
 
         const QMutexLocker locker(&_timesMutex);
-        _trace.push_back({what, _clock.nsecsElapsed()});
+        _trace.push_back({._what = what, ._ns = _clock.nsecsElapsed()});
     }
 
     std::vector<TraceEvent> takeTrace()
@@ -390,18 +390,19 @@ class TestRenderPerformance : public RenderTest
 
         std::vector<TimedInput> inputs;
         inputs.reserve(static_cast<size_t>(steps) + 2);
-        inputs.push_back({startMs, [this, button, from] { QTest::mousePress(_window.get(), button, {}, from); }, false});
+        inputs.push_back({._atMs = startMs,
+            ._send = [this, button, from] { QTest::mousePress(_window.get(), button, {}, from); }, ._shown = false});
 
         for(int step = 1; step <= steps; step++)
         {
-            inputs.push_back({startMs + (step * MoveIntervalMs), [this, from, delta, step, steps]
+            inputs.push_back({._atMs = startMs + (step * MoveIntervalMs), ._send = [this, from, delta, step, steps]
             {
                 QTest::mouseEvent(QTest::MouseMove, _window.get(), Qt::NoButton, {}, from + (delta * step / steps));
             }});
         }
 
-        inputs.push_back({startMs + durationMs + 100, [this, button, from, delta]
-            { QTest::mouseRelease(_window.get(), button, {}, from + delta); }, false});
+        inputs.push_back({._atMs = startMs + durationMs + 100, ._send = [this, button, from, delta]
+            { QTest::mouseRelease(_window.get(), button, {}, from + delta); }, ._shown = false});
 
         return inputs;
     }
@@ -429,7 +430,7 @@ class TestRenderPerformance : public RenderTest
         const int ScrollIntervalMs = 8;
         std::vector<TimedInput> inputs;
 
-        inputs.push_back({0, [this, at] { scroll(at, {}, Qt::ScrollBegin); }, false});
+        inputs.push_back({._atMs = 0, ._send = [this, at] { scroll(at, {}, Qt::ScrollBegin); }, ._shown = false});
 
         int t = 0;
         for(int elapsed = ScrollIntervalMs; elapsed < durationMs; elapsed += ScrollIntervalMs)
@@ -445,19 +446,22 @@ class TestRenderPerformance : public RenderTest
             const int dy = (elapsed / ScrollIntervalMs) % 3 == 0 ? 1 : 0;
             t = elapsed;
 
-            inputs.push_back({t, [this, at, dx, dy] { scroll(at, {dx, dy}, Qt::ScrollUpdate); }});
+            inputs.push_back({._atMs = t, ._send = [this, at, dx, dy] { scroll(at, {dx, dy}, Qt::ScrollUpdate); }});
         }
 
-        inputs.push_back({t + ScrollIntervalMs, [this, at] { scroll(at, {}, Qt::ScrollEnd); }, false});
+        inputs.push_back({._atMs = t + ScrollIntervalMs,
+            ._send = [this, at] { scroll(at, {}, Qt::ScrollEnd); }, ._shown = false});
 
         // Momentum, slowing to a stop
         for(int i = 0; i < 30; i++)
         {
             const int dx = std::max(1, 6 - (i / 5));
-            inputs.push_back({t + ((i + 2) * 16), [this, at, dx] { scroll(at, {dx, 0}, Qt::ScrollMomentum); }});
+            inputs.push_back({._atMs = t + ((i + 2) * 16),
+                ._send = [this, at, dx] { scroll(at, {dx, 0}, Qt::ScrollMomentum); }});
         }
 
-        inputs.push_back({t + (33 * 16), [this, at] { scroll(at, {}, Qt::ScrollEnd); }, false});
+        inputs.push_back({._atMs = t + (33 * 16),
+            ._send = [this, at] { scroll(at, {}, Qt::ScrollEnd); }, ._shown = false});
 
         return inputs;
     }
@@ -470,7 +474,7 @@ class TestRenderPerformance : public RenderTest
 
         for(int i = 0; i < count; i++)
         {
-            inputs.push_back({i * intervalMs, [this, at, angle]
+            inputs.push_back({._atMs = i * intervalMs, ._send = [this, at, angle]
             {
                 QWheelEvent event(at, _window->mapToGlobal(at), {}, {0, angle},
                     Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);

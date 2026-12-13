@@ -170,7 +170,7 @@ bool HierarchicalClusteringCommand::execute()
         auto rIndex = unions.find(index);
         auto rPi = unions.find(pi);
 
-        links.push_back({rIndex, rPi});
+        links.push_back({._index = rIndex, ._pi = rPi});
 
         unions.join(index, dataColumns.size() + i);
         unions.join(pi, dataColumns.size() + i);

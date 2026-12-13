@@ -519,7 +519,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
                 const auto& value = settingsIt.value();
 
                 if(value.is_number())
-                    _layoutSettings.push_back({name, value});
+                    _layoutSettings.push_back({._name = name, ._value = value});
             }
         }
 

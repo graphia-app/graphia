@@ -151,5 +151,5 @@ bool CorrelationPlotSaveImageCommand::execute()
 
 void CorrelationPlotSaveImageCommand::addImageConfiguration(const QString& label, const QVector<int>& rows)
 {
-    _images.push_back({label, rows});
+    _images.push_back({._label = label, ._rows = rows});
 }

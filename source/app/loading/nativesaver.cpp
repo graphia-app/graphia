@@ -272,7 +272,7 @@ std::unique_ptr<ISaver> NativeSaverFactory::create(const QUrl& url, Document* do
     content._layoutName = document->layoutName();
 
     for(const auto& setting : document->layoutSettings())
-        content._layoutSettings.push_back({setting.name(), setting.value()});
+        content._layoutSettings.push_back({._name = setting.name(), ._value = setting.value()});
 
     content._layoutPaused = document->layoutPauseState() == LayoutPauseState::Paused;
 

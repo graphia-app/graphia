@@ -1090,7 +1090,8 @@ void GraphRendererCore::resetGPUComponentData()
 void GraphRendererCore::appendGPUComponentData(const QMatrix4x4& modelViewMatrix,
     const QMatrix4x4& projectionMatrix, float distance, float lightScale, float radius)
 {
-    _componentData.push_back({modelViewMatrix, projectionMatrix, distance, lightScale, radius});
+    _componentData.push_back({._modelViewMatrix = modelViewMatrix, ._projectionMatrix = projectionMatrix,
+        ._distance = distance, ._lightScale = lightScale, ._radius = radius});
 }
 
 void GraphRendererCore::uploadGPUComponentData()

@@ -136,7 +136,8 @@ void LouvainTransform::apply(TransformedGraph& target)
             level._neighbourStarts[nodeId] = level._neighbours.size();
 
             for(auto edgeId : target.nodeById(nodeId).edgeIds())
-                level._neighbours.push_back({target.edgeById(edgeId).oppositeId(nodeId), weights[edgeId]});
+                level._neighbours.push_back({._nodeId = target.edgeById(edgeId).oppositeId(nodeId),
+                    ._weight = weights[edgeId]});
 
             level._neighbourEnds[nodeId] = level._neighbours.size();
         }
@@ -239,8 +240,8 @@ void LouvainTransform::apply(TransformedGraph& target)
 
             for(auto neighbourCommunityId : neighbourCommunityIds)
             {
-                coarseLevel._neighbours.push_back({neighbourCommunityId,
-                    neighbourCommunityWeights[neighbourCommunityId]});
+                coarseLevel._neighbours.push_back({._nodeId = neighbourCommunityId,
+                    ._weight = neighbourCommunityWeights[neighbourCommunityId]});
             }
 
             coarseLevel._neighbourEnds[communityId] = coarseLevel._neighbours.size();

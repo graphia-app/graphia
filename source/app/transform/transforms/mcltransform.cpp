@@ -282,7 +282,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
             {
                 const size_t index = rowData.indices[j];
                 if(rowData.values[index] > EPSILON)
-                    expandedColumn.push_back({static_cast<uint32_t>(index), rowData.values[index]});
+                    expandedColumn.push_back({._row = static_cast<uint32_t>(index), ._value = rowData.values[index]});
 
                 rowData.values[index] = MCLRowData::Unreached;
             }
@@ -292,7 +292,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
             for(size_t j = minIndex; j <= maxIndex; ++j)
             {
                 if(rowData.values[j] > EPSILON)
-                    expandedColumn.push_back({static_cast<uint32_t>(j), rowData.values[j]});
+                    expandedColumn.push_back({._row = static_cast<uint32_t>(j), ._value = rowData.values[j]});
 
                 rowData.values[j] = MCLRowData::Unreached;
             }

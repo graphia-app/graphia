@@ -155,7 +155,7 @@ void GlyphMap::layoutStrings(const QFont& font)
             {
                 auto index = glyphRuns[0].glyphIndexes().at(i);
                 auto advance = glyphRuns[0].positions().at(i).x() / TextureSize;
-                textLayoutPair.second._glyphs.push_back({index, advance});
+                textLayoutPair.second._glyphs.push_back({._index = index, ._advance = advance});
             }
 
             textLayoutPair.second._width = static_cast<float>(fontMetrics.boundingRect(text).width()) /

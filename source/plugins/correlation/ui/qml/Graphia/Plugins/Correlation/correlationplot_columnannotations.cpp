@@ -372,7 +372,7 @@ QString CorrelationPlot::columnAnnotationValueAt(size_t x, size_t y) const
     {
         auto enabled = u::contains(_visibleColumnAnnotationNames, columnAnnotation.name());
         if(_plotMode == PlotMode::ColumnAnnotationSelection || enabled)
-            visibleRowIndices.push_back({index, enabled});
+            visibleRowIndices.push_back({._index = index, ._enabled = enabled});
 
         index++;
     }

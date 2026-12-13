@@ -282,7 +282,8 @@ bool ScreenshotRenderer::copyState(const GraphRenderer& renderer)
             continue;
 
         // This order MUST match graphrenderer component order!
-        _componentViews.push_back({*componentRenderer->cameraAndLighting(), componentRenderer->maxDistanceFromFocus()});
+        _componentViews.push_back({._cameraAndLighting = *componentRenderer->cameraAndLighting(),
+            ._radius = componentRenderer->maxDistanceFromFocus()});
     }
 
     setShading(renderer.shading());

@@ -55,7 +55,8 @@ void SpanningTreeTransform::apply(TransformedGraph& target)
         routes.clear();
         size_t head = 0;
 
-        routes.push_back({componentManager.componentById(componentId)->nodeIds().at(0), {}}); // clazy:exclude=reserve-candidates
+        routes.push_back( // clazy:exclude=reserve-candidates
+            {._nodeId = componentManager.componentById(componentId)->nodeIds().at(0), ._edgeId = {}});
 
         while(head < routes.size())
         {
@@ -85,7 +86,7 @@ void SpanningTreeTransform::apply(TransformedGraph& target)
                 auto oppositeId = target.edgeById(edgeId).oppositeId(nodeId);
 
                 if(!visitedNodes.get(oppositeId))
-                    routes.push_back({oppositeId, edgeId});
+                    routes.push_back({._nodeId = oppositeId, ._edgeId = edgeId});
             }
         }
     }

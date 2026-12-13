@@ -142,7 +142,8 @@ void LeidenTransform::apply(TransformedGraph& target)
             level._neighbourStarts[nodeId] = level._neighbours.size();
 
             for(auto edgeId : target.nodeById(nodeId).edgeIds())
-                level._neighbours.push_back({target.edgeById(edgeId).oppositeId(nodeId), edgeWeights[edgeId]});
+                level._neighbours.push_back({._nodeId = target.edgeById(edgeId).oppositeId(nodeId),
+                    ._weight = edgeWeights[edgeId]});
 
             level._neighbourEnds[nodeId] = level._neighbours.size();
         }
@@ -287,7 +288,8 @@ void LeidenTransform::apply(TransformedGraph& target)
             coarseLevel._neighbourStarts[communityId] = coarseLevel._neighbours.size();
 
             for(auto neighbourCommunityId : neighbourCommunityIds)
-                coarseLevel._neighbours.push_back({neighbourCommunityId, neighbourWeightTo(neighbourCommunityId)});
+                coarseLevel._neighbours.push_back({._nodeId = neighbourCommunityId,
+                    ._weight = neighbourWeightTo(neighbourCommunityId)});
 
             coarseLevel._neighbourEnds[communityId] = coarseLevel._neighbours.size();
         }
