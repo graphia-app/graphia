@@ -100,9 +100,9 @@ private:
     void updateSelectionVisuals(const NodeIdSet& previousSelectedNodeIds);
 
 public:
-    MutableGraph& mutableGraph();
-    const MutableGraph& mutableGraph() const;
-    const Graph& graph() const;
+    MutableGraph& mutableGraph(); // NOLINT(bugprone-derived-method-shadowing-base-method)
+    const MutableGraph& mutableGraph() const; // NOLINT(bugprone-derived-method-shadowing-base-method)
+    const Graph& graph() const; // NOLINT(bugprone-derived-method-shadowing-base-method)
 
     void setNodeSize(float nodeSize);
     void setEdgeSize(float edgeSize);

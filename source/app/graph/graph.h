@@ -79,7 +79,7 @@ public:
                   _targetId(other.targetId())
     {}
 
-    Edge& operator=(const IEdge& other)
+    Edge& operator=(const IEdge& other) // NOLINT(bugprone-derived-method-shadowing-base-method)
     {
         if(this != &other)
         {

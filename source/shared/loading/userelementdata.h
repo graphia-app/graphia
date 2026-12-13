@@ -139,7 +139,7 @@ public:
     void restore(RemovedVector removed);
 
     json save(const IMutableGraph&, const std::vector<E>& elementIds, Progressable& progressable) const;
-    bool load(const json& jsonObject, Progressable& progressable);
+    bool load(const json& jsonObject, Progressable& progressable); // NOLINT(bugprone-derived-method-shadowing-base-method)
 };
 
 using UserNodeData = UserElementData<NodeId>;

@@ -66,7 +66,7 @@ public:
     void setSmoothing(size_t smoothing) { Q_ASSERT(smoothing <= MAX_SMOOTHING); _smoothing = smoothing; }
     size_t smoothing() const { return _smoothing; }
 
-    QVector3D get(NodeId nodeId) const;
+    QVector3D get(NodeId nodeId) const; // NOLINT(bugprone-derived-method-shadowing-base-method)
     std::vector<QVector3D> get(const std::vector<NodeId>& nodeIds) const;
 
     void flatten();
@@ -77,12 +77,12 @@ public:
     QVector3D centreOfMass(const std::vector<NodeId>& nodeIds) const;
 
     // This is only here as NativeSaver requires its interface
-    const QVector3D& at(NodeId nodeId) const;
+    const QVector3D& at(NodeId nodeId) const; // NOLINT(bugprone-derived-method-shadowing-base-method)
 
     // Delete base accessors that could be harmful
-    MeanPosition& operator[](NodeId nodeId) = delete;
-    const MeanPosition& operator[](NodeId nodeId) const = delete;
-    MeanPosition& at(NodeId nodeId) = delete;
+    MeanPosition& operator[](NodeId nodeId) = delete; // NOLINT(bugprone-derived-method-shadowing-base-method)
+    const MeanPosition& operator[](NodeId nodeId) const = delete; // NOLINT(bugprone-derived-method-shadowing-base-method)
+    MeanPosition& at(NodeId nodeId) = delete; // NOLINT(bugprone-derived-method-shadowing-base-method)
 };
 
 using ExactNodePositions = NodeArray<QVector3D>;
@@ -98,11 +98,11 @@ public:
 
     // These accessors get and set the raw node positions, i.e. before
     // they are scaled and/or smoothed
-    const QVector3D& get(NodeId nodeId) const;
+    const QVector3D& get(NodeId nodeId) const; // NOLINT(bugprone-derived-method-shadowing-base-method)
     void set(NodeId nodeId, const QVector3D& position);
     void set(const std::vector<NodeId>& nodeIds, const ExactNodePositions& nodePositions);
 
-    QVector3D centreOfMass(const std::vector<NodeId>& nodeIds) const;
+    QVector3D centreOfMass(const std::vector<NodeId>& nodeIds) const; // NOLINT(bugprone-derived-method-shadowing-base-method)
     BoundingBox3D boundingBox(const std::vector<NodeId>& nodeIds) const;
 };
 
