@@ -449,7 +449,7 @@ QPoint CorrelationPlot::columnAnnotationPositionForPixel(const QCPAxisRect* axis
     auto y = static_cast<int>((position.y() * static_cast<double>(numVisibleColumnAnnotations())) /
         static_cast<double>(axisRect->height()));
 
-    if(y >= static_cast<int>(numVisibleColumnAnnotations()))
+    if(std::cmp_greater_equal(y, numVisibleColumnAnnotations()))
         y = -1;
 
     return {x, y};

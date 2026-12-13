@@ -54,6 +54,7 @@
 #include <cstdint>
 #include <string>
 #include <thread>
+#include <utility>
 
 static bool isCompressed(const QString& filePath)
 {
@@ -141,7 +142,7 @@ static bool decompress(const QString& filePath, QByteArray& byteArray,
             byteArray.append(reinterpret_cast<const char*>(outBuffer.data()), static_cast<qsizetype>(numBytes));
 
             // Check if we've read more than we've been asked to
-            if(maxReadSize >= 0 && bytesDecompressed >= static_cast<uint64_t>(maxReadSize))
+            if(maxReadSize >= 0 && std::cmp_greater_equal(bytesDecompressed, maxReadSize))
                 return true;
 
         } while(zstream.avail_out == 0);

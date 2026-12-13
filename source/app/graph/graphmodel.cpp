@@ -735,7 +735,7 @@ std::vector<QString> GraphModel::addedOrChangedAttributeNamesAtTransformIndexOrL
 {
     std::vector<QString> attributeNames;
 
-    for(int index = firstIndex; index < static_cast<int>(_->_transformedGraph.numTransforms()); index++)
+    for(int index = firstIndex; std::cmp_less(index, _->_transformedGraph.numTransforms()); index++)
     {
         auto addedOrChangedAttributeNames = addedOrChangedAttributeNamesAtTransformIndex(index);
         attributeNames.insert(attributeNames.end(),

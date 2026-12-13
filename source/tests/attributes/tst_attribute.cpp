@@ -35,6 +35,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <utility>
 #include <vector>
 
 using namespace Qt::Literals::StringLiterals;
@@ -61,7 +62,7 @@ class TestAttribute : public QObject
     {
         std::map<NodeId, QString> valuesById;
         const auto ids = nodeIds();
-        for(size_t i = 0; i < ids.size() && i < static_cast<size_t>(values.size()); i++)
+        for(size_t i = 0; i < ids.size() && std::cmp_less(i, values.size()); i++)
             valuesById.emplace(ids.at(i), values.at(static_cast<int>(i)));
 
         Attribute attribute;

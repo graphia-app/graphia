@@ -39,6 +39,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -314,7 +315,7 @@ bool ScreenshotRenderer::copyState(const GraphRenderer& renderer)
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 
-        for(int layer = 0; layer < static_cast<int>(renderer._glyphMap->images().size()); layer++)
+        for(int layer = 0; std::cmp_less(layer, renderer._glyphMap->images().size()); layer++)
         {
             glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, renderer.sdfTexture(), 0, layer);
 

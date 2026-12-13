@@ -129,7 +129,7 @@ void NodeAttributeTableModel::updateColumn(int role, NodeAttributeTableModel::Co
     const auto selectedNodeIds = role == Roles::NodeSelectedRole ?
         _document->selectionManager()->selectedNodes() : NodeIdSet();
 
-    for(size_t row = 0; row < static_cast<size_t>(rowCount()); row++)
+    for(size_t row = 0; std::cmp_less(row, rowCount()); row++)
     {
         const NodeId nodeId = _userNodeData->elementIdForIndex(row);
 
@@ -330,7 +330,7 @@ QString NodeAttributeTableModel::descriptionFor(const QString& columnName) const
 
 QString NodeAttributeTableModel::columnNameFor(size_t column) const
 {
-    Q_ASSERT(column < static_cast<size_t>(_columnNames.size()));
+    Q_ASSERT(std::cmp_less(column, _columnNames.size()));
     return _columnNames.at(static_cast<int>(column));
 }
 

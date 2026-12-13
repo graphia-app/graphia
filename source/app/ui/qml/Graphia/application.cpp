@@ -99,6 +99,7 @@
 #include <algorithm>
 #include <map>
 #include <cstddef>
+#include <utility>
 
 #ifdef Q_OS_WASM
 #include "shared/utils/qrcextract.h"
@@ -1185,7 +1186,7 @@ QVariant UrlTypeDetailsModel::data(const QModelIndex& index, int role) const
 
     const int row = index.row();
 
-    if(row < 0 || row >= static_cast<int>(urlTypes.size()))
+    if(row < 0 || std::cmp_greater_equal(row, urlTypes.size()))
         return {};
 
     const auto& urlType = urlTypes.at(static_cast<size_t>(row));

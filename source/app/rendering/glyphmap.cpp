@@ -253,7 +253,7 @@ void GlyphMap::renderImages(const QFont &font)
             }
         }
 
-        if(static_cast<int>(_images.size()) == layer)
+        if(std::cmp_equal(_images.size(), layer))
         {
             auto& image = _images.emplace_back(TextureSize, TextureSize, QImage::Format_ARGB32);
             image.fill(Qt::transparent);

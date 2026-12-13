@@ -70,7 +70,7 @@ static bool enriched(const EnrichmentTableModel::Row& dataRow)
 QVariant EnrichmentTableModel::data(const QModelIndex& index, int role) const
 {
     auto row = static_cast<size_t>(index.row());
-    Q_ASSERT(row < static_cast<size_t>(rowCount()));
+    Q_ASSERT(std::cmp_less(row, rowCount()));
 
     auto sortedFilteredRow = row > 0 ? _sortFilterMap.at(row - 1) : 0;
 
@@ -84,7 +84,7 @@ QVariant EnrichmentTableModel::data(const QModelIndex& index, int role) const
     }
 
     auto column = static_cast<size_t>(index.column());
-    Q_ASSERT(column < static_cast<size_t>(columnCount()));
+    Q_ASSERT(std::cmp_less(column, columnCount()));
 
     if(row == 0)
     {

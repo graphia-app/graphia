@@ -25,6 +25,7 @@
 #include <QDebug>
 
 #include <cstddef>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -172,7 +173,7 @@ void CommandManager::executeReal(ICommandPtr command, CommandAction action)
                 {
                     // Lose commands at the bottom of the stack until
                     // we reach the maximum stack size
-                    while(static_cast<int>(_stack.size()) > maxUndoLevels)
+                    while(std::cmp_greater(_stack.size(), maxUndoLevels))
                         _stack.pop_front();
                 }
 

@@ -529,7 +529,7 @@ std::pair<double, double> CorrelationPlot::addIQRBoxPlotTo(QCPAxis* keyAxis, QCP
     auto maxOutlier = !outliers.empty() ? *minmax.max : maxValue;
 
     const size_t maxOutliers = 100;
-    if(static_cast<size_t>(outliers.size()) > maxOutliers)
+    if(std::cmp_greater(outliers.size(), maxOutliers))
     {
         outliers = u::randomSample(outliers, maxOutliers);
 
@@ -614,7 +614,7 @@ void CorrelationPlot::plotDispersion(QCPAbstractPlottable* meanPlot,
         auto topErr = QVector<double>(static_cast<int>(_pluginInstance->numContinuousColumns()));
         auto bottomErr = QVector<double>(static_cast<int>(_pluginInstance->numContinuousColumns()));
 
-        for(int i = 0; i < static_cast<int>(_pluginInstance->numContinuousColumns()); i++)
+        for(int i = 0; std::cmp_less(i, _pluginInstance->numContinuousColumns()); i++)
         {
             topErr[i] = meanPlot->interface1D()->dataMainValue(i) + stdDevs.at(i);
             bottomErr[i] = meanPlot->interface1D()->dataMainValue(i) - stdDevs.at(i);
@@ -628,7 +628,7 @@ void CorrelationPlot::plotDispersion(QCPAbstractPlottable* meanPlot,
         devBottom->setData(xData, bottomErr);
     }
 
-    for(int i = 0; i < static_cast<int>(_pluginInstance->numContinuousColumns()); i++)
+    for(int i = 0; std::cmp_less(i, _pluginInstance->numContinuousColumns()); i++)
     {
         minY = std::min(minY, meanPlot->interface1D()->dataMainValue(i) - stdDevs.at(i));
         maxY = std::max(maxY, meanPlot->interface1D()->dataMainValue(i) + stdDevs.at(i));
