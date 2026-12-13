@@ -617,6 +617,13 @@ private slots:
             "</graph></graphml>") <<
             QStringList{u"a"_s} << QStringList{} << QStringList{u"NodeName|a|a"_s,
                 u"%1|a|x"_s.arg(userAttributeName(u"NodeName"_s))};
+        QTest::newRow("GraphML declared edge name") << u"GraphML"_s << QByteArray(
+            "<graphml><key id=\"d0\" for=\"edge\" attr.name=\"EdgeName\"/><graph>"
+            "<node id=\"a\"/><node id=\"b\"/>"
+            "<edge id=\"e\" source=\"a\" target=\"b\"><data key=\"d0\">x</data></edge>"
+            "</graph></graphml>") <<
+            QStringList{u"a"_s, u"b"_s} << QStringList{u"a-b"_s} << QStringList{u"EdgeName|a|b|e"_s,
+                u"%1|a|b|x"_s.arg(userAttributeName(u"EdgeName"_s))};
         QTest::newRow("DOT declared name") << u"DOT"_s <<
             QByteArray("digraph { a [NodeName=\"x\"] }") <<
             QStringList{u"a"_s} << QStringList{} << QStringList{u"NodeName|a|a"_s,

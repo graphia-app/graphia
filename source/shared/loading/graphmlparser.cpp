@@ -44,6 +44,8 @@ GraphMLParser::GraphMLParser(IUserNodeData* userNodeData, IUserEdgeData* userEdg
 {
     // Add this up front, so that it appears first in the attribute table
     userNodeData->add(nodeNameAttribute());
+
+    userEdgeData->declare(edgeNameAttribute());
 }
 
 bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
