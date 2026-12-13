@@ -177,7 +177,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
         {
             return difference * (static_cast<float>(mass) * repulse(distanceSq, SHORT_RANGE, LONG_RANGE));
         });
-    }, ThreadPool::NonBlocking);
+    }, ThreadPool::ResultsPolicy::NonBlocking);
 
     // Attractive forces
     auto attractiveResults = parallel_for(edgeIds().begin(), edgeIds().end(),
@@ -195,7 +195,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
 
             _attractiveForces->at(edgeId) = force * difference;
         }
-    }, ThreadPool::NonBlocking);
+    }, ThreadPool::ResultsPolicy::NonBlocking);
 
     repulsiveResults.wait();
     attractiveResults.wait();

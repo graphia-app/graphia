@@ -440,7 +440,7 @@ public:
     template<typename It, typename Fn> using Results =
         ResultsType<typename Executor<It, Fn>::ResultsVectorOrVoid>;
 
-    enum ResultsPolicy : unsigned char
+    enum class ResultsPolicy : unsigned char
     {
         Blocking,
         NonBlocking
@@ -475,7 +475,7 @@ public:
             std::is_convertible_v<FirstArgumentType<Fn>, typename It::value_type>) &&
         (function_traits<Fn>::arity == 1 || HasThreadIndexArgument<Fn>)
     )
-    auto parallel_for(It first, It last, Fn f, ResultsPolicy resultsPolicy = Blocking)
+    auto parallel_for(It first, It last, Fn f, ResultsPolicy resultsPolicy = ResultsPolicy::Blocking)
     {
         std::unique_lock<std::mutex> lock(_mutex);
 
@@ -522,7 +522,7 @@ public:
         lock.unlock();
         _waitForNewTask.notify_all();
 
-        if(resultsPolicy == Blocking)
+        if(resultsPolicy == ResultsPolicy::Blocking)
             results.wait();
 
         return results;
@@ -548,7 +548,7 @@ auto execute_on_threadpool(Fn&& f, Args&&... args)
 }
 
 template<typename It, typename Fn>
-auto parallel_for(It first, It last, Fn&& f, ThreadPool::ResultsPolicy resultsPolicy = ThreadPool::Blocking)
+auto parallel_for(It first, It last, Fn&& f, ThreadPool::ResultsPolicy resultsPolicy = ThreadPool::ResultsPolicy::Blocking)
 {
     return ThreadPoolSingleton::instance()->parallel_for(first, last, std::forward<Fn>(f), resultsPolicy);
 }

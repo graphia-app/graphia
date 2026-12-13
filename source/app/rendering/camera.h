@@ -41,7 +41,7 @@ public:
     Camera(const Camera& other);
     Camera& operator=(const Camera& other) = default;
 
-    enum ProjectionType : unsigned char
+    enum class ProjectionType : unsigned char
     {
         OrthogonalProjection,
         PerspectiveProjection
@@ -88,7 +88,7 @@ private:
     QQuaternion _rotation;
     float _distance = -1.0f;
 
-    Camera::ProjectionType _projectionType = Camera::OrthogonalProjection;
+    Camera::ProjectionType _projectionType = ProjectionType::OrthogonalProjection;
 
     float _nearPlane = 0.1f;
     float _farPlane = 1024.0f;

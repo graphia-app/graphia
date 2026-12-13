@@ -120,6 +120,8 @@ CheckOptions:
     value:  false
   - key:    misc-override-with-different-visibility.DisallowedVisibilityChange
     value:  widening
+  - key:    cppcoreguidelines-use-enum-class.IgnoreUnscopedEnumsInClasses
+    value:  true
   - key:    cppcoreguidelines-pro-bounds-avoid-unchecked-container-access.ExcludeClasses
     value:  '::std::map;::std::unordered_map;::std::flat_map;::nlohmann::basic_json;::QMap;::QHash;::QVector3D;::lexy::_symbol_table;::GenericGraphArray;::QList;::QString;::QByteArray'
 

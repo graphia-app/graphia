@@ -119,7 +119,7 @@ void Camera::setOrthographicProjection(float left, float right,
     _top = top;
     _nearPlane = nearPlane;
     _farPlane = farPlane;
-    _projectionType = OrthogonalProjection;
+    _projectionType = ProjectionType::OrthogonalProjection;
     updateOrthogonalProjection();
 }
 
@@ -130,7 +130,7 @@ void Camera::setPerspectiveProjection(float fieldOfView, float aspectRatio,
     _aspectRatio = aspectRatio;
     _nearPlane = nearPlane;
     _farPlane = farPlane;
-    _projectionType = PerspectiveProjection;
+    _projectionType = ProjectionType::PerspectiveProjection;
     updatePerspectiveProjection();
 }
 

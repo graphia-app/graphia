@@ -48,7 +48,7 @@ QT_END_NAMESPACE
     { \
         Q_NAMESPACE \
         QML_NAMED_ELEMENT(ENUM_NAME) \
-        enum Enum {__VA_ARGS__, Max}; Q_ENUM_NS(Enum) \
+        enum class Enum {__VA_ARGS__, Max}; Q_ENUM_NS(Enum) \
     } \
     inline bool operator&(QML_ENUM_PROPERTY(ENUM_NAME) lhs, \
         QML_ENUM_PROPERTY(ENUM_NAME) rhs) \
