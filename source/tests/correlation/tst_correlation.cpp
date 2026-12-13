@@ -175,7 +175,7 @@ const int manyVectorsLength = 70;
 
 Rows randomRows(int numRows)
 {
-    std::mt19937 generator(1); // NOLINT(cert-msc32-c,cert-msc51-cpp)
+    std::mt19937 generator(1); // NOLINT(bugprone-random-generator-seed)
     std::uniform_real_distribution<double> distribution(-1.0, 1.0);
 
     Rows rows(numRows, QList<double>(manyVectorsLength));
@@ -189,7 +189,7 @@ QList<QStringList> randomDiscreteRows(int numRows)
 {
     const QStringList values = {u""_s, u"0"_s, u"false"_s, u"a"_s, u"b"_s, u"c"_s};
 
-    std::mt19937 generator(1); // NOLINT(cert-msc32-c,cert-msc51-cpp)
+    std::mt19937 generator(1); // NOLINT(bugprone-random-generator-seed)
     std::uniform_int_distribution<qsizetype> distribution(0, values.size() - 1);
 
     QList<QStringList> rows(numRows, QStringList(manyVectorsLength));
