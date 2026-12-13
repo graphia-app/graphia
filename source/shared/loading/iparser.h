@@ -42,6 +42,8 @@ public:
     virtual QString log() const { return {}; }
 
     static AttributeDeclaration nodeNameAttribute() { return {._name = u"NodeName"_s, ._displayName = QObject::tr("Node Name")}; }
+    static AttributeDeclaration edgeNameAttribute() { return {._name = u"EdgeName"_s, ._displayName = QObject::tr("Edge Name")}; }
+    static AttributeDeclaration edgeWeightAttribute() { return {._name = u"EdgeWeight"_s, ._displayName = QObject::tr("Edge Weight")}; }
 };
 
 #endif // IPARSER_H

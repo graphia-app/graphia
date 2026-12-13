@@ -69,9 +69,8 @@ public:
     bool parse(const QUrl& url, IGraphModel* graphModel) override;
     QString log() const override;
 
-    static AttributeDeclaration edgeWeightAttribute()           { return {._name = u"EdgeWeight"_s,         ._displayName = QObject::tr("Edge Weight")}; }
-    static AttributeDeclaration absoluteEdgeWeightAttribute()   { return {._name = u"AbsoluteEdgeWeight"_s, ._displayName = QObject::tr("Absolute Edge Weight")}; }
-    static AttributeDeclarations attributeDeclarations() { return {edgeWeightAttribute(), absoluteEdgeWeightAttribute()}; }
+    static AttributeDeclaration absoluteEdgeWeightAttribute() { return {._name = u"AbsoluteEdgeWeight"_s, ._displayName = QObject::tr("Absolute Edge Weight")}; }
+    static AttributeDeclarations attributeDeclarations() { return {absoluteEdgeWeightAttribute()}; }
 };
 
 template<typename TabularDataParserType>

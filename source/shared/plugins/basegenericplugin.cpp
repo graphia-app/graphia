@@ -344,9 +344,9 @@ QString BaseGenericPlugin::failureReason(const QUrl& url) const
 
 AttributeDeclarations BaseGenericPlugin::attributeDeclarations() const
 {
-    AttributeDeclarations declarations = {IParser::nodeNameAttribute()};
+    AttributeDeclarations declarations = {IParser::nodeNameAttribute(),
+        IParser::edgeNameAttribute(), IParser::edgeWeightAttribute()};
 
-    u::append(declarations, GraphMLParser::attributeDeclarations());
     u::append(declarations, AdjacencyMatrixParser::attributeDeclarations());
     u::append(declarations, BiopaxFileParser::attributeDeclarations());
     u::append(declarations, CxParser::attributeDeclarations());
