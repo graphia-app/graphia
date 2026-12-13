@@ -73,7 +73,7 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
     auto combine =
     [&](const auto& elementIds)
     {
-        using E = std::remove_reference<decltype(elementIds)>::type::value_type;
+        using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
         ElementIdArray<E, QString> newValues(target);
         TypeIdentity typeIdentity;
