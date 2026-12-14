@@ -30,6 +30,8 @@
 
 #include <algorithm>
 #include <set>
+#include <unordered_set>
+#include <memory_resource>
 #include <cstdlib>
 #include <cmath>
 #include <limits>
@@ -84,9 +86,14 @@ QVariantMap graphSizeEstimateThreshold(EdgeList edgeList,
     size_t numUniqueEdges = 0;
     size_t numLoops = 0;
     size_t numUniqueLoops = 0;
-    NodeIdSet nonSingletonNodes;
-    NodeIdSet nonSingletonNodesWithoutLoops;
-    std::set<UndirectedEdge> uniqueEdges;
+    NodeIdHashMap<bool> nonSingletonNodes;
+    size_t numNonSingletonNodesWithoutLoops = 0;
+
+    // Allocates the set's elements in bulk and frees them all at once
+    std::pmr::monotonic_buffer_resource uniqueEdgesMemory;
+    std::pmr::unordered_set<UndirectedEdge, UndirectedEdge::Hash> uniqueEdges(&uniqueEdgesMemory);
+    uniqueEdges.reserve(edgeList.size());
+
     auto weight = largestWeight;
 
     auto scaledNodes = [&](size_t n)
@@ -105,7 +112,7 @@ QVariantMap graphSizeEstimateThreshold(EdgeList edgeList,
         estimatedNumNodes.append(scaledNodes(nonSingletonNodes.size()));
         estimatedNumEdges.append(scaledEdges(numEdges));
         estimatedNumUniqueEdges.append(scaledEdges(numUniqueEdges));
-        estimatedNumNodesWithoutLoops.append(scaledNodes(nonSingletonNodesWithoutLoops.size()));
+        estimatedNumNodesWithoutLoops.append(scaledNodes(numNonSingletonNodesWithoutLoops));
         estimatedNumEdgesWithoutLoops.append(scaledEdges(numEdges - numLoops));
         estimatedNumUniqueEdgesWithoutLoops.append(scaledEdges(numUniqueEdges - numUniqueLoops));
     };
@@ -119,25 +126,30 @@ QVariantMap graphSizeEstimateThreshold(EdgeList edgeList,
             weight = std::abs(edge._weight);
         }
 
-        nonSingletonNodes.insert(edge._source);
-        nonSingletonNodes.insert(edge._target);
+        const bool isLoop = edge._source == edge._target;
+
+        for(const auto nodeId : {edge._source, edge._target})
+        {
+            auto& hasNonLoopEdge = nonSingletonNodes[nodeId];
+            if(!isLoop && !hasNonLoopEdge)
+            {
+                hasNonLoopEdge = true;
+                numNonSingletonNodesWithoutLoops++;
+            }
+        }
+
         numEdges++;
 
         const bool unique = uniqueEdges.emplace(edge._source, edge._target).second;
         if(unique)
             numUniqueEdges++;
 
-        if(edge._source == edge._target)
+        if(isLoop)
         {
             numLoops++;
 
             if(unique)
                 numUniqueLoops++;
-        }
-        else
-        {
-            nonSingletonNodesWithoutLoops.insert(edge._source);
-            nonSingletonNodesWithoutLoops.insert(edge._target);
         }
     }
 
