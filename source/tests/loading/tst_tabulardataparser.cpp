@@ -28,6 +28,8 @@
 #include <QAbstractItemModel>
 #include <QByteArray>
 #include <QFile>
+#include <QJSEngine>
+#include <QJSValue>
 #include <QList>
 #include <QSignalSpy>
 #include <QString>
@@ -268,6 +270,25 @@ private slots:
 
         QCOMPARE(parser.property("binaryMatrix").toBool(), binary);
         QCOMPARE(nodesAndUniqueEdges(parser), std::make_pair(numNodes, numUniqueEdges));
+    }
+
+    // What QML reads of the estimate is a copy, which it can change freely
+    void estimateCopiedToQml()
+    {
+        AdjacencyMatrixTabularDataParser parser;
+        QVERIFY(parse(parser, write(u"matrix.csv"_s, "0,0.5\n0.5,0\n")));
+        const auto estimate = parser.property("graphSizeEstimate").toMap();
+
+        QJSEngine engine;
+        QJSEngine::setObjectOwnership(&parser, QJSEngine::CppOwnership);
+        engine.globalObject().setProperty(u"parser"_s, engine.newQObject(&parser));
+
+        const auto result = engine.evaluate(u"let estimate = parser.graphSizeEstimate;"
+            "estimate.keys.splice(0, 1);"
+            "estimate.numNodes = estimate.numEdges;"_s);
+        QVERIFY(!result.isError());
+
+        QCOMPARE(parser.property("graphSizeEstimate").toMap(), estimate);
     }
 
     void notAMatrix()

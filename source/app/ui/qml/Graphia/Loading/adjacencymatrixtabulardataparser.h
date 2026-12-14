@@ -37,12 +37,14 @@ class AdjacencyMatrixTabularDataParser : public TabularDataParser
     Q_OBJECT
     QML_ELEMENT
 
-    Q_PROPERTY(QVariantMap graphSizeEstimate MEMBER _graphSizeEstimate NOTIFY graphSizeEstimateChanged)
+    Q_PROPERTY(QVariantMap graphSizeEstimate READ graphSizeEstimate NOTIFY graphSizeEstimateChanged)
     Q_PROPERTY(bool binaryMatrix MEMBER _binaryMatrix NOTIFY binaryMatrixChanged)
 
 private:
     QVariantMap _graphSizeEstimate;
     bool _binaryMatrix = true;
+
+    QVariantMap graphSizeEstimate() const { return _graphSizeEstimate; }
 
     MatrixTypeResult onParseComplete() override;
 
