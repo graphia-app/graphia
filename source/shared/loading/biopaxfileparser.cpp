@@ -186,24 +186,21 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
                     _userNodeData->setValueBy(nodeId, classAttribute(), elementName);
                 }
             }
-            else if(isEdgeElementName(elementName))
+            else if(isEdgeElementName(elementName) && !activeNodes.empty())
             {
-                if(!activeNodes.empty())
+                if(!attributes.hasAttribute(u"rdf:resource"_s))
                 {
-                    if(!attributes.hasAttribute(u"rdf:resource"_s))
-                    {
-                        setFailureReason(QObject::tr("Edge element has no resource."));
-                        return false;
-                    }
-
-                    auto rdfResource = attributes.value(u"rdf:resource"_s)
-                        .toString().remove(u"#"_s);
-
-                    auto& tempEdge = tempEdges.emplace_back();
-
-                    tempEdge._sources.push_back(activeNodeName);
-                    tempEdge._targets.push_back(rdfResource);
+                    setFailureReason(QObject::tr("Edge element has no resource."));
+                    return false;
                 }
+
+                auto rdfResource = attributes.value(u"rdf:resource"_s)
+                    .toString().remove(u"#"_s);
+
+                auto& tempEdge = tempEdges.emplace_back();
+
+                tempEdge._sources.push_back(activeNodeName);
+                tempEdge._targets.push_back(rdfResource);
             }
 
             activeElements.emplace(elementName);

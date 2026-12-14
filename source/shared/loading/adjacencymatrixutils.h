@@ -69,19 +69,15 @@ inline MatrixTypeResult isAdjacencyMatrix(const TabularData& tabularData, QPoint
                 }
 
                 // The first entry could be headers so don't enforce check for a double
-                if(rowIndex > 0)
-                {
-                    if(!u::isNumeric(value) && !value.isEmpty())
-                        firstColumnAllDouble = false;
-                }
+                if(rowIndex > 0 && !u::isNumeric(value) && !value.isEmpty())
+                    firstColumnAllDouble = false;
             }
-            else if(rowIndex > 0)
+            else if(rowIndex > 0 && !u::isNumeric(value) && !value.isEmpty())
             {
                 // Check non header elements are doubles
                 // This will prevent loading obviously non-matrix files
                 // We could handle non-double matrix symbols in future (X, -, I, O etc)
-                if(!u::isNumeric(value) && !value.isEmpty())
-                    return {._isMatrix = false, ._reason = QObject::tr("Matrix has non-numeric values.")};
+                return {._isMatrix = false, ._reason = QObject::tr("Matrix has non-numeric values.")};
             }
         }
     }

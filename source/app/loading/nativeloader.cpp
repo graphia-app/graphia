@@ -397,22 +397,18 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         });
     }
 
-    if(jsonBody.contains("userNodeData") && jsonBody["userNodeData"].is_object())
+    if(jsonBody.contains("userNodeData") && jsonBody["userNodeData"].is_object() &&
+        !graphModel->userNodeData().load(jsonBody["userNodeData"], *this))
     {
-        if(!graphModel->userNodeData().load(jsonBody["userNodeData"], *this))
-        {
-            setGenericFailureReason(CURRENT_SOURCE_LOCATION);
-            return false;
-        }
+        setGenericFailureReason(CURRENT_SOURCE_LOCATION);
+        return false;
     }
 
-    if(jsonBody.contains("userEdgeData") && jsonBody["userEdgeData"].is_object())
+    if(jsonBody.contains("userEdgeData") && jsonBody["userEdgeData"].is_object() &&
+        !graphModel->userEdgeData().load(jsonBody["userEdgeData"], *this))
     {
-        if(!graphModel->userEdgeData().load(jsonBody["userEdgeData"], *this))
-        {
-            setGenericFailureReason(CURRENT_SOURCE_LOCATION);
-            return false;
-        }
+        setGenericFailureReason(CURRENT_SOURCE_LOCATION);
+        return false;
     }
 
     if(jsonBody.contains("transforms"))

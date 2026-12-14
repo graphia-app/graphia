@@ -231,11 +231,8 @@ static int start(int argc, char *argv[], const ConsoleOutputFiles& consoleOutput
 
     Application::setAppDir(QCoreApplication::applicationDirPath());
 
-    if(!u::isDebuggerPresent() && app.isRunning())
-    {
-        if(app.sendMessage(QCoreApplication::arguments().join(u"\n"_s)))
-            return 0;
-    }
+    if(!u::isDebuggerPresent() && app.isRunning() && app.sendMessage(QCoreApplication::arguments().join(u"\n"_s)))
+        return 0;
 
     // Wait until the application is active before setting the focus window
     QObject::connect(&app, &ApplicationClass::applicationStateChanged,

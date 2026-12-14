@@ -1612,11 +1612,8 @@ QString CorrelationPlot::elideLabel(const QString& label)
         return {};
 
     auto cacheEntry = _labelElisionCache.constFind(label);
-    if(cacheEntry != _labelElisionCache.constEnd())
-    {
-        if(cacheEntry->contains(_elideLabelWidth))
-            return cacheEntry->value(_elideLabelWidth);
-    }
+    if(cacheEntry != _labelElisionCache.constEnd() && cacheEntry->contains(_elideLabelWidth))
+        return cacheEntry->value(_elideLabelWidth);
 
     auto elidedLabel = _defaultFontMetrics.elidedText(label, Qt::ElideRight, _elideLabelWidth);
 

@@ -47,31 +47,22 @@ float LayoutSettings::normalisedValue(const QString& name) const
 void LayoutSettings::setValue(const QString& name, float value)
 {
     auto* v = setting(name);
-    if(v != nullptr)
-    {
-        if(v->setValue(value))
-            emit settingChanged(name, v->value());
-    }
+    if(v != nullptr && v->setValue(value))
+        emit settingChanged(name, v->value());
 }
 
 void LayoutSettings::setNormalisedValue(const QString& name, float normalisedValue)
 {
     auto* v = setting(name);
-    if(v != nullptr)
-    {
-        if(v->setNormalisedValue(normalisedValue))
-            emit settingChanged(name, v->value());
-    }
+    if(v != nullptr && v->setNormalisedValue(normalisedValue))
+        emit settingChanged(name, v->value());
 }
 
 void LayoutSettings::resetValue(const QString& name)
 {
     auto* v = setting(name);
-    if(v != nullptr)
-    {
-        if(v->resetValue())
-            emit settingChanged(name, v->value());
-    }
+    if(v != nullptr && v->resetValue())
+        emit settingChanged(name, v->value());
 }
 
 const LayoutSetting* LayoutSettings::setting(const QString& name) const

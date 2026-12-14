@@ -158,16 +158,13 @@ void Graph::dumpToQDebug(int detail) const
 {
     dumpGraphToQDebug(*this, *this, detail);
 
-    if(detail > 1)
+    if(detail > 1 && _componentManager != nullptr)
     {
-        if(_componentManager != nullptr)
+        for(auto componentId : _componentManager->componentIds())
         {
-            for(auto componentId : _componentManager->componentIds())
-            {
-                const auto* component = _componentManager->componentById(componentId);
-                qDebug() << "component" << componentId;
-                dumpGraphToQDebug(*this, *component, detail);
-            }
+            const auto* component = _componentManager->componentById(componentId);
+            qDebug() << "component" << componentId;
+            dumpGraphToQDebug(*this, *component, detail);
         }
     }
 }
