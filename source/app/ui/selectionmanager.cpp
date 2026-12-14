@@ -31,8 +31,6 @@
 #include <algorithm>
 #include <iterator>
 
-//#define EXPENSIVE_DEBUG_CHECKS
-
 SelectionManager::SelectionManager(const GraphModel& graphModel) :
     _graphModel(&graphModel)
 {
@@ -56,16 +54,6 @@ SelectionManager::SelectionManager(const GraphModel& graphModel) :
 NodeIdSet SelectionManager::selectedNodes() const
 {
     const std::unique_lock<std::recursive_mutex> lock(_mutex);
-
-#ifdef EXPENSIVE_DEBUG_CHECKS
-    // Assertion that our selection doesn't contain things that aren't in the graph
-    Q_ASSERT(std::all_of(_selectedNodes.begin(), _selectedNodes.end(),
-        [this](ElementId<NodeId> nodeId)
-        {
-            auto& nodeIds = _graphModel->graph().nodeIds();
-            return std::ranges::contains(nodeIds, nodeId);
-        }));
-#endif
 
     return _selectedNodeIds;
 }
@@ -211,10 +199,6 @@ bool SelectionManager::toggleNode(NodeId nodeId)
 bool SelectionManager::nodeIsSelected(NodeId nodeId) const
 {
     const std::unique_lock<std::recursive_mutex> lock(_mutex);
-
-#ifdef EXPENSIVE_DEBUG_CHECKS
-    Q_ASSERT(std::ranges::contains(_graphModel->graph().nodeIds(), nodeId));
-#endif
     return _selectedNodeIds.contains(nodeId);
 }
 
