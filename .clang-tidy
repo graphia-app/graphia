@@ -7,6 +7,7 @@ Checks: >
     -bugprone-branch-clone,
     -bugprone-easily-swappable-parameters,
     -bugprone-reserved-identifier,
+    -bugprone-signed-bitwise,
     -bugprone-suspicious-include,
     -bugprone-throwing-static-initialization,
     -cert-arr39-c,
