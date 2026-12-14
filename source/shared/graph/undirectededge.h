@@ -40,15 +40,7 @@ public:
         std::tie(lo, hi) = std::minmax(a, b);
     }
 
-    bool operator<(const UndirectedEdge& other) const
-    {
-        if(lo == other.lo)
-            return hi < other.hi;
-
-        return lo < other.lo;
-    }
-
-    bool operator==(const UndirectedEdge& other) const = default;
+    auto operator<=>(const UndirectedEdge& other) const = default;
 
     struct Hash
     {
