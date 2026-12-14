@@ -555,6 +555,16 @@ BaseParameterDialog
                 (initialThresholdSpinBox.to - initialThresholdSpinBox.from) * 0.5;
             minimumThresholdSpinBox.value = initialThresholdSpinBox.from;
         }
+
+        function onAllEdgesDuplicatedChanged()
+        {
+            ignoreDuplicateEdgesCheckbox.checked = tabularDataParser.allEdgesDuplicated;
+        }
+
+        function onAllNodesHaveLoopsChanged()
+        {
+            ignoreLoopEdgesCheckbox.checked = tabularDataParser.allNodesHaveLoops;
+        }
     }
 
     onVisibleChanged:
