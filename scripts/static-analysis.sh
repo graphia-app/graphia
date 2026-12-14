@@ -191,9 +191,10 @@ do
             git clone --quiet https://github.com/KDE/clazy.git ${CLAZY_SOURCE} &&
             cd ${CLAZY_SOURCE} && git checkout --quiet ${CLAZY_REF} &&
             sed -i 's/target_precompile_headers/#target_precompile_headers/' CMakeLists.txt &&
-            cmake -DLLVM_CONFIG_EXECUTABLE=$(command -v llvm-config-${CLANG_VERSION}) \
+            cmake -S . -B build \
+              -DLLVM_CONFIG_EXECUTABLE=$(command -v llvm-config-${CLANG_VERSION}) \
               -DCMAKE_INSTALL_PREFIX=${CLAZY_PREFIX} -DCMAKE_BUILD_TYPE=Release -G Ninja &&
-            cmake --build . && cmake --build . --target install
+            cmake --build build && cmake --build build --target install
           )
           CLAZY_STATUS=$?
           rm -rf ${CLAZY_SOURCE}
