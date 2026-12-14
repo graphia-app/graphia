@@ -27,11 +27,11 @@
 # Qt is found via QT_ROOT_DIR (as set by install-qt-action), or failing that in
 # a few usual install locations. The analysers can be overridden in the same way
 # as the individual scripts: CLANG_TIDY, CPPCHECK, CLAZY, QMLLINT, IWYU_SOURCE.
-# Unless CLAZY is set, the clazy commit the CI uses is built once and cached in
-# ~/.cache/graphia-static-analysis, as are ctcache and the clang-tidy results it
-# caches (CTCACHE_DIR overrides the latter). If DEFECTS_DIR points at a checkout
-# of graphia-app/defects, the logs are summarised at the end, as the
-# log-analysis job does.
+# Unless CLAZY is set, the clazy commit the CI uses is built once for each Clang
+# version and cached in ~/.cache/graphia-static-analysis, as are ctcache and the
+# clang-tidy results it caches (CTCACHE_DIR overrides the latter). If
+# DEFECTS_DIR points at a checkout of graphia-app/defects, the logs are
+# summarised at the end, as the log-analysis job does.
 
 ALL_TOOLS="clang-tidy cppcheck clazy qmllint iwyu"
 DEFAULT_TOOLS="clang-tidy cppcheck clazy qmllint"
@@ -180,7 +180,7 @@ do
       if [ -z "${CLAZY}" ]
       then
         CLAZY_REF=$(sed -n '/repository: KDE\/clazy/,/ref:/s/^ *ref: *//p' ${ANALYSIS_WORKFLOW})
-        CLAZY_PREFIX="${CACHE_DIR}/clazy-${CLAZY_REF}"
+        CLAZY_PREFIX="${CACHE_DIR}/clazy-${CLAZY_REF}-clang-${CLANG_VERSION}"
 
         if [ ! -x "${CLAZY_PREFIX}/bin/clazy" ]
         then
