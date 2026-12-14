@@ -109,6 +109,7 @@ Checks: >
     -readability-named-parameter,
     -readability-redundant-access-specifiers,
     -readability-simplify-boolean-expr,
+    -readability-trailing-comma,
     -readability-uppercase-literal-suffix,
     -readability-use-concise-preprocessor-directives
 
