@@ -426,15 +426,11 @@ bool GraphOverviewScene::transitionActive() const
     if(_zoomTransition.active())
         return true;
 
-    for(auto componentId : _componentIds)
+    return std::ranges::any_of(_componentIds,
+    [this](auto componentId)
     {
-        auto* renderer = _graphRenderer->componentRendererForId(componentId);
-
-        if(renderer->transitionActive())
-            return true;
-    }
-
-    return false;
+        return _graphRenderer->componentRendererForId(componentId)->transitionActive();
+    });
 }
 
 static Circle interpolateCircle(const Circle& a, const Circle& b, float f)
