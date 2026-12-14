@@ -74,7 +74,7 @@ private:
         auto task = std::packaged_task<ReturnType<Fn, Args...>(Args...)>(f);
         auto future = task.get_future();
 
-        _tasks.emplace([task = std::move(task), ...args = std::forward<Args>(args)]() mutable
+        _tasks.emplace([task = std::move(task), ...args = std::forward<Args>(args)] mutable
         {
             task(std::forward<Args>(args)...);
         });
@@ -503,7 +503,7 @@ public:
             Q_ASSERT(threadIndex < _threads.size());
 
             // Capture must be by value as the futures may outlive the invocation of parallel_for
-            futures.emplace_back(makeFuture([it, threadLast, threadIndex, f]() mutable
+            futures.emplace_back(makeFuture([it, threadLast, threadIndex, f] mutable
             {
                 return Executor<It, Fn>::execute(
                     std::exchange(it, It()), std::exchange(threadLast, It()),

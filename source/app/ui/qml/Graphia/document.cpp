@@ -717,7 +717,7 @@ bool Document::openUrl(const QUrl& url, const QString& type, QString pluginName,
             _pluginUiDataVersion = completedLoader->pluginUiDataVersion();
 
             const auto& enrichmentTableData = completedLoader->enrichmentTableData();
-            executeOnMainThread([this, enrichmentTableData]()
+            executeOnMainThread([this, enrichmentTableData]
             {
                 for(const auto& data : enrichmentTableData)
                 {

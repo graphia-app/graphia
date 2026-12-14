@@ -135,7 +135,7 @@ void CommandManager::executeReal(ICommandPtr command, CommandAction action)
     auto* commandPtr = command.get();
     auto verb = command->verb();
     auto maxUndoLevels = u::pref(u"misc/maxUndoLevels"_s).toInt();
-    doCommand(commandPtr, verb, [this, command = std::move(command), action, maxUndoLevels]() mutable
+    doCommand(commandPtr, verb, [this, command = std::move(command), action, maxUndoLevels] mutable
     {
         const std::unique_lock<std::recursive_mutex> lock(_mutex);
 

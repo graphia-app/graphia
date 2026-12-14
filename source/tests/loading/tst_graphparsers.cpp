@@ -84,7 +84,7 @@ template<typename T>
 CreateMatVarFn denseMatrix(const char* name, size_t rows, size_t columns, std::vector<T> values,
     matio_classes classType = MAT_C_DOUBLE, matio_types dataType = MAT_T_DOUBLE)
 {
-    return [=]() mutable
+    return [=] mutable
     {
         std::array<size_t, 2> dims{rows, columns};
         return Mat_VarCreate(name, classType, dataType, 2, dims.data(), values.data(), 0);
@@ -131,7 +131,7 @@ CreateMatVarFn sparseMatrix(const char* name, size_t rows, size_t columns,
 CreateMatVarFn complexMatrix(const char* name, size_t rows, size_t columns,
     std::vector<double> real, std::vector<double> imaginary)
 {
-    return [=]() mutable
+    return [=] mutable
     {
         std::array<size_t, 2> dims{rows, columns};
         mat_complex_split_t data{.Re = real.data(), .Im = imaginary.data()};

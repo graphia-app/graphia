@@ -286,7 +286,7 @@ CorrelationTabularDataParser::~CorrelationTabularDataParser()
 
 bool CorrelationTabularDataParser::parse(const QUrl& fileUrl, const QString& fileType)
 {
-    const QFuture<void> future = QtConcurrent::run([this, fileUrl, fileType]()
+    const QFuture<void> future = QtConcurrent::run([this, fileUrl, fileType]
     {
         if(fileUrl.isEmpty() || fileType.isEmpty())
             return;
@@ -342,7 +342,7 @@ void CorrelationTabularDataParser::autoDetectDataRectangle()
 
     waitForDataRectangleFuture();
 
-    const QFuture<void> future = QtConcurrent::run([this]()
+    const QFuture<void> future = QtConcurrent::run([this]
     {
         auto dataRect = _dataRect;
         bool hasDiscreteValues = true;
@@ -395,7 +395,7 @@ void CorrelationTabularDataParser::setDataRectangle(size_t column, size_t row)
 
     column = std::max(size_t{1}, column);
 
-    const QFuture<void> future = QtConcurrent::run([column, row, this]()
+    const QFuture<void> future = QtConcurrent::run([column, row, this]
     {
         const QRect dataRect
         {

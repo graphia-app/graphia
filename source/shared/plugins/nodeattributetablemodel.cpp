@@ -183,7 +183,7 @@ void NodeAttributeTableModel::publish()
     const std::unique_lock<std::recursive_mutex> lock(_updateMutex);
 
     QMetaObject::invokeMethod(this, [this, data = _pendingData, columnNames = _pendingColumnNames,
-        nodeSelectedColumn = _pendingNodeSelectedColumn]() mutable
+        nodeSelectedColumn = _pendingNodeSelectedColumn] mutable
     {
         onUpdateComplete(std::move(data), std::move(columnNames), std::move(nodeSelectedColumn));
     });
@@ -531,7 +531,7 @@ void NodeAttributeTableModel::onSelectionChanged()
         _pendingNodeSelectedColumn = nodeSelectedColumn;
     }
 
-    QMetaObject::invokeMethod(this, [this, nodeSelectedColumn = std::move(nodeSelectedColumn)]() mutable
+    QMetaObject::invokeMethod(this, [this, nodeSelectedColumn = std::move(nodeSelectedColumn)] mutable
     {
         _nodeSelectedColumn = std::move(nodeSelectedColumn);
         emit selectionChanged();
