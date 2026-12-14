@@ -38,7 +38,7 @@ public:
     MovablePointer(const MovablePointer& other) = delete;
     void operator=(const MovablePointer& other) = delete;
 
-    operator T*() const { return this->get(); } // NOLINT(google-explicit-constructor)
+    operator T*() const { return this->get(); } // NOLINT(misc-explicit-constructor)
 };
 
 #endif // MOVABLEPOINTER_H

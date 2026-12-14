@@ -28,7 +28,7 @@ struct String
     char _data[N] = {0};
 
     // cppcheck-suppress noExplicitConstructor
-    consteval String(const char (&string)[N]) // NOLINT(google-explicit-constructor)
+    consteval String(const char (&string)[N]) // NOLINT(misc-explicit-constructor)
     {
         char *dst = _data; // NOLINT(misc-const-correctness)
         const char *src = string;

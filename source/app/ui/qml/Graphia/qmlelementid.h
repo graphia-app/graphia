@@ -36,7 +36,7 @@
         Q_PROPERTY(bool isNull READ isNull CONSTANT) \
     public: \
         QML_TYPE(Type)() = default; \
-        QML_TYPE(Type)(Type id) : _id(id) {} /* NOLINT(google-explicit-constructor) */ \
+        QML_TYPE(Type)(Type id) : _id(id) {} /* NOLINT(misc-explicit-constructor) */ \
         operator Type() const { return _id; } \
         bool isNull() const { return _id.isNull(); } \
     private: \

@@ -38,14 +38,14 @@ public:
     requires (!std::is_same_v<std::remove_reference_t<Fn>, CommandFn> &&
         std::is_same_v<std::invoke_result_t<Fn, Command&>, bool>)
     // cppcheck-suppress noExplicitConstructor
-    CommandFn(Fn&& fn) : // NOLINT(cppcoreguidelines-missing-std-forward,google-explicit-constructor)
+    CommandFn(Fn&& fn) : // NOLINT(cppcoreguidelines-missing-std-forward,misc-explicit-constructor)
         _boolFn(fn) {}
 
     template<typename Fn>
     requires (!std::is_same_v<std::remove_reference_t<Fn>, CommandFn> &&
         std::is_void_v<std::invoke_result_t<Fn, Command&>>)
     // cppcheck-suppress noExplicitConstructor
-    CommandFn(Fn&& fn) : // NOLINT(cppcoreguidelines-missing-std-forward,google-explicit-constructor)
+    CommandFn(Fn&& fn) : // NOLINT(cppcoreguidelines-missing-std-forward,misc-explicit-constructor)
         _voidFn(fn) {}
 
     CommandFn() = default;
@@ -80,7 +80,7 @@ public:
         QString _pastParticiple;
 
         // cppcheck-suppress noExplicitConstructor
-        CommandDescription(const QString& description = {}, // NOLINT(google-explicit-constructor)
+        CommandDescription(const QString& description = {}, // NOLINT(misc-explicit-constructor)
                            const QString& verb = {},
                            const QString& pastParticiple = {}) :
             _description(description),

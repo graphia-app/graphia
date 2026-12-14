@@ -40,12 +40,12 @@ private:
 public:
     Flags() = default;
     // cppcheck-suppress noExplicitConstructor
-    Flags(Enum value) : // NOLINT(google-explicit-constructor)
+    Flags(Enum value) : // NOLINT(misc-explicit-constructor)
         _value(underlyingValueOf(value))
     {}
 
     template<typename... Tail>
-    Flags(Enum value, Tail... values) // NOLINT(google-explicit-constructor)
+    Flags(Enum value, Tail... values) // NOLINT(misc-explicit-constructor)
     {
         set(value);
         set(values...);
