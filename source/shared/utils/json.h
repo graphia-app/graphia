@@ -22,6 +22,5 @@
 
 #include "json_fwd.h" // IWYU pragma: keep
 #include <json.hpp> // IWYU pragma: export
-using json = nlohmann::json;
 
 #endif // JSON_H

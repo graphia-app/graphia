@@ -23,7 +23,7 @@
 // Use this header when only forward declarations are required
 
 #include <json_fwd.hpp>
-using json = nlohmann::json;
+using nlohmann::json;
 
 #include <vector>
 
