@@ -114,6 +114,7 @@ std::unique_ptr<IParser> BaseGenericPluginInstance::parserForUrlTypeName(const Q
                 matrixParser->setMinimumAbsEdgeWeight(_adjacencyMatrixParameters._minimumAbsEdgeWeight);
 
             matrixParser->setSkipDuplicates(_adjacencyMatrixParameters._skipDuplicates);
+            matrixParser->setSkipLoops(_adjacencyMatrixParameters._skipLoops);
 
             return matrixParser;
         };
@@ -183,6 +184,8 @@ void BaseGenericPluginInstance::applyParameter(const QString& name, const QVaria
         _adjacencyMatrixParameters._filterEdges = (value == u"true"_s);
     else if(name == u"skipDuplicates"_s)
         _adjacencyMatrixParameters._skipDuplicates = (value == u"true"_s);
+    else if(name == u"skipLoops"_s)
+        _adjacencyMatrixParameters._skipLoops = (value == u"true"_s);
     else if(name == u"additionalTransforms"_s)
         _additionalTransforms = value.toStringList();
     else if(name == u"additionalVisualisations"_s)

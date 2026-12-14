@@ -2795,6 +2795,10 @@ Supported data types: %2</translation>
         <translation>Duplicate Edges Filtered</translation>
     </message>
     <message>
+        <source>Loop Edges Filtered</source>
+        <translation>Loop Edges Filtered</translation>
+    </message>
+    <message>
         <source>Unable to open file.</source>
         <translation>Unable to open file.</translation>
     </message>

@@ -398,6 +398,8 @@ BaseParameterDialog
 
                 HelpTooltip
                 {
+                    Layout.rightMargin: Constants.spacing * 2
+
                     title: qsTr("Ignore Duplicate Edges")
                     Text
                     {
@@ -409,6 +411,27 @@ BaseParameterDialog
                             "pair of nodes are connected by two edges. Often this is undesirable. " +
                             "Selecting this option avoids this. In the case where the pair of weights " +
                             "differ, the larger of the absolute values is used.")
+                    }
+                }
+
+                CheckBox
+                {
+                    id: ignoreLoopEdgesCheckbox
+                    text: qsTr("Ignore Loop Edges")
+                    onCheckedChanged: { root.parameters.skipLoops = checked; }
+                }
+
+                HelpTooltip
+                {
+                    title: qsTr("Ignore Loop Edges")
+                    Text
+                    {
+                        wrapMode: Text.WordWrap
+                        text: qsTr("A loop edge connects a node to itself. In an adjacency matrix, " +
+                            "loop edges come from the non-zero cells on the matrix's diagonal. These " +
+                            "are often undesirable, for instance when the matrix holds similarities, " +
+                            "as each node is then entirely similar to itself. Selecting this option " +
+                            "ignores them.")
                     }
                 }
             }
@@ -506,7 +529,8 @@ BaseParameterDialog
             minimumThreshold: 0.0,
             initialThreshold: 0.0,
             filterEdges: false,
-            skipDuplicates: false
+            skipDuplicates: false,
+            skipLoops: false
         };
     }
 
@@ -532,6 +556,7 @@ BaseParameterDialog
         {
             root._graphEstimatePerformed = false;
             ignoreDuplicateEdgesCheckbox.checked = false;
+            ignoreLoopEdgesCheckbox.checked = false;
             filterEdgesCheckbox.checked = false;
 
             if(NativeUtils.urlIsValid(root.url))

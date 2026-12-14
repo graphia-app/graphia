@@ -46,6 +46,7 @@ private:
 
     double _minimumAbsEdgeWeight = 0.0;
     bool _skipDuplicates = false;
+    bool _skipLoops = false;
 
     void addEdge(IGraphModel* graphModel,
         NodeId sourceNodeId, NodeId targetNodeId,
@@ -65,6 +66,7 @@ public:
 
     void setMinimumAbsEdgeWeight(double minimumAbsEdgeWeight) { _minimumAbsEdgeWeight = minimumAbsEdgeWeight; }
     void setSkipDuplicates(bool skipDuplicates) { _skipDuplicates = skipDuplicates; }
+    void setSkipLoops(bool skipLoops) { _skipLoops = skipLoops; }
 
     bool parse(const QUrl& url, IGraphModel* graphModel) override;
     QString log() const override;

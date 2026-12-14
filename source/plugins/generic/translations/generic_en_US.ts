@@ -91,6 +91,14 @@
         <translation>Adjacency matrices are often presented in a symmetric fashion; that is to say that for every non-zero cell in the matrix with a value, there exists a partner cell reflected across the matrix&apos;s diagonal. In terms of representing the matrix as a graph, the net result is that every pair of nodes are connected by two edges. Often this is undesirable. Selecting this option avoids this. In the case where the pair of weights differ, the larger of the absolute values is used.</translation>
     </message>
     <message>
+        <source>Ignore Loop Edges</source>
+        <translation>Ignore Loop Edges</translation>
+    </message>
+    <message>
+        <source>A loop edge connects a node to itself. In an adjacency matrix, loop edges come from the non-zero cells on the matrix&apos;s diagonal. These are often undesirable, for instance when the matrix holds similarities, as each node is then entirely similar to itself. Selecting this option ignores them.</source>
+        <translation>A loop edge connects a node to itself. In an adjacency matrix, loop edges come from the non-zero cells on the matrix&apos;s diagonal. These are often undesirable, for instance when the matrix holds similarities, as each node is then entirely similar to itself. Selecting this option ignores them.</translation>
+    </message>
+    <message>
         <source>Estimated Pre-Transform Graph Size: {0}{3} Nodes{2}, {1}{4} Edges{2}</source>
         <translation>Estimated Pre-Transform Graph Size: {0}{3} Nodes{2}, {1}{4} Edges{2}</translation>
     </message>

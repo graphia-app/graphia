@@ -55,6 +55,7 @@ private:
         double _initialAbsEdgeWeightThreshold = 0.0;
         bool _filterEdges = false;
         bool _skipDuplicates = false;
+        bool _skipLoops = false;
     } _adjacencyMatrixParameters;
 
     struct PairwiseParameters

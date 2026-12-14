@@ -157,9 +157,15 @@ bool AdjacencyMatrixParser::parseAdjacencyMatrix(const TabularData& tabularData,
             if(absEdgeWeight <= _minimumAbsEdgeWeight)
                 continue;
 
+            const auto sourceIndex = rowIndex - dataStartRow;
+            const auto targetIndex = columnIndex - dataStartColumn;
+
+            if(_skipLoops && sourceIndex == targetIndex)
+                continue;
+
             // The value in row r and column c is an edge from r's node to c's
-            const NodeId sourceNodeId = addNode(rowIndex - dataStartRow);
-            const NodeId targetNodeId = addNode(columnIndex - dataStartColumn);
+            const NodeId sourceNodeId = addNode(sourceIndex);
+            const NodeId targetNodeId = addNode(targetIndex);
             addEdge(graphModel, sourceNodeId, targetNodeId, edgeWeight, absEdgeWeight);
 
             setProgress(static_cast<int>((progress++ * 100) / totalIterations));
@@ -196,6 +202,9 @@ bool AdjacencyMatrixParser::parseEdgeList(const TabularData& tabularData, IGraph
         const auto absEdgeWeight = std::abs(edgeWeight);
 
         if(absEdgeWeight <= _minimumAbsEdgeWeight)
+            continue;
+
+        if(_skipLoops && firstCell == secondCell)
             continue;
 
         NodeId sourceNodeId;
@@ -274,6 +283,12 @@ QString AdjacencyMatrixParser::log() const
     {
         if(!text.isEmpty()) text.append("\n");
         text.append(QObject::tr("Duplicate Edges Filtered"));
+    }
+
+    if(_skipLoops)
+    {
+        if(!text.isEmpty()) text.append("\n");
+        text.append(QObject::tr("Loop Edges Filtered"));
     }
 
     return text;

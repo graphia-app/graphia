@@ -1258,12 +1258,12 @@ private slots:
     // A matrix, as the dialog for opening one configures the generic plugin
     void matrix()
     {
-        // a-b at 0.3 one way and 0.9 the other, b-c at 0.1, and a-c at 0.6
+        // a-b at 0.3 one way and 0.9 the other, b-c at 0.1, a-c at 0.6, and a loop on c at 0.7
         const QByteArray csv =
             ",a,b,c\n"
             "a,0,0.9,0.6\n"
             "b,0.3,0,0.1\n"
-            "c,0,0,0\n";
+            "c,0,0,0.7\n";
 
         QVERIFY(open(write(u"matrix.csv"_s, csv), u"MatrixCSV"_s, u"Generic"_s,
         {
@@ -1271,11 +1271,12 @@ private slots:
             {u"minimumThreshold"_s, 0.2},
             {u"initialThreshold"_s, 0.5},
             {u"skipDuplicates"_s, u"true"_s},
+            {u"skipLoops"_s, u"true"_s},
         }));
 
         QCOMPARE(_document->transforms(), QStringList{u"RemoveEdges where $AbsoluteEdgeWeight < 0.5"_s});
 
-        // b-c is below the minimum, and the duplicate a-b keeps the larger weight
+        // b-c is below the minimum, the loop is skipped, and the duplicate a-b keeps the larger weight
         QCOMPARE(graphModel()->mutableGraph().numEdges(), 2u);
         QCOMPARE(graph().numEdges(), 2u);
 
@@ -1291,7 +1292,7 @@ private slots:
         // Without the options, every non-zero value is an edge
         QVERIFY(open(write(u"matrix.csv"_s, csv), u"MatrixCSV"_s, u"Generic"_s));
         QVERIFY(_document->transforms().isEmpty());
-        QCOMPARE(graph().numEdges(), 4u);
+        QCOMPARE(graph().numEdges(), 5u);
     }
 
     // The other file types the generic plugin loads, through Document

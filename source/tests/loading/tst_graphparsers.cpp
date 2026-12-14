@@ -217,7 +217,8 @@ std::unique_ptr<TestGraphModel> parse(const QString& format, const QByteArray& c
         });
     }
 
-    if(format == u"MatrixCSV skip duplicates"_s || format == u"MatrixCSV minimum 0.5"_s)
+    if(format == u"MatrixCSV skip duplicates"_s || format == u"MatrixCSV skip loops"_s ||
+        format == u"MatrixCSV minimum 0.5"_s)
     {
         return parseWith([&format](auto* userNodeData, auto* userEdgeData)
         {
@@ -225,6 +226,8 @@ std::unique_ptr<TestGraphModel> parse(const QString& format, const QByteArray& c
 
             if(format.endsWith(u"skip duplicates"_s))
                 parser->setSkipDuplicates(true);
+            else if(format.endsWith(u"skip loops"_s))
+                parser->setSkipLoops(true);
             else
                 parser->setMinimumAbsEdgeWeight(0.5);
 
@@ -618,6 +621,12 @@ private slots:
         QTest::newRow("Matrix headers skip duplicates") << u"MatrixCSV skip duplicates"_s <<
             QByteArray(",A,B,C\nA,0,1,0\nB,1,0,0.5\nC,0,0.5,0\n") <<
             QStringList{u"A"_s, u"B"_s, u"C"_s} << QStringList{u"A-B"_s, u"B-C"_s} << QStringList{};
+        QTest::newRow("Matrix skip loops") << u"MatrixCSV skip loops"_s <<
+            QByteArray(",A,B,C\nA,1,0.5,0\nB,0.5,1,0\nC,0,0,1\n") <<
+            QStringList{u"A"_s, u"B"_s} << QStringList{u"A-B"_s, u"B-A"_s} << QStringList{};
+        QTest::newRow("Matrix edge list skip loops") << u"MatrixCSV skip loops"_s <<
+            QByteArray("1,1,0.5\n1,2,0.7\n3,3,0.2\n") <<
+            QStringList{matrixNode(1), matrixNode(2)} << QStringList{matrixEdge(1, 2)} << QStringList{};
         QTest::newRow("Matrix minimum weight") << u"MatrixCSV minimum 0.5"_s <<
             QByteArray(",A,B,C\nA,0,1,0\nB,1,0,0.5\nC,0,0.5,0\n") <<
             QStringList{u"A"_s, u"B"_s} << QStringList{u"A-B"_s, u"B-A"_s} << QStringList{};
