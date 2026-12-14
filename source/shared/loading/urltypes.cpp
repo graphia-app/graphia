@@ -20,7 +20,6 @@
 #include "urltypes.h"
 
 #include <QFileInfo>
-#include <QtGlobal>
 #include <QUrl>
 
 void UrlTypes::registerUrlType(const QString& urlTypeName,
@@ -64,21 +63,15 @@ QStringList UrlTypes::loadableUrlTypeNames() const
 
 QString UrlTypes::individualDescriptionForUrlTypeName(const QString& urlTypeName) const
 {
-    Q_ASSERT(_urlTypes.contains(urlTypeName));
-
     return _urlTypes.at(urlTypeName).individualDescription();
 }
 
 QString UrlTypes::collectiveDescriptionForUrlTypeName(const QString& urlTypeName) const
 {
-    Q_ASSERT(_urlTypes.contains(urlTypeName));
-
     return _urlTypes.at(urlTypeName).collectiveDescription();
 }
 
 QStringList UrlTypes::extensionsForUrlTypeName(const QString& urlTypeName) const
 {
-    Q_ASSERT(_urlTypes.contains(urlTypeName));
-
     return _urlTypes.at(urlTypeName).extensions();
 }
