@@ -291,10 +291,10 @@ QQuickFramebufferObject::Renderer* GraphDisplay::createRenderer() const
 
 bool GraphDisplay::event(QEvent* e)
 {
-    switch(e->type())
+    if(e->type() == QEvent::Type::NativeGesture)
     {
-    case QEvent::Type::NativeGesture: enqueueEvent(dynamic_cast<QNativeGestureEvent*>(e)); return true;
-    default: break;
+        enqueueEvent(dynamic_cast<QNativeGestureEvent*>(e));
+        return true;
     }
 
     return QQuickItem::event(e);

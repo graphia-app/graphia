@@ -659,7 +659,7 @@ struct ConditionVisitor
         if(!attribute.template isOfElementType<E>())
             return nullptr; // Type doesn't match what we're creating for
 
-        switch(unaryCondition._op)
+        switch(unaryCondition._op) // NOLINT(readability-trivial-switch)
         {
         case ConditionFnOp::Unary::HasValue:
             return [attribute](E elementId) { return !attribute.template valueMissingOf<E>(elementId); };

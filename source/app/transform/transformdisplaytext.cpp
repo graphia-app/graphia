@@ -90,7 +90,7 @@ TransformDisplayText::Op TransformDisplayText::op(ConditionFnOp::Logical op)
 
 TransformDisplayText::Op TransformDisplayText::op(ConditionFnOp::Unary op)
 {
-    switch(op)
+    switch(op) // NOLINT(readability-trivial-switch)
     {
     case ConditionFnOp::Unary::HasValue: return {._name = QObject::tr("Has Value"), ._phrase = QObject::tr("%1 Has Value")};
     }
