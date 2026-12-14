@@ -524,7 +524,7 @@ int main(int argc, char *argv[])
 
     restoreConsoleMode(mode);
 
-    if(static_cast<ExitType>(exitCode) == ExitType::Restart)
+    if(exitCode == static_cast<int>(ExitType::Restart))
     {
         auto exeName = resolvedExeName(argv[0]);
 
