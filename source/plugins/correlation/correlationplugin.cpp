@@ -694,7 +694,7 @@ std::unique_ptr<IParser> CorrelationPluginInstance::parserForUrlTypeName(const Q
         u"CorrelationXLSX"_s
     };
 
-    if(u::contains(urlTypes, urlTypeName))
+    if(std::ranges::contains(urlTypes, urlTypeName))
         return std::make_unique<CorrelationFileParser>(this, urlTypeName, _tabularData, _dataRect);
 
     return nullptr;

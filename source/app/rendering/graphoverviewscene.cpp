@@ -31,7 +31,6 @@
 #include "app/commands/commandmanager.h"
 
 #include "shared/utils/utils.h"
-#include "shared/utils/container.h"
 #include "shared/utils/scope_exit.h"
 #include "shared/utils/flags.h"
 
@@ -302,7 +301,7 @@ Transition& GraphOverviewScene::startTransitionFromComponentMode(ComponentId com
 
     // If the component that has focus isn't in the overview scene's component list then it's
     // going away, in which case we need to deal with it
-    if(!u::contains(_componentIds, componentModeComponentId))
+    if(!std::ranges::contains(_componentIds, componentModeComponentId))
     {
         _removedComponentIds.emplace_back(componentModeComponentId);
         _componentIds.emplace_back(componentModeComponentId);

@@ -23,7 +23,6 @@
 #include "elementiddistinctsetcollection_debug.h"
 #include "shared/graph/igrapharray.h"
 #include "shared/graph/elementid_debug.h"
-#include "shared/utils/container.h"
 #include "componentmanager.h"
 
 #include <QMetaType>
@@ -93,12 +92,12 @@ Graph::~Graph()
 
 bool Graph::containsNodeId(NodeId nodeId) const
 {
-    return u::contains(nodeIds(), nodeId);
+    return std::ranges::contains(nodeIds(), nodeId);
 }
 
 bool Graph::containsEdgeId(EdgeId edgeId) const
 {
-    return u::contains(edgeIds(), edgeId);
+    return std::ranges::contains(edgeIds(), edgeId);
 }
 
 void Graph::reserve(const Graph& other)

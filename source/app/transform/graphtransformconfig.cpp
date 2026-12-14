@@ -580,5 +580,5 @@ bool GraphTransformConfig::equals(const GraphTransformConfig& other,
 
 bool GraphTransformConfig::isFlagSet(const QString& flag) const
 {
-    return u::contains(_flags, flag);
+    return std::ranges::contains(_flags, flag);
 }

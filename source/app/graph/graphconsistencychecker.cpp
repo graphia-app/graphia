@@ -22,9 +22,10 @@
 
 #include "shared/graph/elementid_debug.h"
 #include "shared/graph/igraphcomponent.h"
-#include "shared/utils/container.h"
 
 #include <QDebug>
+
+#include <algorithm>
 
 GraphConsistencyChecker::GraphConsistencyChecker(const Graph& graph) :
     _graph(&graph)
@@ -94,7 +95,7 @@ template<typename G, typename C> static bool check(const G& graph, const C& comp
 
             if(graph.containsNodeId(sourceId))
             {
-                if(!u::contains(graph.edgeIdsForNodeId(sourceId), edgeId))
+                if(!std::ranges::contains(graph.edgeIdsForNodeId(sourceId), edgeId))
                 {
                     consistent = false;
                     qDebug() << "Node" << sourceId << "'s edges don't contain" << edgeId;
@@ -108,7 +109,7 @@ template<typename G, typename C> static bool check(const G& graph, const C& comp
 
             if(graph.containsNodeId(targetId))
             {
-                if(!u::contains(graph.edgeIdsForNodeId(targetId), edgeId))
+                if(!std::ranges::contains(graph.edgeIdsForNodeId(targetId), edgeId))
                 {
                     consistent = false;
                     qDebug() << "Node" << targetId << "'s edges don't contain" << edgeId;

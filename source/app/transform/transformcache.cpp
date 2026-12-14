@@ -84,7 +84,7 @@ void TransformCache::attributeAddedOrChanged(const QString& attributeName)
     // invalidate those too as their names will need to be regenerated
     auto invalidatedBy = [&attributeName](const Result& result)
     {
-        return u::contains(result._config.referencedAttributeNames(), attributeName) ||
+        return std::ranges::contains(result._config.referencedAttributeNames(), attributeName) ||
             result._addedOrChangedAttributes.contains(attributeName);
     };
 

@@ -69,7 +69,7 @@ const std::vector<QString>& UserData::vectorNames() const
 void UserData::add(const QString& name)
 {
     const QString normalisedName = normalise(name);
-    if(u::contains(_vectorNames, normalisedName))
+    if(std::ranges::contains(_vectorNames, normalisedName))
         return;
 
     _vectorNames.emplace_back(normalisedName);
@@ -231,7 +231,7 @@ bool UserData::load(const json& jsonObject, Progressable& progressable)
 
         const QString& name = normalise(QString::fromStdString(it.key()));
 
-        if(u::contains(_vectorNames, name))
+        if(std::ranges::contains(_vectorNames, name))
         {
             qDebug() << "WARNING: Duplicate vector name" << name <<
                 "encountered when loading UserData, skipping...";

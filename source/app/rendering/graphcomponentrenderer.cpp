@@ -135,7 +135,7 @@ void GraphComponentRenderer::synchronise()
 
     // If the saved focus node has gone away (e.g. it was merged with
     // another node), then reset the view data
-    if(!_savedViewData.isReset() && !u::contains(_nodeIds, _savedViewData._focusNodeId))
+    if(!_savedViewData.isReset() && !std::ranges::contains(_nodeIds, _savedViewData._focusNodeId))
         _savedViewData.reset();
 
     const auto& edgeIds = component->edgeIds();
@@ -156,7 +156,7 @@ void GraphComponentRenderer::restoreViewData()
     _viewData._autoZooming = _savedViewData._autoZooming;
     _viewData._focusNodeId = _savedViewData._focusNodeId;
 
-    Q_ASSERT(_viewData._focusNodeId.isNull() || u::contains(_nodeIds, _viewData._focusNodeId));
+    Q_ASSERT(_viewData._focusNodeId.isNull() || std::ranges::contains(_nodeIds, _viewData._focusNodeId));
 
     updateCentreAndZoomDistance();
     updateCameraProjection(_viewData.camera());
@@ -584,7 +584,7 @@ void GraphComponentRenderer::moveFocusToNode(NodeId nodeId, float radius)
     if(!componentIsValid())
         return;
 
-    Q_ASSERT(u::contains(_nodeIds, nodeId));
+    Q_ASSERT(std::ranges::contains(_nodeIds, nodeId));
 
     _viewData._focusNodeId = nodeId;
     _viewData._autoZooming = false;
@@ -602,7 +602,7 @@ void GraphComponentRenderer::moveSavedFocusToNode(NodeId nodeId, float radius)
     if(!componentIsValid())
         return;
 
-    Q_ASSERT(u::contains(_nodeIds, nodeId));
+    Q_ASSERT(std::ranges::contains(_nodeIds, nodeId));
 
     _savedViewData._focusNodeId = nodeId;
     _savedViewData._autoZooming = false;

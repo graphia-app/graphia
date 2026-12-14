@@ -162,5 +162,5 @@ bool VisualisationConfig::equals(const VisualisationConfig& other) const
 
 bool VisualisationConfig::isFlagSet(const QString& flag) const
 {
-    return u::contains(_flags, flag);
+    return std::ranges::contains(_flags, flag);
 }

@@ -63,7 +63,7 @@ NodeIdSet SelectionManager::selectedNodes() const
         [this](ElementId<NodeId> nodeId)
         {
             auto& nodeIds = _graphModel->graph().nodeIds();
-            return u::contains(nodeIds, nodeId);
+            return std::ranges::contains(nodeIds, nodeId);
         }));
 #endif
 
@@ -213,7 +213,7 @@ bool SelectionManager::nodeIsSelected(NodeId nodeId) const
     const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
 #ifdef EXPENSIVE_DEBUG_CHECKS
-    Q_ASSERT(u::contains(_graphModel->graph().nodeIds(), nodeId));
+    Q_ASSERT(std::ranges::contains(_graphModel->graph().nodeIds(), nodeId));
 #endif
     return _selectedNodeIds.contains(nodeId);
 }

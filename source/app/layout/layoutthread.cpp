@@ -20,7 +20,6 @@
 #include "layoutthread.h"
 
 #include "shared/utils/thread.h"
-#include "shared/utils/container.h"
 #include "shared/utils/enumbitmask.h"
 
 #include "app/graph/graph.h"
@@ -376,7 +375,7 @@ void LayoutThread::addComponent(ComponentId componentId)
 {
     const std::unique_lock<std::mutex> lock(_mutex);
 
-    if(!u::contains(_componentsToBeAdded, componentId))
+    if(!std::ranges::contains(_componentsToBeAdded, componentId))
         _componentsToBeAdded.emplace_back(componentId);
 }
 
