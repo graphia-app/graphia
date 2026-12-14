@@ -159,9 +159,9 @@ static auto pairwiseColumns(const QVariant& value)
 
         auto column = static_cast<size_t>(key.toInt());
         auto info = map.value(key).toMap();
-        auto type = info.contains("type") ?
+        auto type = info.contains(u"type"_s) ?
             static_cast<PairwiseColumnType>(info.value(u"type"_s).toInt()) : PairwiseColumnType::Unused;
-        auto name = info.contains("name") ? info.value(u"name"_s).toString() : QString();
+        auto name = info.contains(u"name"_s) ? info.value(u"name"_s).toString() : QString();
 
         columns[column] = {._type = type, ._name = name};
     }
