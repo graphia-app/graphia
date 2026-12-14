@@ -132,7 +132,7 @@ void Headless::processNext()
         auto verb = _->_document->commandVerb().toStdString();
         if(!verb.empty()) verb += ' ';
 
-        auto progressBarWidth = std::max(static_cast<size_t>(3), columns - (verb.size()));
+        auto progressBarWidth = std::max(static_cast<size_t>(3), columns - verb.size());
 
         std::cout << "\r" << verb << progressBarText(progressBarWidth, _->_document->commandProgress());
         std::cout.flush();

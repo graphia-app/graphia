@@ -169,8 +169,8 @@ bool GraphOverviewScene::viewIsReset() const
 
 void GraphOverviewScene::pan(float dx, float dy)
 {
-    const float scaledDx = dx / (_zoomFactor);
-    const float scaledDy = dy / (_zoomFactor);
+    const float scaledDx = dx / _zoomFactor;
+    const float scaledDy = dy / _zoomFactor;
 
     setOffset(static_cast<float>(_offset.x()) + scaledDx,
               static_cast<float>(_offset.y()) + scaledDy);

@@ -131,7 +131,7 @@ TransformCache::Result TransformCache::apply(int index, const GraphTransformConf
         _graphModel->addAttributes(cachedResult._addedOrChangedAttributes);
         if(cachedResult._graph != nullptr)
         {
-            graph = *(cachedResult._graph);
+            graph = *cachedResult._graph;
             graph.update();
         }
 
