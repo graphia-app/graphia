@@ -79,6 +79,7 @@ public:
     std::vector<EdgeId> edgeIdsBetween(NodeId nodeIdA, NodeId nodeIdB) const override { return _target.edgeIdsBetween(nodeIdA, nodeIdB); }
     EdgeId firstEdgeIdBetween(NodeId nodeIdA, NodeId nodeIdB) const override { return _target.firstEdgeIdBetween(nodeIdA, nodeIdB); }
     bool edgeExistsBetween(NodeId nodeIdA, NodeId nodeIdB) const override { return _target.edgeExistsBetween(nodeIdA, nodeIdB); }
+    bool nodeHasLoop(NodeId nodeId) const override { return _target.nodeHasLoop(nodeId); }
 
     MutableGraph& mutableGraph() { return _target; }
     const MutableGraph& mutableGraph() const { return _target; }

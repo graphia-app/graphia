@@ -136,6 +136,7 @@ public:
     std::vector<EdgeId> edgeIdsBetween(NodeId nodeIdA, NodeId nodeIdB) const override;
     EdgeId firstEdgeIdBetween(NodeId nodeIdA, NodeId nodeIdB) const override;
     bool edgeExistsBetween(NodeId nodeIdA, NodeId nodeIdB) const override;
+    bool nodeHasLoop(NodeId nodeId) const override;
 
     void reserveNodeId(NodeId nodeId) override; // NOLINT(misc-override-with-different-visibility)
 

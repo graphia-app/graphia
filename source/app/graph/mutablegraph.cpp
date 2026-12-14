@@ -130,6 +130,11 @@ bool MutableGraph::edgeExistsBetween(NodeId nodeIdA, NodeId nodeIdB) const
     return !firstEdgeIdBetween(nodeIdA, nodeIdB).isNull();
 }
 
+bool MutableGraph::nodeHasLoop(NodeId nodeId) const
+{
+    return edgeExistsBetween(nodeId, nodeId);
+}
+
 NodeId MutableGraph::addNode()
 {
     if(!_unusedNodeIds.empty())
