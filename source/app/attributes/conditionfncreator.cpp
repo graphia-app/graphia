@@ -117,7 +117,7 @@ struct AttributesOpVistor
 
     ElementConditionFn<E> operator()(ConditionFnOp::Equality op) const
     {
-        auto comparisonFn = [op](const Attribute& lhs, auto valueOfFn, const Attribute& rhs) -> ElementConditionFn<E>
+        const auto comparisonFn = [op](const Attribute& lhs, auto valueOfFn, const Attribute& rhs) -> ElementConditionFn<E>
         {
             switch(op)
             {
@@ -150,7 +150,7 @@ struct AttributesOpVistor
         if(_lhs.valueType() == ValueType::String || _rhs.valueType() == ValueType::String)
             return nullptr; // Can't compare a string attribute numerically
 
-        auto comparisonFn = [op](const Attribute& lhs, auto lhsValueOfFn,
+        const auto comparisonFn = [op](const Attribute& lhs, auto lhsValueOfFn,
                                  const Attribute& rhs, auto rhsValueOfFn) -> ElementConditionFn<E>
         {
             switch(op)
@@ -187,8 +187,8 @@ struct AttributesOpVistor
 
     ElementConditionFn<E> operator()(ConditionFnOp::String op) const
     {
-        auto lhs = _lhs;
-        auto rhs = _rhs;
+        const auto lhs = _lhs;
+        const auto rhs = _rhs;
 
         auto valueOfFn = &Attribute::valueOf<QString, E>;
 
@@ -208,7 +208,7 @@ struct AttributesOpVistor
         case ConditionFnOp::String::MatchesRegex:
         case ConditionFnOp::String::MatchesRegexCaseInsensitive:
         {
-            auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
+            const auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
                         QRegularExpression::CaseInsensitiveOption :
                         QRegularExpression::NoPatternOption;
 
@@ -242,7 +242,7 @@ struct AttributeValueOpVistor
 
     ElementConditionFn<E> operator()(ConditionFnOp::Equality op) const
     {
-        auto comparisonFn = [op](const Attribute& attribute, auto valueOfFn, const auto& value) -> ElementConditionFn<E>
+        const auto comparisonFn = [op](const Attribute& attribute, auto valueOfFn, const auto& value) -> ElementConditionFn<E>
         {
             switch(op)
             {
@@ -286,7 +286,7 @@ struct AttributeValueOpVistor
             }
         }
 
-        auto comparisonFn = [op](const Attribute& attribute, auto valueOfFn, auto value) -> ElementConditionFn<E>
+        const auto comparisonFn = [op](const Attribute& attribute, auto valueOfFn, auto value) -> ElementConditionFn<E>
         {
             switch(op)
             {
@@ -306,7 +306,7 @@ struct AttributeValueOpVistor
 
         if(_lhs.valueType() != _rhs.type())
         {
-            auto numberValue = _rhs.toDouble();
+            const auto numberValue = _rhs.toDouble();
 
             switch(_lhs.valueType())
             {
@@ -328,14 +328,14 @@ struct AttributeValueOpVistor
 
     ElementConditionFn<E> operator()(ConditionFnOp::String op) const
     {
-        auto attribute = _lhs;
+        const auto attribute = _lhs;
 
         auto valueOfFn = &Attribute::valueOf<QString, E>;
 
         if(attribute.valueType() != ValueType::String)
             valueOfFn = &Attribute::stringValueOf<E>;
 
-        auto value = _rhs.toString();
+        const auto value = _rhs.toString();
 
         if(_operandsAreSwitched)
         {
@@ -353,7 +353,7 @@ struct AttributeValueOpVistor
             case ConditionFnOp::String::MatchesRegex:
             case ConditionFnOp::String::MatchesRegexCaseInsensitive:
             {
-                auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
+                const auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
                             QRegularExpression::CaseInsensitiveOption :
                             QRegularExpression::NoPatternOption;
 
@@ -385,7 +385,7 @@ struct AttributeValueOpVistor
         case ConditionFnOp::String::MatchesRegex:
         case ConditionFnOp::String::MatchesRegexCaseInsensitive:
         {
-            auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
+            const auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
                         QRegularExpression::CaseInsensitiveOption :
                         QRegularExpression::NoPatternOption;
 
@@ -419,7 +419,7 @@ struct ValuesOpVistor
 
     ElementConditionFn<E> operator()(ConditionFnOp::Equality op) const
     {
-        auto comparisonFn = [this, op](const auto& lhs, const auto& rhs) -> ElementConditionFn<E>
+        const auto comparisonFn = [this, op](const auto& lhs, const auto& rhs) -> ElementConditionFn<E>
         {
             switch(op)
             {
@@ -439,7 +439,7 @@ struct ValuesOpVistor
 
     ElementConditionFn<E> operator()(ConditionFnOp::Numerical op) const
     {
-        auto comparisonFn = [this, op](const auto& lhs, const auto& rhs) -> ElementConditionFn<E>
+        const auto comparisonFn = [this, op](const auto& lhs, const auto& rhs) -> ElementConditionFn<E>
         {
             switch(op)
             {
@@ -476,7 +476,7 @@ struct ValuesOpVistor
         case ConditionFnOp::String::MatchesRegex:
         case ConditionFnOp::String::MatchesRegexCaseInsensitive:
         {
-            auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
+            const auto reOption = op == ConditionFnOp::String::MatchesRegexCaseInsensitive ?
                         QRegularExpression::CaseInsensitiveOption :
                         QRegularExpression::NoPatternOption;
 
@@ -586,8 +586,8 @@ struct ConditionVisitor
 
         if(_strictTyping)
         {
-            auto lhsType = typeOf(lhs);
-            auto rhsType = typeOf(rhs);
+            const auto lhsType = typeOf(lhs);
+            const auto rhsType = typeOf(rhs);
 
             if(lhsType != rhsType)
                 return nullptr; // Types do not match
@@ -603,8 +603,8 @@ struct ConditionVisitor
                 return nullptr; // Operator doesn't apply to the type of the operands
         }
 
-        auto lhsAttribute = attributeFromValue(lhs);
-        auto rhsAttribute = attributeFromValue(rhs);
+        const auto lhsAttribute = attributeFromValue(lhs);
+        const auto rhsAttribute = attributeFromValue(rhs);
 
         if(lhsAttribute.isValid() && !lhsAttribute.template isOfElementType<E>())
             return nullptr; // Type doesn't match what we're creating for
@@ -651,7 +651,7 @@ struct ConditionVisitor
         if(isUnknownAttribute(lhs))
             return nullptr; // Unknown attribute
 
-        auto attribute = attributeFromValue(lhs);
+        const auto attribute = attributeFromValue(lhs);
 
         if(!attribute.isValid())
             return nullptr; // Not an attribute
@@ -674,8 +674,8 @@ struct ConditionVisitor
     ElementConditionFn<E> operator()(const RecursiveValue<GraphTransformConfig::CompoundCondition>& wrapper) const
     {
         const auto& compoundCondition = *wrapper;
-        auto lhs = std::visit(ConditionVisitor<E>(_elementType, *_graphModel), compoundCondition._lhs);
-        auto rhs = std::visit(ConditionVisitor<E>(_elementType, *_graphModel), compoundCondition._rhs);
+        const auto lhs = std::visit(ConditionVisitor<E>(_elementType, *_graphModel), compoundCondition._lhs);
+        const auto rhs = std::visit(ConditionVisitor<E>(_elementType, *_graphModel), compoundCondition._rhs);
 
         if(lhs == nullptr || rhs == nullptr)
             return nullptr;

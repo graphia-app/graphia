@@ -135,7 +135,7 @@ bool CorrelationFileParser::parse(const QUrl& fileUrl, IGraphModel*)
     setProgress(-1);
 
     setPhase(QObject::tr("Correlation"));
-    auto edges = _plugin->correlation(*this);
+    const auto edges = _plugin->correlation(*this);
 
     if(cancelled())
         return false;

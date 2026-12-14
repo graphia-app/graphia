@@ -160,7 +160,7 @@ bool GraphMLSaver::save()
         return nodeNames.insert(_graphModel->nodeName(nodeId)).second;
     });
 
-    auto idOf = [&](NodeId nodeId)
+    const auto idOf = [&](NodeId nodeId)
     {
         return idsAreNames ? _graphModel->nodeName(nodeId) : u"n%1"_s.arg(static_cast<int>(nodeId));
     };
@@ -169,7 +169,7 @@ bool GraphMLSaver::save()
     stream.writeAttribute(u"edgedefault"_s, u"directed"_s);
 
     setPhase(QObject::tr("Nodes"));
-    for(auto nodeId : _graphModel->graph().nodeIds())
+    for(const auto nodeId : _graphModel->graph().nodeIds())
     {
         runningCount++;
         setProgress(static_cast<int>(runningCount * 100 / numElements));
@@ -215,7 +215,7 @@ bool GraphMLSaver::save()
 
     setPhase(QObject::tr("Edges"));
     int edgeCount = 0;
-    for(auto edgeId : _graphModel->graph().edgeIds())
+    for(const auto edgeId : _graphModel->graph().edgeIds())
     {
         runningCount++;
         setProgress(static_cast<int>(runningCount * 100 / numElements));

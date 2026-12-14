@@ -53,7 +53,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
         if(j.contains("nodes"))
         {
             const auto& nodesArray = j["nodes"];
-            auto numNodes = static_cast<int>(nodesArray.size());
+            const auto numNodes = static_cast<int>(nodesArray.size());
             int i = 0;
             for(const auto& node : nodesArray)
             {
@@ -63,7 +63,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto nodeId = graphModel->mutableGraph().addNode();
+                const auto nodeId = graphModel->mutableGraph().addNode();
 
                 if(!node["@id"].is_number())
                 {
@@ -71,19 +71,19 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto cxId = node["@id"].get<int>();
+                const auto cxId = node["@id"].get<int>();
                 cxIdToNodeId[cxId] = nodeId;
 
                 if(node.contains("n") && node["n"].is_string())
                 {
-                    auto name = QString::fromStdString(node["n"].get<std::string>());
+                    const auto name = QString::fromStdString(node["n"].get<std::string>());
                     userNodeData->setValueBy(nodeId, IParser::nodeNameAttribute(), name);
                     graphModel->setNodeName(nodeId, name);
                 }
 
                 if(node.contains("r") && node["r"].is_string())
                 {
-                    auto represents = QString::fromStdString(node["r"].get<std::string>());
+                    const auto represents = QString::fromStdString(node["r"].get<std::string>());
                     userNodeData->setValueBy(nodeId, CxParser::nodeRepresentsAttribute(), represents);
                 }
 
@@ -102,7 +102,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
         if(j.contains("edges"))
         {
             const auto& edgesArray = j["edges"];
-            auto numEdges = static_cast<int>(edgesArray.size());
+            const auto numEdges = static_cast<int>(edgesArray.size());
             int i = 0;
             for(const auto& edge : edgesArray)
             {
@@ -118,8 +118,8 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto sourceCxId = edge["s"].is_number() ? edge["s"].get<int>() : -1;
-                auto targetCxId = edge["t"].is_number() ? edge["t"].get<int>() : -1;
+                const auto sourceCxId = edge["s"].is_number() ? edge["s"].get<int>() : -1;
+                const auto targetCxId = edge["t"].is_number() ? edge["t"].get<int>() : -1;
 
                 if(!cxIdToNodeId.contains(sourceCxId) || !cxIdToNodeId.contains(targetCxId))
                 {
@@ -127,10 +127,10 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto sourceId = cxIdToNodeId.at(sourceCxId);
-                auto targetId = cxIdToNodeId.at(targetCxId);
+                const auto sourceId = cxIdToNodeId.at(sourceCxId);
+                const auto targetId = cxIdToNodeId.at(targetCxId);
 
-                auto edgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
+                const auto edgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
 
                 if(!edge["@id"].is_number())
                 {
@@ -138,12 +138,12 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto cxId = edge["@id"].get<int>();
+                const auto cxId = edge["@id"].get<int>();
                 cxIdToEdgeId[cxId] = edgeId;
 
                 if(edge.contains("i") && edge["i"].is_string())
                 {
-                    auto interaction = QString::fromStdString(edge["i"].get<std::string>());
+                    const auto interaction = QString::fromStdString(edge["i"].get<std::string>());
                     userEdgeData->setValueBy(edgeId, CxParser::edgeInteractionAttribute(), interaction);
                 }
 
@@ -155,7 +155,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
         }
     }
 
-    auto addAttribute = [parser](const json& attribute, const auto& idMap, auto& userData)
+    const auto addAttribute = [parser](const json& attribute, const auto& idMap, auto& userData)
     {
         if(!attribute.contains("po") || !attribute["po"].is_number())
         {
@@ -175,7 +175,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
             return false;
         }
 
-        auto attributeName = QString::fromStdString(attribute["n"].get<std::string>());
+        const auto attributeName = QString::fromStdString(attribute["n"].get<std::string>());
 
         if(!attribute["v"].is_string() && !attribute["v"].is_array())
         {
@@ -183,7 +183,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
             return false;
         }
 
-        auto cxId = attribute["po"].get<int>();
+        const auto cxId = attribute["po"].get<int>();
 
         if(!idMap.contains(cxId))
         {
@@ -191,8 +191,8 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
             return false;
         }
 
-        auto elementId = idMap.at(cxId);
-        auto attributeValue = attribute["v"].is_string() ?
+        const auto elementId = idMap.at(cxId);
+        const auto attributeValue = attribute["v"].is_string() ?
             QString::fromStdString(attribute["v"].get<std::string>()) :
             QString::fromStdString(attribute["v"].dump());
 
@@ -208,7 +208,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
         if(j.contains("nodeAttributes"))
         {
             const auto& nodeAttributesArray = j["nodeAttributes"];
-            auto numNodeAttributes = static_cast<int>(nodeAttributesArray.size());
+            const auto numNodeAttributes = static_cast<int>(nodeAttributesArray.size());
             int i = 0;
             for(const auto& nodeAttribute : nodeAttributesArray)
             {
@@ -224,7 +224,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
         else if(j.contains("edgeAttributes"))
         {
             const auto& edgeAttributesArray = j["edgeAttributes"];
-            auto numEdgeAttributes = static_cast<int>(edgeAttributesArray.size());
+            const auto numEdgeAttributes = static_cast<int>(edgeAttributesArray.size());
             int i = 0;
             for(const auto& edgeAttribute : edgeAttributesArray)
             {
@@ -248,7 +248,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
     std::map<std::string, std::string> nodeAttributeAliases;
     std::map<std::string, std::string> edgeAttributeAliases;
 
-    auto findAttributeAliases = [](const json& declaration, std::map<std::string, std::string>& map)
+    const auto findAttributeAliases = [](const json& declaration, std::map<std::string, std::string>& map)
     {
         if(!declaration.is_object())
             return;
@@ -284,7 +284,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
         }
     }
 
-    auto addAttribute = [graphModel](auto elementId, const json& attributes,
+    const auto addAttribute = [graphModel](auto elementId, const json& attributes,
         const auto& aliases, auto& userData)
     {
         for(const auto& attribute : attributes.items())
@@ -307,7 +307,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
             if(aliases.contains(name))
                 name = aliases.at(name);
 
-            auto attributeName = userData.undeclaredVectorName(QString::fromStdString(name));
+            const auto attributeName = userData.undeclaredVectorName(QString::fromStdString(name));
             userData.setValueBy(elementId, attributeName, attributeValue);
         }
     };
@@ -318,8 +318,8 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
     {
         if(j.contains("nodes"))
         {
-            auto nodesArray = j["nodes"];
-            auto numNodes = static_cast<int>(nodesArray.size());
+            const auto& nodesArray = j["nodes"];
+            const auto numNodes = static_cast<int>(nodesArray.size());
             int i = 0;
             for(const auto& node : nodesArray)
             {
@@ -329,7 +329,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto nodeId = graphModel->mutableGraph().addNode();
+                const auto nodeId = graphModel->mutableGraph().addNode();
 
                 if(!node["id"].is_number())
                 {
@@ -337,7 +337,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto cxId = node["id"].get<int>();
+                const auto cxId = node["id"].get<int>();
                 cxIdToNodeId[cxId] = nodeId;
 
                 if(node.contains("v") && node["v"].is_object())
@@ -357,8 +357,8 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
     {
         if(j.contains("edges"))
         {
-            auto edgesArray = j["edges"];
-            auto numEdges = static_cast<int>(edgesArray.size());
+            const auto& edgesArray = j["edges"];
+            const auto numEdges = static_cast<int>(edgesArray.size());
             int i = 0;
             for(const auto& edge : edgesArray)
             {
@@ -374,8 +374,8 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto sourceCxId = edge["s"].is_number() ? edge["s"].get<int>() : -1;
-                auto targetCxId = edge["t"].is_number() ? edge["t"].get<int>() : -1;
+                const auto sourceCxId = edge["s"].is_number() ? edge["s"].get<int>() : -1;
+                const auto targetCxId = edge["t"].is_number() ? edge["t"].get<int>() : -1;
 
                 if(!cxIdToNodeId.contains(sourceCxId) || !cxIdToNodeId.contains(targetCxId))
                 {
@@ -383,10 +383,10 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                     return false;
                 }
 
-                auto sourceId = cxIdToNodeId.at(sourceCxId);
-                auto targetId = cxIdToNodeId.at(targetCxId);
+                const auto sourceId = cxIdToNodeId.at(sourceCxId);
+                const auto targetId = cxIdToNodeId.at(targetCxId);
 
-                auto edgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
+                const auto edgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
 
                 if(edge.contains("v") && edge["v"].is_object())
                     addAttribute(edgeId, edge["v"], edgeAttributeAliases, *userEdgeData);
@@ -410,7 +410,7 @@ bool CxParser::parseJson(const json& jsonArray, IGraphModel* graphModel)
         return false;
     }
 
-    auto arrayContainsNonObjects = std::ranges::any_of(jsonArray, [](const auto& j)
+    const auto arrayContainsNonObjects = std::ranges::any_of(jsonArray, [](const auto& j)
     {
         return !j.is_object();
     });

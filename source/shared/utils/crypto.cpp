@@ -68,7 +68,7 @@ std::string u::aesDecryptString(const std::string& string, const u::AesKey& aesK
 std::string u::aesEncryptString(const std::string& string, const u::AesKey& aesKey)
 {
     const auto* inBytes = reinterpret_cast<const CryptoPP::byte*>(string.data());
-    auto bytesSize = string.size();
+    const auto bytesSize = string.size();
 
     std::vector<CryptoPP::byte> outBytes(bytesSize);
 
@@ -126,7 +126,7 @@ std::string u::rsaSignString(const std::string& string, const std::string& priva
 
     try
     {
-        auto privateKey = loadKey<CryptoPP::RSA::PrivateKey>(privateKeyFileName);
+        const auto privateKey = loadKey<CryptoPP::RSA::PrivateKey>(privateKeyFileName);
 
         CryptoPP::AutoSeededRandomPool rng;
         const CryptoPP::RSASSA_PKCS1v15_SHA_Signer signer(privateKey);
@@ -157,7 +157,7 @@ bool u::rsaVerifySignature(const std::string& signaturePlusString,
 
     try
     {
-        auto publicKey = loadKey<CryptoPP::RSA::PublicKey>(publicKeyFileName);
+        const auto publicKey = loadKey<CryptoPP::RSA::PublicKey>(publicKeyFileName);
         const CryptoPP::RSASSA_PKCS1v15_SHA_Verifier rsaVerifier(publicKey);
 
         // Too short to contain a signature, so not even attempting verification

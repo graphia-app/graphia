@@ -76,7 +76,7 @@ bool GraphTransform::applyAndUpdate(TransformedGraph& target, const GraphModel& 
         target.resetChangeOccurred({});
         clearPhase();
 
-        auto attributeNames = config().referencedAttributeNames();
+        const auto attributeNames = config().referencedAttributeNames();
 
         if(hasUnknownAttributes(attributeNames, graphModel, *this))
             continue;
@@ -145,7 +145,7 @@ QString GraphTransformFactory::categoryDisplayName() const
 GraphTransformAttributeParameter GraphTransformFactory::attributeParameter(const QString& parameterName) const
 {
     const auto& p = attributeParameters();
-    auto it = std::ranges::find_if(p,
+    const auto it = std::ranges::find_if(p,
     [&parameterName](const auto& attributeParameter)
     {
         return attributeParameter.name() == parameterName;
@@ -160,7 +160,7 @@ GraphTransformAttributeParameter GraphTransformFactory::attributeParameter(const
 GraphTransformParameter GraphTransformFactory::parameter(const QString& parameterName) const
 {
     const auto& p = parameters();
-    auto it = std::ranges::find_if(p,
+    const auto it = std::ranges::find_if(p,
     [&parameterName](const auto& parameter)
     {
         return parameter.name() == parameterName;

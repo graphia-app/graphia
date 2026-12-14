@@ -63,11 +63,11 @@ void ImportAnnotationsKeyDetection::start()
 
         for(size_t rowIndex = 0; rowIndex < _tabularData->numRows(); rowIndex++)
         {
-            auto type = typeIdentities.at(rowIndex).type();
+            const auto type = typeIdentities.at(rowIndex).type();
             if(type != TypeIdentity::Type::String && type != TypeIdentity::Type::Int)
                 continue;
 
-            auto percent = _tabularData->rowMatchPercentage(rowIndex, columnNames);
+            const auto percent = _tabularData->rowMatchPercentage(rowIndex, columnNames);
 
             // If we already have an equivalent match, prefer the earlier column
             if(percent == bestPercent && rowIndex > bestRowIndex)

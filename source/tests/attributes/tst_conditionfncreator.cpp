@@ -73,7 +73,7 @@ private:
         if(!parser.parse(uR"("Filter" where )"_s + condition, "warnOnFailure"_no))
             return u"unparseable"_s;
 
-        auto conditionFn = CreateConditionFnFor::node(*_graphModel, parser.result()._condition);
+        const auto conditionFn = CreateConditionFnFor::node(*_graphModel, parser.result()._condition);
         if(conditionFn == nullptr)
             return u"invalid"_s;
 

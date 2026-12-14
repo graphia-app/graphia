@@ -59,7 +59,7 @@ void ImportAttributesKeyDetection::start()
 
         for(size_t columnIndex = 0; columnIndex < _tabularData->numColumns(); columnIndex++)
         {
-            auto type = typeIdentities.at(columnIndex).type();
+            const auto type = typeIdentities.at(columnIndex).type();
             if(type != TypeIdentity::Type::String && type != TypeIdentity::Type::Int)
                 continue;
 
@@ -69,12 +69,12 @@ void ImportAttributesKeyDetection::start()
                 if(!_document->attribute(attributeName).value(u"userDefined"_s).toBool())
                     continue;
 
-                auto values = _document->allAttributeValues(attributeName);
+                const auto values = _document->allAttributeValues(attributeName);
 
                 if(values.empty())
                     continue;
 
-                auto percent = _tabularData->columnMatchPercentage(columnIndex, values);
+                const auto percent = _tabularData->columnMatchPercentage(columnIndex, values);
 
                 // If we already have an equivalent match, prefer the one with the shorter attribute name
                 if(percent == bestPercent && attributeName.size() > bestAttributeName.size())

@@ -113,7 +113,7 @@ static QString anonymousIdentity()
     const json ipRequestJson = {{"action", "getip"}};
     auto ipAddress = postToTrackingServer(QString::fromStdString(ipRequestJson.dump()));
 
-    auto hostInfo = QHostInfo::fromName(ipAddress);
+    const auto hostInfo = QHostInfo::fromName(ipAddress);
     if(hostInfo.error() == QHostInfo::NoError)
     {
         hostName = hostInfo.hostName();
@@ -173,9 +173,9 @@ static QString hostBrowserName()
 
 void Tracking::submit()
 {
-    auto doSubmission = []
+    const auto doSubmission = []
     {
-        auto permission = u::pref(u"tracking/permission"_s).toString();
+        const auto permission = u::pref(u"tracking/permission"_s).toString();
         auto identity = u::pref(u"tracking/emailAddress"_s).toString();
 
         if(permission == u"rejected"_s)

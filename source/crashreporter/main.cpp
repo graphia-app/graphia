@@ -102,7 +102,7 @@ static std::string crashedModule(const QString& dmpFile)
     }
 
     const auto* stack = process_state.threads()->at(static_cast<size_t>(requestingThread));
-    auto frameCount = stack->frames()->size();
+    const auto frameCount = stack->frames()->size();
     if(frameCount == 0)
     {
         std::cerr << "No stack frames\n";
@@ -243,7 +243,7 @@ static void uploadReport(const QString& email, const QString& text,
 
     auto queryUrl = QUrl(u::getPref(u"servers/crashreports"_s).toString());
 
-    auto doUpload = [&]
+    const auto doUpload = [&]
     {
         std::vector<QMetaObject::Connection> connections;
         QNetworkAccessManager manager;
@@ -264,7 +264,7 @@ static void uploadReport(const QString& email, const QString& text,
             if(reply->error() == QNetworkReply::NetworkError::NoError)
             {
                 const QString urlString = reply->readAll();
-                auto submissionUrl = QUrl(urlString.trimmed());
+                const auto submissionUrl = QUrl(urlString.trimmed());
 
                 // ...and if we get one back, we use it to actually submit the crash report
                 postReply = manager.post(QNetworkRequest(submissionUrl), multiPart);
@@ -316,10 +316,10 @@ static void uploadReport(const QString& email, const QString& text,
             break;
         }
 
-        auto errorString = doUpload();
+        const auto errorString = doUpload();
         if(!errorString.isEmpty())
         {
-            auto clickedButton = QMessageBox::warning(nullptr, QApplication::applicationName(),
+            const auto clickedButton = QMessageBox::warning(nullptr, QApplication::applicationName(),
                 QObject::tr("There was an error while uploading the crash report:\n\n%1")
                 .arg(errorString), QMessageBox::Retry | QMessageBox::Close);
             retry = (clickedButton == QMessageBox::Retry);
@@ -354,7 +354,7 @@ int main(int argc, char *argv[])
         QObject::tr("The attachments directory."), u"[ATTACHMENTS]"_s);
 
     p.process(QApplication::arguments());
-    auto positional = p.positionalArguments();
+    const auto positional = p.positionalArguments();
 
     if(positional.isEmpty() || !QFileInfo::exists(positional.at(0)))
     {
@@ -376,7 +376,7 @@ int main(int argc, char *argv[])
     mainIcon.addFile(u":/qt/qml/Graphia/CrashReporter/icon.svg"_s);
     QApplication::setWindowIcon(mainIcon);
 
-    auto module = crashedModule(positional.at(0));
+    const auto module = crashedModule(positional.at(0));
     const auto* videoDriverRegex = R"(^(nvoglv|ig.+icd|ati[og]|libGPUSupport|AppleIntel|AMDRadeon|\w+_dri).*)";
 
     std::smatch match;

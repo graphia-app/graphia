@@ -55,7 +55,7 @@ class TestSelectionManager : public QObject
     {
         QStringList names;
         names.reserve(static_cast<qsizetype>(ids.size()));
-        for(auto nodeId : ids)
+        for(const auto nodeId : ids)
             names.append(_model->graphModel().nodeName(nodeId));
 
         names.sort();
@@ -214,8 +214,8 @@ private slots:
     {
         QCOMPARE(_model->applyTransforms({u"ContractEdges where $Weight == 1"_s}), QStringList{});
 
-        auto head = _model->graph().typeOf(id(u"a"_s)) == MultiElementType::Head ? id(u"a"_s) : id(u"b"_s);
-        auto tail = head == id(u"a"_s) ? id(u"b"_s) : id(u"a"_s);
+        const auto head = _model->graph().typeOf(id(u"a"_s)) == MultiElementType::Head ? id(u"a"_s) : id(u"b"_s);
+        const auto tail = head == id(u"a"_s) ? id(u"b"_s) : id(u"a"_s);
         QVERIFY(_model->graph().typeOf(tail) == MultiElementType::Tail);
 
         // Selecting a merged node selects everything merged with it
@@ -246,7 +246,7 @@ private slots:
         _selectionManager->selectNodes(nodeIds({u"a"_s, u"c"_s}));
         QCOMPARE(spy.count(), 1);
 
-        auto a = id(u"a"_s);
+        const auto a = id(u"a"_s);
         _model->graphModel().mutableGraph().performTransaction([a](IMutableGraph& graph)
         {
             graph.removeNode(a);

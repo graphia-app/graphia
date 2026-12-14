@@ -56,14 +56,14 @@ void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Forward Multi-Element Attribute"));
 
-    auto alert = forwardMultiElementAttributeTransformConfigIsValid(config());
+    const auto alert = forwardMultiElementAttributeTransformConfigIsValid(config());
     if(alert._type != AlertType::None)
     {
         addAlert(alert);
         return;
     }
 
-    auto attributeName = config().attributeNames().front();
+    const auto attributeName = config().attributeNames().front();
 
     // Take a copy of the attribute, and remove it
     auto proxiedAttribute = _graphModel->attributeValueByName(attributeName);
@@ -73,13 +73,13 @@ void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
     auto& attribute = _graphModel->createAttribute(attributeName);
     attribute = proxiedAttribute;
 
-    auto setProxyFunctor = [&](const auto& elementIds, auto Graph::* mergedElementIdsForElementId)
+    const auto setProxyFunctor = [&](const auto& elementIds, auto Graph::* mergedElementIdsForElementId)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
         ElementIdArray<E, E> headMap(target);
 
         // Create a map of merged element IDs to respective head IDs
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
             switch(target.typeOf(elementId))
             {
@@ -88,7 +88,7 @@ void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
             default: break;
             }
 
-            for(auto mergedElementId : (target.*mergedElementIdsForElementId)(elementId))
+            for(const auto mergedElementId : (target.*mergedElementIdsForElementId)(elementId))
                 headMap[mergedElementId] = elementId;
         }
 
@@ -105,7 +105,7 @@ void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
             // Set valueMissingOf function to always reference head
             attribute.setValueMissingFn([proxiedAttribute, headMap](E elementId)
             {
-                auto headElementId = headMap.at(elementId);
+                const auto headElementId = headMap.at(elementId);
                 Q_ASSERT(!headElementId.isNull());
                 return proxiedAttribute.valueMissingOf(headElementId);
             });

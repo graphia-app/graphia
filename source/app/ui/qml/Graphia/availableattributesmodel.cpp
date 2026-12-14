@@ -103,7 +103,7 @@ AvailableAttributesModel::AvailableAttributesModel(const GraphModel& graphModel,
     auto attributeList = graphModel.availableAttributeNames(
         elementTypes, valueTypes, skipFlags, skipAttributeNames);
 
-    auto addItem = [this, &graphModel](Item* parentItem, const QString& attributeName)
+    const auto addItem = [this, &graphModel](Item* parentItem, const QString& attributeName)
     {
         const auto* attribute = graphModel.attributeByName(attributeName);
         Q_ASSERT(attribute != nullptr);
@@ -273,7 +273,7 @@ QModelIndex AvailableAttributesModel::index(int row, int column, const QModelInd
     else
         parent = itemForIndex(parentIndex);
 
-    auto* child = parent->child(row);
+    const auto* child = parent->child(row);
     if(child != nullptr)
         return createIndex(row, column, child);
 
@@ -298,7 +298,7 @@ AvailableAttributesModel::Item* AvailableAttributesModel::itemForIndex(const QMo
 
 QModelIndex AvailableAttributesModel::parent(const QModelIndex& index) const
 {
-    auto* parent = parentItem(index);
+    const auto* parent = parentItem(index);
 
     if(parent == nullptr || parent == _root)
         return {};
@@ -352,7 +352,7 @@ QString AvailableAttributesModel::get(const QModelIndex& index) const
 
 QModelIndex AvailableAttributesModel::find(const QString& name) const
 {
-    auto attributeName = Attribute::parseAttributeName(name);
+    const auto attributeName = Attribute::parseAttributeName(name);
 
     const AvailableAttributesModel::Item* rootItem = nullptr;
 
@@ -379,7 +379,7 @@ QModelIndex AvailableAttributesModel::find(const QString& name) const
         }
     }
 
-    auto indexMatching = [this](const QModelIndex& parentIndex, const QString& value)
+    const auto indexMatching = [this](const QModelIndex& parentIndex, const QString& value)
     {
         for(int row = 0; row < rowCount(parentIndex); row++)
         {

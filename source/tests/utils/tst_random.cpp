@@ -50,14 +50,14 @@ private slots:
     void seed()
     {
         u::setRandomSeed(42);
-        auto a = sequence();
+        const auto a = sequence();
 
         u::setRandomSeed(42);
-        auto b = sequence();
+        const auto b = sequence();
         QCOMPARE(a, b);
 
         u::setRandomSeed(43);
-        auto c = sequence();
+        const auto c = sequence();
         QVERIFY(a != c);
     }
 
@@ -80,14 +80,14 @@ private slots:
     {
         for(int i = 0; i < 1000; i++)
         {
-            auto f = u::rand(-2.0f, 3.0f);
+            const auto f = u::rand(-2.0f, 3.0f);
             QVERIFY(f >= -2.0f && f <= 3.0f);
 
             // Inclusive
-            auto n = u::rand(1, 3);
+            const auto n = u::rand(1, 3);
             QVERIFY(n >= 1 && n <= 3);
 
-            auto v = u::randQVector2D(0.0f, 1.0f);
+            const auto v = u::randQVector2D(0.0f, 1.0f);
             QVERIFY(v.x() >= 0.0f && v.x() <= 1.0f && v.y() >= 0.0f && v.y() <= 1.0f);
 
             QVERIFY(u::randQColor().isValid());
@@ -98,7 +98,7 @@ private slots:
     {
         u::setRandomSeed(1);
         auto a = EnrichmentCalculator::doRandomSampling(20, 0.3);
-        auto b = EnrichmentCalculator::doRandomSampling(20, 0.3);
+        const auto b = EnrichmentCalculator::doRandomSampling(20, 0.3);
         QCOMPARE(a, b);
 
         // The mean observed frequency is about the expected frequency

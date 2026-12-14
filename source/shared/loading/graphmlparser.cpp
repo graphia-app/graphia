@@ -60,7 +60,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
         return false;
     }
 
-    auto fileSize = file.size();
+    const auto fileSize = file.size();
     if(fileSize == 0)
     {
         setFailureReason(QObject::tr("File is empty."));
@@ -99,7 +99,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
     std::vector<PendingEdge> pendingEdges;
     bool pendingEdgeActive = false;
 
-    auto processToken = [&](QXmlStreamReader::TokenType tokenType)
+    const auto processToken = [&](QXmlStreamReader::TokenType tokenType)
     {
         if(!activeNodeId.isNull() && !activeEdgeId.isNull())
         {
@@ -205,15 +205,15 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
                     break;
                 }
 
-                auto sourceId = nodes.at(sourceName);
-                auto targetId = nodes.at(targetName);
+                const auto sourceId = nodes.at(sourceName);
+                const auto targetId = nodes.at(targetName);
 
                 activeEdgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
                 edgeIds.push_back(activeEdgeId);
 
                 if(attributes.hasAttribute(u"id"_s))
                 {
-                    auto edgeName = attributes.value(u"id"_s).toString();
+                    const auto edgeName = attributes.value(u"id"_s).toString();
                     _userEdgeData->setValueBy(activeEdgeId, edgeNameAttribute(), edgeName);
                 }
             }
@@ -315,7 +315,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
     bool success = true;
     while(!xsr.atEnd() && success)
     {
-        auto percent = static_cast<int>((file.pos() * 100) / fileSize);
+        const auto percent = static_cast<int>((file.pos() * 100) / fileSize);
         setProgress(percent);
         success = processToken(xsr.readNext());
 
@@ -348,7 +348,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
             continue;
         }
 
-        auto edgeId = graphModel->mutableGraph().addEdge(nodes.at(pendingEdge._source), nodes.at(pendingEdge._target));
+        const auto edgeId = graphModel->mutableGraph().addEdge(nodes.at(pendingEdge._source), nodes.at(pendingEdge._target));
         edgeIds.push_back(edgeId);
 
         if(!pendingEdge._name.isEmpty())
@@ -379,7 +379,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
         {
             const auto& attributeName = edgeAttributes.at(keyId);
 
-            for(auto edgeId : edgeIds)
+            for(const auto edgeId : edgeIds)
             {
                 if(_userEdgeData->valueBy(edgeId, attributeName).toString().isEmpty())
                     _userEdgeData->setValueBy(edgeId, attributeName, defaultValue);

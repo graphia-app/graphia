@@ -85,7 +85,7 @@ bool CorrelationPlotWorker::zoomed() const
 
 void CorrelationPlotWorker::updateZoomed()
 {
-    auto zoomed = std::ranges::any_of(_axisParameters, [](const auto& v)
+    const auto zoomed = std::ranges::any_of(_axisParameters, [](const auto& v)
     {
         return v.second.zoomed();
     });
@@ -162,8 +162,8 @@ void CorrelationPlotWorker::zoom(QCPAxis* axis, double centre, int direction)
     centre = parameters._zoomedMin + ((parameters._zoomedMax - parameters._zoomedMin) * centre);
     centre = std::clamp(centre, parameters._min, parameters._max);
 
-    auto newZoomedMin = ((parameters._zoomedMin - centre) * zoomFactor) + centre;
-    auto newZoomedMax = ((parameters._zoomedMax - centre) * zoomFactor) + centre;
+    const auto newZoomedMin = ((parameters._zoomedMin - centre) * zoomFactor) + centre;
+    const auto newZoomedMax = ((parameters._zoomedMax - centre) * zoomFactor) + centre;
 
     if((parameters._max - parameters._min) / (newZoomedMax - newZoomedMin) > maxScale)
         return;
@@ -236,7 +236,7 @@ void CorrelationPlotWorker::renderPixmap()
         emit busyChanged();
     }
 
-    auto atExit = std::experimental::make_scope_exit([this]
+    const auto atExit = std::experimental::make_scope_exit([this]
     {
         if(_busy)
         {
@@ -282,7 +282,7 @@ void CorrelationPlotWorker::renderPixmap()
         const auto* axisRect = dynamic_cast<const QCPAxisRect*>(element);
         if(axisRect != nullptr)
         {
-            auto numVisibleColumns = (_xAxisMax - _xAxisMin);
+            const auto numVisibleColumns = (_xAxisMax - _xAxisMin);
             const bool columnsAreDense = numVisibleColumns > (axisRect->width() * 0.15);
 
             auto* xAxis = axisRect->axis(QCPAxis::atBottom);
@@ -378,7 +378,7 @@ CorrelationPlot::CorrelationPlot(QQuickItem* parent) :
         if(window() == nullptr)
             return;
 
-        auto devicePixelRatio = window()->devicePixelRatio();
+        const auto devicePixelRatio = window()->devicePixelRatio();
         QMetaObject::invokeMethod(_worker, "setDevicePixelRatio", Qt::QueuedConnection,
             Q_ARG(double, devicePixelRatio));
     });
@@ -437,7 +437,7 @@ void CorrelationPlot::paint(QPainter* painter)
     if(_pixmap.isNull())
         return;
 
-    auto devicePixelRatio = window()->devicePixelRatio();
+    const auto devicePixelRatio = window()->devicePixelRatio();
 
     // Render the plot in the bottom left; that way when its container
     // is resized, it doesn't hop around vertically, as it would if
@@ -526,7 +526,7 @@ void CorrelationPlot::mousePressEvent(QMouseEvent* event)
 
 void CorrelationPlot::mouseReleaseEvent(QMouseEvent* event)
 {
-    auto delta = _clickMousePosition - event->pos();
+    const auto delta = _clickMousePosition - event->pos();
 
     // Ignore drags
     if(delta.manhattanLength() > 3)
@@ -542,12 +542,12 @@ void CorrelationPlot::mouseReleaseEvent(QMouseEvent* event)
 
 void CorrelationPlot::mouseMoveEvent(QMouseEvent* event)
 {
-    auto* axisRectUnderCursor = _customPlot.axisRectAt(event->pos());
+    const auto* axisRectUnderCursor = _customPlot.axisRectAt(event->pos());
 
     if(axisRectUnderCursor == _continuousAxisRect)
     {
         auto* axis = axisRectUnderCursor->axis(QCPAxis::atLeft);
-        auto delta = axis->pixelToCoord(_lastMousePosition.y()) - axis->pixelToCoord(event->pos().y());
+        const auto delta = axis->pixelToCoord(_lastMousePosition.y()) - axis->pixelToCoord(event->pos().y());
 
         QMetaObject::invokeMethod(_worker, "pan", Qt::QueuedConnection, Q_ARG(QCPAxis*, axis), Q_ARG(double, delta));
 
@@ -634,7 +634,7 @@ QCPAbstractPlottable* CorrelationPlot::abstractPlottableUnderCursor(double& keyC
                     minDistanceSq = distanceSq;
                     nearestPlottable = plottable;
 
-                    auto dataSelection = qvariant_cast<QCPDataSelection>(details);
+                    const auto dataSelection = qvariant_cast<QCPDataSelection>(details);
                     keyCoord = dataSelection.dataRange().begin();
                 }
             }
@@ -691,15 +691,15 @@ bool CorrelationPlot::updateTooltip()
         _itemTracer->setVisible(true);
         _itemTracer->setInterpolating(false);
         _itemTracer->updatePosition();
-        auto itemTracerPosition = _itemTracer->anchor(u"position"_s)->pixelPosition();
+        const auto itemTracerPosition = _itemTracer->anchor(u"position"_s)->pixelPosition();
 
         _hoverLabel->setVisible(true);
 
-        auto key = std::round(_itemTracer->position->key());
+        const auto key = std::round(_itemTracer->position->key());
 
         if(_hoverLabel->text().isEmpty() && plottableUnderCursor != nullptr && key >= 0)
         {
-            auto index = static_cast<size_t>(key);
+            const auto index = static_cast<size_t>(key);
 
             if(index < numColumns())
             {
@@ -708,14 +708,14 @@ bool CorrelationPlot::updateTooltip()
                 const auto* plottable1D = dynamic_cast<const QCPPlottableInterface1D*>(plottableUnderCursor);
                 if(plottable1D != nullptr)
                 {
-                    auto dataIndex = plottable1D->dataCount() == 1 ? 0 : static_cast<int>(key);
+                    const auto dataIndex = plottable1D->dataCount() == 1 ? 0 : static_cast<int>(key);
                     value = plottable1D->dataMainValue(dataIndex);
                 }
 
                 QString columnName;
                 if(_groupByAnnotation)
                 {
-                    auto numColumns = static_cast<int>(_annotationGroupMap.at(index).size());
+                    const auto numColumns = static_cast<int>(_annotationGroupMap.at(index).size());
                     columnName = numColumns == 1 ? tr("1 column") : tr("%n columns", nullptr, numColumns);
                 }
                 else
@@ -729,10 +729,10 @@ bool CorrelationPlot::updateTooltip()
 
         const auto COLOR_RECT_WIDTH = 10.0;
         const auto HOVER_MARGIN = 10.0;
-        auto hoverlabelWidth = _hoverLabel->right->pixelPosition().x() - _hoverLabel->left->pixelPosition().x();
-        auto hoverlabelHeight = _hoverLabel->bottom->pixelPosition().y() - _hoverLabel->top->pixelPosition().y();
-        auto hoverLabelRightX = itemTracerPosition.x() + hoverlabelWidth + HOVER_MARGIN + COLOR_RECT_WIDTH;
-        auto xBounds = clipRect().width();
+        const auto hoverlabelWidth = _hoverLabel->right->pixelPosition().x() - _hoverLabel->left->pixelPosition().x();
+        const auto hoverlabelHeight = _hoverLabel->bottom->pixelPosition().y() - _hoverLabel->top->pixelPosition().y();
+        const auto hoverLabelRightX = itemTracerPosition.x() + hoverlabelWidth + HOVER_MARGIN + COLOR_RECT_WIDTH;
+        const auto xBounds = clipRect().width();
         QPointF targetPosition(itemTracerPosition.x() + HOVER_MARGIN, itemTracerPosition.y());
 
         // If it falls out of bounds, clip to bounds and move label above marker
@@ -803,7 +803,7 @@ void CorrelationPlot::hoverLeaveEvent(QHoverEvent*)
 
 void CorrelationPlot::wheelEvent(QWheelEvent* event)
 {
-    auto* axisRectUnderCursor = _customPlot.axisRectAt(event->position());
+    const auto* axisRectUnderCursor = _customPlot.axisRectAt(event->position());
 
     if(event->angleDelta().y() != 0.0 && axisRectUnderCursor == _continuousAxisRect)
     {
@@ -928,7 +928,7 @@ void CorrelationPlot::configureLegend()
 
     if(plottables.size() > maxNumberOfElementsToDraw)
     {
-        auto maxMinusOne = maxNumberOfElementsToDraw - 1;
+        const auto maxMinusOne = maxNumberOfElementsToDraw - 1;
         numTruncated = plottables.size() - maxMinusOne;
 
         // Remove the excess plottables and another to make room for the overflow text
@@ -978,20 +978,20 @@ void CorrelationPlot::onClick(const QMouseEvent* event)
 
     auto point = event->pos() - axisRect->topLeft();
 
-    auto selectColumn = [&]
+    const auto selectColumn = [&]
     {
         if(point.x() < 0)
             return;
 
-        auto* axis = axisRect->axis(QCPAxis::atBottom);
-        auto column = static_cast<size_t>(std::round(axis->pixelToCoord(event->pos().x())));
+        const auto* axis = axisRect->axis(QCPAxis::atBottom);
+        const auto column = static_cast<size_t>(std::round(axis->pixelToCoord(event->pos().x())));
 
         const bool toggle = event->modifiers().testFlag(Qt::ControlModifier);
 
         if(!toggle)
             _selectedColumns.clear();
 
-        auto index = _sortMap.at(column);
+        const auto index = _sortMap.at(column);
         if(toggle && _selectedColumns.contains(index))
             _selectedColumns.erase(index);
         else
@@ -1043,9 +1043,9 @@ void CorrelationPlot::rebuildPlot(InvalidateCache invalidateCache)
 
     const auto previousColumnAxisWidth = columnAxisWidth();
 
-    auto clearLineGraphCache = [this]
+    const auto clearLineGraphCache = [this]
     {
-        for(auto v : std::as_const(_lineGraphCache))
+        for(const auto v : std::as_const(_lineGraphCache))
             _customPlot.removeGraph(v._graph);
 
         _lineGraphCache.clear();
@@ -1060,7 +1060,7 @@ void CorrelationPlot::rebuildPlot(InvalidateCache invalidateCache)
     if(updateSortMap())
         clearLineGraphCache();
 
-    for(auto v : std::as_const(_lineGraphCache))
+    for(const auto v : std::as_const(_lineGraphCache))
     {
         v._graph->setVisible(false);
 
@@ -1132,8 +1132,8 @@ void CorrelationPlot::computeXAxisRange()
 
     auto min = 0.0;
     auto max = static_cast<double>(numVisibleColumns() - 1);
-    auto maxVisibleColumns = columnAxisWidth() / minColumnWidth();
-    auto numHiddenColumns = max - maxVisibleColumns;
+    const auto maxVisibleColumns = columnAxisWidth() / minColumnWidth();
+    const auto numHiddenColumns = max - maxVisibleColumns;
 
     if(numHiddenColumns > 0.0)
     {
@@ -1265,7 +1265,7 @@ void CorrelationPlot::setShowGridLines(bool showGridLines)
 
 void CorrelationPlot::setHorizontalScrollPosition(double horizontalScrollPosition)
 {
-    auto newHorizontalScrollPosition = std::clamp(horizontalScrollPosition, 0.0, 1.0);
+    const auto newHorizontalScrollPosition = std::clamp(horizontalScrollPosition, 0.0, 1.0);
 
     if(newHorizontalScrollPosition != _horizontalScrollPosition)
     {
@@ -1295,7 +1295,7 @@ void CorrelationPlot::setBottomPadding(int padding)
 
 bool CorrelationPlot::updateSortMap()
 {
-    auto previousSortmap = _sortMap;
+    const auto previousSortmap = _sortMap;
 
     _sortMap.resize(numColumns());
     u::iota(_sortMap, 0);
@@ -1322,7 +1322,7 @@ bool CorrelationPlot::updateSortMap()
 
         if(columnSortOrder._type == PlotColumnSortType::ColumnAnnotation)
         {
-            auto columnAnnotationName = qmlColumnSortOrder[u"text"_s].toString();
+            const auto columnAnnotationName = qmlColumnSortOrder[u"text"_s].toString();
             columnSortOrder._annotation = _pluginInstance->columnAnnotationByName(columnAnnotationName);
         }
 
@@ -1346,15 +1346,15 @@ bool CorrelationPlot::updateSortMap()
         {
             columnValues.at(col) = 0.0;
 
-            for(auto row : std::as_const(_selectedRows))
+            for(const auto row : std::as_const(_selectedRows))
             {
                 if(!_pluginInstance->discreteDataAt(static_cast<size_t>(row), col).isEmpty())
                     columnValues.at(col) += 1.0;
             }
         }
 
-        auto plotAveragingType = normaliseQmlEnum<PlotAveragingType>(_averagingType);
-        auto offset = _pluginInstance->numDiscreteColumns();
+        const auto plotAveragingType = normaliseQmlEnum<PlotAveragingType>(_averagingType);
+        const auto offset = _pluginInstance->numDiscreteColumns();
 
         for(size_t col = 0; col < _pluginInstance->numContinuousColumns(); col++)
         {
@@ -1362,9 +1362,9 @@ bool CorrelationPlot::updateSortMap()
             std::vector<double> values;
             values.reserve(static_cast<size_t>(_selectedRows.size()));
 
-            for(auto row : std::as_const(_selectedRows))
+            for(const auto row : std::as_const(_selectedRows))
             {
-                auto value = _pluginInstance->continuousDataAt(static_cast<size_t>(row), col);
+                const auto value = _pluginInstance->continuousDataAt(static_cast<size_t>(row), col);
 
                 switch(plotAveragingType)
                 {
@@ -1427,8 +1427,8 @@ bool CorrelationPlot::updateSortMap()
 
             case PlotColumnSortType::ColumnName:
             {
-                auto columnNameA = _pluginInstance->columnName(a);
-                auto columnNameB = _pluginInstance->columnName(b);
+                const auto columnNameA = _pluginInstance->columnName(a);
+                const auto columnNameB = _pluginInstance->columnName(b);
 
                 if(columnNameA == columnNameB)
                     continue;
@@ -1445,8 +1445,8 @@ bool CorrelationPlot::updateSortMap()
 
             case PlotColumnSortType::ColumnAnnotation:
             {
-                auto annotationValueA = columnSortOrder._annotation->valueAt(a);
-                auto annotationValueB = columnSortOrder._annotation->valueAt(b);
+                const auto annotationValueA = columnSortOrder._annotation->valueAt(a);
+                const auto annotationValueB = columnSortOrder._annotation->valueAt(b);
 
                 if(annotationValueA == annotationValueB)
                     continue;
@@ -1483,7 +1483,7 @@ bool CorrelationPlot::updateSortMap()
 
         for(size_t i = 0U; i < numColumns(); i++)
         {
-            auto column = _sortMap.at(i);
+            const auto column = _sortMap.at(i);
 
             std::vector<QString> valueColumn;
             valueColumn.reserve(_visibleColumnAnnotationNames.size());
@@ -1521,7 +1521,7 @@ void CorrelationPlot::sortBy(int type, const QString& text)
 
     auto order = Qt::AscendingOrder;
 
-    auto existing = std::ranges::find_if(_columnSortOrders,
+    const auto existing = std::ranges::find_if(_columnSortOrders,
     [type, &text, typeIsColumnAnnotation](const auto& value)
     {
         const bool sameType = (value[u"type"_s].toInt() == type);
@@ -1611,7 +1611,7 @@ QString CorrelationPlot::elideLabel(const QString& label)
     if(_elideLabelWidth <= 0)
         return {};
 
-    auto cacheEntry = _labelElisionCache.constFind(label);
+    const auto cacheEntry = _labelElisionCache.constFind(label);
     if(cacheEntry != _labelElisionCache.constEnd() && cacheEntry->contains(_elideLabelWidth))
         return cacheEntry->value(_elideLabelWidth);
 
@@ -1627,7 +1627,7 @@ double CorrelationPlot::visibleHorizontalFraction() const
     if(_pluginInstance == nullptr)
         return 1.0;
 
-    auto f = (columnAxisWidth() / (minColumnWidth() * static_cast<double>(numVisibleColumns())));
+    const auto f = (columnAxisWidth() / (minColumnWidth() * static_cast<double>(numVisibleColumns())));
 
     return std::min(f, 1.0);
 }
@@ -1866,7 +1866,7 @@ void CorrelationPlot::savePlotImageByRow(const QUrl& url, const QString& extensi
     auto cpsic = std::make_unique<CorrelationPlotSaveImageCommand>(*this,
         url.toLocalFile(), extension);
 
-    for(auto selectedRow : std::as_const(_selectedRows))
+    for(const auto selectedRow : std::as_const(_selectedRows))
     {
         auto rowName = _pluginInstance->rowName(static_cast<size_t>(selectedRow));
         const static QRegularExpression re(uR"(\s+)"_s);
@@ -1888,7 +1888,7 @@ void CorrelationPlot::savePlotImageByAttribute(const QUrl& url, const QString& e
 
     std::map<QString, QVector<int>> images;
 
-    for(auto selectedRow : std::as_const(_selectedRows))
+    for(const auto selectedRow : std::as_const(_selectedRows))
     {
         auto attributeValue = _pluginInstance->attributeValueFor(attributeName,
             static_cast<size_t>(selectedRow));

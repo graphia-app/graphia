@@ -54,7 +54,7 @@ LayoutThread::LayoutThread(GraphModel& graphModel,
     {
         if(_debug > 1)
         {
-            auto activeLayouts = std::count_if(_layouts.begin(), _layouts.end(),
+            const auto activeLayouts = std::count_if(_layouts.begin(), _layouts.end(),
                                                [](const auto& layout) { return !layoutIsFinished(*layout.second); });
             qDebug() << activeLayouts << "layouts\t" << ticksPerSecond << "ips";
         }
@@ -478,7 +478,7 @@ void LayoutThread::onComponentSplit(const Graph*, const ComponentSplitSet& compo
     // have therefore also had an iteration
     if(_executedAtLeastOnce.get(componentSplitSet.oldComponentId()))
     {
-        for(auto componentId : componentSplitSet.splitters())
+        for(const auto componentId : componentSplitSet.splitters())
             _executedAtLeastOnce.set(componentId, true);
     }
 }

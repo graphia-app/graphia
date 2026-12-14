@@ -48,17 +48,17 @@ void installSignalHandlers()
         }
     }, TRUE);
 #else
-    auto handler = [](int sig)
+    const auto handler = [](int sig)
     {
         std::cerr << "\nCaught signal " << sig << ", quitting...\n";
         QCoreApplication::quit();
     };
 
-    auto quitSignals = {SIGQUIT, SIGINT, SIGTERM, SIGHUP};
+    const auto quitSignals = {SIGQUIT, SIGINT, SIGTERM, SIGHUP};
 
     sigset_t mask;
     sigemptyset(&mask);
-    for(auto signal : quitSignals)
+    for(const auto signal : quitSignals)
         sigaddset(&mask, signal);
 
     struct sigaction sa;
@@ -66,7 +66,7 @@ void installSignalHandlers()
     sa.sa_mask = mask;
     sa.sa_flags = 0;
 
-    for(auto signal : quitSignals)
+    for(const auto signal : quitSignals)
         sigaction(signal, &sa, nullptr);
 #endif
 }

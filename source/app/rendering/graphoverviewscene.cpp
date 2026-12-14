@@ -105,7 +105,7 @@ void GraphOverviewScene::update(float t)
     // See ::onVisualsChanged
     if(_renderersRequireReset)
     {
-        for(auto componentId : _componentIds)
+        for(const auto componentId : _componentIds)
         {
             auto* renderer = _graphRenderer->componentRendererForId(componentId);
             renderer->resetView();
@@ -114,7 +114,7 @@ void GraphOverviewScene::update(float t)
         _renderersRequireReset = false;
     }
 
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         auto* renderer = _graphRenderer->componentRendererForId(componentId);
         Q_ASSERT(renderer->initialised());
@@ -126,7 +126,7 @@ void GraphOverviewScene::update(float t)
 
 void GraphOverviewScene::setVisible(bool visible)
 {
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         auto* renderer = _graphRenderer->componentRendererForId(componentId);
         renderer->setVisible(visible);
@@ -208,8 +208,8 @@ void GraphOverviewScene::zoomTo(const std::vector<ComponentId>& componentIds, Na
 {
     Q_ASSERT(!componentIds.empty());
 
-    auto zoomedBoundingBox = _componentLayout->boundingBoxFor(componentIds, _componentLayoutData);
-    auto componentsZoomFactor = zoomFactorFor(static_cast<float>(_width), static_cast<float>(_height),
+    const auto zoomedBoundingBox = _componentLayout->boundingBoxFor(componentIds, _componentLayoutData);
+    const auto componentsZoomFactor = zoomFactorFor(static_cast<float>(_width), static_cast<float>(_height),
         static_cast<float>(zoomedBoundingBox.width()), static_cast<float>(zoomedBoundingBox.height()));
 
     const bool zoomFactorChanged = setZoomFactor(componentsZoomFactor);
@@ -344,7 +344,7 @@ Transition& GraphOverviewScene::startTransitionToComponentMode(ComponentId compo
     // do this because otherwise there is a possibility that the
     // number of distinct alpha levels in the scene exceeds the
     // renderer core's maximum number of render layers
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         _previousComponentAlpha[componentId] = 1.0f;
         _componentAlpha[componentId] = 0.0f;
@@ -361,7 +361,7 @@ Transition& GraphOverviewScene::startTransitionToComponentMode(ComponentId compo
 
 void GraphOverviewScene::updateZoomedComponentLayoutData()
 {
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
         _zoomedComponentLayoutData[componentId] = zoomedLayoutData(_componentLayoutData[componentId]);
 }
 
@@ -375,7 +375,7 @@ void GraphOverviewScene::setViewportSize(int width, int height)
     if(_nextComponentLayoutDataChanged.exchange(false))
     {
         _componentLayoutData = _nextComponentLayoutData;
-        auto boundingBox = _componentLayout->boundingBoxFor(_componentIds, _componentLayoutData);
+        const auto boundingBox = _componentLayout->boundingBoxFor(_componentIds, _componentLayoutData);
         _componentLayoutSize = boundingBox.size();
     }
 
@@ -392,7 +392,7 @@ void GraphOverviewScene::setViewportSize(int width, int height)
 
     updateZoomedComponentLayoutData();
 
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         _componentAlpha[componentId] = 1.0f;
 
@@ -404,7 +404,7 @@ void GraphOverviewScene::setViewportSize(int width, int height)
     // Give the mergers the same layout as the new component
     for(const auto& componentMergeSet : _componentMergeSets)
     {
-        auto newComponentId = componentMergeSet.newComponentId();
+        const auto newComponentId = componentMergeSet.newComponentId();
 
         for(const auto& merger : componentMergeSet.mergers())
         {
@@ -413,7 +413,7 @@ void GraphOverviewScene::setViewportSize(int width, int height)
         }
     }
 
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         auto* renderer = _graphRenderer->componentRendererForId(componentId);
         renderer->setViewportSize(_width, _height);
@@ -453,7 +453,7 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
     [this, targetComponentLayoutData = std::move(targetComponentLayoutData),
            targetComponentAlpha = std::move(targetComponentAlpha)](float f)
     {
-        auto interpolate = [&](ComponentId componentId)
+        const auto interpolate = [&](ComponentId componentId)
         {
             _zoomedComponentLayoutData[componentId] = interpolateCircle(
                 _previousZoomedComponentLayoutData[componentId],
@@ -466,7 +466,7 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
             _graphRenderer->componentRendererForId(componentId)->updateTransition(f);
         };
 
-        for(auto componentId : _componentIds)
+        for(const auto componentId : _componentIds)
             interpolate(componentId);
     }).then(
     [this]
@@ -474,7 +474,7 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
         _previousZoomedComponentLayoutData = _zoomedComponentLayoutData;
         _previousComponentAlpha = _componentAlpha;
 
-        for(auto componentId : _removedComponentIds)
+        for(const auto componentId : _removedComponentIds)
         {
             auto* renderer = _graphRenderer->componentRendererForId(componentId);
             renderer->thaw();
@@ -502,7 +502,7 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
     });
 
     // Reset all components by default
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         auto* renderer = _graphRenderer->componentRendererForId(componentId);
         renderer->resetView();
@@ -513,15 +513,15 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
         const auto* mergedComponent = _graphModel->graph().componentById(componentMergeSet.newComponentId());
         const auto& mergedNodeIds = mergedComponent->nodeIds();
 
-        auto centreOfMass = _graphModel->nodePositions().centreOfMass(mergedNodeIds);
-        auto radius = GraphComponentRenderer::maxNodeDistanceFromPoint(
+        const auto centreOfMass = _graphModel->nodePositions().centreOfMass(mergedNodeIds);
+        const auto radius = GraphComponentRenderer::maxNodeDistanceFromPoint(
             *_graphModel, centreOfMass, mergedNodeIds);
 
         // Use the rotation of the new component
         auto* renderer = _graphRenderer->componentRendererForId(componentMergeSet.newComponentId());
         const QQuaternion rotation = renderer->camera()->rotation();
 
-        for(auto merger : componentMergeSet.mergers())
+        for(const auto merger : componentMergeSet.mergers())
         {
             renderer = _graphRenderer->componentRendererForId(merger);
             renderer->moveFocusTo(centreOfMass, radius, rotation);
@@ -541,13 +541,13 @@ void GraphOverviewScene::startZoomTransition(float duration)
     _previousZoomedComponentLayoutData = _zoomedComponentLayoutData;
     _previousComponentAlpha = _componentAlpha;
 
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
         targetZoomedComponentLayoutData[componentId] = zoomedLayoutData(_componentLayoutData[componentId]);
 
     _zoomTransition.start(duration, Transition::Type::InversePower,
     [this, targetZoomedComponentLayoutData, targetComponentAlpha](float f)
     {
-        for(auto componentId : _componentIds)
+        for(const auto componentId : _componentIds)
         {
             _zoomedComponentLayoutData[componentId] =
                 interpolateCircle(_previousZoomedComponentLayoutData[componentId],
@@ -605,10 +605,10 @@ void GraphOverviewScene::onComponentSplit(const Graph*, const ComponentSplitSet&
     {
         if(visible())
         {
-            auto oldComponentId = componentSplitSet.oldComponentId();
+            const auto oldComponentId = componentSplitSet.oldComponentId();
             const auto* oldGraphComponentRenderer = _graphRenderer->componentRendererForId(oldComponentId);
 
-            for(auto splitter : componentSplitSet.splitters())
+            for(const auto splitter : componentSplitSet.splitters())
             {
                 auto* renderer = _graphRenderer->componentRendererForId(splitter);
                 renderer->cloneViewDataFrom(*oldGraphComponentRenderer);
@@ -628,7 +628,7 @@ void GraphOverviewScene::onComponentsWillMerge(const Graph*, const ComponentMerg
     {
         _componentMergeSets.emplace_back(componentMergeSet);
 
-        for(auto merger : componentMergeSet.mergers())
+        for(const auto merger : componentMergeSet.mergers())
         {
             auto* renderer = _graphRenderer->componentRendererForId(merger);
             renderer->freeze();
@@ -686,7 +686,7 @@ void GraphOverviewScene::startComponentLayoutTransition()
 
 void GraphOverviewScene::onGraphChanged(const Graph* graph, bool changed)
 {
-    auto atExit = std::experimental::make_scope_exit([this] { _graphRenderer->resumeRendererThreadExecution(); });
+    const auto atExit = std::experimental::make_scope_exit([this] { _graphRenderer->resumeRendererThreadExecution(); });
 
     if(!changed)
         return;

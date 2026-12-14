@@ -45,7 +45,7 @@ static auto rowToElementIds(int row, const IAttribute* attribute,
     using E = std::remove_reference_t<decltype(elementIds)>::value_type;
     std::vector<E> matches;
 
-    for(auto elementId : elementIds)
+    for(const auto elementId : elementIds)
     {
         if(attribute->stringValueOf(elementId) == sharedValue)
             matches.emplace_back(elementId);
@@ -58,7 +58,7 @@ EditAttributeTableModel::EditAttributeTableModel()
 {
     connect(this, &EditAttributeTableModel::combineSharedValuesChanged, [this]
     {
-        auto hadEdits = hasEdits() && !_combineSharedValues;
+        const auto hadEdits = hasEdits() && !_combineSharedValues;
 
         beginResetModel();
 
@@ -138,7 +138,7 @@ int EditAttributeTableModel::columnCount(const QModelIndex&) const
 QVariant EditAttributeTableModel::data(const QModelIndex& index, int role) const
 {
     auto column = index.column();
-    auto row = index.row();
+    const auto row = index.row();
 
     if(role == EditedRole)
         return rowIsEdited(row) && column == 1;
@@ -155,9 +155,9 @@ QVariant EditAttributeTableModel::data(const QModelIndex& index, int role) const
 
 void EditAttributeTableModel::editValue(int row, const QString& value)
 {
-    auto sortedRow = _sortMap.at(static_cast<size_t>(row));
+    const auto sortedRow = _sortMap.at(static_cast<size_t>(row));
 
-    auto edit = [&value](auto& edits, auto elementId, const QString& originalValue)
+    const auto edit = [&value](auto& edits, auto elementId, const QString& originalValue)
     {
         if(value != originalValue)
             edits[elementId] = value;
@@ -171,12 +171,12 @@ void EditAttributeTableModel::editValue(int row, const QString& value)
 
         if(_attribute->elementType() == ElementType::Node)
         {
-            for(auto nodeId : _nodeIdsMap.at(sortedRow))
+            for(const auto nodeId : _nodeIdsMap.at(sortedRow))
                 edit(_edits._nodeValues, nodeId, sharedValue);
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
-            for(auto edgeId : _edgeIdsMap.at(sortedRow))
+            for(const auto edgeId : _edgeIdsMap.at(sortedRow))
                 edit(_edits._edgeValues, edgeId, sharedValue);
         }
     }
@@ -184,12 +184,12 @@ void EditAttributeTableModel::editValue(int row, const QString& value)
     {
         if(_attribute->elementType() == ElementType::Node)
         {
-            auto nodeId = rowToNodeId(sortedRow);
+            const auto nodeId = rowToNodeId(sortedRow);
             edit(_edits._nodeValues, nodeId, _attribute->valueOf(nodeId).toString());
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
-            auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(sortedRow));
+            const auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(sortedRow));
             edit(_edits._edgeValues, edgeId, _attribute->valueOf(edgeId).toString());
         }
     }
@@ -201,7 +201,7 @@ void EditAttributeTableModel::editValue(int row, const QString& value)
 
 void EditAttributeTableModel::resetRowValue(int row)
 {
-    auto sortedRow = _sortMap.at(static_cast<size_t>(row));
+    const auto sortedRow = _sortMap.at(static_cast<size_t>(row));
 
     size_t n = 0;
 
@@ -209,12 +209,12 @@ void EditAttributeTableModel::resetRowValue(int row)
     {
         if(_attribute->elementType() == ElementType::Node)
         {
-            for(auto nodeId : _nodeIdsMap.at(sortedRow))
+            for(const auto nodeId : _nodeIdsMap.at(sortedRow))
                 n += _edits._nodeValues.erase(nodeId);
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
-            for(auto edgeId : _edgeIdsMap.at(sortedRow))
+            for(const auto edgeId : _edgeIdsMap.at(sortedRow))
                 n += _edits._edgeValues.erase(edgeId);
         }
     }
@@ -222,14 +222,14 @@ void EditAttributeTableModel::resetRowValue(int row)
     {
         if(_attribute->elementType() == ElementType::Node)
         {
-            auto nodeId = rowToNodeId(sortedRow);
+            const auto nodeId = rowToNodeId(sortedRow);
 
             if(_edits._nodeValues.contains(nodeId))
                 n = _edits._nodeValues.erase(nodeId);
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
-            auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(sortedRow));
+            const auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(sortedRow));
 
             if(_edits._edgeValues.contains(edgeId))
                 n = _edits._edgeValues.erase(edgeId);
@@ -289,7 +289,7 @@ bool EditAttributeTableModel::rowIsEdited(int row) const
 
         if(_attribute->elementType() == ElementType::Edge)
         {
-            auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(row));
+            const auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(row));
             return _edits._edgeValues.contains(edgeId);
         }
     }
@@ -308,7 +308,7 @@ NodeId EditAttributeTableModel::rowToNodeId(int row) const
     const auto& v = !_selectedNodes.empty() ? _selectedNodes :
         _document->graphModel()->graph().nodeIds();
 
-    auto index = static_cast<size_t>(row);
+    const auto index = static_cast<size_t>(row);
     if(index < v.size())
         return v.at(index);
 
@@ -351,14 +351,14 @@ QVariant EditAttributeTableModel::valueAt(int column, int row) const
     {
         if(_attribute->elementType() == ElementType::Node)
         {
-            auto nodeId = rowToNodeId(row);
+            const auto nodeId = rowToNodeId(row);
             const auto& value = _edits._nodeValues.contains(nodeId) ? _edits._nodeValues.at(nodeId) : _attribute->valueOf(nodeId);
             return column == 0 ? _document->graphModel()->nodeName(nodeId) : value;
         }
 
         if(_attribute->elementType() == ElementType::Edge)
         {
-            auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(row));
+            const auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(row));
             const auto& value = _edits._edgeValues.contains(edgeId) ? _edits._edgeValues.at(edgeId) : _attribute->valueOf(edgeId);
             return column == 0 ? static_cast<int>(edgeId) : value;
         }
@@ -439,8 +439,8 @@ void EditAttributeTableModel::updateSortMap()
         if(!_ascendingSortOrder)
             std::swap(rowA, rowB);
 
-        auto valueA = valueAt(_sortColumn, rowA);
-        auto valueB = valueAt(_sortColumn, rowB);
+        const auto valueA = valueAt(_sortColumn, rowA);
+        const auto valueB = valueAt(_sortColumn, rowB);
 
         if(valueA.userType() == QMetaType::QString && valueB.userType() == QMetaType::QString)
             return u::numericCompare(valueA.toString(), valueB.toString()) < 0;

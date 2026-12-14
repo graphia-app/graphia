@@ -26,7 +26,7 @@ void EdgeContractionTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Contracting"));
 
-    auto conditionFn = CreateConditionFnFor::edge(*_graphModel, config()._condition);
+    const auto conditionFn = CreateConditionFnFor::edge(*_graphModel, config()._condition);
     if(conditionFn == nullptr)
     {
         addAlert(AlertType::Error, QObject::tr("Invalid condition"));
@@ -35,7 +35,7 @@ void EdgeContractionTransform::apply(TransformedGraph& target)
 
     EdgeIdSet edgeIdsToContract;
 
-    for(auto edgeId : target.edgeIds())
+    for(const auto edgeId : target.edgeIds())
     {
         if(conditionFn(edgeId))
             edgeIdsToContract.insert(edgeId);

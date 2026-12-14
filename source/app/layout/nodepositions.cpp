@@ -98,7 +98,7 @@ void NodePositions::flatten(const std::vector<NodeId>& nodeIds)
 {
     const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         auto& positions = elementFor(nodeId);
 
@@ -159,9 +159,9 @@ void NodeLayoutPositions::set(const std::vector<NodeId>& nodeIds, const ExactNod
 {
     Q_ASSERT(unlocked());
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
-        auto position = nodePositions.at(nodeId);
+        const auto position = nodePositions.at(nodeId);
 
         Q_ASSERT(!std::isnan(position.x()) && !std::isnan(position.y()) && !std::isnan(position.z()));
         elementFor(nodeId).fill(position);
@@ -184,7 +184,7 @@ BoundingBox3D NodeLayoutPositions::boundingBox(const std::vector<NodeId>& nodeId
 
     Q_ASSERT(!nodeIds.empty());
 
-    auto firstPosition = getNewestNoLocking(nodeIds.front());
+    const auto firstPosition = getNewestNoLocking(nodeIds.front());
     BoundingBox3D boundingBox(firstPosition, firstPosition);
 
     for(const NodeId nodeId : nodeIds)

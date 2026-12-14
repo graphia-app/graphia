@@ -487,7 +487,7 @@ private slots:
         QCOMPARE(target.valueType(), ValueType::Float);
         QCOMPARE(target.valueOf<double>(bc), static_cast<int>(_model->nodeId(u"c"_s)) / 2.0);
 
-        auto strings = stringAttribute({u"a"_s, u"b"_s, u"c"_s, u"d"_s});
+        const auto strings = stringAttribute({u"a"_s, u"b"_s, u"c"_s, u"d"_s});
         source = Attribute::edgeNodesAttribute(graph, strings, Attribute::EdgeNodeType::Source);
         QCOMPARE(source.valueType(), ValueType::String);
         QCOMPARE(source.valueOf<QString>(bc), u"b"_s);

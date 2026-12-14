@@ -116,7 +116,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
 
     if(_startStabilityDetection.exchange(false))
     {
-        for(auto nodeId : nodeIds())
+        for(const auto nodeId : nodeIds())
         {
             auto& displacement = _displacements->at(nodeId);
 
@@ -140,7 +140,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
             // the Z coordinate up and down a small amount in order to
             // force the nodes out of the XY-plane
             float jiggle = 0.1f;
-            for(auto nodeId : graphComponent().nodeIds())
+            for(const auto nodeId : graphComponent().nodeIds())
             {
                 auto position = positions().get(nodeId);
                 position.setZ(jiggle);
@@ -166,7 +166,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
     const float LONG_RANGE = 0.01f + _settings->value(u"LongRangeRepulseTerm"_s);
 
     // Repulsive forces
-    auto repulsiveResults = parallel_for(nodeIds().begin(), nodeIds().end(),
+    const auto repulsiveResults = parallel_for(nodeIds().begin(), nodeIds().end(),
     [this, &barnesHutTree, SHORT_RANGE, LONG_RANGE](NodeId nodeId)
     {
         if(cancelled())
@@ -180,7 +180,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
     }, ThreadPool::ResultsPolicy::NonBlocking);
 
     // Attractive forces
-    auto attractiveResults = parallel_for(edgeIds().begin(), edgeIds().end(),
+    const auto attractiveResults = parallel_for(edgeIds().begin(), edgeIds().end(),
     [this](EdgeId edgeId)
     {
         if(cancelled())
@@ -203,7 +203,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
     if(cancelled())
         return false;
 
-    for(auto edgeId : edgeIds())
+    for(const auto edgeId : edgeIds())
     {
         const auto& edge = graphComponent().graph().edgeById(edgeId);
         _displacements->at(edge.targetId())._attractive -= _attractiveForces->at(edgeId);
@@ -217,7 +217,7 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
     });
 
     // Apply the forces
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
         positions().set(nodeId, positions().get(nodeId) + _displacements->at(nodeId)._next);
 
     checkForStability();
@@ -268,7 +268,7 @@ void ForceDirectedLayout::checkForStability()
     QVector3D startCentre;
     QVector3D centre;
 
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
     {
         startCentre += _displacements->at(nodeId)._stabilityDetectionStartPosition;
         centre += positions().get(nodeId);
@@ -282,7 +282,7 @@ void ForceDirectedLayout::checkForStability()
     QMatrix3x3 c;
     c.fill(0.0f);
 
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
     {
         const auto from = _displacements->at(nodeId)._stabilityDetectionStartPosition - startCentre;
         const auto to = positions().get(nodeId) - centre;
@@ -338,7 +338,7 @@ void ForceDirectedLayout::checkForStability()
     float pathTotal = 0.0f;
     float radiusSquaredTotal = 0.0f;
 
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
     {
         auto& displacement = _displacements->at(nodeId);
         const auto position = positions().get(nodeId);

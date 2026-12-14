@@ -101,7 +101,7 @@ QStringList sharedTextOf(TestGraphModel& model)
     {
         QStringList names;
         names.reserve(static_cast<qsizetype>(textVisual._nodeIds.size()));
-        for(auto nodeId : textVisual._nodeIds)
+        for(const auto nodeId : textVisual._nodeIds)
             names.append(model.graphModel().nodeName(nodeId));
 
         names.sort();
@@ -178,7 +178,7 @@ private slots:
         auto model = createModel();
         visualise(*model, {uR"("score" "Size")"_s});
 
-        auto sizeOf = [&](const QString& node) { return visualOf(*model, node)._size; };
+        const auto sizeOf = [&](const QString& node) { return visualOf(*model, node)._size; };
 
         QVERIFY(sizeOf(u"a"_s) < sizeOf(u"b"_s));
         QCOMPARE(sizeOf(u"b"_s), sizeOf(u"c"_s));
@@ -261,7 +261,7 @@ private slots:
 
         visualise(*model, {uR"("score" "TextSize")"_s});
 
-        auto textSizeOf = [&](const QString& node) { return visualOf(*model, node)._textSize; };
+        const auto textSizeOf = [&](const QString& node) { return visualOf(*model, node)._textSize; };
 
         QVERIFY(textSizeOf(u"a"_s) < textSizeOf(u"b"_s));
         QCOMPARE(textSizeOf(u"b"_s), textSizeOf(u"c"_s));
@@ -299,7 +299,7 @@ private slots:
 
         for(const auto& [factory, gradientDescription, paletteDescription] : factories)
         {
-            for(auto valueType : {ValueType::Int, ValueType::Float})
+            for(const auto valueType : {ValueType::Int, ValueType::Float})
             {
                 QCOMPARE(factory->defaultParameters(valueType),
                     (QVariantMap{{u"gradient"_s, u::pref(u"visuals/defaultGradient"_s).toString()}}));

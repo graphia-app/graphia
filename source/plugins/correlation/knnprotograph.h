@@ -197,7 +197,7 @@ public:
 
         bool visitedFromOtherNode() const
         {
-            auto relation = **this;
+            const auto relation = **this;
             return relation._a > relation._b && _protoGraph->retains(relation._b, relation._a);
         }
 
@@ -212,9 +212,9 @@ public:
         {
             Q_ASSERT(_protoNodeIt != _protoGraph->_protoNodes.end());
 
-            auto nodeOffset = (_protoNodeIt - _protoGraph->_protoNodes.begin());
-            auto a = _protoGraph->_begin + nodeOffset;
-            auto b = _protoEdgeIt->_it;
+            const auto nodeOffset = (_protoNodeIt - _protoGraph->_protoNodes.begin());
+            const auto a = _protoGraph->_begin + nodeOffset;
+            const auto b = _protoEdgeIt->_it;
             const double r = _protoEdgeIt->_r;
 
             return {a, b, r};
@@ -236,8 +236,8 @@ public:
 
     void add(DataVectors::const_iterator a, DataVectors::const_iterator b, double r)
     {
-        auto aOffset = static_cast<size_t>(a - _begin);
-        auto bOffset = static_cast<size_t>(b - _begin);
+        const auto aOffset = static_cast<size_t>(a - _begin);
+        const auto bOffset = static_cast<size_t>(b - _begin);
 
         Q_ASSERT(aOffset < _protoNodes.size() && bOffset < _protoNodes.size());
         if(aOffset >= _protoNodes.size() || bOffset >= _protoNodes.size())

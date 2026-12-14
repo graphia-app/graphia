@@ -127,7 +127,7 @@ LegacyNames::LegacyNames(TransformFactoryFn transformFactory, AttributeIsDeclare
 
 QString LegacyNames::transformName(const QString& name) const
 {
-    auto compactedName = compactName(name);
+    const auto compactedName = compactName(name);
     return _transformFactory(compactedName) != nullptr ? compactedName : name;
 }
 
@@ -140,7 +140,7 @@ QString LegacyNames::attributeName(const QString& name) const
     if(_userAttributeNames.contains(name))
         return name;
 
-    auto compactedName = compactName(name);
+    const auto compactedName = compactName(name);
     return _attributeIsDeclared(compactedName) ? compactedName : name;
 }
 
@@ -161,7 +161,7 @@ QString LegacyNames::transform(const QString& transform)
 
     for(const auto& quotedString : quotedStrings)
     {
-        auto preceding = transform.left(quotedString._start);
+        const auto preceding = transform.left(quotedString._start);
 
         if(parameterNameEnd >= 0 && parameterValuePositionRe.match(
             transform.mid(parameterNameEnd, quotedString._start - parameterNameEnd)).hasMatch())
@@ -202,7 +202,7 @@ QString LegacyNames::transform(const QString& transform)
 
         if(legacyUsedAttributeNames.size() == 2 && usedAttributeNames.size() == 2)
         {
-            auto legacyMeanAttributeName = u"Mean %1 of %2"_s.arg(
+            const auto legacyMeanAttributeName = u"Mean %1 of %2"_s.arg(
                 Attribute::prettify(legacyUsedAttributeNames.at(1)),
                 Attribute::prettify(legacyUsedAttributeNames.at(0)));
 
@@ -282,13 +282,13 @@ QString LegacyNames::compactName(QString name)
 
 QString LegacyNames::parameterName(const GraphTransformFactory* factory, const QString& name)
 {
-    auto newName = QString(name).remove(u' ');
+    const auto newName = QString(name).remove(u' ');
     return factory != nullptr && !factory->parameter(newName).name().isEmpty() ? newName : name;
 }
 
 QString LegacyNames::choiceValue(const GraphTransformParameter& parameter, const QString& value)
 {
-    auto newValue = QString(value).remove(u' ');
+    const auto newValue = QString(value).remove(u' ');
     return parameter.initialValue().toStringList().contains(newValue) ? newValue : value;
 }
 
@@ -301,17 +301,17 @@ void LegacyNames::renameAttributesInValue(json& jsonValue) const
 {
     if(jsonValue.is_string())
     {
-        auto value = QString::fromStdString(jsonValue.get<std::string>());
+        const auto value = QString::fromStdString(jsonValue.get<std::string>());
         auto renamedValue = attributeName(value);
 
         // Table columns made from a parameterised attribute were named "Name › Parameter",
         // with a utf thin space either side of the ›
         static const QString parameterSeparator = u"\u2009\u203A\u2009"_s;
-        auto separatorIndex = value.indexOf(parameterSeparator);
+        const auto separatorIndex = value.indexOf(parameterSeparator);
         if(renamedValue == value && separatorIndex > 0)
         {
-            auto legacyName = value.left(separatorIndex);
-            auto name = attributeName(legacyName);
+            const auto legacyName = value.left(separatorIndex);
+            const auto name = attributeName(legacyName);
 
             if(name != legacyName)
                 renamedValue = u"%1.%2"_s.arg(name, value.mid(separatorIndex + parameterSeparator.size()));

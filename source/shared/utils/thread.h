@@ -93,14 +93,14 @@ QString u::currentThreadName()
 
 QString u::parentProcessName()
 {
-    auto ppid = getppid();
+    const auto ppid = getppid();
 
     QFile procFile(u"/proc/%1/cmdline"_s.arg(ppid));
     if(procFile.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         QTextStream ts(&procFile);
         const QString commandLine = ts.readLine();
-        auto tokens = commandLine.split(QChar(0));
+        const auto tokens = commandLine.split(QChar(0));
 
         if(!tokens.empty())
             return tokens.at(0);

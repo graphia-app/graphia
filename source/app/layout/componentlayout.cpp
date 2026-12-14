@@ -28,10 +28,10 @@ void ComponentLayout::execute(const Graph& graph, const std::vector<ComponentId>
 
     executeReal(graph, componentIds, componentLayoutData);
 
-    auto boundingBox = boundingBoxFor(componentIds, componentLayoutData);
+    const auto boundingBox = boundingBoxFor(componentIds, componentLayoutData);
 
     // Normalise layout data to start at 0, 0
-    for(auto componentId : componentIds)
+    for(const auto componentId : componentIds)
         componentLayoutData[componentId].translate(-boundingBox.topLeft());
 }
 
@@ -40,7 +40,7 @@ QRectF ComponentLayout::boundingBoxFor(const std::vector<ComponentId>& component
 {
     QRectF boundingBox;
 
-    for(auto componentId : componentIds)
+    for(const auto componentId : componentIds)
         boundingBox = boundingBox.united(componentLayoutData[componentId].boundingBox());
 
     return boundingBox;

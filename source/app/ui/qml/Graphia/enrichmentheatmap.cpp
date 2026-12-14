@@ -62,7 +62,7 @@ EnrichmentHeatmap::EnrichmentHeatmap(QQuickItem* parent) :
     customPlot().yAxis2->setVisible(true);
     customPlot().yAxis->setVisible(false);
 
-    auto colorScaleTicker = QSharedPointer<QCPAxisTickerText>::create();
+    const auto colorScaleTicker = QSharedPointer<QCPAxisTickerText>::create();
     _colorScale->axis()->setTicker(colorScaleTicker);
   
     colorScaleTicker->addTick(0, u"0"_s);
@@ -73,9 +73,9 @@ EnrichmentHeatmap::EnrichmentHeatmap(QQuickItem* parent) :
     colorScaleTicker->addTick(0.05, u"0.05"_s);
 
     QCPColorGradient gradient;
-    auto insignificantColor = QColor(Qt::gray);
-    auto verySignificantColor = QColor(Qt::yellow);
-    auto significantColor = QColor(Qt::red);
+    const auto insignificantColor = QColor(Qt::gray);
+    const auto verySignificantColor = QColor(Qt::yellow);
+    const auto significantColor = QColor(Qt::red);
     gradient.setColorStopAt(0, verySignificantColor);
     gradient.setColorStopAt(5.0 / 6.0, significantColor);
     gradient.setColorStopAt((5.0 / 6.0) + 0.001, insignificantColor);
@@ -113,8 +113,8 @@ void EnrichmentHeatmap::mousePressEvent(QMouseEvent* event)
     routeMouseEvent(event);
     if(event->button() == Qt::MouseButton::LeftButton)
     {
-        auto xCoord = static_cast<int>(std::round(customPlot().xAxis->pixelToCoord(event->pos().x())));
-        auto yCoord = static_cast<int>(std::round(customPlot().yAxis2->pixelToCoord(event->pos().y())));
+        const auto xCoord = static_cast<int>(std::round(customPlot().xAxis->pixelToCoord(event->pos().x())));
+        const auto yCoord = static_cast<int>(std::round(customPlot().yAxis2->pixelToCoord(event->pos().y())));
         emit plotValueClicked(_tableModel->rowFromAttributeSets(_xAxisToFullLabel[xCoord], _yAxisToFullLabel[yCoord]));
     }
 }
@@ -206,7 +206,7 @@ void EnrichmentHeatmap::buildPlot()
     }
 
     // Sensible sort strings using numbers
-    auto compare = [](const auto& a, const auto& b) { return u::numericCompare(a, b) < 0; };
+    const auto compare = [](const auto& a, const auto& b) { return u::numericCompare(a, b) < 0; };
     std::vector<QString> sortAttributeValueSetA(attributeValueSetA.begin(), attributeValueSetA.end());
     std::vector<QString> sortAttributeValueSetB(attributeValueSetB.begin(), attributeValueSetB.end());
     std::ranges::sort(sortAttributeValueSetA, compare);
@@ -252,10 +252,10 @@ void EnrichmentHeatmap::buildPlot()
     {
         // The data is offset by 1 to account for the empty margin
         // Set the data of the cell
-        auto xValue = fullLabelToXAxis[_tableModel->data(i, EnrichmentTableModel::Results::SelectionA).toString()];
-        auto yValue = fullLabelToYAxis[_tableModel->data(i, EnrichmentTableModel::Results::SelectionB).toString()];
+        const auto xValue = fullLabelToXAxis[_tableModel->data(i, EnrichmentTableModel::Results::SelectionA).toString()];
+        const auto yValue = fullLabelToYAxis[_tableModel->data(i, EnrichmentTableModel::Results::SelectionB).toString()];
 
-        auto pValue = _tableModel->data(i, EnrichmentTableModel::Results::BonferroniAdjusted).toDouble();
+        const auto pValue = _tableModel->data(i, EnrichmentTableModel::Results::BonferroniAdjusted).toDouble();
 
         _colorMapKeyValueToTableIndex.emplace(std::make_pair(xValue, yValue), i);
 
@@ -304,7 +304,7 @@ double EnrichmentHeatmap::columnAxisHeight()
 
 void EnrichmentHeatmap::scaleXAxis()
 {
-    auto maxX = static_cast<double>(_attributeACount);
+    const auto maxX = static_cast<double>(_attributeACount);
     const double visiblePlotWidth = columnAxisWidth();
     const double textHeight = columnLabelSize();
 
@@ -318,7 +318,7 @@ void EnrichmentHeatmap::scaleXAxis()
 
 void EnrichmentHeatmap::scaleYAxis()
 {
-    auto maxY = static_cast<double>(_attributeBCount);
+    const auto maxY = static_cast<double>(_attributeBCount);
     const double visiblePlotHeight = columnAxisHeight();
     const double textHeight = columnLabelSize();
 
@@ -410,7 +410,7 @@ void EnrichmentHeatmap::showTooltip()
         return;
     }
 
-    auto tableIndex = _colorMapKeyValueToTableIndex.at(colorMapIndexPair);
+    const auto tableIndex = _colorMapKeyValueToTableIndex.at(colorMapIndexPair);
 
     // Bounds check the row
     if(tableIndex >= _tableModel->rowCount() || tableIndex < 0)
@@ -421,20 +421,20 @@ void EnrichmentHeatmap::showTooltip()
 
     _hoverLabel->setVisible(true);
 
-    auto pValue = _tableModel->data(tableIndex,
+    const auto pValue = _tableModel->data(tableIndex,
         EnrichmentTableModel::Results::BonferroniAdjusted).toDouble();
 
     _hoverLabel->setText(tr("Adj. P-value: %1").arg(u::formatNumberScientific(pValue)));
 
     const auto COLOR_RECT_WIDTH = 10.0;
     const auto HOVER_MARGIN = 10.0;
-    auto hoverlabelWidth = _hoverLabel->right->pixelPosition().x() -
+    const auto hoverlabelWidth = _hoverLabel->right->pixelPosition().x() -
             _hoverLabel->left->pixelPosition().x();
-    auto hoverlabelHeight = _hoverLabel->bottom->pixelPosition().y() -
+    const auto hoverlabelHeight = _hoverLabel->bottom->pixelPosition().y() -
             _hoverLabel->top->pixelPosition().y();
-    auto hoverLabelRightX = _hoverPoint.x() +
+    const auto hoverLabelRightX = _hoverPoint.x() +
             hoverlabelWidth + HOVER_MARGIN + COLOR_RECT_WIDTH;
-    auto xBounds = clipRect().width();
+    const auto xBounds = clipRect().width();
     QPointF targetPosition(_hoverPoint.x() + HOVER_MARGIN,
                            _hoverPoint.y());
 

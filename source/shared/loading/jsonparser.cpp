@@ -40,7 +40,7 @@ bool JsonParser::parse(const QUrl& url, IGraphModel* graphModel)
         return false;
     }
 
-    auto totalBytes = file.size();
+    const auto totalBytes = file.size();
 
     if(totalBytes == 0)
     {
@@ -56,7 +56,7 @@ bool JsonParser::parse(const QUrl& url, IGraphModel* graphModel)
         const int ChunkSize = 2 << 16;
         std::vector<unsigned char> buffer(ChunkSize);
 
-        auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
+        const auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
         byteArray.append(reinterpret_cast<char*>(buffer.data()), static_cast<qsizetype>(numBytes));
 
         bytesRead += numBytes;

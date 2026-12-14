@@ -85,7 +85,7 @@ bool TransformedGraph::onAttributeValuesChangedExternally(const QStringList& cha
 
     u::removeDuplicates(referencedAttributeNames);
 
-    auto affectedAttributeNames = u::setIntersection(referencedAttributeNames,
+    const auto affectedAttributeNames = u::setIntersection(referencedAttributeNames,
         u::toQStringVector(changedAttributeNames));
 
     if(affectedAttributeNames.empty())
@@ -160,7 +160,7 @@ void TransformedGraph::rebuild()
         auto oldAssignedAttributeNames = _assignedAttributeNames;
 
         // Save attributes of current graph so we can remove ones added if cancelled
-        auto fixedAttributeNames = _graphModel->attributeNames();
+        const auto fixedAttributeNames = _graphModel->attributeNames();
 
         for(auto& transform : _transforms)
         {

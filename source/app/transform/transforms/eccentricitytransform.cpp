@@ -40,9 +40,9 @@ void EccentricityTransform::calculateDistances(TransformedGraph& target)
 {
     // Setup the contiguous ids
     NodeIdMap<int> nodeIdToMatrixIndex;
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
-        auto size = static_cast<int>(nodeIdToMatrixIndex.size());
+        const auto size = static_cast<int>(nodeIdToMatrixIndex.size());
         nodeIdToMatrixIndex[nodeId] = size;
     }
 
@@ -61,10 +61,10 @@ void EccentricityTransform::calculateDistances(TransformedGraph& target)
         NodeArray<int> distance(target);
         NodeArray<bool> visited(target);
 
-        auto comparator = [&distance](NodeId a, NodeId b){ return distance[a] > distance[b]; };
+        const auto comparator = [&distance](NodeId a, NodeId b){ return distance[a] > distance[b]; };
         std::priority_queue<NodeId, std::vector<NodeId>, decltype(comparator)> queue(comparator);
 
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
             distance[nodeId] = std::numeric_limits<int>::max();
 
         queue.push(source);
@@ -75,7 +75,7 @@ void EccentricityTransform::calculateDistances(TransformedGraph& target)
             if(cancelled())
                 return;
 
-            auto nodeId = queue.top();
+            const auto nodeId = queue.top();
             queue.pop();
 
             if(visited.get(nodeId))
@@ -83,7 +83,7 @@ void EccentricityTransform::calculateDistances(TransformedGraph& target)
 
             visited.set(nodeId, true);
 
-            auto nodeWeight = distance[nodeId];
+            const auto nodeWeight = distance[nodeId];
             for(const EdgeId edgeId : target.edgeIdsForNodeId(nodeId))
             {
                 const NodeId adjacentNodeId = target.edgeById(edgeId).oppositeId(nodeId);
@@ -97,7 +97,7 @@ void EccentricityTransform::calculateDistances(TransformedGraph& target)
         }
 
         int maxDistance = 0;
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
         {
             if(distance[nodeId] != std::numeric_limits<int>::max())
                 maxDistance = std::max(distance[nodeId], maxDistance);

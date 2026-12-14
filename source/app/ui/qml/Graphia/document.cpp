@@ -103,7 +103,7 @@ using namespace Qt::Literals::StringLiterals;
 
 QColor Document::contrastingColorForBackground()
 {
-    auto backColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
+    const auto backColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
     return u::contrastingColor(backColor);
 }
 
@@ -307,7 +307,7 @@ void Document::updateLayoutDimensionality()
     if(_graphDisplay == nullptr)
         return;
 
-    auto newDimensionality = _graphDisplay->projection() == Projection::TwoDee ?
+    const auto newDimensionality = _graphDisplay->projection() == Projection::TwoDee ?
         Layout::Dimensionality::TwoDee :
         Layout::Dimensionality::ThreeDee;
 
@@ -624,7 +624,7 @@ bool Document::openUrl(const QUrl& url, const QString& type, QString pluginName,
     const auto* pluginInstanceQObject = dynamic_cast<const QObject*>(_pluginInstance.get());
     if(pluginInstanceQObject != nullptr)
     {
-        auto signature = QMetaObject::normalizedSignature("saveRequired()");
+        const auto signature = QMetaObject::normalizedSignature("saveRequired()");
         const bool hasSignal = pluginInstanceQObject->metaObject()->indexOfSignal(
             signature.constData()) >= 0;
 
@@ -739,7 +739,7 @@ bool Document::openUrl(const QUrl& url, const QString& type, QString pluginName,
         connect(_graphFileParserThread.get(), &ParserThread::success,
         [this](IParser* completedParser)
         {
-            auto parserLog = completedParser->log();
+            const auto parserLog = completedParser->log();
 
             if(!parserLog.isEmpty())
                 setLog(log() + u"\n\n"_s + parserLog);
@@ -772,7 +772,7 @@ bool Document::openUrl(const QUrl& url, const QString& type, QString pluginName,
 
                 const auto& channelName = p.result()._channelName;
 
-                auto defaultParameters = _graphModel->visualisationDefaultParameters(valueType, channelName);
+                const auto defaultParameters = _graphModel->visualisationDefaultParameters(valueType, channelName);
 
                 if(!defaultParameters.isEmpty())
                 {
@@ -813,7 +813,7 @@ void Document::saveFile(const QUrl& fileUrl, const QString& saverName, const QBy
         // Under wasm, fileUrl will be a temporary file name
         auto filename = tr("file");
 #else
-        auto filename = fileUrl.fileName();
+        const auto filename = fileUrl.fileName();
 #endif
 
         _commandManager.executeOnce(
@@ -1157,7 +1157,7 @@ void Document::selectAllVisible()
 
     if(canEnterOverviewMode())
     {
-        auto componentId = _graphDisplay->focusedComponentId();
+        const auto componentId = _graphDisplay->focusedComponentId();
         const auto* component = _graphModel->graph().componentById(componentId);
         const auto& nodeIds = component->nodeIds();
 
@@ -1204,7 +1204,7 @@ void Document::selectSources(QmlNodeId qmlNodeId, bool add)
     if(nodeIds.empty())
         return;
 
-    for(auto nodeId : NodeIdSet(nodeIds))
+    for(const auto nodeId : NodeIdSet(nodeIds))
     {
         auto sources = _graphModel->graph().sourcesOf(nodeId);
         nodeIds.insert(sources.begin(), sources.end());
@@ -1225,7 +1225,7 @@ void Document::selectTargets(QmlNodeId qmlNodeId, bool add)
     if(nodeIds.empty())
         return;
 
-    for(auto nodeId : NodeIdSet(nodeIds))
+    for(const auto nodeId : NodeIdSet(nodeIds))
     {
         auto targets = _graphModel->graph().targetsOf(nodeId);
         nodeIds.insert(targets.begin(), targets.end());
@@ -1246,7 +1246,7 @@ void Document::selectNeighbours(QmlNodeId qmlNodeId, bool add)
     if(nodeIds.empty())
         return;
 
-    for(auto nodeId : NodeIdSet(nodeIds))
+    for(const auto nodeId : NodeIdSet(nodeIds))
     {
         auto neighbours = _graphModel->graph().neighboursOf(nodeId);
         nodeIds.insert(neighbours.begin(), neighbours.end());
@@ -1272,7 +1272,7 @@ void Document::selectBySharedAttributeValue(const QString& attributeName, QmlNod
 
     std::set<QString> attributeValues;
 
-    for(auto nodeId : nodeIdSet)
+    for(const auto nodeId : nodeIdSet)
         attributeValues.emplace(attribute->stringValueOf(nodeId));
 
     QString term;
@@ -1286,12 +1286,12 @@ void Document::selectBySharedAttributeValue(const QString& attributeName, QmlNod
 
     term = u"^(%1)$"_s.arg(term);
 
-    auto conditionFn = CreateConditionFnFor::node(*attribute,
+    const auto conditionFn = CreateConditionFnFor::node(*attribute,
         ConditionFnOp::String::MatchesRegex, term);
 
     std::vector<NodeId> nodeIds;
 
-    for(auto nodeId : _graphModel->graph().nodeIds())
+    for(const auto nodeId : _graphModel->graph().nodeIds())
     {
         if(conditionFn(nodeId))
             nodeIds.emplace_back(nodeId);
@@ -1350,7 +1350,7 @@ void Document::deleteNode(QmlNodeId nodeId)
 
     // Delete any nodes it's merged with too, as they're shown as one
     NodeIdSet nodeIds;
-    for(auto mergedNodeId : _graphModel->graph().mergedNodeIdsForNodeId(nodeId))
+    for(const auto mergedNodeId : _graphModel->graph().mergedNodeIdsForNodeId(nodeId))
         nodeIds.insert(mergedNodeId);
 
     _commandManager.execute(ExecutePolicy::Add,
@@ -1429,7 +1429,7 @@ void Document::setShading3D(int _shading3D)
 void Document::gotoPrevComponent()
 {
     const auto& componentIds = _graphModel->graph().componentIds();
-    auto focusedComponentId = _graphDisplay->focusedComponentId();
+    const auto focusedComponentId = _graphDisplay->focusedComponentId();
 
     if(busy() || componentIds.empty())
         return;
@@ -1452,7 +1452,7 @@ void Document::gotoPrevComponent()
 void Document::gotoNextComponent()
 {
     const auto& componentIds = _graphModel->graph().componentIds();
-    auto focusedComponentId = _graphDisplay->focusedComponentId();
+    const auto focusedComponentId = _graphDisplay->focusedComponentId();
 
     if(busy() || componentIds.empty())
         return;
@@ -1718,8 +1718,8 @@ void Document::updateFoundIndex(bool reselectIfInvalidated)
 
     if(numHeadNodes == 1)
     {
-        auto nodeId = selectedHeadNodeId;
-        auto foundIt = std::ranges::find(_foundNodeIds, nodeId);
+        const auto nodeId = selectedHeadNodeId;
+        const auto foundIt = std::ranges::find(_foundNodeIds, nodeId);
 
         if(reselectIfInvalidated && foundIt == _foundNodeIds.end())
         {
@@ -1757,7 +1757,7 @@ void Document::selectByAttributeValue(const QString& attributeName, const QStrin
 {
     std::vector<NodeId> nodeIds;
 
-    auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
+    const auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
     if(_graphModel->availableAttributeNames().contains(parsedAttributeName._name))
     {
         const auto& attribute = _graphModel->attributeValueByName(parsedAttributeName._name);
@@ -1779,7 +1779,7 @@ void Document::selectByAttributeValue(const QString& attributeName, const QStrin
 
         if(conditionFn != nullptr)
         {
-            for(auto nodeId : _graphModel->graph().nodeIds())
+            for(const auto nodeId : _graphModel->graph().nodeIds())
             {
                 if(_graphModel->graph().typeOf(nodeId) == MultiElementType::Tail)
                     continue;
@@ -1837,8 +1837,8 @@ void Document::onFoundNodeIdsChanged(const SearchManager* searchManager)
 
     std::ranges::sort(_foundNodeIds, [this](auto a, auto b)
     {
-        auto componentIdA = _graphModel->graph().componentIdOfNode(a);
-        auto componentIdB = _graphModel->graph().componentIdOfNode(b);
+        const auto componentIdA = _graphModel->graph().componentIdOfNode(a);
+        const auto componentIdB = _graphModel->graph().componentIdOfNode(b);
 
         if(componentIdA == componentIdB)
             return a < b;
@@ -1950,7 +1950,7 @@ NodeId Document::decrementFoundIt()
 size_t Document::executeOnMainThread(DeferredExecutor::TaskFn task,
     const QString& description)
 {
-    auto numTasksInQueue = _deferredExecutor.enqueue(std::move(task), description);
+    const auto numTasksInQueue = _deferredExecutor.enqueue(std::move(task), description);
     emit taskAddedToExecutor();
     return numTasksInQueue;
 }
@@ -1958,7 +1958,7 @@ size_t Document::executeOnMainThread(DeferredExecutor::TaskFn task,
 void Document::executeOnMainThreadAndWait(DeferredExecutor::TaskFn task,
     const QString& description)
 {
-    auto numTasksInQueue = executeOnMainThread(std::move(task), description);
+    const auto numTasksInQueue = executeOnMainThread(std::move(task), description);
     _deferredExecutor.waitFor(numTasksInQueue);
 }
 
@@ -1980,9 +1980,9 @@ QStringList Document::availableAttributeNames(int _elementTypes, int _valueTypes
     if(_graphModel == nullptr)
         return {};
 
-    auto elementTypeFlags = Flags<ElementType>(static_cast<ElementType>(_elementTypes));
-    auto valueTypes = static_cast<ValueType>(_valueTypes);
-    auto skipFlags = static_cast<AttributeFlag>(_skipFlags);
+    const auto elementTypeFlags = Flags<ElementType>(static_cast<ElementType>(_elementTypes));
+    const auto valueTypes = static_cast<ValueType>(_valueTypes);
+    const auto skipFlags = static_cast<AttributeFlag>(_skipFlags);
 
     auto attributeNames = _graphModel->availableAttributeNames(
         *elementTypeFlags, valueTypes, skipFlags, skipAttributeNames);
@@ -2032,7 +2032,7 @@ QVariantMap Document::transform(const QString& transformName) const
         if(transformFactory == nullptr)
             return map;
 
-        auto elementType = transformFactory->elementType();
+        const auto elementType = transformFactory->elementType();
 
         map.insert(u"elementType"_s, static_cast<int>(elementType));
         map.insert(u"name"_s, transformName);
@@ -2067,7 +2067,7 @@ QVariantMap Document::transform(const QString& transformName) const
         for(const auto& defaultVisualisation : transformFactory->defaultVisualisations())
         {
             QVariantMap defaultVisualisationMap;
-            auto attributeName = Attribute::attributeNameForExpression(defaultVisualisation._attributeName);
+            const auto attributeName = Attribute::attributeNameForExpression(defaultVisualisation._attributeName);
             defaultVisualisationMap.insert(u"name"_s, attributeName);
             defaultVisualisationMap.insert(u"displayName"_s, _graphModel->attributeDisplayName(defaultVisualisation._attributeName));
             defaultVisualisationMap.insert(u"flags"_s, static_cast<int>(*defaultVisualisation._attributeFlags));
@@ -2110,7 +2110,7 @@ QVariantMap Document::transformInfoAtIndex(int index) const
         return a._type > b._type;
     });
 
-    auto& transformAlert = alerts.at(0);
+    const auto& transformAlert = alerts.at(0);
 
     map.insert(u"alertType"_s, static_cast<int>(transformAlert._type));
     map.insert(u"alertText"_s, transformAlert._text);
@@ -2152,7 +2152,7 @@ QVariantMap Document::transformParameter(const QString& transformName, const QSt
     if(transformFactory == nullptr)
         return map;
 
-    auto parameter = transformFactory->parameter(parameterName);
+    const auto parameter = transformFactory->parameter(parameterName);
     if(!parameter.name().isEmpty())
     {
         map.insert(u"name"_s, parameter.name());
@@ -2195,7 +2195,7 @@ QVariantMap Document::transformAttributeParameter(const QString& transformName, 
     if(transformFactory == nullptr)
         return map;
 
-    auto parameter = transformFactory->attributeParameter(parameterName);
+    const auto parameter = transformFactory->attributeParameter(parameterName);
     if(!parameter.name().isEmpty())
     {
         map.insert(u"name"_s, parameter.name());
@@ -2232,7 +2232,7 @@ QVariantMap Document::attribute(const QString& attributeName) const
     if(_graphModel == nullptr)
         return map;
 
-    auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
+    const auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
     if(_graphModel->availableAttributeNames().contains(parsedAttributeName._name))
     {
         auto attribute = _graphModel->attributeValueByName(attributeName);
@@ -2302,7 +2302,7 @@ AvailableAttributesModel* Document::attributesSimilarTo(const QString& attribute
     if(_graphModel == nullptr)
         return nullptr;
 
-    auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
+    const auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
     if(_graphModel->availableAttributeNames().contains(parsedAttributeName._name))
     {
         const auto& attribute = _graphModel->attributeValueByName(attributeName);
@@ -2339,14 +2339,14 @@ QStringList Document::allAttributeValues(const QString& attributeName) const
     {
         attributeValues.reserve(static_cast<int>(_graphModel->mutableGraph().numNodes()));
 
-        for(auto nodeId : _graphModel->mutableGraph().nodeIds())
+        for(const auto nodeId : _graphModel->mutableGraph().nodeIds())
             attributeValues.append(attribute->stringValueOf(nodeId));
     }
     else if(attribute->elementType() == ElementType::Edge)
     {
         attributeValues.reserve(static_cast<int>(_graphModel->mutableGraph().numEdges()));
 
-        for(auto edgeId : _graphModel->mutableGraph().edgeIds())
+        for(const auto edgeId : _graphModel->mutableGraph().edgeIds())
             attributeValues.append(attribute->stringValueOf(edgeId));
     }
 
@@ -2535,7 +2535,7 @@ QVariantMap Document::visualisationInfoAtIndex(int index) const
         return a._type > b._type;
     });
 
-    auto& alert = alerts.at(0);
+    const auto& alert = alerts.at(0);
 
     map.insert(u"alertType"_s, static_cast<int>(alert._type));
     map.insert(u"alertText"_s, alert._text);
@@ -2683,7 +2683,7 @@ void Document::apply(const QStringList& transforms, const QStringList& visualisa
     }
     else if(transformsValid && transformsDiffer(_graphTransforms, graphTransforms, "ignoreInertFlags"_no))
     {
-        auto previousGraphTransforms = _graphTransforms;
+        const auto previousGraphTransforms = _graphTransforms;
 
         commands.emplace_back(std::make_unique<Command>(
             Command::CommandDescription
@@ -2817,7 +2817,7 @@ void Document::setNodeSize(float nodeSize)
 
 void Document::resetNodeSize()
 {
-    auto defaultNormalNodeSize = u::pref(u"visuals/defaultNormalNodeSize"_s).toFloat();
+    const auto defaultNormalNodeSize = u::pref(u"visuals/defaultNormalNodeSize"_s).toFloat();
     setNodeSize(defaultNormalNodeSize);
 }
 
@@ -2844,7 +2844,7 @@ void Document::setEdgeSize(float edgeSize)
 
 void Document::resetEdgeSize()
 {
-    auto defaultNormalEdgeSize = u::pref(u"visuals/defaultNormalEdgeSize"_s).toFloat();
+    const auto defaultNormalEdgeSize = u::pref(u"visuals/defaultNormalEdgeSize"_s).toFloat();
     setEdgeSize(defaultNormalEdgeSize);
 }
 
@@ -2932,7 +2932,7 @@ void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& file
             return;
         }
 
-        auto csvEscapedString = [](const QString& string)
+        const auto csvEscapedString = [](const QString& string)
         {
             static const QRegularExpression re(u"[\",\r\n]"_s);
             if(string.contains(re))
@@ -2948,7 +2948,7 @@ void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& file
             return string;
         };
 
-        auto tsvEscapedString = [](const QString& string)
+        const auto tsvEscapedString = [](const QString& string)
         {
             QString escaped = string;
 
@@ -2995,7 +2995,7 @@ void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& file
 
                 const auto& value = values.at((row * numColumns) + column);
 
-                auto valueString = value.toString();
+                const auto valueString = value.toString();
 
                 if(value.typeId() == QMetaType::QString)
                     rowString.append(escapedString(valueString));
@@ -3018,9 +3018,9 @@ void Document::copyTableModelColumnToClipboard(QAbstractItemModel* model, int co
 
     QString text;
 
-    for(auto row : rows)
+    for(const auto row : rows)
     {
-        auto value = model->data(model->index(row, column));
+        const auto value = model->data(model->index(row, column));
         text.append(u"%1\n"_s.arg(value.toString()));
     }
 
@@ -3119,7 +3119,7 @@ void Document::performEnrichment(const QString& selectedAttributeA, const QStrin
     commandManager()->executeOnce(
     [this, selectedAttributeA, selectedAttributeB, tableModel](Command& command) mutable
     {
-        auto result = EnrichmentCalculator::overRepAgainstEachAttribute(
+        const auto result = EnrichmentCalculator::overRepAgainstEachAttribute(
             selectedAttributeA, selectedAttributeB, graphModel(), command);
 
         tableModel->setTableData(result, selectedAttributeA, selectedAttributeB);
@@ -3163,11 +3163,11 @@ void Document::saveNodePositionsToFile(const QUrl& fileUrl)
         json positions;
 
         uint64_t i = 0;
-        for(auto nodeId : _graphModel->graph().nodeIds())
+        for(const auto nodeId : _graphModel->graph().nodeIds())
         {
-            auto name = _graphModel->nodeNames().at(nodeId);
+            const auto name = _graphModel->nodeNames().at(nodeId);
             const auto& nodePositions = _graphModel->nodePositions();
-            auto v = nodePositions.at(nodeId);
+            const auto v = nodePositions.at(nodeId);
 
             positions.push_back(
             {
@@ -3211,7 +3211,7 @@ void Document::loadNodePositionsFromFile(const QUrl& fileUrl)
         if(!file.open(QIODevice::ReadOnly))
             return false;
 
-        auto totalBytes = file.size();
+        auto totalBytes = file.size(); // NOLINT(misc-const-correctness)
 
         if(totalBytes == 0)
             return false;
@@ -3225,7 +3225,7 @@ void Document::loadNodePositionsFromFile(const QUrl& fileUrl)
             const int ChunkSize = 2 << 16;
             std::vector<unsigned char> buffer(ChunkSize);
 
-            auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
+            const auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
             byteArray.append(reinterpret_cast<char*>(buffer.data()), static_cast<qsizetype>(numBytes));
 
             bytesRead += numBytes;
@@ -3239,7 +3239,7 @@ void Document::loadNodePositionsFromFile(const QUrl& fileUrl)
         if(jsonArray.is_null() || !jsonArray.is_array())
             return false;
 
-        auto allObjects = std::ranges::all_of(jsonArray,
+        const auto allObjects = std::ranges::all_of(jsonArray,
             [](const auto& i) { return i.is_object(); });
 
         if(!allObjects)

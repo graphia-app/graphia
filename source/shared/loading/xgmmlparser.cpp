@@ -59,7 +59,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
         return false;
     }
 
-    auto fileSize = file.size();
+    const auto fileSize = file.size();
     if(fileSize == 0)
     {
         setFailureReason(QObject::tr("File is empty."));
@@ -115,7 +115,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
             setEdgeValue(_userEdgeData->undeclaredVectorName(activeAttributeName), value);
     };
 
-    auto processToken = [&](QXmlStreamReader::TokenType tokenType)
+    const auto processToken = [&](QXmlStreamReader::TokenType tokenType)
     {
         if(!activeNodeId.isNull() && !activeEdgeId.isNull())
         {
@@ -282,7 +282,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
     bool success = true;
     while(!xsr.atEnd() && success)
     {
-        auto percent = static_cast<int>((file.pos() * 100) / fileSize);
+        const auto percent = static_cast<int>((file.pos() * 100) / fileSize);
         setProgress(percent);
         success = processToken(xsr.readNext());
 
@@ -315,7 +315,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
             continue;
         }
 
-        auto edgeId = graphModel->mutableGraph().addEdge(nodes.at(pendingEdge._source), nodes.at(pendingEdge._target));
+        const auto edgeId = graphModel->mutableGraph().addEdge(nodes.at(pendingEdge._source), nodes.at(pendingEdge._target));
 
         for(const auto& [vectorName, value] : pendingEdge._values)
             _userEdgeData->setValueBy(edgeId, vectorName, value);

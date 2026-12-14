@@ -47,7 +47,7 @@ using namespace Qt::Literals::StringLiterals;
 
 void LeidenTransform::apply(TransformedGraph& target)
 {
-    auto granularity = config().parameterByName(u"Granularity"_s)->valueAsNumber();
+    const auto granularity = config().parameterByName(u"Granularity"_s)->valueAsNumber();
 
     if(std::isnan(granularity))
     {
@@ -79,10 +79,10 @@ void LeidenTransform::apply(TransformedGraph& target)
             return;
         }
 
-        auto attribute = _graphModel->attributeValueByName(
+        const auto attribute = _graphModel->attributeValueByName(
             config().attributeNames().front());
 
-        for(auto edgeId : edgeIds)
+        for(const auto edgeId : edgeIds)
             edgeWeights[edgeId] = attribute.numericValueOf(edgeId);
     }
 
@@ -129,11 +129,11 @@ void LeidenTransform::apply(TransformedGraph& target)
             ._neighbourStarts = NodeArray<size_t>(target), ._neighbourEnds = NodeArray<size_t>(target)};
     };
 
-    auto targetLevel = [&]
+    const auto targetLevel = [&]
     {
         auto level = emptyLevel();
 
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
         {
             if(target.typeOf(nodeId) == MultiElementType::Tail)
                 continue;
@@ -141,7 +141,7 @@ void LeidenTransform::apply(TransformedGraph& target)
             level._nodeIds.push_back(nodeId);
             level._neighbourStarts[nodeId] = level._neighbours.size();
 
-            for(auto edgeId : target.nodeById(nodeId).edgeIds())
+            for(const auto edgeId : target.nodeById(nodeId).edgeIds())
                 level._neighbours.push_back({._nodeId = target.edgeById(edgeId).oppositeId(nodeId),
                     ._weight = edgeWeights[edgeId]});
 
@@ -160,7 +160,7 @@ void LeidenTransform::apply(TransformedGraph& target)
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     auto add = [&](CommunityId community, NodeId nodeId)
     {
-        auto index = static_cast<size_t>(community);
+        const auto index = static_cast<size_t>(community);
         if(index >= communitySizes.size())
         {
             communityDegrees.resize(index + 1, 0.0);
@@ -174,7 +174,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
     auto remove = [&](CommunityId community, NodeId nodeId)
     {
-        auto index = static_cast<size_t>(community);
+        const auto index = static_cast<size_t>(community);
         communities[nodeId].setToNull();
         communityDegrees[index] -= weightedDegrees[nodeId];
         communitySizes[index]--;
@@ -182,7 +182,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
     auto addNeighbourWeight = [&](CommunityId community, double weight)
     {
-        auto index = static_cast<size_t>(community);
+        const auto index = static_cast<size_t>(community);
         if(index >= isNeighbourCommunity.size())
         {
             neighbourCommunityWeights.resize(index + 1, 0.0);
@@ -200,15 +200,15 @@ void LeidenTransform::apply(TransformedGraph& target)
 
     auto neighbourWeightTo = [&](CommunityId community)
     {
-        auto index = static_cast<size_t>(community);
+        const auto index = static_cast<size_t>(community);
         return index < neighbourCommunityWeights.size() ? neighbourCommunityWeights[index] : 0.0;
     };
 
     auto clearNeighbourWeights = [&]
     {
-        for(auto community : neighbourCommunityIds)
+        for(const auto community : neighbourCommunityIds)
         {
-            auto index = static_cast<size_t>(community);
+            const auto index = static_cast<size_t>(community);
             neighbourCommunityWeights[index] = 0.0;
             isNeighbourCommunity[index] = false;
         }
@@ -230,18 +230,18 @@ void LeidenTransform::apply(TransformedGraph& target)
 
     auto neighboursOf = [&](NodeId nodeId)
     {
-        auto start = level._neighbourStarts[nodeId];
+        const auto start = level._neighbourStarts[nodeId];
         return std::span(level._neighbours).subspan(start, level._neighbourEnds[nodeId] - start);
     };
 
-    auto relabel = [&](const std::vector<NodeId>& nodeIds, NodeArray<CommunityId>& communityIds)
+    const auto relabel = [&](const std::vector<NodeId>& nodeIds, NodeArray<CommunityId>& communityIds)
     {
         std::vector<CommunityId> idMap;
         CommunityId nextRelabelledId = 0;
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
         {
-            auto index = static_cast<size_t>(communityIds[nodeId]);
+            const auto index = static_cast<size_t>(communityIds[nodeId]);
             if(index >= idMap.size())
                 idMap.resize(index + 1);
 
@@ -253,12 +253,12 @@ void LeidenTransform::apply(TransformedGraph& target)
     };
 
     // Each refined community becomes a node, whose neighbours are the refined communities its members neighbour
-    auto coarsen = [&](const NodeArray<CommunityId>& refinedCommunities)
+    const auto coarsen = [&](const NodeArray<CommunityId>& refinedCommunities)
     {
         std::vector<std::vector<NodeId>> communityMembers;
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
-            auto index = static_cast<size_t>(refinedCommunities[nodeId]);
+            const auto index = static_cast<size_t>(refinedCommunities[nodeId]);
             if(index >= communityMembers.size())
                 communityMembers.resize(index + 1);
 
@@ -277,17 +277,17 @@ void LeidenTransform::apply(TransformedGraph& target)
                 break;
 
             clearNeighbourWeights();
-            for(auto nodeId : members)
+            for(const auto nodeId : members)
             {
                 for(auto [neighbourNodeId, weight] : neighboursOf(nodeId))
                     addNeighbourWeight(refinedCommunities[neighbourNodeId], weight);
             }
 
-            auto communityId = refinedCommunities[members.front()];
+            const auto communityId = refinedCommunities[members.front()];
             coarseLevel._nodeIds.push_back(communityId);
             coarseLevel._neighbourStarts[communityId] = coarseLevel._neighbours.size();
 
-            for(auto neighbourCommunityId : neighbourCommunityIds)
+            for(const auto neighbourCommunityId : neighbourCommunityIds)
                 coarseLevel._neighbours.push_back({._nodeId = neighbourCommunityId,
                     ._weight = neighbourWeightTo(neighbourCommunityId)});
 
@@ -298,7 +298,7 @@ void LeidenTransform::apply(TransformedGraph& target)
     };
 
     // Moves nodes between communities, revisiting the neighbours of those that move, until none can improve
-    auto moveNodes = [&]
+    const auto moveNodes = [&]
     {
         weightedDegrees.resetElements();
         communityDegrees.clear();
@@ -308,7 +308,7 @@ void LeidenTransform::apply(TransformedGraph& target)
         std::deque<NodeId> queue;
         NodeArray<bool> queued(target, false);
 
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
             for(const auto& neighbour : neighboursOf(nodeId))
                 weightedDegrees[nodeId] += neighbour._weight;
@@ -321,17 +321,17 @@ void LeidenTransform::apply(TransformedGraph& target)
             ++nextCommunityId;
         }
 
-        auto numNodes = queue.size();
+        const auto numNodes = queue.size();
         int highestProgress = 0;
 
         while(!queue.empty() && !cancelled())
         {
-            auto progress = static_cast<int>((static_cast<uint64_t>(numNodes - queue.size()) * 100) /
+            const auto progress = static_cast<int>((static_cast<uint64_t>(numNodes - queue.size()) * 100) /
                 static_cast<uint64_t>(numNodes));
             highestProgress = std::max(highestProgress, progress);
             setProgress(highestProgress);
 
-            auto nodeId = queue.front();
+            const auto nodeId = queue.front();
             queue.pop_front();
             queued.set(nodeId, false);
 
@@ -346,20 +346,20 @@ void LeidenTransform::apply(TransformedGraph& target)
                 addNeighbourWeight(communities.at(neighbourNodeId), weight);
             }
 
-            auto communityId = communities[nodeId];
-            auto nodeWeight = weightedDegrees[nodeId];
+            const auto communityId = communities[nodeId];
+            const auto nodeWeight = weightedDegrees[nodeId];
 
             double maxDeltaQ = deltaQ(neighbourWeightTo(communityId), nodeWeight,
                 degreeOf(communityId) - nodeWeight);
             auto newCommunityId = communityId;
 
             // Find the neighbouring community with the greatest delta Q, the lowest id among equals
-            for(auto neighbourCommunityId : neighbourCommunityIds)
+            for(const auto neighbourCommunityId : neighbourCommunityIds)
             {
                 if(neighbourCommunityId == communityId)
                     continue;
 
-                auto neighbourDeltaQ = deltaQ(neighbourWeightTo(neighbourCommunityId), nodeWeight,
+                const auto neighbourDeltaQ = deltaQ(neighbourWeightTo(neighbourCommunityId), nodeWeight,
                     degreeOf(neighbourCommunityId));
 
                 if(neighbourDeltaQ > maxDeltaQ || (neighbourDeltaQ == maxDeltaQ &&
@@ -382,7 +382,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
             for(const auto& neighbour : neighboursOf(nodeId))
             {
-                auto neighbourNodeId = neighbour._nodeId;
+                const auto neighbourNodeId = neighbour._nodeId;
 
                 if(!queued.get(neighbourNodeId) && communities.at(neighbourNodeId) != newCommunityId)
                 {
@@ -399,7 +399,7 @@ void LeidenTransform::apply(TransformedGraph& target)
     };
 
     // Splits each community into well connected refined communities, by merging nodes that are themselves well connected
-    auto refine = [&]
+    const auto refine = [&]
     {
         NodeArray<CommunityId> refinedCommunities(target);
         NodeArray<double> refinedDegrees(weightedDegrees);
@@ -408,7 +408,7 @@ void LeidenTransform::apply(TransformedGraph& target)
         // The weight between each refined community and the rest of the community that contains it
         NodeArray<double> weightsToRest(target, 0.0);
 
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
             refinedCommunities[nodeId] = nodeId;
 
@@ -422,7 +422,7 @@ void LeidenTransform::apply(TransformedGraph& target)
         bool merged = false;
         uint64_t nodeIndex = 0;
 
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
             setProgress(static_cast<int>((nodeIndex++ * 100) /
                 static_cast<uint64_t>(level._nodeIds.size())));
@@ -430,9 +430,9 @@ void LeidenTransform::apply(TransformedGraph& target)
             if(cancelled())
                 break;
 
-            auto communityId = communities[nodeId];
-            auto communityDegree = degreeOf(communityId);
-            auto nodeWeight = weightedDegrees[nodeId];
+            const auto communityId = communities[nodeId];
+            const auto communityDegree = degreeOf(communityId);
+            const auto nodeWeight = weightedDegrees[nodeId];
 
             if(refinedSizes[nodeId] > 1 || !wellConnected(weightsToRest[nodeId], nodeWeight, communityDegree))
                 continue;
@@ -453,14 +453,14 @@ void LeidenTransform::apply(TransformedGraph& target)
             auto newCommunityId = refinedCommunities[nodeId];
 
             // Find the well connected neighbouring refined community with the greatest delta Q, the lowest id among equals
-            for(auto refinedCommunityId : neighbourCommunityIds)
+            for(const auto refinedCommunityId : neighbourCommunityIds)
             {
-                auto refinedDegree = refinedDegrees[refinedCommunityId];
+                const auto refinedDegree = refinedDegrees[refinedCommunityId];
 
                 if(!wellConnected(weightsToRest[refinedCommunityId], refinedDegree, communityDegree))
                     continue;
 
-                auto refinedDeltaQ = deltaQ(neighbourWeightTo(refinedCommunityId), nodeWeight, refinedDegree);
+                const auto refinedDeltaQ = deltaQ(neighbourWeightTo(refinedCommunityId), nodeWeight, refinedDegree);
 
                 if(refinedDeltaQ > maxDeltaQ || (refinedDeltaQ == maxDeltaQ &&
                     newCommunityId != nodeId && refinedCommunityId < newCommunityId))
@@ -488,7 +488,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
     // Each node starts in a community of its own
     NodeArray<CommunityId> finalCommunities(target);
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
         if(target.typeOf(nodeId) != MultiElementType::Tail)
             finalCommunities[nodeId] = nodeId;
@@ -525,7 +525,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
                 // Each refined community starts in the community that contains it
                 NodeArray<CommunityId> coarseCommunities(target);
-                for(auto nodeId : level._nodeIds)
+                for(const auto nodeId : level._nodeIds)
                     coarseCommunities[refinedCommunities[nodeId]] = communities[nodeId];
 
                 iterations.emplace_back(refinedCommunities);
@@ -542,12 +542,12 @@ void LeidenTransform::apply(TransformedGraph& target)
 
         // Walk back over our iterations to find each node's community
         NodeArray<CommunityId> iterationCommunities(target);
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
         {
             if(target.typeOf(nodeId) == MultiElementType::Tail)
                 continue;
 
-            auto coarseNodeId = std::accumulate(iterations.begin(), iterations.end(), nodeId,
+            const auto coarseNodeId = std::accumulate(iterations.begin(), iterations.end(), nodeId,
                 [](NodeId id, const auto& iteration) { return iteration.at(id); });
 
             iterationCommunities[nodeId] = communities.at(coarseNodeId);
@@ -567,7 +567,7 @@ void LeidenTransform::apply(TransformedGraph& target)
 
     // Sort communities by size
     std::map<CommunityId, size_t> communityHistogram;
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
         communityHistogram[finalCommunities[nodeId]]++;
     std::vector<std::pair<CommunityId, size_t>> sortedCommunityHistogram;
     std::ranges::copy(communityHistogram, std::back_inserter(sortedCommunityHistogram));
@@ -592,9 +592,9 @@ void LeidenTransform::apply(TransformedGraph& target)
     NodeArray<QString> clusterNames(target);
     NodeArray<int> clusterSizes(target);
 
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
-        auto communityId = finalCommunities[nodeId];
+        const auto communityId = finalCommunities[nodeId];
         if(communityId.isNull())
             continue;
 

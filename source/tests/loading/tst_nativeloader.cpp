@@ -354,7 +354,7 @@ private slots:
 
         // Use the loaded state, as Document does
         NodeLayoutPositions nodePositions(model->graphModel().mutableGraph());
-        for(auto nodeId : model->graphModel().mutableGraph().nodeIds())
+        for(const auto nodeId : model->graphModel().mutableGraph().nodeIds())
             nodePositions.set(nodeId, loader->nodePositions()->get(nodeId));
 
         model->graphModel().nodePositions().update(nodePositions);
@@ -378,7 +378,7 @@ private slots:
         content._enrichmentTableModels = {&enrichmentTableModel};
 
         const QTemporaryDir dir;
-        auto fileName = dir.filePath(u"saved"_s);
+        const auto fileName = dir.filePath(u"saved"_s);
 
         NativeSaver saver(QUrl::fromLocalFile(fileName), &model->graphModel(), content,
             &pluginInstance, loader->uiData(), loader->pluginUiData());
@@ -394,7 +394,7 @@ private slots:
     // A file saved by a release of the application, with gzip compression
     void tutorial()
     {
-        auto content = readFile(QFINDTESTDATA("../../app/examples/Tutorial.graphia"));
+        const auto content = readFile(QFINDTESTDATA("../../app/examples/Tutorial.graphia"));
         QVERIFY(!content.isEmpty());
 
         TestPluginInstance pluginInstance(&_plugin);
@@ -422,9 +422,9 @@ private slots:
     {
         const QTemporaryDir dir;
 
-        auto write = [&dir](const QString& name, const QByteArray& content)
+        const auto write = [&dir](const QString& name, const QByteArray& content)
         {
-            auto fileName = dir.filePath(name);
+            const auto fileName = dir.filePath(name);
             QFile file(fileName);
             if(file.open(QIODevice::WriteOnly))
                 file.write(content);
@@ -432,28 +432,28 @@ private slots:
             return QUrl::fromLocalFile(fileName);
         };
 
-        auto tutorialUrl = QUrl::fromLocalFile(QFINDTESTDATA("../../app/examples/Tutorial.graphia"));
+        const auto tutorialUrl = QUrl::fromLocalFile(QFINDTESTDATA("../../app/examples/Tutorial.graphia"));
         QVERIFY(Loader::canOpen(tutorialUrl));
         QCOMPARE(Loader::pluginNameFor(tutorialUrl), u"Generic"_s);
 
-        auto nativeUrl = write(u"native"_s, nativeFile(header(NativeSaver::Version), body(NativeSaver::Version)));
+        const auto nativeUrl = write(u"native"_s, nativeFile(header(NativeSaver::Version), body(NativeSaver::Version)));
         QVERIFY(Loader::canOpen(nativeUrl));
         QCOMPARE(Loader::pluginNameFor(nativeUrl), u"Test"_s);
 
-        auto pairwiseUrl = write(u"pairwise"_s, "a b\nb c\n");
+        const auto pairwiseUrl = write(u"pairwise"_s, "a b\nb c\n");
         QVERIFY(!Loader::canOpen(pairwiseUrl));
         QVERIFY(Loader::pluginNameFor(pairwiseUrl).isEmpty());
 
-        auto noVersionUrl = write(u"noVersion"_s, nativeFile({{"pluginName", "Test"}, {"pluginDataVersion", 1}},
+        const auto noVersionUrl = write(u"noVersion"_s, nativeFile({{"pluginName", "Test"}, {"pluginDataVersion", 1}},
             body(NativeSaver::Version)));
         QVERIFY(!Loader::canOpen(noVersionUrl));
 
-        auto versionNotNumberUrl = write(u"versionNotNumber"_s, nativeFile({{"version", "8"},
+        const auto versionNotNumberUrl = write(u"versionNotNumber"_s, nativeFile({{"version", "8"},
             {"pluginName", "Test"}, {"pluginDataVersion", 1}}, body(NativeSaver::Version)));
         QVERIFY(!Loader::canOpen(versionNotNumberUrl));
         QVERIFY(Loader::pluginNameFor(versionNotNumberUrl).isEmpty());
 
-        auto pluginNameNotStringUrl = write(u"pluginNameNotString"_s, nativeFile({{"version", 8},
+        const auto pluginNameNotStringUrl = write(u"pluginNameNotString"_s, nativeFile({{"version", 8},
             {"pluginName", 1}, {"pluginDataVersion", 1}}, body(NativeSaver::Version)));
         QVERIFY(!Loader::canOpen(pluginNameNotStringUrl));
     }
@@ -461,7 +461,7 @@ private slots:
     // Names and positions for nodes that aren't in the graph are ignored
     void valuesForMissingNodes()
     {
-        auto version = NativeSaver::Version;
+        const auto version = NativeSaver::Version;
         auto content = body(version);
         content["nodeNames"].push_back({{"id", MissingNodeId}, {"value", "missing"}});
         content["layout"]["positions"].push_back({{"id", MissingNodeId}, {"value", {1.0, 2.0, 3.0}}});
@@ -495,7 +495,7 @@ private slots:
         QVERIFY(nodeCommand.execute());
 
         const QTemporaryDir dir;
-        auto fileName = dir.filePath(u"saved"_s);
+        const auto fileName = dir.filePath(u"saved"_s);
 
         NativeSaver saver(QUrl::fromLocalFile(fileName), &model->graphModel(), {}, &pluginInstance, {}, {});
         QVERIFY(saver.save());
@@ -755,7 +755,7 @@ private slots:
         };
 
         TestPluginInstance pluginInstance(&_plugin);
-        auto model = TestGraphModel::parse(nativeFile(header(version), content), [&](auto*, auto*)
+        const auto model = TestGraphModel::parse(nativeFile(header(version), content), [&](auto*, auto*)
         {
             auto newLoader = std::make_unique<NotifyingLoader>(forgetLoader);
             newLoader->setPluginInstance(&pluginInstance);
@@ -775,7 +775,7 @@ private slots:
     // failing when they're shown
     void enrichmentRowsOfWrongLength()
     {
-        auto version = NativeSaver::Version;
+        const auto version = NativeSaver::Version;
         auto content = body(version);
         auto& rows = content["enrichmentTables"][0]["data"];
         rows.push_back(json::array({"x", "w", 1.0}));
@@ -869,7 +869,7 @@ private slots:
             TestEnvironment::translated("Produced using a newer version of the plugin '%1'. Please upgrade.")
                 .arg(_plugin.displayName());
 
-        auto tutorial = readFile(QFINDTESTDATA("../../app/examples/Tutorial.graphia"));
+        const auto tutorial = readFile(QFINDTESTDATA("../../app/examples/Tutorial.graphia"));
         QTest::newRow("Truncated compressed") << tutorial.left(tutorial.size() / 2) << QString();
 
         auto corrupt = tutorial;

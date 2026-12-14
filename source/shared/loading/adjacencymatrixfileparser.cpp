@@ -104,22 +104,22 @@ bool AdjacencyMatrixParser::parseAdjacencyMatrix(const TabularData& tabularData,
     const size_t dataStartColumn = hasRowHeaders ? 1 : 0;
 
            // Check datarect is square
-    auto dataHeight = tabularData.numRows() - dataStartRow;
-    auto dataWidth = tabularData.numColumns() - dataStartColumn;
+    const auto dataHeight = tabularData.numRows() - dataStartRow;
+    const auto dataWidth = tabularData.numColumns() - dataStartColumn;
     if(dataWidth != dataHeight)
     {
         setFailureReason(QObject::tr("Matrix is not square."));
         return false;
     }
 
-    auto totalIterations = static_cast<uint64_t>(tabularData.numColumns() * tabularData.numRows());
+    const auto totalIterations = static_cast<uint64_t>(tabularData.numColumns() * tabularData.numRows());
     uint64_t progress = 0;
 
     std::map<size_t, NodeId> indexToNodeId;
 
     // Nodes are indexed by their position in the data, and named by
     // whichever headers there are, if any
-    auto addNode = [&](size_t index)
+    const auto addNode = [&](size_t index)
     {
         if(indexToNodeId.contains(index))
             return indexToNodeId.at(index);
@@ -152,7 +152,7 @@ bool AdjacencyMatrixParser::parseAdjacencyMatrix(const TabularData& tabularData,
             if(std::isnan(edgeWeight) || !std::isfinite(edgeWeight))
                 edgeWeight = 0.0;
 
-            auto absEdgeWeight = std::abs(edgeWeight);
+            const auto absEdgeWeight = std::abs(edgeWeight);
 
             if(absEdgeWeight <= _minimumAbsEdgeWeight)
                 continue;
@@ -193,7 +193,7 @@ bool AdjacencyMatrixParser::parseEdgeList(const TabularData& tabularData, IGraph
         if(std::isnan(edgeWeight) || !std::isfinite(edgeWeight))
             edgeWeight = 0.0;
 
-        auto absEdgeWeight = std::abs(edgeWeight);
+        const auto absEdgeWeight = std::abs(edgeWeight);
 
         if(absEdgeWeight <= _minimumAbsEdgeWeight)
             continue;
@@ -206,7 +206,7 @@ bool AdjacencyMatrixParser::parseEdgeList(const TabularData& tabularData, IGraph
             sourceNodeId = graphModel->mutableGraph().addNode();
             nodeIdMap.emplace(firstCell, sourceNodeId);
 
-            auto nodeName = QObject::tr("Node %1").arg(static_cast<int>(sourceNodeId + 1));
+            const auto nodeName = QObject::tr("Node %1").arg(static_cast<int>(sourceNodeId + 1));
             _userNodeData->setValueBy(sourceNodeId, nodeNameAttribute(), nodeName);
             graphModel->setNodeName(sourceNodeId, nodeName);
         }
@@ -218,7 +218,7 @@ bool AdjacencyMatrixParser::parseEdgeList(const TabularData& tabularData, IGraph
             targetNodeId = graphModel->mutableGraph().addNode();
             nodeIdMap.emplace(secondCell, targetNodeId);
 
-            auto nodeName = QObject::tr("Node %1").arg(static_cast<int>(targetNodeId + 1));
+            const auto nodeName = QObject::tr("Node %1").arg(static_cast<int>(targetNodeId + 1));
             _userNodeData->setValueBy(targetNodeId, nodeNameAttribute(), nodeName);
             graphModel->setNodeName(targetNodeId, nodeName);
         }
@@ -246,11 +246,11 @@ bool AdjacencyMatrixParser::parse(const QUrl& url, IGraphModel* graphModel)
     if(_tabularData.empty() && !parseTabularData(url, graphModel))
         return false;
 
-    auto edgeListResult = AdjacencyMatrixUtils::isEdgeList(_tabularData);
+    const auto edgeListResult = AdjacencyMatrixUtils::isEdgeList(_tabularData);
     if(edgeListResult)
         return parseEdgeList(_tabularData, graphModel);
 
-    auto adjacencyMatrixResult = AdjacencyMatrixUtils::isAdjacencyMatrix(_tabularData);
+    const auto adjacencyMatrixResult = AdjacencyMatrixUtils::isAdjacencyMatrix(_tabularData);
     if(adjacencyMatrixResult)
         return parseAdjacencyMatrix(_tabularData, graphModel);
 

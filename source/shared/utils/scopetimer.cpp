@@ -41,7 +41,7 @@ ScopeTimer::~ScopeTimer()
 
 void ScopeTimer::stop()
 {
-    auto elapsed = _elapsedTimer.nsecsElapsed();
+    const auto elapsed = _elapsedTimer.nsecsElapsed();
     ScopeTimerManager::instance()->submit(_name, elapsed, _numSamples);
     _elapsedTimer.invalidate();
 }
@@ -66,9 +66,9 @@ void ScopeTimerManager::reportToQDebug() const
     {
         if(samples.size() > 1)
         {
-            auto sum = std::accumulate(samples.begin(), samples.end(), 0LL);
+            const auto sum = std::accumulate(samples.begin(), samples.end(), 0LL);
             double mean = static_cast<double>(sum) / static_cast<double>(samples.size());
-            auto minMax = std::ranges::minmax_element(samples);
+            const auto minMax = std::ranges::minmax_element(samples);
 
             double stdDev = std::accumulate(samples.begin(), samples.end(), 0.0,
             [mean](auto partial, double value)
@@ -80,11 +80,11 @@ void ScopeTimerManager::reportToQDebug() const
             stdDev = std::sqrt(stdDev);
 
             mean /= 1000000.0;
-            auto min = static_cast<double>(*minMax.min) / 1000000.0;
-            auto max = static_cast<double>(*minMax.max) / 1000000.0;
+            const auto min = static_cast<double>(*minMax.min) / 1000000.0;
+            const auto max = static_cast<double>(*minMax.max) / 1000000.0;
             stdDev /= 1000000.0;
 
-            auto last = static_cast<double>(samples.back()) / 1000000.0;
+            const auto last = static_cast<double>(samples.back()) / 1000000.0;
 
             qDebug() << name << u"%1/%2/%3/%4/%5 ms (mean/min/max/stddev/last)"_s
                 .arg(mean).arg(min).arg(max).arg(stdDev).arg(last);

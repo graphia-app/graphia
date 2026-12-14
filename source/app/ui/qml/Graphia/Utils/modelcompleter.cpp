@@ -37,12 +37,12 @@ void ModelCompleter::update()
     QModelIndex closestMatch;
     int shortestLength = std::numeric_limits<int>::max();
 
-    auto forEach = [&](const auto& forEach_, QModelIndex parent = {}) -> void
+    const auto forEach = [&](const auto& forEach_, QModelIndex parent = {}) -> void
     {
         for(int row = 0; row < _model->rowCount(parent); row++)
         {
             const QModelIndex index = _model->index(row, 0, parent);
-            auto name = _model->data(index).toString();
+            const auto name = _model->data(index).toString();
 
             if(name.startsWith(_term, Qt::CaseInsensitive))
             {

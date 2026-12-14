@@ -44,7 +44,7 @@ void MutableGraph::clear()
 
     const bool changed = numNodes() > 0;
 
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
         removeNode(nodeId);
 
     _updateRequired = true;
@@ -105,7 +105,7 @@ std::vector<EdgeId> MutableGraph::edgeIdsBetween(NodeId nodeIdA, NodeId nodeIdB)
 {
     std::vector<EdgeId> edgeIds;
 
-    auto it = _e._connections.find(UndirectedEdge(nodeIdA, nodeIdB));
+    const auto it = _e._connections.find(UndirectedEdge(nodeIdA, nodeIdB));
     if(it != _e._connections.end())
     {
         const ConstEdgeIdDistinctSet edgeIdDistinctSet(it->second, &_e._mergedEdgeIds);
@@ -117,7 +117,7 @@ std::vector<EdgeId> MutableGraph::edgeIdsBetween(NodeId nodeIdA, NodeId nodeIdB)
 
 EdgeId MutableGraph::firstEdgeIdBetween(NodeId nodeIdA, NodeId nodeIdB) const
 {
-    auto connection = _e._connections.find(UndirectedEdge(nodeIdA, nodeIdB));
+    const auto connection = _e._connections.find(UndirectedEdge(nodeIdA, nodeIdB));
 
     if(connection == _e._connections.end())
         return {};
@@ -134,7 +134,7 @@ NodeId MutableGraph::addNode()
 {
     if(!_unusedNodeIds.empty())
     {
-        auto unusedNodeId = _unusedNodeIds.back();
+        const auto unusedNodeId = _unusedNodeIds.back();
         _unusedNodeIds.pop_back();
 
         return addNode(unusedNodeId);
@@ -237,11 +237,11 @@ void MutableGraph::removeNode(NodeId nodeId)
     beginTransaction();
 
     // Remove all edges that touch this node
-    for(auto edgeId : inEdgeIdsForNodeId(nodeId).copy())
+    for(const auto edgeId : inEdgeIdsForNodeId(nodeId).copy())
         removeEdge(edgeId);
 
     // ...do in and out separately in case an edge is in both
-    for(auto edgeId : outEdgeIdsForNodeId(nodeId).copy())
+    for(const auto edgeId : outEdgeIdsForNodeId(nodeId).copy())
         removeEdge(edgeId);
 
     _n._mergedNodeIds.remove({}, nodeId);
@@ -319,7 +319,7 @@ EdgeId MutableGraph::addEdge(NodeId sourceId, NodeId targetId)
 {
     if(!_unusedEdgeIds.empty())
     {
-        auto unusedEdgeId = _unusedEdgeIds.back();
+        const auto unusedEdgeId = _unusedEdgeIds.back();
         _unusedEdgeIds.pop_back();
 
         return addEdge(unusedEdgeId, sourceId, targetId);
@@ -351,7 +351,7 @@ NodeId MutableGraph::mergeNodes(const std::vector<NodeId>& nodeIds)
 {
     auto setId = *std::ranges::min_element(nodeIds);
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
         _n._mergedNodeIds.add(setId, nodeId);
 
     return setId;
@@ -408,7 +408,7 @@ void MutableGraph::removeEdge(EdgeId edgeId)
     nodeBy(edge.sourceId())._outEdgeIds.remove(edgeId);
     nodeBy(edge.targetId())._inEdgeIds.remove(edgeId);
 
-    auto it = _e._connections.find(UndirectedEdge(edge.sourceId(), edge.targetId()));
+    const auto it = _e._connections.find(UndirectedEdge(edge.sourceId(), edge.targetId()));
     Q_ASSERT(it != _e._connections.end() && !it->second.isNull());
     it->second = _e._mergedEdgeIds.remove(it->second, edgeId);
 
@@ -432,16 +432,16 @@ template<typename C> static void moveEdgesTo(MutableGraph& graph, NodeId nodeId,
     // Don't bother emitting signals for edges that are moving
     const bool wasBlocked = graph.blockSignals(true);
 
-    for(auto edgeIdToMove : inEdgeIds)
+    for(const auto edgeIdToMove : inEdgeIds)
     {
-        auto sourceId = graph.edgeById(edgeIdToMove).sourceId();
+        const auto sourceId = graph.edgeById(edgeIdToMove).sourceId();
         graph.removeEdge(edgeIdToMove);
         graph.addEdge(edgeIdToMove, sourceId, nodeId);
     }
 
-    for(auto edgeIdToMove : outEdgeIds)
+    for(const auto edgeIdToMove : outEdgeIds)
     {
-        auto targetId = graph.edgeById(edgeIdToMove).targetId();
+        const auto targetId = graph.edgeById(edgeIdToMove).targetId();
         graph.removeEdge(edgeIdToMove);
         graph.addEdge(edgeIdToMove, nodeId, targetId);
     }
@@ -458,8 +458,8 @@ void MutableGraph::contractEdge(EdgeId edgeId)
     beginTransaction();
 
     const auto& edge = edgeById(edgeId);
-    auto sourceId = edge.sourceId();
-    auto targetId = edge.targetId();
+    const auto sourceId = edge.sourceId();
+    const auto targetId = edge.targetId();
     auto [nodeId, nodeIdToMerge] = std::minmax(sourceId, targetId);
 
     removeEdge(edgeId);
@@ -489,7 +489,7 @@ void MutableGraph::contractEdges(const EdgeIdSet& edgeIds)
 
     removeEdges(edgeIds);
 
-    for(auto componentId : componentManager.componentIds())
+    for(const auto componentId : componentManager.componentIds())
     {
         const auto* component = componentManager.componentById(componentId);
 
@@ -498,7 +498,7 @@ void MutableGraph::contractEdges(const EdgeIdSet& edgeIds)
             continue;
 
         const auto& nodeIds = component->nodeIds();
-        auto nodeId = *std::ranges::min_element(nodeIds);
+        const auto nodeId = *std::ranges::min_element(nodeIds);
 
         moveEdgesTo(*this, nodeId,
             inEdgeIdsForNodeIds(nodeIds).copy(),
@@ -516,7 +516,7 @@ MutableGraph& MutableGraph::clone(const MutableGraph& other)
     beginTransaction();
 
     // Store the differences between the graphs
-    auto diff = diffTo(other);
+    const auto diff = diffTo(other);
 
     _n             = other._n;
     _nodeIds       = other._nodeIds;
@@ -569,7 +569,7 @@ MutableGraph::Diff MutableGraph::diffTo(const MutableGraph& other)
 {
     MutableGraph::Diff diff;
 
-    auto maxNodeId = std::max(nextNodeId(), other.nextNodeId());
+    const auto maxNodeId = std::max(nextNodeId(), other.nextNodeId());
     for(NodeId nodeId(0); nodeId < maxNodeId; ++nodeId)
     {
         if(nodeId < nextNodeId() && nodeId < other.nextNodeId())
@@ -585,7 +585,7 @@ MutableGraph::Diff MutableGraph::diffTo(const MutableGraph& other)
             diff._nodesAdded.push_back(nodeId);
     }
 
-    auto maxEdgeId = std::max(nextEdgeId(), other.nextEdgeId());
+    const auto maxEdgeId = std::max(nextEdgeId(), other.nextEdgeId());
     for(EdgeId edgeId(0); edgeId < maxEdgeId; ++edgeId)
     {
         if(edgeId < nextEdgeId() && edgeId < other.nextEdgeId())
@@ -648,8 +648,8 @@ bool MutableGraph::update()
             if(typeOf(nodeId) == MultiElementType::Head)
             {
                 const auto& mergedNodeIds = mergedNodeIdsForNodeId(nodeId);
-                auto multiplicity = mergedNodeIds.size();
-                for(auto mergedNodeId : mergedNodeIds)
+                const auto multiplicity = mergedNodeIds.size();
+                for(const auto mergedNodeId : mergedNodeIds)
                     _n._multiplicities[static_cast<size_t>(mergedNodeId)] = multiplicity;
             }
             else if(typeOf(nodeId) == MultiElementType::Not)
@@ -671,8 +671,8 @@ bool MutableGraph::update()
             if(typeOf(edgeId) == MultiElementType::Head)
             {
                 const auto& mergedEdgeIds = mergedEdgeIdsForEdgeId(edgeId);
-                auto multiplicity = mergedEdgeIds.size();
-                for(auto mergedEdgeId : mergedEdgeIds)
+                const auto multiplicity = mergedEdgeIds.size();
+                for(const auto mergedEdgeId : mergedEdgeIds)
                     _e._multiplicities[static_cast<size_t>(mergedEdgeId)] = multiplicity;
             }
             else if(typeOf(edgeId) == MultiElementType::Not)

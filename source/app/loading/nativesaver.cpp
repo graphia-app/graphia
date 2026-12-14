@@ -58,7 +58,7 @@ static bool compress(const QByteArray& byteArray, const QString& filePath, Progr
     if(!file.open(QIODevice::WriteOnly))
         return false;
 
-    auto totalBytes = static_cast<uint64_t>(byteArray.size());
+    const auto totalBytes = static_cast<uint64_t>(byteArray.size());
     uint64_t bytePosition = 0;
     QDataStream input(byteArray);
     QDataStream output(&file);
@@ -70,7 +70,7 @@ static bool compress(const QByteArray& byteArray, const QString& filePath, Progr
     if(ret != Z_OK)
         return false;
 
-    auto atExit = std::experimental::make_scope_exit([&zstream] { deflateEnd(&zstream); });
+    const auto atExit = std::experimental::make_scope_exit([&zstream] { deflateEnd(&zstream); });
 
     int flush = Z_ERRNO;
 
@@ -121,7 +121,7 @@ static json bookmarksAsJson(const std::map<QString, NodeIdSet>& bookmarks)
         json nodeIds;
         std::ranges::copy(bookmarkedNodeIds, std::back_inserter(nodeIds));
 
-        auto byteArray = bookmark.toUtf8();
+        const auto byteArray = bookmark.toUtf8();
         const auto* bookmarkName = byteArray.constData();
         jsonObject[bookmarkName] = nodeIds;
     }
@@ -135,7 +135,7 @@ static json layoutSettingsAsJson(const std::vector<LayoutSettingKeyValue>& setti
 
     for(const auto& setting : settings)
     {
-        auto byteArray = setting._name.toUtf8();
+        const auto byteArray = setting._name.toUtf8();
         const auto* settingName = byteArray.constData();
         jsonObject[settingName] = setting._value;
     }

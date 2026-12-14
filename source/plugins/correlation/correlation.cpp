@@ -263,7 +263,7 @@ private:
         using FM = FilterMethod<ContinuousDataVectors>;
         FM filterMethod(vectors, parameters);
 
-        auto results = correlateVectorPairs(threadPool(), vectors, filterMethod,
+        auto results = correlateVectorPairs(threadPool(), vectors, filterMethod, // NOLINT(misc-const-correctness)
             cancellable, progressable,
         [&](size_t a, size_t b)
         {
@@ -298,7 +298,7 @@ public:
         if(vectors.empty())
             return {};
 
-        auto results = process(vectors, parameters, cancellable, progressable);
+        auto results = process(vectors, parameters, cancellable, progressable); // NOLINT(misc-const-correctness)
 
         if(cancellable != nullptr && cancellable->cancelled())
             return {};
@@ -321,7 +321,7 @@ public:
         if(vectors.empty())
             return {};
 
-        auto results = process(vectors, parameters, cancellable, progressable);
+        auto results = process(vectors, parameters, cancellable, progressable); // NOLINT(misc-const-correctness)
 
         if(cancellable != nullptr && cancellable->cancelled())
             return {};
@@ -330,8 +330,8 @@ public:
 
         for(const auto& result : results)
         {
-            auto a = static_cast<size_t>(std::distance(vectors.begin(), result._a));
-            auto b = static_cast<size_t>(std::distance(vectors.begin(), result._b));
+            const auto a = static_cast<size_t>(std::distance(vectors.begin(), result._a));
+            const auto b = static_cast<size_t>(std::distance(vectors.begin(), result._b));
             matrix.setValueAt(a, b, result._r);
         }
 
@@ -591,14 +591,14 @@ private:
         using FM = FilterMethod<TokenisedDataVectors>;
         FM filterMethod(vectors, parameters);
 
-        auto correlate = [&](const auto& packedVectors)
+        const auto correlate = [&](const auto& packedVectors)
         {
             return correlateVectorPairs(threadPool(), vectors, filterMethod,
                 cancellable, progressable,
                 [&](size_t a, size_t b) { return static_cast<double>(packedVectors.fractionOf(a, b)); });
         };
 
-        auto results = parameters[u"treatAsBinary"_s].toBool() ?
+        auto results = parameters[u"treatAsBinary"_s].toBool() ? // NOLINT(misc-const-correctness)
             correlate(BitwiseVectors(vectors)) : correlate(TokenVectors(vectors));
 
         if(progressable != nullptr)
@@ -621,7 +621,7 @@ public:
             return {};
 
         const auto tokenisedVectors = tokeniseDataVectors(vectors);
-        auto results = process(tokenisedVectors, parameters, cancellable, progressable);
+        auto results = process(tokenisedVectors, parameters, cancellable, progressable); // NOLINT(misc-const-correctness)
 
         if(cancellable != nullptr && cancellable->cancelled())
             return {};
@@ -645,7 +645,7 @@ public:
             return {};
 
         const auto tokenisedVectors = tokeniseDataVectors(vectors);
-        auto results = process(tokenisedVectors, parameters, cancellable, progressable);
+        auto results = process(tokenisedVectors, parameters, cancellable, progressable); // NOLINT(misc-const-correctness)
 
         if(cancellable != nullptr && cancellable->cancelled())
             return {};
@@ -654,8 +654,8 @@ public:
 
         for(const auto& result : results)
         {
-            auto a = static_cast<size_t>(std::distance(tokenisedVectors.begin(), result._a));
-            auto b = static_cast<size_t>(std::distance(tokenisedVectors.begin(), result._b));
+            const auto a = static_cast<size_t>(std::distance(tokenisedVectors.begin(), result._a));
+            const auto b = static_cast<size_t>(std::distance(tokenisedVectors.begin(), result._b));
             matrix.setValueAt(a, b, result._r);
         }
 
@@ -840,25 +840,25 @@ void BicorAlgorithm::preprocess(size_t size, const ContinuousDataVectors& vector
 
     for(size_t i = 0; const auto& vector : vectors)
     {
-        auto median = u::medianOf(vector.data());
+        const auto median = u::medianOf(vector.data());
 
         std::vector<double> absDiffs(size);
         std::vector<double> intermediate(size);
 
-        for(size_t j = 0; auto value : vector)
+        for(size_t j = 0; const auto value : vector)
         {
             intermediate.at(j) = value - median;
             absDiffs.at(j) = std::abs(intermediate.at(j));
             j++;
         }
 
-        auto mad = u::medianOf(absDiffs);
+        const auto mad = u::medianOf(absDiffs);
 
-        for(size_t j = 0; auto value : intermediate)
+        for(size_t j = 0; const auto value : intermediate)
         {
-            auto u = value / (9.0 * mad);
-            auto v = 1 - (u * u);
-            auto newValue = value * (v * v) * (v > 0.0 ? 1.0 : 0.0);
+            const auto u = value / (9.0 * mad);
+            const auto v = 1 - (u * u);
+            const auto newValue = value * (v * v) * (v > 0.0 ? 1.0 : 0.0);
 
             intermediate.at(j++) = newValue;
         }
@@ -871,8 +871,8 @@ void BicorAlgorithm::preprocess(size_t size, const ContinuousDataVectors& vector
 
 double BicorAlgorithm::evaluate(size_t, const ContinuousDataVector& a, const ContinuousDataVector& b) const
 {
-    auto indexA = static_cast<size_t>(std::distance(_base, &a));
-    auto indexB = static_cast<size_t>(std::distance(_base, &b));
+    const auto indexA = static_cast<size_t>(std::distance(_base, &a));
+    const auto indexB = static_cast<size_t>(std::distance(_base, &b));
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     const auto& processedVectorA = _processedVectors[indexA];
     const auto& processedVectorB = _processedVectors[indexB];

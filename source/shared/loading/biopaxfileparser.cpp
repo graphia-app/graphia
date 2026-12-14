@@ -130,7 +130,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
         return false;
     }
 
-    auto fileSize = file.size();
+    const auto fileSize = file.size();
     if(fileSize == 0)
     {
         setFailureReason(QObject::tr("File is empty."));
@@ -147,7 +147,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
 
     std::vector<TempEdge> tempEdges;
 
-    auto processToken = [&](QXmlStreamReader::TokenType tokenType)
+    const auto processToken = [&](QXmlStreamReader::TokenType tokenType)
     {
         NodeId activeNodeId;
         QString activeNodeName;
@@ -194,7 +194,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
                     return false;
                 }
 
-                auto rdfResource = attributes.value(u"rdf:resource"_s)
+                const auto rdfResource = attributes.value(u"rdf:resource"_s)
                     .toString().remove(u"#"_s);
 
                 auto& tempEdge = tempEdges.emplace_back();
@@ -252,7 +252,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
                 // If the node hasn't been assigned a name, just use its ID
                 if(graphModel->nodeName(activeNodeId).isEmpty())
                 {
-                    auto nodeIdString = _userNodeData->valueBy(activeNodeId, idAttribute()._name).toString();
+                    const auto nodeIdString = _userNodeData->valueBy(activeNodeId, idAttribute()._name).toString();
                     _userNodeData->setValueBy(activeNodeId, nodeNameAttribute(), nodeIdString);
                     graphModel->setNodeName(activeNodeId, nodeIdString);
                 }
@@ -269,7 +269,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
             {
                 for(const auto& sourceNode : tempEdge._sources)
                 {
-                    auto sourceNodeId = nodes.find(sourceNode);
+                    const auto sourceNodeId = nodes.find(sourceNode);
                     if(sourceNodeId == nodes.end())
                     {
                         setFailureReason(QObject::tr("Invalid Edge Source: %1").arg(sourceNode));
@@ -278,7 +278,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
 
                     for(const auto& targetNode : tempEdge._targets)
                     {
-                        auto targetNodeId = nodes.find(targetNode);
+                        const auto targetNodeId = nodes.find(targetNode);
                         if(targetNodeId == nodes.end())
                         {
                             setFailureReason(QObject::tr(
@@ -305,7 +305,7 @@ bool BiopaxFileParser::parse(const QUrl& url, IGraphModel* graphModel)
     bool success = true;
     while(!xsr.atEnd() && success)
     {
-        auto percent = static_cast<int>((file.pos() * 100) / fileSize);
+        const auto percent = static_cast<int>((file.pos() * 100) / fileSize);
         setProgress(percent);
         success = processToken(xsr.readNext());
 

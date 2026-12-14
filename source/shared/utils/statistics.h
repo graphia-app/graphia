@@ -68,13 +68,13 @@ Statistics findStatisticsFor(const C& container,
 
     size_t column = 0u;
     double largestValue = 0.0;
-    auto n = static_cast<double>(container.size());
+    const auto n = static_cast<double>(container.size());
 
     std::vector<double> values;
     values.reserve(static_cast<size_t>(std::distance(std::begin(container), std::end(container))));
     std::ranges::transform(container, std::back_inserter(values), fn);
 
-    for(auto value : values)
+    for(const auto value : values)
     {
         allPositive = allPositive && !std::signbit(value);
 
@@ -99,7 +99,7 @@ Statistics findStatisticsFor(const C& container,
     s._magnitude = std::sqrt(s._sumSq);
 
     double sum = 0.0;
-    for(auto value : values)
+    for(const auto value : values)
     {
         double x = (value - s._mean);
         x *= x;
@@ -130,14 +130,14 @@ double medianOf(const C& container)
 
     std::vector<double> v{container.begin(), container.end()};
 
-    auto mid = v.size() / 2;
+    const auto mid = v.size() / 2;
     std::nth_element(v.begin(), v.begin() +
         static_cast<std::vector<double>::difference_type>(mid), v.end());
     auto median = v.at(mid);
 
     if(v.size() % 2 == 0)
     {
-        auto max = *std::max_element(v.begin(), v.begin() +
+        const auto max = *std::max_element(v.begin(), v.begin() +
             static_cast<std::vector<double>::difference_type>(mid));
         median = (max + median) / 2.0;
     }

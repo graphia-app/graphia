@@ -103,7 +103,7 @@ ConsoleOutputFiles captureConsoleOutput(const QString& path, const QString& pref
     if(isRunningInConsole() || u::isDebuggerPresent() || !QDir(path).exists())
         return {};
 
-    auto filename = [&](const char* basename)
+    const auto filename = [&](const char* basename)
     {
         if(!prefix.isEmpty())
             return u"%1/%2_%3.txt"_s.arg(path, prefix, basename);

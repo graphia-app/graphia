@@ -11,7 +11,7 @@ namespace u
 {
 static QString redirectLink(const char* shortName, QString linkText = {})
 {
-    auto baseUrl = u::getPref(u"servers/redirects"_s).toString();
+    const auto baseUrl = u::getPref(u"servers/redirects"_s).toString();
 
     if(linkText.isEmpty())
     {

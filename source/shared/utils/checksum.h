@@ -37,7 +37,7 @@ namespace u
         if(!sha256.addData(&file))
             return false;
 
-        auto checksumOfFile = QString(sha256.result().toHex());
+        const auto checksumOfFile = QString(sha256.result().toHex());
 
         return checksum == checksumOfFile;
     }

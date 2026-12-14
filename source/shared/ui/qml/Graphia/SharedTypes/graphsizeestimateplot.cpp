@@ -89,13 +89,13 @@ void GraphSizeEstimatePlot::updateThresholdIndicator()
 
     // Clamp the indicator x coordinate to within the bounds of the
     // plot by a small margin, so that it's always visible
-    auto firstKey = std::as_const(_keys).first();
-    auto lastKey = std::as_const(_keys).last();
+    const auto firstKey = std::as_const(_keys).first();
+    const auto lastKey = std::as_const(_keys).last();
     auto [smallestKey, largestKey] = std::minmax(firstKey, lastKey);
 
     const double keepVisibleOffset = (largestKey - smallestKey) * 0.002;
 
-    auto x = std::clamp(_threshold,
+    const auto x = std::clamp(_threshold,
         smallestKey + keepVisibleOffset,
         largestKey - keepVisibleOffset);
 
@@ -106,7 +106,7 @@ void GraphSizeEstimatePlot::updateThresholdIndicator()
     double minDiff = std::numeric_limits<double>::max();
     for(int i = 0; i < _keys.size(); i++)
     {
-        auto diff = std::abs(_keys.at(i) - _threshold);
+        const auto diff = std::abs(_keys.at(i) - _threshold);
         if(diff < minDiff)
         {
             minDiff = diff;
@@ -175,8 +175,8 @@ void GraphSizeEstimatePlot::buildPlot()
     customPlot().yAxis->setNumberPrecision(0);
     customPlot().yAxis->grid()->setSubGridVisible(true);
 
-    auto smallestKey = std::as_const(_keys).first();
-    auto largestKey = std::as_const(_keys).last();
+    const auto smallestKey = std::as_const(_keys).first();
+    const auto largestKey = std::as_const(_keys).last();
 
     customPlot().xAxis->setRange(smallestKey, largestKey);
     customPlot().xAxis->setRangeReversed(largestKey < smallestKey);
@@ -213,7 +213,7 @@ void GraphSizeEstimatePlot::mousePressEvent(QMouseEvent* event)
     if(event->button() == Qt::MouseButton::LeftButton)
     {
         _dragging = true;
-        auto xValue = customPlot().xAxis->pixelToCoord(event->pos().x());
+        const auto xValue = customPlot().xAxis->pixelToCoord(event->pos().x());
         setThreshold(xValue);
     }
 }
@@ -230,7 +230,7 @@ void GraphSizeEstimatePlot::mouseMoveEvent(QMouseEvent* event)
     routeMouseEvent(event);
     if(_dragging)
     {
-        auto xValue = customPlot().xAxis->pixelToCoord(event->pos().x());
+        const auto xValue = customPlot().xAxis->pixelToCoord(event->pos().x());
         setThreshold(xValue);
     }
 }

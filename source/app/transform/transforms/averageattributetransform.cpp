@@ -36,9 +36,9 @@ static Alert averageAttributeTransformConfigIsValid(const GraphModel& graphModel
     if(attributeNames.size() != 2)
         return {AlertType::Error, QObject::tr("Invalid parameters")};
 
-    auto firstAttribute = graphModel.attributeExists(attributeNames.at(0)) ?
+    const auto firstAttribute = graphModel.attributeExists(attributeNames.at(0)) ?
         graphModel.attributeValueByName(attributeNames.at(0)) : Attribute{};
-    auto secondAttribute = graphModel.attributeExists(attributeNames.at(1)) ?
+    const auto secondAttribute = graphModel.attributeExists(attributeNames.at(1)) ?
         graphModel.attributeValueByName(attributeNames.at(1)) : Attribute{};
 
     if(firstAttribute.elementType() != secondAttribute.elementType())
@@ -53,7 +53,7 @@ static Alert averageAttributeTransformConfigIsValid(const GraphModel& graphModel
 QString AverageAttributeTransform::meanAttributeName(const QString& sourceAttributeName,
     const QString& sharedValuesAttributeName)
 {
-    auto compact = [](const QString& attributeName)
+    const auto compact = [](const QString& attributeName)
     {
         auto name = Attribute::prettify(attributeName);
         name.removeIf([](QChar c) { return c.isSpace() || c == u'›'; });
@@ -67,21 +67,21 @@ void AverageAttributeTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Averaging Attribute"));
 
-    auto alert = averageAttributeTransformConfigIsValid(*_graphModel, config());
+    const auto alert = averageAttributeTransformConfigIsValid(*_graphModel, config());
     if(alert._type != AlertType::None)
     {
         addAlert(alert);
         return;
     }
 
-    auto sharedValuesAttributeName = config().attributeNames().at(0);
-    auto sourceAttributeName = config().attributeNames().at(1);
+    const auto sharedValuesAttributeName = config().attributeNames().at(0);
+    const auto sourceAttributeName = config().attributeNames().at(1);
 
     auto sharedValuesAttribute = _graphModel->attributeValueByName(sharedValuesAttributeName);
     auto sourceAttribute = _graphModel->attributeValueByName(sourceAttributeName);
 
-    auto sourceAttributeDisplayName = _graphModel->attributeDisplayName(sourceAttributeName);
-    auto sharedValuesAttributeDisplayName = _graphModel->attributeDisplayName(sharedValuesAttributeName);
+    const auto sourceAttributeDisplayName = _graphModel->attributeDisplayName(sourceAttributeName);
+    const auto sharedValuesAttributeDisplayName = _graphModel->attributeDisplayName(sharedValuesAttributeName);
 
     auto& meanAttribute = _graphModel->createAttribute(meanAttributeName(sourceAttributeName, sharedValuesAttributeName))
         .setDisplayName(QObject::tr("Mean %1 of %2")
@@ -90,7 +90,7 @@ void AverageAttributeTransform::apply(TransformedGraph& target)
         .arg(sourceAttributeDisplayName, sharedValuesAttributeDisplayName))
         .setFlag(AttributeFlag::AutoRange);
 
-    auto setAverageFunction = [&](const auto& elementIds)
+    const auto setAverageFunction = [&](const auto& elementIds)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
@@ -105,9 +105,9 @@ void AverageAttributeTransform::apply(TransformedGraph& target)
         std::map<QString, SharedValue> values;
         ElementIdArray<E, const SharedValue*> elementValues(target);
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
-            auto value = sharedValuesAttribute.stringValueOf(elementId);
+            const auto value = sharedValuesAttribute.stringValueOf(elementId);
 
             if(!value.isEmpty())
             {
@@ -122,7 +122,7 @@ void AverageAttributeTransform::apply(TransformedGraph& target)
         ElementIdArray<E, bool> missing(target, false);
         bool anyMissing = false;
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
             // Elements with no shared value have no mean
             if(elementValues[elementId] == nullptr)

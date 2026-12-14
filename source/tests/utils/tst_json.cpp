@@ -73,13 +73,13 @@ private slots:
 
     void toVariant()
     {
-        auto j = json::parse("{\"null\": null, \"bool\": true, \"int\": -3, \"unsigned\": 18446744073709551615, "
+        const auto j = json::parse("{\"null\": null, \"bool\": true, \"int\": -3, \"unsigned\": 18446744073709551615, "
             "\"float\": 1.5, \"string\": \"s\", \"array\": [1, \"a\", [2]], \"object\": {\"a\": {\"b\": 1}}}");
 
-        auto variant = j.get<QVariant>();
+        const auto variant = j.get<QVariant>();
         QCOMPARE(variant.typeId(), QMetaType::QVariantMap);
 
-        auto map = variant.toMap();
+        const auto map = variant.toMap();
         QCOMPARE(map.size(), 8);
         QVERIFY(!map.value(u"null"_s).isValid());
         QCOMPARE(map.value(u"bool"_s), QVariant(true));

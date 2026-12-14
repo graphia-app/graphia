@@ -103,8 +103,8 @@ std::map<std::pair<int, int>, double> correlationsOf(const EdgeList& edgeList)
 
     for(const auto& edge : edgeList)
     {
-        auto a = static_cast<int>(edge._source);
-        auto b = static_cast<int>(edge._target);
+        const auto a = static_cast<int>(edge._source);
+        const auto b = static_cast<int>(edge._target);
         correlations[{std::min(a, b), std::max(a, b)}] = edge._weight;
     }
 
@@ -207,7 +207,7 @@ double meanOf(const QList<double>& values)
 double medianOf(QList<double> values)
 {
     std::ranges::sort(values);
-    auto mid = values.size() / 2;
+    const auto mid = values.size() / 2;
     return values.size() % 2 == 0 ? (values.at(mid - 1) + values.at(mid)) / 2.0 : values.at(mid);
 }
 
@@ -229,7 +229,7 @@ double cosineOf(const QList<double>& a, const QList<double>& b)
 
 QList<double> centred(QList<double> values)
 {
-    auto mean = meanOf(values);
+    const auto mean = meanOf(values);
     for(auto& value : values)
         value -= mean;
 
@@ -252,21 +252,21 @@ QList<double> ranksOf(const QList<double>& values)
 
 QList<double> biweighted(const QList<double>& values)
 {
-    auto median = medianOf(values);
+    const auto median = medianOf(values);
 
     QList<double> absoluteDeviations;
     absoluteDeviations.reserve(values.size());
-    for(auto value : values)
+    for(const auto value : values)
         absoluteDeviations.append(std::abs(value - median));
 
-    auto mad = medianOf(absoluteDeviations);
+    const auto mad = medianOf(absoluteDeviations);
 
     QList<double> weighted;
     weighted.reserve(values.size());
-    for(auto value : values)
+    for(const auto value : values)
     {
-        auto u = (value - median) / (9.0 * mad);
-        auto weight = std::abs(u) < 1.0 ? (1.0 - (u * u)) * (1.0 - (u * u)) : 0.0;
+        const auto u = (value - median) / (9.0 * mad);
+        const auto weight = std::abs(u) < 1.0 ? (1.0 - (u * u)) * (1.0 - (u * u)) : 0.0;
         weighted.append((value - median) * weight);
     }
 
@@ -297,7 +297,7 @@ double referenceCorrelation(CorrelationType type, const QList<double>& a, const 
 
 double referenceCorrelation(CorrelationType type, bool treatAsBinary, const QStringList& a, const QStringList& b)
 {
-    auto absent = [](const QString& value) { return value.isEmpty() || value == u"0"_s || value == u"false"_s; };
+    const auto absent = [](const QString& value) { return value.isEmpty() || value == u"0"_s || value == u"false"_s; };
 
     int numerator = 0;
     int denominator = 0;
@@ -345,7 +345,7 @@ private slots:
         QTest::addColumn<double>("expected");
 
         // Independently computed with numpy
-        auto add = [](const char* name, CorrelationType type, const QList<double>& expected)
+        const auto add = [](const char* name, CorrelationType type, const QList<double>& expected)
         {
             for(int i = 0, a = 0; a < continuousRows.size(); a++)
             {
@@ -380,11 +380,11 @@ private slots:
             CorrelationFilterType::Threshold);
         QVERIFY(correlation != nullptr);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
         auto correlations = correlationsOf(correlation->edgeList(vectors, allPairsParameters()));
 
         QVERIFY(correlations.contains({a, b}));
-        auto actual = correlations.at({a, b});
+        const auto actual = correlations.at({a, b});
         QVERIFY2(fuzzyEqual(actual, expected), qPrintable(u"%1 != %2"_s.arg(actual).arg(expected)));
     }
 
@@ -435,7 +435,7 @@ private slots:
         for(int i = 0; const auto& pair : pairs)
         {
             QVERIFY(correlations.contains(pair));
-            auto actual = correlations.at(pair);
+            const auto actual = correlations.at(pair);
             QVERIFY2(fuzzyEqual(actual, expected.at(i)), qPrintable(u"%1-%2: %3 != %4"_s
                 .arg(pair.first).arg(pair.second).arg(actual).arg(expected.at(i))));
             i++;
@@ -455,7 +455,7 @@ private slots:
         auto correlation = ContinuousCorrelation::create(CorrelationType::SpearmanRank,
             CorrelationFilterType::Threshold);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(rows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(rows);
         auto correlations = correlationsOf(correlation->edgeList(vectors, allPairsParameters()));
 
         QVERIFY(fuzzyEqual(correlations[{0, 1}], -0.459627360));
@@ -489,8 +489,8 @@ private slots:
         auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson,
             CorrelationFilterType::Threshold);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
-        auto parameters = thresholdParameters(threshold, static_cast<CorrelationPolarity>(polarity));
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto parameters = thresholdParameters(threshold, static_cast<CorrelationPolarity>(polarity));
 
         QCOMPARE(pairsOf(correlation->edgeList(vectors, parameters)), expected);
     }
@@ -550,7 +550,7 @@ private slots:
         QFETCH(const QStringList, expected);
 
         // The vectors' contents are irrelevant; only their identities are used
-        auto vectors = dataVectors<ContinuousDataVectors>(Rows(5, {0.0}));
+        const auto vectors = dataVectors<ContinuousDataVectors>(Rows(5, {0.0}));
 
         auto parameters = thresholdParameters(0.0, static_cast<CorrelationPolarity>(polarity));
         parameters.insert(u"maximumK"_s, k);
@@ -559,8 +559,8 @@ private slots:
 
         for(const auto& correlation : correlations)
         {
-            auto pairAndR = correlation.split(u':');
-            auto pair = pairAndR.at(0).split(u'-');
+            const auto pairAndR = correlation.split(u':');
+            const auto pair = pairAndR.at(0).split(u'-');
             protoGraph.add(vectors.cbegin() + pair.at(0).toInt(),
                 vectors.cbegin() + pair.at(1).toInt(), pairAndR.at(1).toDouble());
         }
@@ -569,8 +569,8 @@ private slots:
         actual.reserve(expected.size());
         for(const auto& relation : protoGraph)
         {
-            auto a = static_cast<int>(relation._a - vectors.cbegin());
-            auto b = static_cast<int>(relation._b - vectors.cbegin());
+            const auto a = static_cast<int>(relation._a - vectors.cbegin());
+            const auto b = static_cast<int>(relation._b - vectors.cbegin());
             actual.append(u"%1-%2"_s.arg(std::min(a, b)).arg(std::max(a, b)));
         }
 
@@ -583,7 +583,7 @@ private slots:
         auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson,
             CorrelationFilterType::Knn);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
         auto parameters = thresholdParameters(0.0, CorrelationPolarity::Positive);
         parameters.insert(u"maximumK"_s, 1);
 
@@ -602,19 +602,19 @@ private slots:
     {
         QFETCH(const int, type);
         QFETCH(const bool, treatAsBinary);
-        auto correlationType = static_cast<CorrelationType>(type);
+        const auto correlationType = static_cast<CorrelationType>(type);
 
         auto parameters = allPairsParameters();
         parameters.insert(u"maximumK"_s, static_cast<int>(continuousRows.size()) - 1);
         parameters.insert(u"treatAsBinary"_s, treatAsBinary);
 
-        auto compare = [&](const auto& threshold, const auto& knn, const auto& vectors)
+        const auto compare = [&](const auto& threshold, const auto& knn, const auto& vectors)
         {
             QVERIFY(threshold != nullptr);
             QVERIFY(knn != nullptr);
 
-            auto expected = correlationsOf(threshold->edgeList(vectors, parameters));
-            auto actual = correlationsOf(knn->edgeList(vectors, parameters));
+            const auto expected = correlationsOf(threshold->edgeList(vectors, parameters));
+            const auto actual = correlationsOf(knn->edgeList(vectors, parameters));
             QCOMPARE(actual, expected);
 
             // The matrices have the same values
@@ -651,7 +651,7 @@ private slots:
         }
         else
         {
-            auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+            const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
 
             compare(ContinuousCorrelation::create(correlationType, CorrelationFilterType::Threshold),
                 ContinuousCorrelation::create(correlationType, CorrelationFilterType::Knn), vectors);
@@ -715,7 +715,7 @@ private slots:
         }
         else
         {
-            auto vectors = dataVectors<ContinuousDataVectors>(rows);
+            const auto vectors = dataVectors<ContinuousDataVectors>(rows);
 
             edges = ContinuousCorrelation::create(correlationType, CorrelationFilterType::Threshold)->
                 edgeList(vectors, parameters);
@@ -726,12 +726,12 @@ private slots:
         QVERIFY(std::ranges::is_sorted(edges, {}, [](const auto& edge)
             { return std::pair{static_cast<int>(edge._source), static_cast<int>(edge._target)}; }));
 
-        auto correlations = correlationsOf(edges);
+        const auto correlations = correlationsOf(edges);
         QCOMPARE(correlations.size(), static_cast<size_t>((numManyVectors * (numManyVectors - 1)) / 2));
 
         for(const auto& [pair, actual] : correlations)
         {
-            auto r = expected(pair.first, pair.second);
+            const auto r = expected(pair.first, pair.second);
             QVERIFY2(fuzzyEqual(actual, r), qPrintable(u"%1-%2: %3 != %4"_s
                 .arg(pair.first).arg(pair.second).arg(actual).arg(r)));
         }
@@ -759,7 +759,7 @@ private slots:
             std::ranges::sort(strengths);
             for(size_t i = 0; i < k; i++)
             {
-                auto b = strengths.at(i).second;
+                const auto b = strengths.at(i).second;
                 expectedPairs.insert({std::min(a, b), std::max(a, b)});
             }
         }
@@ -769,7 +769,7 @@ private slots:
         for(const auto& [a, b] : expectedPairs)
             expected.append(u"%1-%2"_s.arg(a).arg(b));
 
-        auto vectors = dataVectors<ContinuousDataVectors>(rows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(rows);
         auto parameters = allPairsParameters();
         parameters.insert(u"maximumK"_s, static_cast<int>(k));
 
@@ -784,8 +784,8 @@ private slots:
         auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson,
             CorrelationFilterType::Threshold);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
-        auto matrix = correlation->matrix(vectors, thresholdParameters(0.75, CorrelationPolarity::Positive));
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto matrix = correlation->matrix(vectors, thresholdParameters(0.75, CorrelationPolarity::Positive));
 
         // Pairs that don't pass the filter are left as 0; the diagonal is 1
         QCOMPARE(matrix.size(), 4u);
@@ -799,8 +799,8 @@ private slots:
     {
         auto correlation = ContinuousCorrelation::createEuclideanDistance();
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
-        auto matrix = correlation->matrix(vectors, {});
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto matrix = correlation->matrix(vectors, {});
         auto edges = correlationsOf(correlation->edgeList(vectors, allPairsParameters()));
 
         // Independently computed with numpy
@@ -809,7 +809,7 @@ private slots:
         {
             for(int b = a + 1; b < continuousRows.size(); b++)
             {
-                auto actual = matrix.valueAt(static_cast<size_t>(a), static_cast<size_t>(b));
+                const auto actual = matrix.valueAt(static_cast<size_t>(a), static_cast<size_t>(b));
                 QVERIFY2(fuzzyEqual(actual, expected.at(i)), qPrintable(u"%1-%2: %3 != %4"_s
                     .arg(a).arg(b).arg(actual).arg(expected.at(i))));
 
@@ -834,13 +834,13 @@ private slots:
         auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson,
             CorrelationFilterType::Threshold);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(rows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(rows);
         QCOMPARE(pairsOf(correlation->edgeList(vectors, allPairsParameters())), QStringList{u"0-2"_s});
     }
 
     void noVectors()
     {
-        for(auto filterType : {CorrelationFilterType::Threshold, CorrelationFilterType::Knn})
+        for(const auto filterType : {CorrelationFilterType::Threshold, CorrelationFilterType::Knn})
         {
             auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson, filterType);
             QVERIFY(correlation->edgeList({}, allPairsParameters()).empty());
@@ -857,11 +857,11 @@ private slots:
         Cancellable cancellable;
         cancellable.cancel();
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
         auto parameters = allPairsParameters();
         parameters.insert(u"maximumK"_s, 1);
 
-        for(auto filterType : {CorrelationFilterType::Threshold, CorrelationFilterType::Knn})
+        for(const auto filterType : {CorrelationFilterType::Threshold, CorrelationFilterType::Knn})
         {
             auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson, filterType);
             QVERIFY(correlation->edgeList(vectors, parameters, &cancellable).empty());
@@ -891,7 +891,7 @@ private slots:
         auto correlation = ContinuousCorrelation::create(CorrelationType::Pearson,
             CorrelationFilterType::Threshold);
 
-        auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
+        const auto vectors = dataVectors<ContinuousDataVectors>(continuousRows);
         correlation->edgeList(vectors, allPairsParameters(), nullptr, &progressable);
 
         // Indeterminate to begin with and at the end, and reaching 100 in between
@@ -930,7 +930,7 @@ private slots:
         const std::vector<double> data = {0.0, 4.0, 2.0, -1.0};
 
         // Half the smallest positive value is added to each value, so that zero can be log scaled
-        auto epsilon = CorrelationFileParser::epsilonFor(data);
+        const auto epsilon = CorrelationFileParser::epsilonFor(data);
         QCOMPARE(epsilon, 1.0);
         QCOMPARE(CorrelationFileParser::scaleValue(ScalingType::Log2, 0.0, epsilon), 0.0);
 
@@ -940,7 +940,7 @@ private slots:
     void logScalingNoPositiveValues()
     {
         // Rather than one so large that it swamps the values
-        auto epsilon = CorrelationFileParser::epsilonFor({0.0, -1.0});
+        const auto epsilon = CorrelationFileParser::epsilonFor({0.0, -1.0});
         QCOMPARE(epsilon, std::nextafter(0.0, 1.0));
         QVERIFY(CorrelationFileParser::scaleValue(ScalingType::Log2, 0.0, epsilon) < -1000.0);
     }
@@ -1027,7 +1027,7 @@ private slots:
         const QRect dataRect(1, 1, 4, 6);
         QVERIFY(tabularData.valueAt(static_cast<size_t>(column), static_cast<size_t>(row)).isEmpty());
 
-        auto actual = CorrelationFileParser::imputeValue(static_cast<MissingDataType>(missingDataType), 9.0,
+        const auto actual = CorrelationFileParser::imputeValue(static_cast<MissingDataType>(missingDataType), 9.0,
             tabularData, dataRect, static_cast<size_t>(column), static_cast<size_t>(row));
         QVERIFY2(fuzzyEqual(actual, expected), qPrintable(u"%1 != %2"_s.arg(actual).arg(expected)));
     }
@@ -1124,8 +1124,8 @@ private:
 
             for(size_t column = 0; column < vectors.at(row).size(); column++)
             {
-                auto actual = vectors.at(row).valueAt(column);
-                auto expectedValue = expectedRow.at(static_cast<qsizetype>(column));
+                const auto actual = vectors.at(row).valueAt(column);
+                const auto expectedValue = expectedRow.at(static_cast<qsizetype>(column));
 
                 QVERIFY2(fuzzyEqual(actual, expectedValue), qPrintable(u"[%1][%2]: %3 != %4"_s
                     .arg(row).arg(column).arg(actual).arg(expectedValue)));

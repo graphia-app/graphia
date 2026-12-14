@@ -63,7 +63,7 @@ bool JSONGraphSaver::save()
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(nodeId))
                 continue;
 
-            auto byteArray = exportedNames.at(nodeAttributeName).toUtf8();
+            const auto byteArray = exportedNames.at(nodeAttributeName).toUtf8();
             const auto* name = byteArray.constData();
 
             if(attribute->valueType() == ValueType::String)
@@ -92,7 +92,7 @@ bool JSONGraphSaver::save()
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(edgeId))
                 continue;
 
-            auto byteArray = exportedNames.at(edgeAttributeName).toUtf8();
+            const auto byteArray = exportedNames.at(edgeAttributeName).toUtf8();
             const auto* name = byteArray.constData();
 
             if(attribute->valueType() == ValueType::String)
@@ -123,7 +123,7 @@ json JSONGraphSaver::graphAsJson(const IGraph& graph, Progressable& progressable
     progressable.setPhase(QObject::tr("Nodes"));
     i = 0;
     json nodes;
-    for(auto nodeId : graph.nodeIds())
+    for(const auto nodeId : graph.nodeIds())
     {
         json node;
         node["id"] = std::to_string(static_cast<int>(nodeId));
@@ -140,7 +140,7 @@ json JSONGraphSaver::graphAsJson(const IGraph& graph, Progressable& progressable
     progressable.setPhase(QObject::tr("Edges"));
     i = 0;
     json edges;
-    for(auto edgeId : graph.edgeIds())
+    for(const auto edgeId : graph.edgeIds())
     {
         const auto& edge = graph.edgeById(edgeId);
 

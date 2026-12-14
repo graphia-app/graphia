@@ -36,12 +36,12 @@ void PowerOf2GridComponentLayout::executeReal(const Graph& graph, const std::vec
         return;
 
     // Find the number of nodes in the largest component
-    auto largestComponentId = graph.componentIdOfLargestComponent();
+    const auto largestComponentId = graph.componentIdOfLargestComponent();
     const size_t maxNumNodes = graph.componentById(largestComponentId)->numNodes();
 
     ComponentArray<size_t> renderSizeDivisors(graph);
 
-    for(auto componentId : componentIds)
+    for(const auto componentId : componentIds)
     {
         const auto* component = graph.componentById(componentId);
         const size_t divisor = maxNumNodes / component->numNodes();
@@ -58,7 +58,7 @@ void PowerOf2GridComponentLayout::executeReal(const Graph& graph, const std::vec
 
     std::stack<QPointF> coords;
     coords.emplace(0, 0);
-    for(auto componentId : sortedComponentIds)
+    for(const auto componentId : sortedComponentIds)
     {
         auto coord = coords.top();
         coords.pop();

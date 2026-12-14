@@ -79,7 +79,7 @@ void setupTexture(OpenGLFunctions* t, GLuint& texture, int width, int height, GL
 
     t->glBindTexture(GL_TEXTURE_2D, texture);
 
-    auto tfat = textureFormatAndTypeFor(internalFormat);
+    const auto tfat = textureFormatAndTypeFor(internalFormat);
     t->glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, tfat._format, tfat._type, nullptr);
 
     t->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -448,7 +448,7 @@ TexelBuffer& GPUGraphData::elementComponents()
     std::vector<GLfloat> elementComponents;
     elementComponents.reserve(_nodeData.size() + _edgeData.size() + 3);
 
-    auto componentOf = [](const auto& elementData) { return static_cast<GLfloat>(elementData._component); };
+    const auto componentOf = [](const auto& elementData) { return static_cast<GLfloat>(elementData._component); };
     std::ranges::transform(_nodeData, std::back_inserter(elementComponents), componentOf);
     std::ranges::transform(_edgeData, std::back_inserter(elementComponents), componentOf);
 
@@ -1178,8 +1178,8 @@ void GraphRendererCore::setOutlineScale(float outlineScale)
 
 void GraphRendererCore::resizeScreenQuad(int width, int height)
 {
-    auto w = static_cast<GLfloat>(width);
-    auto h = static_cast<GLfloat>(height);
+    const auto w = static_cast<GLfloat>(width);
+    const auto h = static_cast<GLfloat>(height);
     GLfloat quadData[] =
     {
         0, 0,
@@ -1376,7 +1376,7 @@ void GraphRendererCore::renderGraph()
 
     bool depthCleared = false;
 
-    for(auto i : renderOrder)
+    for(const auto i : renderOrder)
     {
         auto& gpuGraphData = _gpuGraphData.at(i);
 
@@ -1415,7 +1415,7 @@ void GraphRendererCore::render2D(QRect selectionRect)
         return;
 
     const auto& renderOrder = gpuGraphDataRenderOrder();
-    auto index = !renderOrder.empty() ? renderOrder.front() : 0;
+    const auto index = !renderOrder.empty() ? renderOrder.front() : 0;
     auto& gpuGraphData = _gpuGraphData.at(index);
 
     if(gpuGraphData.unused())
@@ -1499,7 +1499,7 @@ void GraphRendererCore::compositeElements()
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_BLEND);
 
-    for(auto i : gpuGraphDataRenderOrder())
+    for(const auto i : gpuGraphDataRenderOrder())
     {
         const auto& graphData = _gpuGraphData.at(i);
 
@@ -1531,7 +1531,7 @@ void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
 
     _composite.bindForDrawing();
 
-    auto backgroundColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
+    const auto backgroundColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
 
     glClearColor(static_cast<GLfloat>(backgroundColor.redF()),
         static_cast<GLfloat>(backgroundColor.greenF()),
@@ -1556,7 +1556,7 @@ void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
     _outlineShader.setUniformValue("outlineScale", _outlineScale);
     _outlineShader.release();
 
-    for(auto i : gpuGraphDataRenderOrder())
+    for(const auto i : gpuGraphDataRenderOrder())
     {
         const auto& graphData = _gpuGraphData.at(i);
 
@@ -1610,7 +1610,7 @@ std::optional<std::vector<uchar>> GraphRendererCore::SdfCache::find(size_t key) 
 {
     const std::unique_lock<std::mutex> lock(_mutex);
 
-    auto it = std::ranges::find(_entries, key, &decltype(_entries)::value_type::first);
+    const auto it = std::ranges::find(_entries, key, &decltype(_entries)::value_type::first);
     if(it == _entries.end())
         return std::nullopt;
 

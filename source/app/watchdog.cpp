@@ -113,10 +113,10 @@ void WatchdogWorker::startTimer()
         _timer->setSingleShot(true);
         connect(_timer, &QTimer::timeout, this, [this]
         {
-            auto howLate = duration_cast<milliseconds>(clock_type::now() - _expectedExpiry);
+            const auto howLate = duration_cast<milliseconds>(clock_type::now() - _expectedExpiry);
 
             // QTimers are guaranteed to be accurate within 5%, so this should be generous enough
-            auto lateThreshold = _timeoutDuration * 0.1;
+            const auto lateThreshold = _timeoutDuration * 0.1;
 
             if(howLate > lateThreshold)
             {

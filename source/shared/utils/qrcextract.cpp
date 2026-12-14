@@ -29,8 +29,8 @@ using namespace Qt::Literals::StringLiterals;
 
 void u::qrcExtract(const QString& prefix, const QString& destination, const QString& source)
 {
-    auto fqSource(u"%1%2"_s.arg(prefix, source));
-    auto fqDestination = u"%1%2"_s.arg(destination, source);
+    const auto fqSource(u"%1%2"_s.arg(prefix, source));
+    const auto fqDestination = u"%1%2"_s.arg(destination, source);
 
     auto files = QDir(fqSource).entryList(QDir::Files);
     auto directories = QDir(fqSource).entryList(QDir::Dirs|QDir::NoDotAndDotDot);
@@ -43,8 +43,8 @@ void u::qrcExtract(const QString& prefix, const QString& destination, const QStr
             continue;
         }
 
-        auto fqSourceFile = u"%1/%2"_s.arg(fqSource, file);
-        auto fqDestinationFile = u"%1/%2"_s.arg(fqDestination, file);
+        const auto fqSourceFile = u"%1/%2"_s.arg(fqSource, file);
+        const auto fqDestinationFile = u"%1/%2"_s.arg(fqDestination, file);
 
         if(!QFile::copy(fqSourceFile, fqDestinationFile))
             qWarning() << "Failed to extract" << fqSourceFile << "to" << fqDestinationFile;

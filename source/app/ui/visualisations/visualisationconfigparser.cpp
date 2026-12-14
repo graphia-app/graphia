@@ -103,7 +103,7 @@ bool VisualisationConfigParser::parse(const QString& text, NamedBool<"warnOnFail
             failurePosition = error.position();
     });
 
-    auto result = lexy::parse<LexyVisualisationParser::Visualisation>(input, onError);
+    const auto result = lexy::parse<LexyVisualisationParser::Visualisation>(input, onError);
     _success = result.is_success();
 
     if(_success)

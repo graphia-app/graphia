@@ -40,8 +40,8 @@ NamedIcon::NamedIcon(QQuickItem* parent) : QQuickPaintedItem(parent)
 
 void NamedIcon::paint(QPainter* painter)
 {
-    auto mode = _selected ? QIcon::Selected : QIcon::Normal;
-    auto size = painter->viewport().size();
+    const auto mode = _selected ? QIcon::Selected : QIcon::Normal;
+    const auto size = painter->viewport().size();
 
     auto pixmap = _icon.pixmap(this->size().toSize(), window()->devicePixelRatio(),
         isEnabled() ? mode : QIcon::Disabled,
@@ -51,8 +51,8 @@ void NamedIcon::paint(QPainter* painter)
 
     if(!_fill)
     {
-        auto x = static_cast<double>((size.width() - pixmap.width())) / (2.0 * window()->devicePixelRatio());
-        auto y = static_cast<double>((size.height() - pixmap.height())) / (2.0 * window()->devicePixelRatio());
+        const auto x = static_cast<double>((size.width() - pixmap.width())) / (2.0 * window()->devicePixelRatio());
+        const auto y = static_cast<double>((size.height() - pixmap.height())) / (2.0 * window()->devicePixelRatio());
 
         painter->drawPixmap(QPointF{x, y}, pixmap);
     }

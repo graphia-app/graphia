@@ -44,7 +44,7 @@ using namespace Qt::Literals::StringLiterals;
 
 void LouvainTransform::apply(TransformedGraph& target)
 {
-    auto granularity = config().parameterByName(u"Granularity"_s)->valueAsNumber();
+    const auto granularity = config().parameterByName(u"Granularity"_s)->valueAsNumber();
 
     if(std::isnan(granularity))
     {
@@ -76,10 +76,10 @@ void LouvainTransform::apply(TransformedGraph& target)
             return;
         }
 
-        auto attribute = _graphModel->attributeValueByName(
+        const auto attribute = _graphModel->attributeValueByName(
             config().attributeNames().front());
 
-        for(auto edgeId : edgeIds)
+        for(const auto edgeId : edgeIds)
             weights[edgeId] = attribute.numericValueOf(edgeId);
     }
 
@@ -123,11 +123,11 @@ void LouvainTransform::apply(TransformedGraph& target)
             ._neighbourStarts = NodeArray<size_t>(target), ._neighbourEnds = NodeArray<size_t>(target)};
     };
 
-    auto targetLevel = [&]
+    const auto targetLevel = [&]
     {
         auto level = emptyLevel();
 
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
         {
             if(target.typeOf(nodeId) == MultiElementType::Tail)
                 continue;
@@ -135,7 +135,7 @@ void LouvainTransform::apply(TransformedGraph& target)
             level._nodeIds.push_back(nodeId);
             level._neighbourStarts[nodeId] = level._neighbours.size();
 
-            for(auto edgeId : target.nodeById(nodeId).edgeIds())
+            for(const auto edgeId : target.nodeById(nodeId).edgeIds())
                 level._neighbours.push_back({._nodeId = target.edgeById(edgeId).oppositeId(nodeId),
                     ._weight = weights[edgeId]});
 
@@ -172,7 +172,7 @@ void LouvainTransform::apply(TransformedGraph& target)
 
     auto clearNeighbourWeights = [&]
     {
-        for(auto community : neighbourCommunityIds)
+        for(const auto community : neighbourCommunityIds)
         {
             neighbourCommunityWeights[community] = 0.0;
             isNeighbourCommunity.set(community, false);
@@ -183,18 +183,18 @@ void LouvainTransform::apply(TransformedGraph& target)
 
     auto neighboursOf = [&](NodeId nodeId)
     {
-        auto start = level._neighbourStarts[nodeId];
+        const auto start = level._neighbourStarts[nodeId];
         return std::span(level._neighbours).subspan(start, level._neighbourEnds[nodeId] - start);
     };
 
-    auto relabel = [&]
+    const auto relabel = [&]
     {
         NodeArray<CommunityId> idMap(target);
         CommunityId nextCommunityId = 0;
 
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
-            auto oldCommunityId = communities[nodeId];
+            const auto oldCommunityId = communities[nodeId];
 
             if(idMap[oldCommunityId].isNull())
                 idMap[oldCommunityId] = nextCommunityId++;
@@ -204,12 +204,12 @@ void LouvainTransform::apply(TransformedGraph& target)
     };
 
     // Each community becomes a node, whose neighbours are the communities its members neighbour
-    auto coarsen = [&]
+    const auto coarsen = [&]
     {
         std::vector<std::vector<NodeId>> communityMembers;
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
-            auto index = static_cast<size_t>(communities[nodeId]);
+            const auto index = static_cast<size_t>(communities[nodeId]);
             if(index >= communityMembers.size())
                 communityMembers.resize(index + 1);
 
@@ -228,17 +228,17 @@ void LouvainTransform::apply(TransformedGraph& target)
                 break;
 
             clearNeighbourWeights();
-            for(auto nodeId : members)
+            for(const auto nodeId : members)
             {
                 for(auto [neighbourNodeId, weight] : neighboursOf(nodeId))
                     addNeighbourWeight(communities[neighbourNodeId], weight);
             }
 
-            auto communityId = communities[members.front()];
+            const auto communityId = communities[members.front()];
             coarseLevel._nodeIds.push_back(communityId);
             coarseLevel._neighbourStarts[communityId] = coarseLevel._neighbours.size();
 
-            for(auto neighbourCommunityId : neighbourCommunityIds)
+            for(const auto neighbourCommunityId : neighbourCommunityIds)
             {
                 coarseLevel._neighbours.push_back({._nodeId = neighbourCommunityId,
                     ._weight = neighbourCommunityWeights[neighbourCommunityId]});
@@ -250,13 +250,13 @@ void LouvainTransform::apply(TransformedGraph& target)
         return coarseLevel;
     };
 
-    auto moveNodes = [&]
+    const auto moveNodes = [&]
     {
         if(cancelled())
             return false;
 
         CommunityId nextCommunityId = 0;
-        for(auto nodeId : level._nodeIds)
+        for(const auto nodeId : level._nodeIds)
         {
             for(const auto& neighbour : neighboursOf(nodeId))
                 weightedDegrees[nodeId] += neighbour._weight;
@@ -276,7 +276,7 @@ void LouvainTransform::apply(TransformedGraph& target)
             setPhase(QObject::tr("Louvain Iteration %1.%2")
                 .arg(QString::number(progressIteration), QString::number(subProgressIteration++)));
 
-            for(auto nodeId : level._nodeIds)
+            for(const auto nodeId : level._nodeIds)
             {
                 setProgress(static_cast<int>((nodeIndex++ * 100) /
                     static_cast<uint64_t>(level._nodeIds.size())));
@@ -292,20 +292,20 @@ void LouvainTransform::apply(TransformedGraph& target)
                     addNeighbourWeight(communities.at(neighbourNodeId), weight);
                 }
 
-                auto communityId = communities[nodeId];
+                const auto communityId = communities[nodeId];
                 remove(communityId, nodeId);
 
                 double maxDeltaQ = 0.0;
                 CommunityId bestCommunityId;
 
                 // Find the neighbouring community with the greatest delta Q, the lowest id among equals
-                for(auto neighbourCommunityId : neighbourCommunityIds)
+                for(const auto neighbourCommunityId : neighbourCommunityIds)
                 {
-                    auto weight = neighbourCommunityWeights[neighbourCommunityId];
-                    auto communityWeight = communityDegrees.at(neighbourCommunityId);
-                    auto nodeWeight = weightedDegrees[nodeId];
+                    const auto weight = neighbourCommunityWeights[neighbourCommunityId];
+                    const auto communityWeight = communityDegrees.at(neighbourCommunityId);
+                    const auto nodeWeight = weightedDegrees[nodeId];
 
-                    auto deltaQ = (resolution * weight) -
+                    const auto deltaQ = (resolution * weight) -
                         ((communityWeight * nodeWeight) / totalWeight);
 
                     if(deltaQ > maxDeltaQ || (deltaQ == maxDeltaQ && !bestCommunityId.isNull() &&
@@ -316,7 +316,7 @@ void LouvainTransform::apply(TransformedGraph& target)
                     }
                 }
 
-                auto newCommunityId = bestCommunityId.isNull() ? communityId : bestCommunityId;
+                const auto newCommunityId = bestCommunityId.isNull() ? communityId : bestCommunityId;
                 add(newCommunityId, nodeId);
 
                 if(newCommunityId != communityId)
@@ -364,7 +364,7 @@ void LouvainTransform::apply(TransformedGraph& target)
     setPhase(QObject::tr("Louvain Finalising"));
 
     // Set each CommunityId to be the same as the NodeId, initially
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
         if(target.typeOf(nodeId) == MultiElementType::Tail)
             communities[nodeId].setToNull();
@@ -373,11 +373,11 @@ void LouvainTransform::apply(TransformedGraph& target)
     }
 
     // Walk back over our iterations to build the final communities
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
         for(const auto& iteration : iterations)
         {
-            auto communityId = communities[nodeId];
+            const auto communityId = communities[nodeId];
 
             if(!communityId.isNull())
                 communities[nodeId] = iteration.at(communities[nodeId]);
@@ -389,7 +389,7 @@ void LouvainTransform::apply(TransformedGraph& target)
 
     // Sort communities by size
     std::map<CommunityId, size_t> communityHistogram;
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
         communityHistogram[communities[nodeId]]++;
     std::vector<std::pair<CommunityId, size_t>> sortedCommunityHistogram;
     std::ranges::copy(communityHistogram, std::back_inserter(sortedCommunityHistogram));
@@ -414,9 +414,9 @@ void LouvainTransform::apply(TransformedGraph& target)
     NodeArray<QString> clusterNames(target);
     NodeArray<int> clusterSizes(target);
 
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
-        auto communityId = communities[nodeId];
+        const auto communityId = communities[nodeId];
         if(communityId.isNull())
             continue;
 

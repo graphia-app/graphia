@@ -39,7 +39,7 @@ ColumnAnnotation::ColumnAnnotation(const QString& name, const std::vector<QStrin
         {
             if(u::isNumeric(value))
             {
-                auto d = u::toNumber(value);
+                const auto d = u::toNumber(value);
                 _minValue = std::min(d, _minValue);
                 _maxValue = std::max(d, _maxValue);
             }
@@ -76,7 +76,7 @@ double ColumnAnnotation::normalisedNumericValueAt(size_t index) const
 
     Q_ASSERT(_minValue <= _maxValue);
 
-    auto value = u::toNumber(valueAt(index));
+    const auto value = u::toNumber(valueAt(index));
 
     return (value - _minValue) / (_maxValue - _minValue);
 }

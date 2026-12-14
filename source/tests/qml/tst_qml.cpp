@@ -230,8 +230,8 @@ public slots:
         for(int i = 0; i < 10; i++)
             attributes.append(u"longerName%1%2 %3"_s.arg(i).arg(QString(static_cast<qsizetype>(i) * 4, u'x')).arg(i));
 
-        auto attributeGml = attributes.join(u" "_s);
-        auto gml = uR"(graph
+        const auto attributeGml = attributes.join(u" "_s);
+        const auto gml = uR"(graph
 [
     node [ id 0 label "a" %1 ]
     node [ id 1 label "b" %1 ]
@@ -243,7 +243,7 @@ public slots:
 
         QCoreApplication::installTranslator(&_clusterNameTranslator);
 
-        auto clustersGml = uR"(graph
+        const auto clustersGml = uR"(graph
 [
     node [ id 0 label "a" ]
     node [ id 1 label "b" ]

@@ -76,7 +76,7 @@ template<typename Saver>
 QByteArray save(TestGraphModel& model)
 {
     const QTemporaryDir dir;
-    auto fileName = dir.filePath(u"graph"_s);
+    const auto fileName = dir.filePath(u"graph"_s);
 
     Saver saver(QUrl::fromLocalFile(fileName), &model.graphModel());
     if(!saver.save())
@@ -116,8 +116,8 @@ std::map<QString, QString> namesByAttribute(TestGraphModel& model, const QString
 {
     std::map<QString, QString> names;
 
-    auto attribute = model.graphModel().attributeValueByName(attributeName);
-    for(auto nodeId : model.graph().nodeIds())
+    const auto attribute = model.graphModel().attributeValueByName(attributeName);
+    for(const auto nodeId : model.graph().nodeIds())
         names.emplace(attribute.stringValueOf(nodeId), model.graphModel().nodeName(nodeId));
 
     return names;
@@ -220,7 +220,7 @@ private slots:
         QStringList edges;
         for(const auto& edge : _edges)
         {
-            auto ends = edge.split(u'-');
+            const auto ends = edge.split(u'-');
             edges.append(names.at(ends.at(0)) + u"-"_s + names.at(ends.at(1)));
         }
 
@@ -258,8 +258,8 @@ private slots:
 
         QStringList descriptions;
         descriptions.reserve(static_cast<qsizetype>(reloaded->graph().numNodes()));
-        auto description = reloaded->graphModel().attributeValueByName(u"Description"_s);
-        for(auto nodeId : reloaded->graph().nodeIds())
+        const auto description = reloaded->graphModel().attributeValueByName(u"Description"_s);
+        for(const auto nodeId : reloaded->graph().nodeIds())
             descriptions.append(description.stringValueOf(nodeId));
 
         descriptions.sort();
@@ -325,7 +325,7 @@ private slots:
     void pairwise()
     {
         auto model = createModel();
-        auto content = save<PairwiseSaver>(*model);
+        const auto content = save<PairwiseSaver>(*model);
 
         auto reloaded = TestGraphModel::parse(content, [](auto* userNodeData, auto* userEdgeData)
         {
@@ -354,7 +354,7 @@ private slots:
     // Which edge attribute, if any, is saved as the edges' weights
     void pairwiseWeights()
     {
-        auto contentWith = [](const std::function<void(TestGraphModel&)>& addAttributes)
+        const auto contentWith = [](const std::function<void(TestGraphModel&)>& addAttributes)
         {
             TestGraphModel model({u"a-b"_s, u"b-c"_s, u"d"_s});
             addAttributes(model);
@@ -400,7 +400,7 @@ private slots:
         QVERIFY(!model->nodeHasValue(u"count"_s, u"b"_s));
         QVERIFY(!model->edgeHasValue(u"weight"_s, u"b"_s, u"c"_s));
 
-        auto check = [](const QString& format, const TestGraphModel& reloaded,
+        const auto check = [](const QString& format, const TestGraphModel& reloaded,
             const std::map<QString, QString>& names, bool withNodeAttributes)
         {
             if(withNodeAttributes)
@@ -418,7 +418,7 @@ private slots:
 
         const std::map<QString, QString> sameNames{{u"a"_s, u"a"_s}, {u"b"_s, u"b"_s}, {u"c"_s, u"c"_s}};
 
-        auto gml = reload<GmlFileParser>(save<GMLSaver>(*model));
+        const auto gml = reload<GmlFileParser>(save<GMLSaver>(*model));
         QVERIFY(gml != nullptr);
         check(u"GML"_s, *gml, sameNames, true);
 
@@ -426,12 +426,12 @@ private slots:
         QVERIFY(graphML != nullptr);
         check(u"GraphML"_s, *graphML, namesByAttribute(*graphML, u"Description"_s), true);
 
-        auto jsonGraph = reload<JsonGraphParser>(save<JSONGraphSaver>(*model));
+        const auto jsonGraph = reload<JsonGraphParser>(save<JSONGraphSaver>(*model));
         QVERIFY(jsonGraph != nullptr);
         check(u"JSON Graph"_s, *jsonGraph, sameNames, true);
 
         // Pairwise files only have the edges' weights
-        auto pairwise = TestGraphModel::parse(save<PairwiseSaver>(*model), [](auto* userNodeData, auto* userEdgeData)
+        const auto pairwise = TestGraphModel::parse(save<PairwiseSaver>(*model), [](auto* userNodeData, auto* userEdgeData)
         {
             auto parser = std::make_unique<PairwiseTXTFileParser>(userNodeData, userEdgeData);
             parser->setColumnsConfiguration(

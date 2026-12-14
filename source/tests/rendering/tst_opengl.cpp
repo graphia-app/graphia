@@ -108,7 +108,7 @@ private slots:
         surface.setFormat(OpenGLFunctions::minimumFormat());
         surface.create();
 
-        auto createContext = [](QOpenGLContext* shareContext)
+        const auto createContext = [](QOpenGLContext* shareContext)
         {
             auto context = std::make_unique<QOpenGLContext>();
             context->setFormat(OpenGLFunctions::minimumFormat());

@@ -54,7 +54,7 @@ using namespace Qt::Literals::StringLiterals;
 
 void CorrelationPlotSaveImageCommand::saveNextImage()
 {
-    auto image = _images.front();
+    const auto image = _images.front();
     _deferredExecutor.enqueue([image, this]
     {
         _correlationPlotItem.setSelectedRows(image._rows);
@@ -130,7 +130,7 @@ CorrelationPlotSaveImageCommand::CorrelationPlotSaveImageCommand(
 bool CorrelationPlotSaveImageCommand::execute()
 {
     std::unique_lock<std::mutex> lock(_mutex);
-    auto totalImages = _images.size();
+    const auto totalImages = _images.size();
 
     if(totalImages == 0)
         return true;
@@ -142,7 +142,7 @@ bool CorrelationPlotSaveImageCommand::execute()
         // Wait for an image to be written
         _cv.wait(lock);
 
-        auto progress = ((totalImages - _images.size()) * 100) / totalImages;
+        const auto progress = ((totalImages - _images.size()) * 100) / totalImages;
         setProgress(static_cast<int>(progress));
     }
 

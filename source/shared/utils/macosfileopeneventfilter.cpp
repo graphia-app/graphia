@@ -8,7 +8,7 @@ bool MacOsFileOpenEventFilter::eventFilter(QObject* object, QEvent* event)
 {
     if(event->type() == QEvent::FileOpen)
     {
-        auto* fileOpenEvent = dynamic_cast<QFileOpenEvent*>(event);
+        const auto* fileOpenEvent = dynamic_cast<QFileOpenEvent*>(event);
         QString argument;
 
         if(!fileOpenEvent->url().isEmpty())

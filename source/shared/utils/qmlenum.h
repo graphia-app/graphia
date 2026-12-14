@@ -65,8 +65,8 @@ QT_END_NAMESPACE
 template<typename QmlEnumType>
 QmlEnumType normaliseQmlEnum(const auto& v)
 {
-    auto zero = static_cast<QmlEnumType>(0);
-    auto cast = static_cast<QmlEnumType>(v);
+    const auto zero = static_cast<QmlEnumType>(0);
+    const auto cast = static_cast<QmlEnumType>(v);
 
     if(cast < zero || cast >= QmlEnumType::Max)
         return zero;

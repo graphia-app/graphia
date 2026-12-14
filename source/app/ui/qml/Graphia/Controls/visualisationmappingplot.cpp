@@ -175,7 +175,7 @@ void VisualisationMappingPlot::buildPlot()
 
     line->setData(x, y);
 
-    auto limitPen = QPen(penColor(), 1.0, Qt::DashLine);
+    const auto limitPen = QPen(penColor(), 1.0, Qt::DashLine);
 
     auto* upperLimit = new QCPGraph(mainXAxis, mainYAxis);
     upperLimit->setPen(limitPen);
@@ -208,13 +208,13 @@ void VisualisationMappingPlot::buildPlot()
     px.reserve(_values.size());
     py.reserve(_values.size());
 
-    for(auto value : std::as_const(_values))
+    for(const auto value : std::as_const(_values))
     {
         px.append(0.5);
         py.append(value);
     }
 
-    auto pointColor = QColor(0, 0, 255, 53);
+    const auto pointColor = QColor(0, 0, 255, 53);
     points->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssCircle,
         pointColor, pointColor, 5.0));
     points->setLineStyle(QCPGraph::lsNone);
@@ -257,7 +257,7 @@ void VisualisationMappingPlot::mouseMoveEvent(QMouseEvent* event)
     routeMouseEvent(event);
     if(_dragType != DragType::None)
     {
-        auto position = customPlot().yAxis->pixelToCoord(event->pos().y());
+        const auto position = customPlot().yAxis->pixelToCoord(event->pos().y());
 
         switch(_dragType)
         {
@@ -273,7 +273,7 @@ void VisualisationMappingPlot::mouseMoveEvent(QMouseEvent* event)
 
         case DragType::Move:
         {
-            auto diff = position - _clickPosition;
+            const auto diff = position - _clickPosition;
             setMinimum(_clickMin + diff);
             setMaximum(_clickMax + diff);
             emit manualChangeToMinMax();
@@ -288,7 +288,7 @@ void VisualisationMappingPlot::mouseMoveEvent(QMouseEvent* event)
 
 void VisualisationMappingPlot::hoverMoveEvent(QHoverEvent* event)
 {
-    auto dragType = dragTypeForEvent(event);
+    const auto dragType = dragTypeForEvent(event);
 
     if(dragType == DragType::Min || dragType == DragType::Max)
         setCursor(Qt::SizeVerCursor);

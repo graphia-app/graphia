@@ -140,13 +140,13 @@ template<typename G, typename C> static void dumpGraphToQDebug(const G& graph, c
 
     if(detail > 0)
     {
-        for(auto nodeId : component.nodeIds())
+        for(const auto nodeId : component.nodeIds())
         {
-            auto edgeIds = graph.edgeIdsForNodeId(nodeId);
+            const auto edgeIds = graph.edgeIdsForNodeId(nodeId);
             qDebug() << "Node" << nodeId << edgeIds;
         }
 
-        for(auto edgeId : component.edgeIds())
+        for(const auto edgeId : component.edgeIds())
         {
             auto& edge = graph.edgeById(edgeId);
             qDebug() << "Edge" << edgeId << "(" << edge.sourceId() << "->" << edge.targetId() << ")";
@@ -160,7 +160,7 @@ void Graph::dumpToQDebug(int detail) const
 
     if(detail > 1 && _componentManager != nullptr)
     {
-        for(auto componentId : _componentManager->componentIds())
+        for(const auto componentId : _componentManager->componentIds())
         {
             const auto* component = _componentManager->componentById(componentId);
             qDebug() << "component" << componentId;
@@ -346,7 +346,7 @@ std::vector<NodeId> Graph::sourcesOf(NodeId nodeId) const
 
     const auto& node = nodeById(nodeId);
 
-    for(auto edgeId : node.inEdgeIds())
+    for(const auto edgeId : node.inEdgeIds())
     {
         const auto& edge = edgeById(edgeId);
         nodeIds.emplace_back(edge.oppositeId(nodeId));
@@ -361,7 +361,7 @@ std::vector<NodeId> Graph::targetsOf(NodeId nodeId) const
 
     const auto& node = nodeById(nodeId);
 
-    for(auto edgeId : node.outEdgeIds())
+    for(const auto edgeId : node.outEdgeIds())
     {
         const auto& edge = edgeById(edgeId);
         nodeIds.emplace_back(edge.oppositeId(nodeId));
@@ -376,7 +376,7 @@ std::vector<NodeId> Graph::neighboursOf(NodeId nodeId) const
 
     const auto& node = nodeById(nodeId);
 
-    for(auto edgeId : node.edgeIds())
+    for(const auto edgeId : node.edgeIds())
     {
         const auto& edge = edgeById(edgeId);
         nodeIds.emplace_back(edge.oppositeId(nodeId));

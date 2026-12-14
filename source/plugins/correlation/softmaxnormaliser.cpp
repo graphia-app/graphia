@@ -33,7 +33,7 @@ bool SoftmaxNormaliser::process(ContinuousDataVectors& dataRows, IParser* parser
     if(dataRows.empty())
         return true;
 
-    auto numColumns = dataRows.at(0).size();
+    const auto numColumns = dataRows.at(0).size();
 
     std::vector<double> maxs;
     maxs.resize(numColumns, std::numeric_limits<double>::lowest());
@@ -47,7 +47,7 @@ bool SoftmaxNormaliser::process(ContinuousDataVectors& dataRows, IParser* parser
 
         for(size_t column = 0; column < numColumns; column++)
         {
-            auto value = dataRow.valueAt(column);
+            const auto value = dataRow.valueAt(column);
             maxs.at(column) = std::max(maxs.at(column), value);
         }
 
@@ -65,16 +65,16 @@ bool SoftmaxNormaliser::process(ContinuousDataVectors& dataRows, IParser* parser
         double sum = 0.0;
         for(const auto& dataRow : dataRows)
         {
-            auto value = dataRow.valueAt(column) - maxs.at(column);
-            auto expValue = std::exp(value);
+            const auto value = dataRow.valueAt(column) - maxs.at(column);
+            const auto expValue = std::exp(value);
             sum += expValue;
         }
 
         for(auto& dataRow : dataRows)
         {
-            auto value = dataRow.valueAt(column) - maxs.at(column);
-            auto expValue = std::exp(value);
-            auto newValue = expValue / sum;
+            const auto value = dataRow.valueAt(column) - maxs.at(column);
+            const auto expValue = std::exp(value);
+            const auto newValue = expValue / sum;
             dataRow.setValueAt(column, newValue);
         }
 

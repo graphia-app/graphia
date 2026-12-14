@@ -50,7 +50,7 @@ void SpanningTreeTransform::apply(TransformedGraph& target)
 
     std::vector<S> routes;
 
-    for(auto componentId : componentManager.componentIds())
+    for(const auto componentId : componentManager.componentIds())
     {
         routes.clear();
         size_t head = 0;
@@ -70,8 +70,8 @@ void SpanningTreeTransform::apply(TransformedGraph& target)
             else
                 route = routes.at(head++);
 
-            auto nodeId = route._nodeId;
-            auto traversedEdgeId = route._edgeId;
+            const auto nodeId = route._nodeId;
+            const auto traversedEdgeId = route._edgeId;
 
             if(visitedNodes.get(nodeId))
                 continue;
@@ -81,9 +81,9 @@ void SpanningTreeTransform::apply(TransformedGraph& target)
             if(!traversedEdgeId.isNull())
                 removees.set(traversedEdgeId, false);
 
-            for(auto edgeId : target.nodeById(nodeId).edgeIds())
+            for(const auto edgeId : target.nodeById(nodeId).edgeIds())
             {
-                auto oppositeId = target.edgeById(edgeId).oppositeId(nodeId);
+                const auto oppositeId = target.edgeById(edgeId).oppositeId(nodeId);
 
                 if(!visitedNodes.get(oppositeId))
                     routes.push_back({._nodeId = oppositeId, ._edgeId = edgeId});

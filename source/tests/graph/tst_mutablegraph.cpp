@@ -56,7 +56,7 @@ struct NamedGraph
 
     QString nameOf(NodeId nodeId) const
     {
-        auto it = std::ranges::find_if(_nodeIds, [nodeId](const auto& pair) { return pair.second == nodeId; });
+        const auto it = std::ranges::find_if(_nodeIds, [nodeId](const auto& pair) { return pair.second == nodeId; });
         return it != _nodeIds.end() ? it->first : QString();
     }
 
@@ -68,7 +68,7 @@ struct NamedGraph
 
         QStringList names;
 
-        for(auto nodeId : _graph.nodeIds())
+        for(const auto nodeId : _graph.nodeIds())
         {
             if(_graph.typeOf(nodeId) == MultiElementType::Tail)
                 continue;
@@ -77,7 +77,7 @@ struct NamedGraph
 
             names.clear();
             names.reserve(mergedNodeIds.size());
-            for(auto mergedNodeId : mergedNodeIds)
+            for(const auto mergedNodeId : mergedNodeIds)
                 names.append(nameOf(mergedNodeId));
 
             names.sort();
@@ -101,11 +101,11 @@ private slots:
     {
         MutableGraph graph;
 
-        auto a = graph.addNode();
-        auto b = graph.addNode();
-        auto c = graph.addNode();
+        const auto a = graph.addNode();
+        const auto b = graph.addNode();
+        const auto c = graph.addNode();
 
-        auto ab = graph.addEdge(a, b);
+        const auto ab = graph.addEdge(a, b);
         graph.addEdge(b, c);
 
         QCOMPARE(graph.numNodes(), 3);
@@ -121,8 +121,8 @@ private slots:
     {
         MutableGraph graph;
 
-        auto a = graph.addNode();
-        auto b = graph.addNode();
+        const auto a = graph.addNode();
+        const auto b = graph.addNode();
         graph.addEdge(a, b);
 
         QVERIFY(!graph.containsNodeId({}));
@@ -133,13 +133,13 @@ private slots:
     {
         MutableGraph graph;
 
-        auto a = graph.addNode();
-        auto b = graph.addNode();
-        auto c = graph.addNode();
+        const auto a = graph.addNode();
+        const auto b = graph.addNode();
+        const auto c = graph.addNode();
 
         graph.addEdge(a, b);
         graph.addEdge(b, c);
-        auto ca = graph.addEdge(c, a);
+        const auto ca = graph.addEdge(c, a);
 
         graph.removeNode(b);
 
@@ -155,10 +155,10 @@ private slots:
         MutableGraph graph;
         graph.enableComponentManagement();
 
-        auto a = graph.addNode();
-        auto b = graph.addNode();
-        auto c = graph.addNode();
-        auto d = graph.addNode();
+        const auto a = graph.addNode();
+        const auto b = graph.addNode();
+        const auto c = graph.addNode();
+        const auto d = graph.addNode();
 
         graph.addEdge(a, b);
         graph.addEdge(c, d);
@@ -166,7 +166,7 @@ private slots:
         QCOMPARE(graph.numComponents(), 2);
         QVERIFY(GraphConsistencyChecker::isConsistent(graph));
 
-        auto bc = graph.addEdge(b, c);
+        const auto bc = graph.addEdge(b, c);
 
         QCOMPARE(graph.numComponents(), 1);
         QCOMPARE(graph.componentIdOfNode(a), graph.componentIdOfNode(d));
@@ -191,8 +191,8 @@ private slots:
             n.push_back(graph.addNode());
 
         auto e02 = graph.addEdge(n.at(0), n.at(2));
-        auto e24 = graph.addEdge(n.at(2), n.at(4));
-        auto e13 = graph.addEdge(n.at(1), n.at(3));
+        const auto e24 = graph.addEdge(n.at(2), n.at(4));
+        const auto e13 = graph.addEdge(n.at(1), n.at(3));
 
         // A: 0-2-4, B: 1-3, C: 5
         QCOMPARE(graph.numComponents(), 3);
@@ -265,13 +265,13 @@ private slots:
         NodeIdDistinctSetCollection collection;
         collection.resize(10);
 
-        auto members = [&collection]
+        const auto members = [&collection]
         {
             const NodeIdDistinctSet set(NodeId(1), &collection);
 
             QStringList names;
             names.reserve(set.size());
-            for(auto nodeId : set)
+            for(const auto nodeId : set)
                 names.append(QString::number(static_cast<int>(nodeId)));
 
             return names;
@@ -300,11 +300,11 @@ private slots:
     {
         MutableGraph graph;
 
-        auto a = graph.addNode();
-        auto b = graph.addNode();
-        auto c = graph.addNode();
+        const auto a = graph.addNode();
+        const auto b = graph.addNode();
+        const auto c = graph.addNode();
 
-        auto ab = graph.addEdge(a, b);
+        const auto ab = graph.addEdge(a, b);
         graph.addEdge(b, c);
 
         graph.contractEdge(ab);
@@ -384,7 +384,7 @@ private slots:
         QCOMPARE(namedGraph.mergedSets(), expectedSets);
 
         // The edges not contracted end up between the heads of the sets
-        for(auto edgeId : graph.edgeIds())
+        for(const auto edgeId : graph.edgeIds())
         {
             const auto& edge = graph.edgeById(edgeId);
             QVERIFY(graph.typeOf(edge.sourceId()) != MultiElementType::Tail);

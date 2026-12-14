@@ -59,7 +59,7 @@ double exactFishers(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
     const auto ac = a + c;
 
     // The probability of each table is proportional to this
-    auto weight = [&](uint64_t x) { return binomial(ab, x) * binomial(cd, ac - x); };
+    const auto weight = [&](uint64_t x) { return binomial(ab, x) * binomial(cd, ac - x); };
 
     const auto observed = weight(a); // clazy:exclude=compare-member-check
     uint64_t sum = 0;
@@ -129,7 +129,7 @@ private slots:
         QFETCH(const int, d);
         QFETCH(const double, expected);
 
-        auto actual = EnrichmentCalculator::fishers(static_cast<size_t>(a), static_cast<size_t>(b),
+        const auto actual = EnrichmentCalculator::fishers(static_cast<size_t>(a), static_cast<size_t>(b),
             static_cast<size_t>(c), static_cast<size_t>(d));
         QVERIFY2(approximatelyEqual(actual, expected),
             qPrintable(u"%1 != %2"_s.arg(actual, 0, 'g', 17).arg(expected, 0, 'g', 17)));
@@ -150,8 +150,8 @@ private slots:
             if(a + b == 0 || c + d == 0 || a + c == 0 || b + d == 0)
                 continue;
 
-            auto actual = EnrichmentCalculator::fishers(a, b, c, d);
-            auto expected = exactFishers(a, b, c, d);
+            const auto actual = EnrichmentCalculator::fishers(a, b, c, d);
+            const auto expected = exactFishers(a, b, c, d);
 
             if(!approximatelyEqual(actual, expected) && failures++ < 5)
             {
@@ -176,7 +176,7 @@ private slots:
         model.applyTransforms({});
 
         TestCommand command;
-        auto table = EnrichmentCalculator::overRepAgainstEachAttribute(
+        const auto table = EnrichmentCalculator::overRepAgainstEachAttribute(
             u"Cluster"_s, u"Type"_s, &model.graphModel(), command);
 
         // Every cluster against every type, excluding the missing value
@@ -207,8 +207,8 @@ private slots:
 
         // The spread of the expected count is estimated by random sampling, so is only
         // approximately that of the binomial distribution
-        auto expectedTrial = row.at(Results::ExpectedTrial).toString();
-        auto spread = expectedTrial.section(u' ', 2, 2).toDouble();
+        const auto expectedTrial = row.at(Results::ExpectedTrial).toString();
+        const auto spread = expectedTrial.section(u' ', 2, 2).toDouble();
         const double p = 3.0 / 9.0;
         QVERIFY2(std::abs(spread - std::sqrt(4.0 * p * (1.0 - p))) < 0.2, qPrintable(expectedTrial));
 
@@ -226,7 +226,7 @@ private slots:
         model.applyTransforms({});
 
         TestCommand command;
-        auto table = EnrichmentCalculator::overRepAgainstEachAttribute(
+        const auto table = EnrichmentCalculator::overRepAgainstEachAttribute(
             u"Cluster"_s, u"Type"_s, &model.graphModel(), command);
 
         // Every one of the 3 clusters is tested against each of the 2 types

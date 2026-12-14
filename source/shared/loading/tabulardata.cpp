@@ -84,7 +84,7 @@ size_t TabularData::index(size_t column, size_t row) const
     Q_ASSERT(column < numColumns());
     Q_ASSERT(row < numRows());
 
-    auto index = !_transposed ?
+    const auto index = !_transposed ?
         column + (row * _columns) :
         row + (column * _columns);
 
@@ -105,7 +105,7 @@ void TabularData::setValueAt(size_t column, size_t row, const QString& value, in
 {
     const size_t columns = column >= _columns ? column + 1 : _columns;
     const size_t rows = row >= _rows ? row + 1 : _rows;
-    auto newSize = columns * rows;
+    const auto newSize = columns * rows;
 
     // If the column count is increasing, jiggle all the existing rows around,
     // taking into account the new row width
@@ -115,8 +115,8 @@ void TabularData::setValueAt(size_t column, size_t row, const QString& value, in
 
         for(size_t offset = _rows - 1; offset > 0; offset--)
         {
-            auto oldPosition = _data.begin() + static_cast<std::ptrdiff_t>(offset * _columns);
-            auto newPosition = _data.begin() + static_cast<std::ptrdiff_t>(offset * columns);
+            const auto oldPosition = _data.begin() + static_cast<std::ptrdiff_t>(offset * _columns);
+            const auto newPosition = _data.begin() + static_cast<std::ptrdiff_t>(offset * columns);
 
             std::move_backward(oldPosition,
                 oldPosition + static_cast<std::ptrdiff_t>(_columns),
@@ -140,7 +140,7 @@ void TabularData::setValueAt(size_t column, size_t row, const QString& value, in
             // is on the small side. Otherwise, when we hit 100, we would default to
             // reallocating for each new element -- exactly what we're trying to avoid
             const auto extraFudgeFactor = 2;
-            auto estimate = ((100 + extraFudgeFactor) * newSize) / static_cast<size_t>(progressHint);
+            const auto estimate = ((100 + extraFudgeFactor) * newSize) / static_cast<size_t>(progressHint);
 
             reserveSize = std::max(reserveSize, estimate);
         }
@@ -159,7 +159,7 @@ void TabularData::setValueAt(size_t column, size_t row, const QString& value, in
 
 void TabularData::shrinkToFit()
 {
-    auto lastRowIsEmpty = [this]
+    const auto lastRowIsEmpty = [this]
     {
         size_t column = 0;
         while(column < _columns && valueAt(column, _rows - 1).isEmpty())
@@ -233,7 +233,7 @@ bool TabularData::columnHasDuplicates(size_t columnIndex, size_t rowIndex) const
 
     for(; rowIndex < numRows(); rowIndex++)
     {
-        auto value = valueAt(columnIndex, rowIndex);
+        const auto value = valueAt(columnIndex, rowIndex);
 
         if(value.isEmpty())
             continue;
@@ -312,7 +312,7 @@ bool TabularData::rowHasDuplicates(size_t rowIndex, size_t columnIndex) const
 
     for(; columnIndex < numColumns(); columnIndex++)
     {
-        auto value = valueAt(columnIndex, rowIndex);
+        const auto value = valueAt(columnIndex, rowIndex);
 
         if(value.isEmpty())
             continue;
@@ -427,9 +427,9 @@ static QRect findLargestDataRect(const TabularData& tabularData, Fn predicate, P
             while(!heights.empty() && heightHistogram.at(index) < heights.top())
             {
                 lastIndex = indexes.top(); indexes.pop();
-                auto height = heights.top(); heights.pop();
-                auto width = (index - lastIndex);
-                auto area = width * height;
+                const auto height = heights.top(); heights.pop();
+                const auto width = (index - lastIndex);
+                const auto area = width * height;
                 if(area > (static_cast<size_t>(dataRect.width()) * static_cast<size_t>(dataRect.height())))
                 {
                     dataRect.setLeft(static_cast<int>(lastIndex));
@@ -446,10 +446,10 @@ static QRect findLargestDataRect(const TabularData& tabularData, Fn predicate, P
 
     while(!heights.empty())
     {
-        auto lastIndex = indexes.top(); indexes.pop();
-        auto height = heights.top(); heights.pop();
-        auto width = heightHistogram.size() - lastIndex;
-        auto area = width * height;
+        const auto lastIndex = indexes.top(); indexes.pop();
+        const auto height = heights.top(); heights.pop();
+        const auto width = heightHistogram.size() - lastIndex;
+        const auto area = width * height;
         if(area > (static_cast<size_t>(dataRect.width()) * static_cast<size_t>(dataRect.height())))
         {
             dataRect.setLeft(static_cast<int>(lastIndex));
@@ -510,7 +510,7 @@ QString TabularData::contentIdentityOf(const QUrl& url)
 
         bool inQuotes = false;
 
-        for(auto character : line)
+        for(const auto character : line)
         {
             switch(character)
             {
@@ -535,10 +535,10 @@ QString TabularData::contentIdentityOf(const QUrl& url)
 
     if(!counts.empty())
     {
-        auto maxCount = std::ranges::max_element(counts,
+        const auto maxCount = std::ranges::max_element(counts,
             [](const auto& a, const auto& b) { return a.second < b.second; });
 
-        auto character = maxCount->first;
+        const auto character = maxCount->first;
 
         switch(character)
         {
@@ -599,7 +599,7 @@ bool TextDelimitedTabularDataParser::parse(const QUrl& url, IGraphModel*)
     std::string line;
     std::string token;
 
-    auto setCurrentCellToToken = [&]
+    const auto setCurrentCellToToken = [&]
     {
         _tabularData.setValueAt(columnIndex, rowIndex,
             QString::fromStdString(token), progress);
@@ -617,7 +617,7 @@ bool TextDelimitedTabularDataParser::parse(const QUrl& url, IGraphModel*)
         std::string validatedLine;
         utf8::replace_invalid(line.begin(), line.end(), std::back_inserter(validatedLine));
         auto it = validatedLine.begin();
-        auto end = validatedLine.end();
+        const auto end = validatedLine.end();
         while(it < end)
         {
             const uint32_t codePoint = utf8::next(it, end);
@@ -640,7 +640,7 @@ bool TextDelimitedTabularDataParser::parse(const QUrl& url, IGraphModel*)
             }
             else
             {
-                auto previousTokenWasDelimiter = delimiter || columnIndex == 0;
+                const auto previousTokenWasDelimiter = delimiter || columnIndex == 0;
                 delimiter = isDelimiter(codePoint);
 
                 if(!delimiter || inQuotes)
@@ -705,7 +705,7 @@ bool TextDelimitedTabularDataParser::canLoadFrom(const QUrl& url)
     if(maxColumns < 2)
         return false;
 
-    auto delta = maxColumns - minColumns;
+    const auto delta = maxColumns - minColumns;
     const size_t maxAllowedColumnCountDelta = 3;
 
     // If the column counts vary too much, refuse to load the file

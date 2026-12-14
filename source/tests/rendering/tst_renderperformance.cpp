@@ -219,9 +219,9 @@ class TestRenderPerformance : public RenderTest
         }
 
         std::ranges::sort(ms);
-        auto at = [&](double q) { return ms.at(static_cast<size_t>(q * static_cast<double>(ms.size() - 1))); };
+        const auto at = [&](double q) { return ms.at(static_cast<size_t>(q * static_cast<double>(ms.size() - 1))); };
         double total = 0.0;
-        for(auto m : ms) total += m;
+        for(const auto m : ms) total += m;
 
         std::println("{:<28} frames {:4}  mean {:7.2f} ms  median {:7.2f}  p90 {:7.2f}  max {:7.2f}  ({:5.1f} fps)",
             name, ms.size(), total / static_cast<double>(ms.size()), at(0.5), at(0.9), ms.back(),
@@ -317,9 +317,9 @@ class TestRenderPerformance : public RenderTest
         std::vector<qint64> sent;
 
         // The last input sent at or before a time
-        auto lastSentBy = [&](qint64 ns)
+        const auto lastSentBy = [&](qint64 ns)
         {
-            auto it = std::ranges::upper_bound(sent, ns);
+            const auto it = std::ranges::upper_bound(sent, ns);
             return it == sent.begin() ? std::numeric_limits<qint64>::min() / 2 : *std::prev(it);
         };
 
@@ -631,7 +631,7 @@ private slots:
             }
         };
 
-        auto still = [&](const char* name)
+        const auto still = [&](const char* name)
         {
             auto [ms, frames] = timeUntilStill();
             std::println("{:<28} {} frames over {:.0f} ms", name, frames, ms);
@@ -640,7 +640,7 @@ private slots:
         };
 
         // Selecting changes the visuals, which are rebuilt and drawn
-        auto selectionLatency = [&](const char* name, const auto& fn)
+        const auto selectionLatency = [&](const char* name, const auto& fn)
         {
             const int framesBefore = _framesSwapped;
             QElapsedTimer selectionTimer;

@@ -68,7 +68,7 @@ static bool checkComponents(const Graph& graph)
 
     bool consistent = true;
 
-    for(auto componentId : graph.componentIds())
+    for(const auto componentId : graph.componentIds())
     {
         const auto* component = graph.componentById(componentId);
         if(!check(graph, *component, componentId))
@@ -85,13 +85,13 @@ template<typename G, typename C> static bool check(const G& graph, const C& comp
 {
     bool consistent = true;
 
-    for(auto edgeId : component.edgeIds())
+    for(const auto edgeId : component.edgeIds())
     {
         if(graph.containsEdgeId(edgeId))
         {
             auto& edge = graph.edgeById(edgeId);
-            auto sourceId = edge.sourceId();
-            auto targetId = edge.targetId();
+            const auto sourceId = edge.sourceId();
+            const auto targetId = edge.targetId();
 
             if(graph.containsNodeId(sourceId))
             {
@@ -128,11 +128,11 @@ template<typename G, typename C> static bool check(const G& graph, const C& comp
         }
     }
 
-    for(auto nodeId : component.nodeIds())
+    for(const auto nodeId : component.nodeIds())
     {
         if(graph.containsNodeId(nodeId))
         {
-            for(auto edgeId : graph.edgeIdsForNodeId(nodeId))
+            for(const auto edgeId : graph.edgeIdsForNodeId(nodeId))
             {
                 if(graph.containsEdgeId(edgeId))
                 {

@@ -92,14 +92,14 @@ bool ImportAttributesCommand::execute()
 
     if(keyAttribute == nullptr)
     {
-        auto description = u"ImportAttributesCommand: attribute %1 not found in %2"_s
+        const auto description = u"ImportAttributesCommand: attribute %1 not found in %2"_s
             .arg(_keyAttributeName, _graphModel->availableAttributeNames().join(' '));
         CrashHandler::instance()->submitMinidump(description);
 
         return false;
     }
 
-    auto createAttributes = [&](const auto& elementIds)
+    const auto createAttributes = [&](const auto& elementIds)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
@@ -107,13 +107,13 @@ bool ImportAttributesCommand::execute()
 
         int elementIdsProcessed = 0;
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
-            auto attributeValue = keyAttribute->stringValueOf(elementId);
+            const auto attributeValue = keyAttribute->stringValueOf(elementId);
 
             for(size_t row = 1; row < _data.numRows(); row++)
             {
-                auto keyColumnValue = _data.valueAt(_keyColumnIndex, row);
+                const auto keyColumnValue = _data.valueAt(_keyColumnIndex, row);
 
                 if(attributeValue == keyColumnValue)
                 {
@@ -137,10 +137,10 @@ bool ImportAttributesCommand::execute()
         else if constexpr(std::is_same_v<E, EdgeId>)
             userData = &_graphModel->userEdgeData();
 
-        for(auto columnIndex : _importColumnIndices)
+        for(const auto columnIndex : _importColumnIndices)
         {
             auto name = _data.valueAt(static_cast<size_t>(columnIndex), 0);
-            auto* existingVector = userData->vector(name);
+            const auto* existingVector = userData->vector(name);
 
             const bool replace = _replace && existingVector != nullptr &&
                 existingVector->type() == _data.columnTypeIdentity(static_cast<size_t>(columnIndex)).type();
@@ -153,9 +153,9 @@ bool ImportAttributesCommand::execute()
                 _createdVectorNames.emplace(name);
             }
 
-            for(auto elementId : elementIds)
+            for(const auto elementId : elementIds)
             {
-                auto value = map.contains(elementId) ?
+                const auto value = map.contains(elementId) ?
                     _data.valueAt(static_cast<size_t>(columnIndex), map.at(elementId)) : QString{};
                 userData->setValueBy(elementId, name, value);
             }
@@ -184,7 +184,7 @@ void ImportAttributesCommand::undo()
     const auto* keyAttribute = _graphModel->attributeByName(_keyAttributeName);
     Q_ASSERT(keyAttribute != nullptr);
 
-    auto undoUserData = [&](auto& userData)
+    const auto undoUserData = [&](auto& userData)
     {
         for(const auto& vectorName : _createdVectorNames)
             userData.remove(vectorName);

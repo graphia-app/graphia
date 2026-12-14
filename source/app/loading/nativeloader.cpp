@@ -80,7 +80,7 @@ static bool decompress(const QString& filePath, QByteArray& byteArray,
     if(!file.open(QIODevice::ReadOnly))
         return false;
 
-    auto totalBytes = static_cast<uint64_t>(file.size());
+    const auto totalBytes = static_cast<uint64_t>(file.size());
 
     if(totalBytes == 0)
         return false;
@@ -94,7 +94,7 @@ static bool decompress(const QString& filePath, QByteArray& byteArray,
     if(ret != Z_OK)
         return false;
 
-    auto atExit = std::experimental::make_scope_exit([&zstream]
+    const auto atExit = std::experimental::make_scope_exit([&zstream]
     {
        inflateEnd(&zstream);
     });
@@ -166,7 +166,7 @@ static bool load(const QString& filePath, QByteArray& byteArray,
     if(!file.open(QIODevice::ReadOnly))
         return false;
 
-    auto totalBytes = file.size();
+    auto totalBytes = file.size(); // NOLINT(misc-const-correctness)
 
     if(totalBytes == 0)
         return false;
@@ -177,13 +177,13 @@ static bool load(const QString& filePath, QByteArray& byteArray,
     const int ChunkSize = 2 << 16;
     std::vector<unsigned char> buffer(ChunkSize);
 
-    auto bytesToReserve = maxReadSize >= 0 ?
+    const auto bytesToReserve = maxReadSize >= 0 ?
         std::min(totalBytes, static_cast<decltype(totalBytes)>(maxReadSize)) : totalBytes;
     byteArray.reserve(static_cast<qsizetype>(bytesToReserve));
 
     do
     {
-        auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
+        const auto numBytes = input.readRawData(reinterpret_cast<char*>(buffer.data()), ChunkSize);
         byteArray.append(reinterpret_cast<char*>(buffer.data()), static_cast<qsizetype>(numBytes));
 
         bytesRead += numBytes;
@@ -231,7 +231,7 @@ static bool parseHeader(const QUrl& url, Header* header = nullptr)
     int braceDepth = 0;
     bool inQuotes = false;
     bool escaping = false;
-    for(auto character : fragment)
+    for(const auto character : fragment)
     {
         if(!escaping)
         {
@@ -309,7 +309,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         return false;
     }
 
-    auto version = header._version;
+    const auto version = header._version;
 
     if(version > NativeSaver::Version)
     {
@@ -349,7 +349,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         return false;
     }
 
-    auto allObjects = std::ranges::all_of(jsonArray,
+    const auto allObjects = std::ranges::all_of(jsonArray,
     [](const auto& i)
     {
        return i.is_object();
@@ -645,7 +645,7 @@ bool Loader::canOpen(const QUrl& url)
         return false;
 
     Header header;
-    auto result = parseHeader(url, &header);
+    const auto result = parseHeader(url, &header);
 
     return result;
 }

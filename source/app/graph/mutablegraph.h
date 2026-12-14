@@ -159,7 +159,7 @@ public:
     {
         EdgeIdDistinctSets set;
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
             set.add(nodeBy(nodeId)._inEdgeIds);
 
         return set;
@@ -169,7 +169,7 @@ public:
     {
         EdgeIdDistinctSets set;
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
             set.add(nodeBy(nodeId)._outEdgeIds);
 
         return set;

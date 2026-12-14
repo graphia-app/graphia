@@ -39,7 +39,7 @@ size_t UserDataVector::numUniqueValues() const
 {
     auto v = _values;
     std::ranges::sort(v);
-    auto last = std::ranges::unique(v);
+    const auto last = std::ranges::unique(v);
     // cppcheck-suppress mismatchingContainerExpression
     v.erase(last.begin(), v.end());
 
@@ -80,7 +80,7 @@ json UserDataVector::save(const std::vector<size_t>& indexes) const
     {
         json jsonValues = json::array();
 
-        for(auto index : indexes)
+        for(const auto index : indexes)
         {
             if(index < _values.size())
                 jsonValues.push_back(_values.at(index));

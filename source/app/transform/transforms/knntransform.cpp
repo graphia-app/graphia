@@ -41,7 +41,7 @@ void KNNTransform::apply(TransformedGraph& target)
 
     auto attribute = _graphModel->attributeValueByName(config().attributeNames().front());
 
-    auto k = static_cast<size_t>(std::get<int>(config().parameterByName(u"k"_s)->_value));
+    const auto k = static_cast<size_t>(std::get<int>(config().parameterByName(u"k"_s)->_value));
     const bool ascending = config().parameterHasValue(u"RankOrder"_s, u"Ascending"_s);
 
     struct KnnRank
@@ -55,10 +55,10 @@ void KNNTransform::apply(TransformedGraph& target)
     EdgeArray<bool> removees(target, true);
 
     uint64_t progress = 0;
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
         auto edgeIds = target.nodeById(nodeId).edgeIds();
-        auto kthPlus1 = edgeIds.begin() + static_cast<std::ptrdiff_t>(std::min(k, edgeIds.size()));
+        const auto kthPlus1 = edgeIds.begin() + static_cast<std::ptrdiff_t>(std::min(k, edgeIds.size()));
 
         if(ascending)
         {
@@ -73,7 +73,7 @@ void KNNTransform::apply(TransformedGraph& target)
 
         for(auto it = edgeIds.begin(); it != kthPlus1; ++it)
         {
-            auto position = static_cast<size_t>(std::distance(edgeIds.begin(), it) + 1);
+            const auto position = static_cast<size_t>(std::distance(edgeIds.begin(), it) + 1);
 
             if(target.edgeById(*it).sourceId() == nodeId)
                 ranks[*it]._source = position;

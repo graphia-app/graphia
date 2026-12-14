@@ -70,7 +70,7 @@ bool SplatCompositor::resize(int width, int height, GLuint depthTexture)
     _width = width;
     _height = height;
 
-    auto resizeTexture = [&](GLuint texture, GLint internalFormat, GLenum format, GLenum type)
+    const auto resizeTexture = [&](GLuint texture, GLint internalFormat, GLenum format, GLenum type)
     {
         glBindTexture(GL_TEXTURE_2D, texture);
         glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, nullptr);

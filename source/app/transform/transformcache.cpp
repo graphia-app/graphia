@@ -82,7 +82,7 @@ void TransformCache::attributeAddedOrChanged(const QString& attributeName)
     // invalidate any subsequent entries that depend on it
     // Furthermore, if any entries are /creating/ the same attribute that we're adding,
     // invalidate those too as their names will need to be regenerated
-    auto invalidatedBy = [&attributeName](const Result& result)
+    const auto invalidatedBy = [&attributeName](const Result& result)
     {
         return std::ranges::contains(result._config.referencedAttributeNames(), attributeName) ||
             result._addedOrChangedAttributes.contains(attributeName);
@@ -91,7 +91,7 @@ void TransformCache::attributeAddedOrChanged(const QString& attributeName)
     for(auto resultSetIt = _cache.begin(); resultSetIt != _cache.end(); ++resultSetIt)
     {
         auto& resultSet = *resultSetIt;
-        auto resultIt = std::ranges::find_if(resultSet, invalidatedBy);
+        const auto resultIt = std::ranges::find_if(resultSet, invalidatedBy);
 
         if(resultIt == resultSet.end())
             continue;
@@ -115,7 +115,7 @@ TransformCache::Result TransformCache::apply(int index, const GraphTransformConf
 
     auto& resultSet = _cache.front();
 
-    auto it = std::ranges::find_if(resultSet,
+    const auto it = std::ranges::find_if(resultSet,
     [this, index, &config](const auto& cachedResult)
     {
         return cachedResult._index == index && cachedResult._config.equals(config) &&
@@ -162,7 +162,7 @@ const MutableGraph* TransformCache::graph() const
     for(const auto& resultSet : make_iterator_range(_cache.rbegin(), _cache.rend()))
     {
         const auto& cachedResults = make_iterator_range(resultSet.rbegin(), resultSet.rend());
-        auto it = std::ranges::find_if(cachedResults,
+        const auto it = std::ranges::find_if(cachedResults,
         [](const auto& cachedResult)
         {
             return cachedResult._graph != nullptr;

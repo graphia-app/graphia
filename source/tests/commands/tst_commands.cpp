@@ -225,7 +225,7 @@ private slots:
         {
             QCOMPARE(model->edgeNames(), remainingEdges);
 
-            for(auto nodeId : nodeIds)
+            for(const auto nodeId : nodeIds)
                 QVERIFY(!selectionManager.nodeIsSelected(nodeId));
         });
 
@@ -665,7 +665,7 @@ private slots:
         QFETCH(const AssignedNames, assignedNames);
         QFETCH(const QStringList, expected);
 
-        auto patched = ApplyVisualisationsCommand::patchedVisualisations(previous, visualisations, assignedNames);
+        const auto patched = ApplyVisualisationsCommand::patchedVisualisations(previous, visualisations, assignedNames);
         QVERIFY2(visualisationsEquivalent(patched, expected), qPrintable(patched.join(u"\n"_s)));
     }
 
@@ -681,10 +681,10 @@ private slots:
             {u"LouvainClusterSize"_s, u"LouvainClusterSize(1)"_s}
         };
 
-        auto assignedNames = model->graphModel().assignedAttributeNamesAtTransformIndex(1);
+        const auto assignedNames = model->graphModel().assignedAttributeNamesAtTransformIndex(1);
         QCOMPARE(assignedNames, expected);
 
-        auto patched = ApplyVisualisationsCommand::patchedVisualisations({},
+        const auto patched = ApplyVisualisationsCommand::patchedVisualisations({},
             {u"LouvainCluster Colour"_s, u"LouvainClusterSize Size"_s}, assignedNames);
         QVERIFY2(visualisationsEquivalent(patched,
             {u"\"LouvainCluster(1)\" Colour"_s, u"\"LouvainClusterSize(1)\" Size"_s}),

@@ -68,6 +68,6 @@ float Plane::distanceToPoint(const QVector3D& point) const
 
 QVector3D Plane::project(const QVector3D& point) const
 {
-    auto dot = QVector3D::dotProduct(point, _normal);
+    const auto dot = QVector3D::dotProduct(point, _normal);
     return point - (dot + _distance) * _normal;
 }

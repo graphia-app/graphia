@@ -74,7 +74,7 @@ static QMessageBox::ButtonRole parseRole(const QString& text)
         {u"Reset"_s,       QMessageBox::ResetRole},
     };
 
-    auto role = text.trimmed();
+    const auto role = text.trimmed();
 
     if(roles.contains(role))
         return roles[role];
@@ -87,7 +87,7 @@ static Button parseButton(const QString& text)
     Button button;
 
     // The role follows the last colon, as the text may contain colons of its own
-    auto separator = text.lastIndexOf(u':');
+    const auto separator = text.lastIndexOf(u':');
 
     if(separator < 0)
         return button;
@@ -144,12 +144,12 @@ int main(int argc, char *argv[])
     mb.setWindowTitle(p.value(u"title"_s));
     mb.setText(p.value(u"text"_s));
     mb.setIcon(parseIcon(p.value(u"icon"_s)));
-    auto defaultButtonRole = parseRole(p.value(u"defaultButtonRole"_s));
+    const auto defaultButtonRole = parseRole(p.value(u"defaultButtonRole"_s));
 
     const auto buttonTexts = p.values(u"button"_s);
     for(const auto& buttonText : buttonTexts)
     {
-        auto button = parseButton(buttonText);
+        const auto button = parseButton(buttonText);
 
         auto* pushButton = mb.addButton(button._text, button._role);
 

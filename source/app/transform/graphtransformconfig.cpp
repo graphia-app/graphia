@@ -113,7 +113,7 @@ bool GraphTransformConfig::hasParameter(const QString& name) const
 
 const GraphTransformConfig::Parameter* GraphTransformConfig::parameterByName(const QString &name) const
 {
-    auto it = std::ranges::find_if(_parameters,
+    const auto it = std::ranges::find_if(_parameters,
         [&name](const auto& parameter) { return name == parameter._name; });
 
     if(it != _parameters.end())
@@ -134,7 +134,7 @@ bool GraphTransformConfig::parameterHasValue(const QString& name, const QString&
 void GraphTransformConfig::setParameterValue(const QString& name,
     const GraphTransformConfig::ParameterValue& value)
 {
-    auto it = std::ranges::find_if(_parameters,
+    const auto it = std::ranges::find_if(_parameters,
         [&name](const auto& parameter) { return name == parameter._name; });
 
     if(it != _parameters.end())
@@ -236,8 +236,8 @@ QVariantMap GraphTransformConfig::conditionAsVariantMap() const
         {
             const auto& compoundCondition = *wrapper;
             QVariantMap map;
-            auto lhs = std::visit(ConditionVisitor(), compoundCondition._lhs);
-            auto rhs = std::visit(ConditionVisitor(), compoundCondition._rhs);
+            const auto lhs = std::visit(ConditionVisitor(), compoundCondition._lhs);
+            const auto rhs = std::visit(ConditionVisitor(), compoundCondition._rhs);
 
             map.insert(u"lhs"_s, lhs);
             map.insert(u"op"_s, compoundCondition.opAsString());
@@ -340,7 +340,7 @@ QString GraphTransformConfig::conditionAsString(NamedBool<"forDisplay"> forDispl
         {
             const auto& compoundCondition = *wrapper;
 
-            auto operandAsString = [this](const Condition& operand)
+            const auto operandAsString = [this](const Condition& operand)
             {
                 auto s = std::visit(ConditionVisitor(_forDisplay, _attributeDisplayName, _attributeDisplayValue), operand);
 
@@ -350,8 +350,8 @@ QString GraphTransformConfig::conditionAsString(NamedBool<"forDisplay"> forDispl
                 return s;
             };
 
-            auto lhs = operandAsString(compoundCondition._lhs);
-            auto rhs = operandAsString(compoundCondition._rhs);
+            const auto lhs = operandAsString(compoundCondition._lhs);
+            const auto rhs = operandAsString(compoundCondition._rhs);
 
             return applyOp(compoundCondition.opAsString(), lhs, rhs);
         }
@@ -468,11 +468,11 @@ QString GraphTransformConfig::asDisplayString(const GraphTransformFactory* facto
 
         for(const auto& parameter : _parameters)
         {
-            auto factoryParameter = factory != nullptr ?
+            const auto factoryParameter = factory != nullptr ?
                 factory->parameter(parameter._name) :
                 GraphTransformParameter();
 
-            auto name = !factoryParameter.name().isEmpty() ?
+            const auto name = !factoryParameter.name().isEmpty() ?
                 factoryParameter.displayName() :
                 parameter._name;
 
@@ -519,25 +519,25 @@ std::vector<QString> GraphTransformConfig::referencedAttributeNames() const
 
         void operator()(const TerminalCondition& terminalCondition) const
         {
-            auto lhs = attributeFromTerminalValue(terminalCondition._lhs);
-            auto rhs = attributeFromTerminalValue(terminalCondition._rhs);
+            const auto lhs = attributeFromTerminalValue(terminalCondition._lhs);
+            const auto rhs = attributeFromTerminalValue(terminalCondition._rhs);
 
             if(!lhs.isEmpty())
             {
-                auto attributeName = Attribute::parseAttributeName(lhs);
+                const auto attributeName = Attribute::parseAttributeName(lhs);
                 _names->emplace_back(attributeName._name);
             }
 
             if(!rhs.isEmpty())
             {
-                auto attributeName = Attribute::parseAttributeName(rhs);
+                const auto attributeName = Attribute::parseAttributeName(rhs);
                 _names->emplace_back(attributeName._name);
             }
         }
 
         void operator()(const UnaryCondition& unaryCondition) const
         {
-            auto lhs = attributeFromTerminalValue(unaryCondition._lhs);
+            const auto lhs = attributeFromTerminalValue(unaryCondition._lhs);
 
             if(!lhs.isEmpty())
                 _names->emplace_back(lhs);
@@ -568,8 +568,8 @@ bool GraphTransformConfig::equals(const GraphTransformConfig& other,
         flagsToIgnore = {"locked", "pinned"};
     }
 
-    auto flags = u::setDifference(_flags, flagsToIgnore);
-    auto otherFlags = u::setDifference(other._flags, flagsToIgnore);
+    const auto flags = u::setDifference(_flags, flagsToIgnore);
+    const auto otherFlags = u::setDifference(other._flags, flagsToIgnore);
 
     return _action == other._action &&
             !u::setsDiffer(_parameters, other._parameters) &&

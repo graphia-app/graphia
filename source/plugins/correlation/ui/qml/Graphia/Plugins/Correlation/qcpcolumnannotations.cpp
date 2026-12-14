@@ -60,7 +60,7 @@ void QCPColumnAnnotations::setData(size_t y, std::vector<size_t> indices,
 
 void QCPColumnAnnotations::resolveRects()
 {
-    auto colorFor = [this](const Row& row, size_t index) -> QColor
+    const auto colorFor = [this](const Row& row, size_t index) -> QColor
     {
         const auto* annotation = row._columnAnnotation;
         const auto& value = annotation->valueAt(index);
@@ -70,8 +70,8 @@ void QCPColumnAnnotations::resolveRects()
 
         if(!annotation->isNumeric())
         {
-            auto offsetByPrime = row._offset * 13;
-            auto colorIndex = annotation->uniqueIndexOf(value) + offsetByPrime;
+            const auto offsetByPrime = row._offset * 13;
+            const auto colorIndex = annotation->uniqueIndexOf(value) + offsetByPrime;
             return _colorPalette.get(value, static_cast<int>(colorIndex));
         }
 
@@ -90,7 +90,7 @@ void QCPColumnAnnotations::resolveRects()
         auto currentValue = row._columnAnnotation->valueAt(row._indices.at(0));
         auto currentColor = colorFor(row, row._indices.front());
 
-        for(auto index : row._indices)
+        for(const auto index : row._indices)
         {
             const auto& value = row._columnAnnotation->valueAt(index);
 
@@ -130,7 +130,7 @@ const QCPColumnAnnotations::Rect* QCPColumnAnnotations::rectAt(size_t x, const C
 
     const auto& rects = _rects.at(name);
 
-    auto rect = std::ranges::find_if(rects, [x](const auto& candidate)
+    const auto rect = std::ranges::find_if(rects, [x](const auto& candidate)
         { return x >= candidate._x && x < (candidate._x + candidate._width); });
 
     return rect != rects.end() ? &*rect : nullptr;
@@ -149,8 +149,8 @@ int QCPColumnAnnotations::widthForValue(const QCPPainter* painter, const QString
 
 void QCPColumnAnnotations::renderRect(QCPPainter* painter, const Rect& r)
 {
-    auto xPixel = mKeyAxis->coordToPixel(static_cast<double>(r._x));
-    auto yPixel = mValueAxis->coordToPixel(static_cast<double>(r._y));
+    const auto xPixel = mKeyAxis->coordToPixel(static_cast<double>(r._x));
+    const auto yPixel = mValueAxis->coordToPixel(static_cast<double>(r._y));
 
     QRectF rect(xPixel - _halfCellWidth, yPixel - _cellHeight,
         (static_cast<double>(r._width) * _cellWidth), _cellHeight);
@@ -181,7 +181,7 @@ void QCPColumnAnnotations::renderRect(QCPPainter* painter, const Rect& r)
 
         if(static_cast<qreal>(widthForValue(painter, r._value)) <= rect.width())
         {
-            auto textColor = u::contrastingColor(color);
+            const auto textColor = u::contrastingColor(color);
             painter->setPen(textColor);
 
             painter->drawText(rect, Qt::AlignLeft | Qt::AlignVCenter, r._value, &rect);

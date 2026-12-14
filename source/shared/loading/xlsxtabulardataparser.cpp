@@ -38,7 +38,7 @@ static int cellCallback(size_t row, size_t column, const XLSXIOCHAR* value, void
 
     auto* xlsxTabularDataParser = reinterpret_cast<XlsxTabularDataParser*>(cbData);
 
-    auto rowLimit = xlsxTabularDataParser->rowLimit();
+    const auto rowLimit = xlsxTabularDataParser->rowLimit();
 
     if(rowLimit > 0 && (row - 1) > rowLimit)
         return 1;
@@ -56,7 +56,7 @@ bool XlsxTabularDataParser::parse(const QUrl& url, IGraphModel*)
 {
     setPhase(QObject::tr("Parsing"));
 
-    auto filename = url.toLocalFile().toUtf8();
+    const auto filename = url.toLocalFile().toUtf8();
     xlsxioreader xlsxioread = xlsxioread_open(filename.constData());
 
     if(xlsxioread == nullptr)
@@ -77,7 +77,7 @@ bool XlsxTabularDataParser::parse(const QUrl& url, IGraphModel*)
 
 bool XlsxTabularDataParser::canLoad(const QUrl& url)
 {
-    auto filename = url.toLocalFile().toUtf8();
+    const auto filename = url.toLocalFile().toUtf8();
     xlsxioreader xlsxioread = xlsxioread_open(filename.constData());
 
     if(xlsxioread == nullptr)

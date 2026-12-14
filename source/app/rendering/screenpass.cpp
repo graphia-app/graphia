@@ -31,7 +31,7 @@ void ScreenPass::draw(QOpenGLShaderProgram& shader, std::initializer_list<GLuint
 
     GLenum textureUnit = GL_TEXTURE0;
 
-    for(auto texture : textures)
+    for(const auto texture : textures)
     {
         glActiveTexture(textureUnit++);
         glBindTexture(GL_TEXTURE_2D, texture);

@@ -44,7 +44,7 @@ template<typename T> QDebug operator<<(QDebug d, const ElementId<T>& id)
 template<typename T> QDebug qDebugIdCollection(QDebug d, const T& collection)
 {
     d << "[";
-    for(auto id : collection)
+    for(const auto id : collection)
         d << id;
     d << "]";
 

@@ -90,8 +90,8 @@ QVariant NodeAttributeTableDisplayModel::data(const QModelIndex& index, int role
     if(role == SubSelectedRole)
         return isRowSelected(index.row());
 
-    auto row = static_cast<size_t>(index.row());
-    auto column = static_cast<size_t>(index.column());
+    const auto row = static_cast<size_t>(index.row());
+    const auto column = static_cast<size_t>(index.column());
 
     if(row >= _sourceRows.size() || column >= _sourceColumns.size())
         return {};
@@ -131,7 +131,7 @@ QVariantList NodeAttributeTableDisplayModel::sourceRowsAsVariantList() const
     QVariantList sourceRows;
     sourceRows.reserve(static_cast<qsizetype>(_sourceRows.size()));
 
-    for(auto sourceRow : _sourceRows)
+    for(const auto sourceRow : _sourceRows)
         sourceRows.append(sourceRow);
 
     return sourceRows;
@@ -225,12 +225,12 @@ void NodeAttributeTableDisplayModel::selectSourceRows(const std::vector<int>& so
                 setRowSelected(row, false);
         }
 
-        for(auto sourceRow : sourceRows)
+        for(const auto sourceRow : sourceRows)
         {
             if(sourceRow < 0 || static_cast<size_t>(sourceRow) >= _rowForSourceRow.size())
                 continue;
 
-            auto row = _rowForSourceRow.at(static_cast<size_t>(sourceRow));
+            const auto row = _rowForSourceRow.at(static_cast<size_t>(sourceRow));
             if(row >= 0)
                 setRowSelected(row, true);
         }
@@ -298,7 +298,7 @@ void NodeAttributeTableDisplayModel::setSortColumn(const QString& newSortColumn)
 
     auto currentSortOrder = Qt::AscendingOrder;
 
-    auto existing = std::ranges::find_if(_sortColumnAndOrders,
+    const auto existing = std::ranges::find_if(_sortColumnAndOrders,
     [newSortColumn](const auto& value)
     {
         return value.first == newSortColumn;
@@ -354,7 +354,7 @@ void NodeAttributeTableDisplayModel::reset()
     });
 
     updateSourceColumns();
-    auto rowsChanged = updateSourceRows();
+    const auto rowsChanged = updateSourceRows();
 
     endResetModel();
 
@@ -375,7 +375,7 @@ void NodeAttributeTableDisplayModel::updateSourceColumns()
         if(_hiddenColumns.contains(columnName))
             continue;
 
-        auto sourceColumn = _columnNames.indexOf(columnName);
+        const auto sourceColumn = _columnNames.indexOf(columnName);
         Q_ASSERT(sourceColumn >= 0);
         if(sourceColumn >= 0)
             _sourceColumns.emplace_back(static_cast<int>(sourceColumn));
@@ -431,13 +431,13 @@ void NodeAttributeTableDisplayModel::sortSourceRows()
     if(_rowOrderMap.empty() && sortValues.empty())
         return;
 
-    auto lessThan = [&](size_t a, size_t b)
+    const auto lessThan = [&](size_t a, size_t b)
     {
-        auto rowOrderA = _rowOrderMap.find(_sourceRows.at(a));
-        auto rowOrderB = _rowOrderMap.find(_sourceRows.at(b));
+        const auto rowOrderA = _rowOrderMap.find(_sourceRows.at(a));
+        const auto rowOrderB = _rowOrderMap.find(_sourceRows.at(b));
 
-        auto rowOrderMapContainsA = rowOrderA != _rowOrderMap.end();
-        auto rowOrderMapContainsB = rowOrderB != _rowOrderMap.end();
+        const auto rowOrderMapContainsA = rowOrderA != _rowOrderMap.end();
+        const auto rowOrderMapContainsB = rowOrderB != _rowOrderMap.end();
 
         if(rowOrderMapContainsA && rowOrderMapContainsB)
             return rowOrderA->second < rowOrderB->second;
@@ -494,7 +494,7 @@ bool NodeAttributeTableDisplayModel::updateSourceRows()
 {
     // The selection carries over to the new rows by data row, as all of them if every
     // row was selected, and as none if none were
-    auto allSelected = std::ranges::find(_rowSelected, false) == _rowSelected.end();
+    const auto allSelected = std::ranges::find(_rowSelected, false) == _rowSelected.end();
 
     std::vector<int> selectedSourceRows;
     if(!allSelected)
@@ -506,7 +506,7 @@ bool NodeAttributeTableDisplayModel::updateSourceRows()
         }
     }
 
-    auto previousSourceRows = std::move(_sourceRows);
+    const auto previousSourceRows = std::move(_sourceRows);
     _sourceRows.clear();
     _rowForSourceRow.clear();
 
@@ -536,12 +536,12 @@ bool NodeAttributeTableDisplayModel::updateSourceRows()
 
     _rowSelected.assign(_sourceRows.size(), allSelected);
 
-    for(auto sourceRow : selectedSourceRows)
+    for(const auto sourceRow : selectedSourceRows)
     {
         if(static_cast<size_t>(sourceRow) >= _rowForSourceRow.size())
             continue;
 
-        auto row = _rowForSourceRow.at(static_cast<size_t>(sourceRow));
+        const auto row = _rowForSourceRow.at(static_cast<size_t>(sourceRow));
         if(row >= 0)
             _rowSelected.at(static_cast<size_t>(row)) = true;
     }
@@ -552,7 +552,7 @@ bool NodeAttributeTableDisplayModel::updateSourceRows()
 void NodeAttributeTableDisplayModel::resort()
 {
     beginResetModel();
-    auto rowsChanged = updateSourceRows();
+    const auto rowsChanged = updateSourceRows();
     endResetModel();
 
     if(rowsChanged)
@@ -581,10 +581,10 @@ void NodeAttributeTableDisplayModel::onSourceDataChanged(const QModelIndex& topL
     auto firstSourceColumn = topLeft.column();
     auto lastSourceColumn = bottomRight.column();
 
-    auto sortColumnChanged = std::ranges::any_of(_sortColumnAndOrders,
+    const auto sortColumnChanged = std::ranges::any_of(_sortColumnAndOrders,
     [&](const auto& sortColumnAndOrder)
     {
-        auto sourceColumn = _columnNames.indexOf(sortColumnAndOrder.first);
+        const auto sourceColumn = _columnNames.indexOf(sortColumnAndOrder.first);
         return sourceColumn >= firstSourceColumn && sourceColumn <= lastSourceColumn;
     });
 
@@ -599,7 +599,7 @@ void NodeAttributeTableDisplayModel::onSourceDataChanged(const QModelIndex& topL
 
     for(int column = 0; column < columnCount(); column++)
     {
-        auto sourceColumn = sourceColumnFor(column);
+        const auto sourceColumn = sourceColumnFor(column);
         if(sourceColumn >= firstSourceColumn && sourceColumn <= lastSourceColumn)
             emit dataChanged(index(0, column), index(rowCount() - 1, column), roles);
     }

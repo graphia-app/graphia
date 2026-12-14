@@ -130,7 +130,7 @@ class TestNodeAttributeTableModel : public QObject
 
         QStringList result;
         result.reserve(selectedRows.size());
-        for(auto sourceRow : selectedRows)
+        for(const auto sourceRow : selectedRows)
             result.append(nameOfSourceRow(sourceRow));
 
         return result;
@@ -292,7 +292,7 @@ private slots:
         if(QTest::currentTestFailed())
             return;
 
-        auto sorted = [](std::vector<int> v) { std::ranges::sort(v); return v; };
+        const auto sorted = [](std::vector<int> v) { std::ranges::sort(v); return v; };
 
         // Each includes the rows it's given
         QCOMPARE(sorted(_tableModel->sourcesOf(rows({u"b"_s}))), rows({u"a"_s, u"b"_s}));
@@ -556,7 +556,7 @@ private slots:
         display.setProperty("sortColumn", u"count"_s);
         QCOMPARE(names(display), (QStringList{u"a"_s, u"b"_s, u"c"_s}));
 
-        auto edit = [this](const QString& attributeName, const QString& nodeName, const QString& value)
+        const auto edit = [this](const QString& attributeName, const QString& nodeName, const QString& value)
         {
             const QSignalSpy dataChanged(_tableModel.get(), &NodeAttributeTableModel::dataChanged);
 

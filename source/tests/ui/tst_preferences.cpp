@@ -140,8 +140,8 @@ private slots:
 
         upgradeLegacyPreferences(TestGraphModel::application());
 
-        auto jsonPref = [](const QString& key) { return parseJsonFrom(u::pref(key).toString().toUtf8()); };
-        auto asString = [](const json& j) { return QString::fromStdString(j.is_string() ? j.get<std::string>() : j.dump()); };
+        const auto jsonPref = [](const QString& key) { return parseJsonFrom(u::pref(key).toString().toUtf8()); };
+        const auto asString = [](const json& j) { return QString::fromStdString(j.is_string() ? j.get<std::string>() : j.dump()); };
 
         QCOMPARE(asString(jsonPref(u"misc/favouriteTransforms"_s)), uR"(["RemoveNodes","KNN","Unknown Transform"])"_s);
 

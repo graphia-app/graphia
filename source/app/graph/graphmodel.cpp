@@ -302,7 +302,7 @@ GraphModel::GraphModel(Application* application, IPlugin* plugin) :
 
     connect(&_->_userNodeData, &UserData::vectorValuesChanged, [this](const QString& vectorName)
     {
-        auto attributeName = _->_userNodeData.exposedAttributeName(vectorName);
+        const auto attributeName = _->_userNodeData.exposedAttributeName(vectorName);
         if(attributeName.isEmpty())
             return;
 
@@ -312,7 +312,7 @@ GraphModel::GraphModel(Application* application, IPlugin* plugin) :
 
     connect(&_->_userEdgeData, &UserData::vectorValuesChanged, [this](const QString& vectorName)
     {
-        auto attributeName = _->_userEdgeData.exposedAttributeName(vectorName);
+        const auto attributeName = _->_userEdgeData.exposedAttributeName(vectorName);
         if(attributeName.isEmpty())
             return;
 
@@ -459,7 +459,7 @@ void GraphModel::readNodeVisuals(const std::vector<NodeId>& nodeIds,
 {
     const std::shared_lock<std::shared_mutex> lock(_->_visualsMutex);
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         if(!nodeId.isNull())
             fn(nodeId, _->_nodeVisuals.at(nodeId));
@@ -471,7 +471,7 @@ void GraphModel::readEdgeVisuals(const std::vector<EdgeId>& edgeIds,
 {
     const std::shared_lock<std::shared_mutex> lock(_->_visualsMutex);
 
-    for(auto edgeId : edgeIds)
+    for(const auto edgeId : edgeIds)
     {
         if(!edgeId.isNull())
             fn(edgeId, _->_edgeVisuals.at(edgeId));
@@ -520,7 +520,7 @@ void GraphModel::forEachTextVisual(ComponentId componentId,
 {
     const std::unique_lock<std::mutex> lock(_->_textVisualsMutex);
 
-    auto it = _->_textVisuals.find(componentId);
+    const auto it = _->_textVisuals.find(componentId);
     if(it == _->_textVisuals.end())
         return;
 
@@ -649,7 +649,7 @@ QStringList GraphModel::availableTransformNames() const
 
     for(const auto& [transformName, factory] : transformFactories)
     {
-        auto elementType = factory->elementType();
+        const auto elementType = factory->elementType();
         const bool attributesAvailable = !availableAttributeNames(elementType, ValueType::All).isEmpty();
 
         if(elementType == ElementType::None || attributesAvailable)
@@ -670,7 +670,7 @@ QStringList GraphModel::availableAttributeNames(ElementType elementTypes,
 {
     QStringList stringList;
 
-    for(auto& attribute : _->_attributes)
+    for(const auto& attribute : _->_attributes)
     {
         if(!Flags<ElementType>(elementTypes).test(attribute.second.elementType()))
             continue;
@@ -750,7 +750,7 @@ ValueType GraphModel::valueTypeOfTransformAttributeName(const QString& attribute
     for(const auto& [transformName, factory] : _->_application->transformFactories())
     {
         const auto& defaultVisualisations = factory->defaultVisualisations();
-        auto v = std::ranges::find(defaultVisualisations, attributeName, &DefaultVisualisation::_attributeName);
+        const auto v = std::ranges::find(defaultVisualisations, attributeName, &DefaultVisualisation::_attributeName);
 
         if(v != defaultVisualisations.end())
             return v->_attributeValueType;
@@ -834,7 +834,7 @@ void GraphModel::buildVisualisations(const QStringList& visualisations)
             continue;
         }
 
-        auto attribute = attributeValueByName(attributeName);
+        const auto attribute = attributeValueByName(attributeName);
 
         factory->findErrors(attribute.elementType(), info);
 
@@ -907,7 +907,7 @@ void GraphModel::buildVisualisations(const QStringList& visualisations)
             break;
         }
 
-        auto textVisuals = channel->textVisuals(attributeName, *this, _->_transformedGraph);
+        const auto textVisuals = channel->textVisuals(attributeName, *this, _->_transformedGraph);
 
         for(const auto& [componentId, textVisual] : textVisuals)
         {
@@ -971,7 +971,7 @@ QStringList GraphModel::visualisationDescription(const QString& attributeName, c
         if(factory == nullptr)
             return descriptions;
 
-        auto attribute = attributeValueByName(attributeName);
+        const auto attribute = attributeValueByName(attributeName);
 
         if(!factory->supports(attribute.valueType()))
             descriptions.append(tr("This visualisation channel is not supported for the attribute type."));
@@ -1016,7 +1016,7 @@ std::vector<QString> GraphModel::attributeNames(ElementType elementType) const
 {
     std::vector<QString> attributeNames;
 
-    for(auto& attribute : _->_attributes)
+    for(const auto& attribute : _->_attributes)
     {
         if(Flags<ElementType>(elementType).test(attribute.second.elementType()))
             attributeNames.emplace_back(attribute.first);
@@ -1077,7 +1077,7 @@ void GraphModel::removeAttribute(const QString& name)
 
 const Attribute* GraphModel::attributeByName(const QString& name) const
 {
-    auto attributeName = Attribute::parseAttributeName(name);
+    const auto attributeName = Attribute::parseAttributeName(name);
 
     if(!_->_attributes.contains(attributeName._name))
     {
@@ -1095,7 +1095,7 @@ Attribute* GraphModel::attributeByName(const QString& name)
 
 bool GraphModel::attributeExists(const QString& name) const
 {
-    auto attributeName = Attribute::parseAttributeName(name);
+    const auto attributeName = Attribute::parseAttributeName(name);
     return _->_attributes.contains(attributeName._name);
 }
 
@@ -1127,7 +1127,7 @@ QString GraphModel::attributeDisplayName(const QString& name) const
     if(name.isEmpty())
         return {};
 
-    auto displayNameOf = [this](const QString& attributeName)
+    const auto displayNameOf = [this](const QString& attributeName)
     {
         const auto* attribute = _->_attributes.contains(attributeName) ?
             &_->_attributes.at(attributeName) : nullptr;
@@ -1157,7 +1157,7 @@ bool GraphModel::attributeIsValid(const QString& name) const
     if(!attributeExists(name))
         return false;
 
-    auto attributeName = Attribute::parseAttributeName(name);
+    const auto attributeName = Attribute::parseAttributeName(name);
     const auto* attribute = &_->_attributes.at(attributeName._name);
 
     const bool attributeDisabled = _graphTransformsAreChanging &&
@@ -1168,7 +1168,7 @@ bool GraphModel::attributeIsValid(const QString& name) const
 
 Attribute GraphModel::attributeValueByName(const QString& name) const
 {
-    auto attributeName = Attribute::parseAttributeName(name);
+    const auto attributeName = Attribute::parseAttributeName(name);
 
     if(!_->_attributes.contains(attributeName._name))
     {
@@ -1231,7 +1231,7 @@ bool GraphModel::attributeNameIsValid(const QString& attributeName)
     if(attributeName.isEmpty())
         return false;
 
-    auto attributeNameRegex = QRegularExpression(IAttribute::ValidNameRegex);
+    const auto attributeNameRegex = QRegularExpression(IAttribute::ValidNameRegex);
     return attributeNameRegex.match(attributeName).hasMatch();
 }
 
@@ -1289,15 +1289,15 @@ static float mappedSize(float min, float max, float user, float mapped = -1.0f)
     // The fraction of the mapped value that contributes to the final value
     const float mappedRange = 0.75f;
 
-    auto normalised = u::normalise(min, max, user);
-    auto out = (mapped * mappedRange) + (normalised * (1.0f - mappedRange));
+    const auto normalised = u::normalise(min, max, user);
+    const auto out = (mapped * mappedRange) + (normalised * (1.0f - mappedRange));
 
     return min + (out * (max - min));
 }
 
 static float mappedTextSize(float user, float mapped = -1.0f)
 {
-    auto value = mapped >= 0.0f ?
+    const auto value = mapped >= 0.0f ?
         ((1.0f * user) + (2.0f * mapped)) / 3.0f :
         user;
 
@@ -1308,8 +1308,8 @@ static float mappedTextSize(float user, float mapped = -1.0f)
 
 bool GraphModel::nodeIsUnhighlighted(NodeId nodeId, bool nodeIsSelected) const
 {
-    auto isNotFound = !_->_foundNodeIds.empty() && !_->_foundNodeIds.contains(nodeId);
-    auto isNotHighlighted = !_->_highlightedNodeIds.empty() && nodeIsSelected &&
+    const auto isNotFound = !_->_foundNodeIds.empty() && !_->_foundNodeIds.contains(nodeId);
+    const auto isNotHighlighted = !_->_highlightedNodeIds.empty() && nodeIsSelected &&
         !_->_highlightedNodeIds.contains(nodeId);
 
     return (isNotFound && _->_nodesMaskActive) || isNotHighlighted;
@@ -1387,12 +1387,12 @@ void GraphModel::updateVisuals(bool force)
     const float userEdgeSize = _->_edgeSize;
     const float userTextSize = _->_textSize;
 
-    auto nodeColor      = ElementVisual::colorFrom(u::pref(u"visuals/defaultNodeColor"_s).value<QColor>());
-    auto edgeColor      = ElementVisual::colorFrom(u::pref(u"visuals/defaultEdgeColor"_s).value<QColor>());
+    const auto nodeColor      = ElementVisual::colorFrom(u::pref(u"visuals/defaultNodeColor"_s).value<QColor>());
+    const auto edgeColor      = ElementVisual::colorFrom(u::pref(u"visuals/defaultEdgeColor"_s).value<QColor>());
     auto multiColor     = ElementVisual::colorFrom(u::pref(u"visuals/multiElementColor"_s).value<QColor>());
-    auto nodeSize       = u::interpolate(LimitConstants::minimumNodeSize(), LimitConstants::maximumNodeSize(), userNodeSize);
-    auto edgeSize       = u::interpolate(LimitConstants::minimumEdgeSize(), LimitConstants::maximumEdgeSize(), userEdgeSize);
-    auto textSize       = mappedTextSize(userTextSize);
+    const auto nodeSize       = u::interpolate(LimitConstants::minimumNodeSize(), LimitConstants::maximumNodeSize(), userNodeSize);
+    const auto edgeSize       = u::interpolate(LimitConstants::minimumEdgeSize(), LimitConstants::maximumEdgeSize(), userEdgeSize);
+    const auto textSize       = mappedTextSize(userTextSize);
     auto textColor      = ElementVisual::colorFrom(Document::contrastingColorForBackground());
     auto meIndicators   = u::pref(u"visuals/showMultiElementIndicators"_s).toBool();
 
@@ -1423,7 +1423,7 @@ void GraphModel::updateVisuals(bool force)
         }
     };
 
-    auto setStateIfChanged = [&beginChanging](Flags<VisualFlags>& destination, const Flags<VisualFlags>& state,
+    const auto setStateIfChanged = [&beginChanging](Flags<VisualFlags>& destination, const Flags<VisualFlags>& state,
         Flags<VisualChangeFlags>& changes)
     {
         const auto change = stateChangesBetween(destination, state);
@@ -1443,13 +1443,13 @@ void GraphModel::updateVisuals(bool force)
     // written back once complete, rather than being cleared and rebuilt where it lives
     EdgeArray<Flags<VisualFlags>> newEdgeStates(graph());
 
-    for(auto edgeId : graph().edgeIds())
+    for(const auto edgeId : graph().edgeIds())
     {
         newEdgeStates[edgeId] = edgeVisuals[edgeId]._state;
         newEdgeStates[edgeId].reset(VisualFlags::Selected, VisualFlags::Unhighlighted);
     }
 
-    auto setElementVisual = [&](auto elementId, auto& visual, const auto& mapped,
+    const auto setElementVisual = [&](auto elementId, auto& visual, const auto& mapped,
         float size, const ElementVisual::Color& color, const QString& text,
         Flags<VisualChangeFlags>& changes)
     {
@@ -1472,7 +1472,7 @@ void GraphModel::updateVisuals(bool force)
             mapped._textColor : textColor, changes, VisualChangeFlags::TextColor);
     };
 
-    for(auto nodeId : graph().nodeIds())
+    for(const auto nodeId : graph().nodeIds())
     {
         auto& visual = nodeVisuals[nodeId];
         const auto& mapped = _->_mappedNodeVisuals[nodeId];
@@ -1481,8 +1481,8 @@ void GraphModel::updateVisuals(bool force)
             mappedSize(LimitConstants::minimumNodeSize(), LimitConstants::maximumNodeSize(),
             nodeSize, mapped._size), nodeColor, nodeName(nodeId), nodeChanges);
 
-        auto nodeIsSelected = _->_selectedNodeIds.contains(nodeId);
-        auto nodeUnhighlighted = nodeIsUnhighlighted(nodeId, nodeIsSelected);
+        const auto nodeIsSelected = _->_selectedNodeIds.contains(nodeId);
+        const auto nodeUnhighlighted = nodeIsUnhighlighted(nodeId, nodeIsSelected);
 
         auto state = visual._state;
         state.setState(VisualFlags::Selected, nodeIsSelected);
@@ -1491,25 +1491,25 @@ void GraphModel::updateVisuals(bool force)
 
         if(nodeIsSelected)
         {
-            for(auto edgeId : graph().edgeIdsForNodeId(nodeId))
+            for(const auto edgeId : graph().edgeIdsForNodeId(nodeId))
                 newEdgeStates[edgeId].set(VisualFlags::Selected);
         }
 
         if(nodeUnhighlighted)
         {
-            for(auto edgeId : graph().edgeIdsForNodeId(nodeId))
+            for(const auto edgeId : graph().edgeIdsForNodeId(nodeId))
                 newEdgeStates[edgeId].set(VisualFlags::Unhighlighted);
         }
     }
 
-    for(auto edgeId : graph().edgeIds())
+    for(const auto edgeId : graph().edgeIds())
     {
         auto& visual = edgeVisuals[edgeId];
         const auto& mapped = _->_mappedEdgeVisuals[edgeId];
 
         // An edge is never drawn thicker than either of the nodes it joins
         const auto& edge = graph().edgeById(edgeId);
-        auto size = std::min({mappedSize(LimitConstants::minimumEdgeSize(),
+        const auto size = std::min({mappedSize(LimitConstants::minimumEdgeSize(),
             LimitConstants::maximumEdgeSize(), edgeSize, mapped._size),
             nodeVisuals[edge.sourceId()]._size, nodeVisuals[edge.targetId()]._size});
 
@@ -1529,15 +1529,15 @@ void GraphModel::updateVisuals(bool force)
         }
     }
 
-    auto findTextVisualsChange = [](const TextVisuals& previous, const TextVisuals& current)
+    const auto findTextVisualsChange = [](const TextVisuals& previous, const TextVisuals& current)
     {
         Flags<VisualChangeFlags> change;
 
         if(previous.size() != current.size())
             return VisualChangeFlags::Text;
 
-        auto previousComponentIds = u::keysFor(previous);
-        auto currentComponentIds = u::keysFor(current);
+        const auto previousComponentIds = u::keysFor(previous);
+        const auto currentComponentIds = u::keysFor(current);
 
         if(previousComponentIds != currentComponentIds)
             return VisualChangeFlags::Text;
@@ -1605,12 +1605,12 @@ void GraphModel::updateSelectionVisuals(const NodeIdSet& previousSelectedNodeIds
     Flags<VisualChangeFlags> nodeChange;
     Flags<VisualChangeFlags> edgeChange;
 
-    for(auto nodeId : changedNodeIds)
+    for(const auto nodeId : changedNodeIds)
     {
         auto& nodeVisual = _->_nodeVisuals[nodeId];
         const auto previousState = nodeVisual._state;
 
-        auto nodeIsSelected = _->_selectedNodeIds.contains(nodeId);
+        const auto nodeIsSelected = _->_selectedNodeIds.contains(nodeId);
 
         nodeVisual._state.setState(VisualFlags::Selected, nodeIsSelected);
         nodeVisual._state.setState(VisualFlags::Unhighlighted,
@@ -1619,9 +1619,9 @@ void GraphModel::updateSelectionVisuals(const NodeIdSet& previousSelectedNodeIds
         nodeChange.set(*stateChangesBetween(previousState, nodeVisual._state));
     }
 
-    for(auto nodeId : changedNodeIds)
+    for(const auto nodeId : changedNodeIds)
     {
-        for(auto edgeId : graph().edgeIdsForNodeId(nodeId))
+        for(const auto edgeId : graph().edgeIdsForNodeId(nodeId))
         {
             auto& edgeVisual = _->_edgeVisuals[edgeId];
             const auto previousState = edgeVisual._state;
@@ -1732,7 +1732,7 @@ void GraphModel::onTransformedGraphChanged(const Graph*, bool changeOccurred)
 {
     _->_removedDynamicAttributeNames.clear();
 
-    auto attributeIdentities = _->currentAttributeIdentities();
+    const auto attributeIdentities = _->currentAttributeIdentities();
 
     // Compare with previous attributes
     auto removedAttributeIdentities = u::setDifference(_->_previousAttributeIdentities, attributeIdentities);
@@ -1741,7 +1741,7 @@ void GraphModel::onTransformedGraphChanged(const Graph*, bool changeOccurred)
     QStringList removedAttributeNames;
     QStringList addedAttributeNames;
 
-    auto identityToName = [](const auto& identity) { return identity._name; };
+    const auto identityToName = [](const auto& identity) { return identity._name; };
 
     std::ranges::transform(removedAttributeIdentities,
         std::back_inserter(removedAttributeNames), identityToName);

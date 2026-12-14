@@ -107,7 +107,7 @@ static QString resolvedExeName(const QString& baseExeName)
 static void configureXDG()
 {
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS) && QT_CONFIG(process)
-    auto dotDesktopFileContent = QStringLiteral(
+    const auto dotDesktopFileContent = QStringLiteral(
         "[Desktop Entry]\n"
         "Name=%1\n"
         "Comment=Visualise and analyse graphs\n"
@@ -123,32 +123,32 @@ static void configureXDG()
         .arg(Application::name(), u::appPathName(),
         Application::nativeExtension());
 
-    auto applicationsDirname = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
-    auto genericDirname = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    const auto applicationsDirname = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
+    const auto genericDirname = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if(applicationsDirname.isEmpty() || genericDirname.isEmpty())
     {
         std::cerr << "Could not determine XDG directories.\n";
         return;
     }
 
-    auto dotDesktopFilename = QDir(applicationsDirname)
+    const auto dotDesktopFilename = QDir(applicationsDirname)
         .filePath(u"%1.desktop"_s.arg(Application::name()));
     auto dotDesktopFile = QFile(dotDesktopFilename);
 
-    auto iconsDirname = QDir(genericDirname).filePath(u"icons"_s);
-    auto iconsDir = QDir(iconsDirname);
-    auto iconFilename = iconsDir.filePath(u"%1.svg"_s.arg(Application::name()));
-    auto iconPermissions = QFileDevice::ReadOwner|QFileDevice::WriteOwner|
+    const auto iconsDirname = QDir(genericDirname).filePath(u"icons"_s);
+    const auto iconsDir = QDir(iconsDirname);
+    const auto iconFilename = iconsDir.filePath(u"%1.svg"_s.arg(Application::name()));
+    const auto iconPermissions = QFileDevice::ReadOwner|QFileDevice::WriteOwner|
         QFileDevice::ReadGroup|QFileDevice::WriteGroup|QFileDevice::ReadOther;
 
-    auto xdgMimeArguments = QStringList
+    const auto xdgMimeArguments = QStringList
     {
         u"default"_s,
         u"%1.desktop"_s.arg(Application::name()),
         u"x-scheme-handler/%1"_s.arg(Application::nativeExtension())
     };
 
-    auto success = ((iconsDir.exists() || iconsDir.mkpath(iconsDir.absolutePath())) &&
+    const auto success = ((iconsDir.exists() || iconsDir.mkpath(iconsDir.absolutePath())) &&
         dotDesktopFile.open(QIODevice::WriteOnly) && dotDesktopFile.write(dotDesktopFileContent.toUtf8()) >= 0 &&
         (QFileInfo::exists(iconFilename) ||
             (QFile::copy(u":/icon/Icon.svg"_s, iconFilename) &&
@@ -163,7 +163,7 @@ static void configureXDG()
 static void configureProxy()
 {
     QNetworkProxy::ProxyType type = QNetworkProxy::DefaultProxy;
-    auto typePref = u::pref(u"proxy/type"_s).toString();
+    const auto typePref = u::pref(u"proxy/type"_s).toString();
 
     if(typePref == u"http"_s)
         type = QNetworkProxy::HttpProxy;
@@ -264,7 +264,7 @@ static int start(int argc, char *argv[], const ConsoleOutputFiles& consoleOutput
     Q_INIT_RESOURCE(update_keys);
 
 #ifndef Q_OS_WASM
-    auto dontUpdate = commandLineParser.isSet(u"dontUpdate"_s) ||
+    const auto dontUpdate = commandLineParser.isSet(u"dontUpdate"_s) ||
         commandLineParser.isSet(u"parameters"_s) ||
         !commandLineParser.positionalArguments().isEmpty();
 
@@ -341,7 +341,7 @@ static int start(int argc, char *argv[], const ConsoleOutputFiles& consoleOutput
     {
         installSignalHandlers();
 
-        auto parametersFilename = commandLineParser.value(u"parameters"_s);
+        const auto parametersFilename = commandLineParser.value(u"parameters"_s);
         const Headless headless(commandLineParser.positionalArguments(), parametersFilename);
 
         QTimer::singleShot(0, &headless, &Headless::run);
@@ -474,7 +474,7 @@ static int start(int argc, char *argv[], const ConsoleOutputFiles& consoleOutput
     Q_UNUSED(consoleOutputFiles);
 #endif
 
-    auto exitCode = QCoreApplication::exec();
+    const auto exitCode = QCoreApplication::exec();
     return qmlExitCode != 0 ? qmlExitCode : exitCode;
 }
 
@@ -487,9 +487,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral(PRODUCT_NAME));
     QCoreApplication::setApplicationVersion(QStringLiteral(VERSION));
 
-    auto mode = enableConsoleMode();
+    const auto mode = enableConsoleMode();
 
-    auto consoleOutputFiles = captureConsoleOutput(
+    const auto consoleOutputFiles = captureConsoleOutput(
         QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
 
 #ifdef Q_OS_WASM
@@ -520,13 +520,13 @@ int main(int argc, char *argv[])
 
     // The "real" main is separate to limit the scope of QtSingleApplication,
     // otherwise a restart causes the exiting instance to get activated
-    auto exitCode = start(argc, argv, consoleOutputFiles);
+    const auto exitCode = start(argc, argv, consoleOutputFiles);
 
     restoreConsoleMode(mode);
 
     if(exitCode == static_cast<int>(ExitType::Restart))
     {
-        auto exeName = resolvedExeName(argv[0]);
+        const auto exeName = resolvedExeName(argv[0]);
 
 #ifndef Q_OS_WASM
         if(Updater::updateAvailable() && Updater::showUpdatePrompt({exeName}))

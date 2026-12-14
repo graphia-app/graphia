@@ -167,7 +167,7 @@ struct QuotedString : lexy::token_production
 
     static constexpr auto value = lexy::callback<QString>([](const auto& lexeme)
     {
-        auto text = lexyutils::qStringFrom(lexeme);
+        const auto text = lexyutils::qStringFrom(lexeme);
         QString result;
         result.reserve(text.size());
 
@@ -501,7 +501,7 @@ static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graph
     {
         if(!dotNodeToNodeId.contains(nodeName))
         {
-            auto nodeId = graphModel.mutableGraph().addNode();
+            const auto nodeId = graphModel.mutableGraph().addNode();
 
             dotNodeToNodeId[nodeName] = nodeId;
             userNodeData.setValueBy(nodeId, IParser::nodeNameAttribute(), nodeName);
@@ -594,9 +594,9 @@ static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graph
                     for(const auto& node : targetNodes)
                         targetNodeIds.emplace_back(addNode(node)); // cppcheck-suppress useStlAlgorithm
 
-                    for(auto sourceNodeId : sourceNodeIds)
+                    for(const auto sourceNodeId : sourceNodeIds)
                     {
-                        for(auto targetNodeId : targetNodeIds)
+                        for(const auto targetNodeId : targetNodeIds)
                         {
                             addedEdgeIds.emplace_back(addEdge(sourceNodeId, targetNodeId)); // cppcheck-suppress useStlAlgorithm
                         }
@@ -606,7 +606,7 @@ static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graph
                     sourceNodes = std::move(targetNodes);
                 }
 
-                for(auto edgeId : addedEdgeIds)
+                for(const auto edgeId : addedEdgeIds)
                 {
                     for(const auto& [key, value] : defaults.back()._edge)
                         userEdgeData.setValueBy(edgeId, userEdgeData.undeclaredVectorName(key), value);
@@ -622,7 +622,7 @@ static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graph
             },
             [&](const NodeStatement& node)
             {
-                auto nodeId = addNode(node._node._text);
+                const auto nodeId = addNode(node._node._text);
 
                 for(const auto& attribute : node._attributeList)
                 {
@@ -692,13 +692,13 @@ bool DotFileParser::parse(const QUrl& url, IGraphModel* graphModel)
         setProgress(static_cast<int>((position * 100) / size));
     });
 
-    auto cancelledFn = [this] { return cancelled(); };
+    const auto cancelledFn = [this] { return cancelled(); };
     input.setCancelledFn(cancelledFn);
 
     setPhase(QObject::tr("Parsing"));
 
     QString errorDescription;
-    auto result = lexy::parse<LexyDotParser::grammar::DotGraph>(input,
+    const auto result = lexy::parse<LexyDotParser::grammar::DotGraph>(input,
         lexyutils::describeFirstError(contents.constData(), errorDescription));
 
     if(cancelled())

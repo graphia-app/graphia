@@ -141,7 +141,7 @@ QMatrix4x4 Camera::viewMatrix() const
         _viewMatrix.setToIdentity();
         _viewMatrix.rotate(_rotation.conjugated());
 
-        auto viewVector = -QVector3D(_viewMatrix.row(2));
+        const auto viewVector = -QVector3D(_viewMatrix.row(2));
 
         const QVector3D eye = _focus - (viewVector * _distance);
         _viewMatrix.translate(-eye);
@@ -171,7 +171,7 @@ bool Camera::unproject(int x, int y, int z, QVector3D& result) const
     if(!invertable)
         return false;
 
-    auto invertedY = static_cast<float>(_viewport.height()) - static_cast<float>(y);
+    const auto invertedY = static_cast<float>(_viewport.height()) - static_cast<float>(y);
 
     QVector4D normalisedCoordinates;
     normalisedCoordinates.setX(((static_cast<float>(x) /

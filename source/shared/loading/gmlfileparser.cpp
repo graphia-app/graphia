@@ -150,7 +150,7 @@ static QString decodeEntities(const QString& string)
 
     for(auto it = entityRe.globalMatch(string); it.hasNext();)
     {
-        auto match = it.next();
+        const auto match = it.next();
         decoded += string.mid(position, match.capturedStart() - position);
         decoded += QTextDocumentFragment::fromHtml(match.captured()).toPlainText();
         position = match.capturedEnd();
@@ -180,7 +180,7 @@ static AttributeVector processAttribute(const KeyValue& attribute)
 
             for(const auto& attribute : v)
             {
-                auto childAttributes = processAttribute(attribute.get());
+                const auto childAttributes = processAttribute(attribute.get());
 
                 for(const auto& childAttribute : childAttributes)
                 {
@@ -201,7 +201,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
 {
     auto findIntValue = [](const List& list, const QString& key) -> const int*
     {
-        auto keyValue = std::ranges::find_if(list, [&key](auto& item)
+        const auto keyValue = std::ranges::find_if(list, [&key](auto& item)
         {
            return item.get()._key == key;
         });
@@ -214,7 +214,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
 
     std::map<int, NodeId> gmlIdToNodeId;
 
-    auto processNode = [&](const List& node)
+    const auto processNode = [&](const List& node)
     {
         const auto* id = findIntValue(node, u"id"_s);
         if(id == nullptr)
@@ -229,7 +229,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
             return false;
         }
 
-        auto nodeId = graphModel.mutableGraph().addNode();
+        const auto nodeId = graphModel.mutableGraph().addNode();
         gmlIdToNodeId[*id] = nodeId;
 
         auto nodeName = QString::number(*id);
@@ -247,7 +247,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
             }
             else
             {
-                auto attributes = processAttribute(keyValue);
+                const auto attributes = processAttribute(keyValue);
 
                 for(const auto& attribute : attributes)
                 {
@@ -263,7 +263,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
         return true;
     };
 
-    auto processEdge = [&](const List& edge)
+    const auto processEdge = [&](const List& edge)
     {
         const auto* sourceId = findIntValue(edge, u"source"_s);
         const auto* targetId = findIntValue(edge, u"target"_s);
@@ -281,9 +281,9 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
             return false;
         }
 
-        auto sourceNodeId = gmlIdToNodeId[*sourceId];
-        auto targetNodeId = gmlIdToNodeId[*targetId];
-        auto edgeId = graphModel.mutableGraph().addEdge(sourceNodeId, targetNodeId);
+        const auto sourceNodeId = gmlIdToNodeId[*sourceId];
+        const auto targetNodeId = gmlIdToNodeId[*targetId];
+        const auto edgeId = graphModel.mutableGraph().addEdge(sourceNodeId, targetNodeId);
 
         for(const auto& attributeWrapper : edge)
         {
@@ -291,7 +291,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
             if(keyValue._key == u"source"_s || keyValue._key == u"target"_s)
                 continue;
 
-            auto attributes = processAttribute(keyValue);
+            const auto attributes = processAttribute(keyValue);
 
             for(const auto& attribute : attributes)
             {
@@ -409,13 +409,13 @@ bool GmlFileParser::parse(const QUrl& url, IGraphModel* graphModel)
         setProgress(static_cast<int>((position * 100) / size));
     });
 
-    auto cancelledFn = [this] { return cancelled(); };
+    const auto cancelledFn = [this] { return cancelled(); };
     input.setCancelledFn(cancelledFn);
 
     setPhase(QObject::tr("Parsing"));
 
     QString errorDescription;
-    auto result = lexy::parse<LexyGmlParser::grammar::Gml>(input,
+    const auto result = lexy::parse<LexyGmlParser::grammar::Gml>(input,
         lexyutils::describeFirstError(contents.constData(), errorDescription));
 
     if(cancelled())

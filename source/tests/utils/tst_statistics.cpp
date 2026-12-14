@@ -35,7 +35,7 @@ private slots:
     {
         // Expected values computed with numpy
         const std::vector<double> values{3.0, -7.5, 2.0, 0.5, 4.0};
-        auto s = u::findStatisticsFor(values, "includeValues"_yes);
+        const auto s = u::findStatisticsFor(values, "includeValues"_yes);
 
         QCOMPARE(s._values, values);
         QCOMPARE(s._min, -7.5);
@@ -59,7 +59,7 @@ private slots:
 
     void coefficientOfVariation()
     {
-        auto s = u::findStatisticsFor(std::vector<double>{2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0});
+        const auto s = u::findStatisticsFor(std::vector<double>{2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0});
         QCOMPARE(s._mean, 5.0);
         QCOMPARE(s._stddev, 2.0);
         QCOMPARE(s._coefVar, 0.4);
@@ -68,7 +68,7 @@ private slots:
     void function()
     {
         const std::vector<int> values{1, 2, 3};
-        auto s = u::findStatisticsFor(values, [](int v) { return v * 10.0; });
+        const auto s = u::findStatisticsFor(values, [](int v) { return v * 10.0; });
 
         QCOMPARE(s._sum, 60.0);
         QCOMPARE(s._mean, 20.0);
@@ -77,7 +77,7 @@ private slots:
 
     void constant()
     {
-        auto s = u::findStatisticsFor(std::vector<double>{5.0, 5.0, 5.0});
+        const auto s = u::findStatisticsFor(std::vector<double>{5.0, 5.0, 5.0});
 
         QCOMPARE(s._range, 0.0);
         QCOMPARE(s._variance, 0.0);
@@ -87,7 +87,7 @@ private slots:
 
     void inverse()
     {
-        auto s = u::findStatisticsFor(std::vector<double>{10.0, 20.0, 15.0});
+        const auto s = u::findStatisticsFor(std::vector<double>{10.0, 20.0, 15.0});
 
         QCOMPARE(s.inverse(10.0), 20.0);
         QCOMPARE(s.inverse(20.0), 10.0);

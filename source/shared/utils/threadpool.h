@@ -286,7 +286,7 @@ private:
     public:
         void wait() const
         {
-            for(auto& future : _futures)
+            for(auto& future : _futures) // NOLINT(misc-const-correctness)
             {
                 future.wait();
 

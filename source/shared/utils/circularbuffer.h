@@ -38,7 +38,7 @@ private:
     size_t indexToPosition(size_t index) const
     {
         Q_ASSERT(_size > 0);
-        auto base = _current + Size + 1 - _size;
+        const auto base = _current + Size + 1 - _size;
         return (base + index) % Size;
     }
 
@@ -91,7 +91,7 @@ public:
         T result = T();
 
         using Reciprocal = std::conditional_t<requires(T t, float f) { t * f; }, float, double>;
-        auto reciprocal = static_cast<Reciprocal>(1.0 / static_cast<double>(samples));
+        const auto reciprocal = static_cast<Reciprocal>(1.0 / static_cast<double>(samples));
 
         for(auto i = _size - samples; i < _size; i++)
             result += at(i) * reciprocal;

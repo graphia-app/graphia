@@ -37,7 +37,7 @@ namespace u
         json array = json::array();
 
         uint64_t i = 0;
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
             json object;
 

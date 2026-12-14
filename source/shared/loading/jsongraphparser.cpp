@@ -121,7 +121,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
 
         if(jsonNode.contains("label"))
         {
-            auto nodeName = QString::fromStdString(jsonNode["label"].get<std::string>());
+            const auto nodeName = QString::fromStdString(jsonNode["label"].get<std::string>());
             graphModel->setNodeName(nodeId, nodeName);
 
             if(userNodeData != nullptr)
@@ -133,7 +133,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
             auto metadata = jsonNode["metadata"];
             for(auto it = metadata.begin(); it != metadata.end(); ++it)
             {
-                auto key = QString::fromStdString(it.key());
+                const auto key = QString::fromStdString(it.key());
                 QString value;
 
                 if(it.value().is_string())

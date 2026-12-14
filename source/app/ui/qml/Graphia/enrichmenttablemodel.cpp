@@ -69,10 +69,10 @@ static bool enriched(const EnrichmentTableModel::Row& dataRow)
 
 QVariant EnrichmentTableModel::data(const QModelIndex& index, int role) const
 {
-    auto row = static_cast<size_t>(index.row());
+    const auto row = static_cast<size_t>(index.row());
     Q_ASSERT(std::cmp_less(row, rowCount()));
 
-    auto sortedFilteredRow = row > 0 ? _sortFilterMap.at(row - 1) : 0;
+    const auto sortedFilteredRow = row > 0 ? _sortFilterMap.at(row - 1) : 0;
 
     if(role == EnrichedRole)
     {
@@ -83,7 +83,7 @@ QVariant EnrichmentTableModel::data(const QModelIndex& index, int role) const
         return enriched(_data.at(sortedFilteredRow));
     }
 
-    auto column = static_cast<size_t>(index.column());
+    const auto column = static_cast<size_t>(index.column());
     Q_ASSERT(std::cmp_less(column, columnCount()));
 
     if(row == 0)
@@ -118,7 +118,7 @@ QVariant EnrichmentTableModel::data(const QModelIndex& index, int role) const
 
 QVariant EnrichmentTableModel::data(int row, Results result) const
 {
-    auto column = static_cast<int>(result);
+    const auto column = static_cast<int>(result);
     return data(index(row, column), Qt::DisplayRole);
 }
 
@@ -217,8 +217,8 @@ void EnrichmentTableModel::sortAndFilter()
             if(!_ascendingSortOrder)
                 std::swap(rowA, rowB);
 
-            auto valueA = _data.at(rowA).at(static_cast<size_t>(_sortColumn));
-            auto valueB = _data.at(rowB).at(static_cast<size_t>(_sortColumn));
+            const auto valueA = _data.at(rowA).at(static_cast<size_t>(_sortColumn));
+            const auto valueB = _data.at(rowB).at(static_cast<size_t>(_sortColumn));
 
             if(valueA.userType() == QMetaType::QString && valueB.userType() == QMetaType::QString)
                 return u::numericCompare(valueA.toString(), valueB.toString()) < 0;

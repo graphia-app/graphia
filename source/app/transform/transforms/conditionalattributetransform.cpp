@@ -29,7 +29,7 @@ using namespace Qt::Literals::StringLiterals;
 
 static Alert conditionalAttributeTransformConfigIsValid(const GraphTransformConfig& config)
 {
-    auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
+    const auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
     if(!GraphModel::attributeNameIsValid(newAttributeName))
         return {AlertType::Error, QObject::tr("Invalid Attribute Name: '%1'").arg(newAttributeName)};
 
@@ -40,7 +40,7 @@ void ConditionalAttributeTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Boolean Attribute"));
 
-    auto alert = conditionalAttributeTransformConfigIsValid(config());
+    const auto alert = conditionalAttributeTransformConfigIsValid(config());
     if(alert._type != AlertType::None)
     {
         addAlert(alert);
@@ -49,21 +49,21 @@ void ConditionalAttributeTransform::apply(TransformedGraph& target)
 
     auto newAttributeName = config().parameterByName(u"Name"_s)->valueAsString();
 
-    auto synthesise =
+    const auto synthesise =
     [&](const auto& elementIds)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
         ElementIdArray<E, QString> newValues(target);
 
-        auto conditionFn = CreateConditionFnFor::elementType<E>(*_graphModel, config()._condition);
+        const auto conditionFn = CreateConditionFnFor::elementType<E>(*_graphModel, config()._condition);
         if(conditionFn == nullptr)
         {
             addAlert(AlertType::Error, QObject::tr("Invalid condition"));
             return;
         }
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
             newValues[elementId] = conditionFn(elementId) ? u"True"_s : u"False"_s;
 
         auto& attribute = _graphModel->createAttribute(newAttributeName)

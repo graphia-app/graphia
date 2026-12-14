@@ -52,9 +52,9 @@ void ChangeLog::refresh()
         if(!image.contains("filename") || !image.contains("content"))
             continue;
 
-        auto fileName = QString::fromStdString(image["filename"]);
-        auto base64EncodedContent = QString::fromStdString(image["content"]);
-        auto content = QByteArray::fromBase64(base64EncodedContent.toUtf8());
+        const auto fileName = QString::fromStdString(image["filename"]);
+        const auto base64EncodedContent = QString::fromStdString(image["content"]);
+        const auto content = QByteArray::fromBase64(base64EncodedContent.toUtf8());
 
         QFile imageFile(u"%1/%2"_s.arg(_imagesDirectory.path(), fileName));
         if(!imageFile.open(QIODevice::ReadWrite))
@@ -66,7 +66,7 @@ void ChangeLog::refresh()
     _text = QString::fromStdString(changeLog["text"]);
 
     // Adjust the text so that the images in the text correspond to the files on disk
-    auto replacement = u"![\\1](file:///%1/\\2)"_s.arg(_imagesDirectory.path());
+    const auto replacement = u"![\\1](file:///%1/\\2)"_s.arg(_imagesDirectory.path());
     static const QRegularExpression re(uR"((?:!\[(.*?)\]\(file:(.*?)\)))"_s);
     _text = _text.replace(re, replacement);
     emit textChanged();

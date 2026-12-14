@@ -34,7 +34,7 @@ bool QuantileNormaliser::process(ContinuousDataVectors& dataRows, IParser* parse
     if(dataRows.empty())
         return true;
 
-    auto numColumns = dataRows.at(0).size();
+    const auto numColumns = dataRows.at(0).size();
 
     std::vector<std::vector<double>> sortedColumnValues(numColumns);
 
@@ -86,12 +86,12 @@ bool QuantileNormaliser::process(ContinuousDataVectors& dataRows, IParser* parse
         {
             const auto& sortedValues = sortedColumnValues.at(column);
             auto [first, last] = std::ranges::equal_range(sortedValues, dataRow.valueAt(column));
-            auto lo = static_cast<size_t>(std::distance(sortedValues.begin(), first));
-            auto hi = static_cast<size_t>(std::distance(sortedValues.begin(), last));
+            const auto lo = static_cast<size_t>(std::distance(sortedValues.begin(), first));
+            const auto hi = static_cast<size_t>(std::distance(sortedValues.begin(), last));
             Q_ASSERT(lo < hi && hi <= rowMeans.size());
 
             // Tied values are given the mean of the row means for the ranks they span
-            auto value = (hi - lo) == 1 ? rowMeans.at(lo) :
+            const auto value = (hi - lo) == 1 ? rowMeans.at(lo) :
                 (cumulativeRowMeans.at(hi) - cumulativeRowMeans.at(lo)) / static_cast<double>(hi - lo);
 
             dataRow.setValueAt(column, value);

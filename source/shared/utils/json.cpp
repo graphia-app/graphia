@@ -99,7 +99,7 @@ void from_json(const json &j, QVariant &v)
 
         for(const auto& element : j.items())
         {
-            auto key = QString::fromStdString(element.key());
+            const auto key = QString::fromStdString(element.key());
             QVariant variantValue;
             from_json(element.value(), variantValue);
             variantMap.insert(key, variantValue);

@@ -71,7 +71,7 @@ VisualisationMapping::VisualisationMapping(const u::Statistics& statistics,
 
     if(jsonDocument.contains("type"))
     {
-        auto type = jsonDocument["type"];
+        const auto type = jsonDocument["type"];
 
         if(!type.is_string())
         {
@@ -79,7 +79,7 @@ VisualisationMapping::VisualisationMapping(const u::Statistics& statistics,
             return;
         }
 
-        auto typeString = QString::fromStdString(type);
+        const auto typeString = QString::fromStdString(type);
 
         if(typeString.compare(u"minmax"_s, Qt::CaseInsensitive) == 0)
         {

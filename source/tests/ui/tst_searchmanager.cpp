@@ -66,7 +66,7 @@ QStringList namesOf(TestGraphModel& model, const NodeIdSet& nodeIds)
 {
     QStringList names;
     names.reserve(static_cast<qsizetype>(nodeIds.size()));
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
         names.append(model.graphModel().nodeName(nodeId));
 
     names.sort();

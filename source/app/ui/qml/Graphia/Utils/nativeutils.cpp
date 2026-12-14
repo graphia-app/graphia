@@ -48,13 +48,13 @@ QString NativeUtils::baseFileNameForUrl(const QUrl& url) const
 
 QString NativeUtils::extensionForUrl(const QUrl& url) const
 {
-    auto fi = QFileInfo(url.toLocalFile());
+    const auto fi = QFileInfo(url.toLocalFile());
     return fi.suffix();
 }
 
 QString NativeUtils::baseFileNameForUrlNoExtension(const QUrl& url) const
 {
-    auto fi = QFileInfo(url.toLocalFile());
+    const auto fi = QFileInfo(url.toLocalFile());
     return fi.completeBaseName();
 }
 
@@ -62,7 +62,7 @@ bool NativeUtils::urlIsFile(const QUrl& url) const { return url.isLocalFile(); }
 
 bool NativeUtils::urlIsDownloadable(const QUrl& url) const
 {
-    auto validSchemes = {"http", "https", "ftp"};
+    const auto validSchemes = {"http", "https", "ftp"};
 
     return url.isValid() && std::ranges::any_of(validSchemes,
     [&url](const auto& scheme)
@@ -98,8 +98,8 @@ bool NativeUtils::fileUrlExists(const QUrl& url) const
 
 QUrl NativeUtils::removeExtension(const QUrl& url) const
 {
-    auto fi = QFileInfo(url.toLocalFile());
-    auto removed = QFileInfo(u"%1/%2"_s.arg(fi.path(), fi.completeBaseName()));
+    const auto fi = QFileInfo(url.toLocalFile());
+    const auto removed = QFileInfo(u"%1/%2"_s.arg(fi.path(), fi.completeBaseName()));
 
     return QUrl::fromLocalFile(removed.filePath());
 }
@@ -117,7 +117,7 @@ bool NativeUtils::urlIsValid(const QUrl& url) const
 bool NativeUtils::urlStringIsValid(const QString& urlString) const
 {
     QUrl url = QUrl(urlString, QUrl::ParsingMode::StrictMode);
-    auto validSchemes = {"http", "https", "ftp", "file"};
+    const auto validSchemes = {"http", "https", "ftp", "file"};
 
     return url.isValid() && std::ranges::any_of(validSchemes,
     [&url](const auto& scheme)
@@ -268,7 +268,7 @@ bool NativeUtils::isHexString(const QString& string) const
 
 QString NativeUtils::rsaSignatureForString(const QString& string, const QString& keyFilename) const
 {
-    auto signature = u::rsaSignString(string.toStdString(),
+    const auto signature = u::rsaSignString(string.toStdString(),
                                       fileNameForUrl(keyFilename).toStdString());
 
     return QString::fromStdString(u::bytesToHex(signature));
@@ -310,7 +310,7 @@ QString NativeUtils::sanitiseAttributeName(const QString& attributeName) const
     partialRegex = partialRegex.mid(1, partialRegex.length() - 2);
     const QRegularExpression re(partialRegex);
 
-    auto match = re.match(attributeName, 0, QRegularExpression::PartialPreferCompleteMatch);
+    const auto match = re.match(attributeName, 0, QRegularExpression::PartialPreferCompleteMatch);
     if(match.hasMatch())
         return match.captured();
 

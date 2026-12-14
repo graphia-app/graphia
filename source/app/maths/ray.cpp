@@ -24,7 +24,7 @@
 
 void Ray::initialise()
 {
-    auto reciprocal = [](float value)
+    const auto reciprocal = [](float value)
     {
         if(value == 0.0f)
             return std::copysign(std::numeric_limits<float>::infinity(), value);

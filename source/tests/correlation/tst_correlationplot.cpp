@@ -282,7 +282,7 @@ class TestCorrelationPlot : public DocumentTest
     T* plottable(const QString& name)
     {
         const auto list = plottables<T>();
-        auto it = std::ranges::find_if(list, [&name](const auto* p) { return p->name() == name; });
+        const auto it = std::ranges::find_if(list, [&name](const auto* p) { return p->name() == name; });
         return it != list.end() ? *it : nullptr;
     }
 
@@ -362,7 +362,7 @@ class TestCorrelationPlot : public DocumentTest
     // The names of the columns, in the order they're shown
     QStringList columnNames()
     {
-        auto ticker = dataAxisRect()->axis(QCPAxis::atBottom)->ticker().dynamicCast<QCPAxisTickerText>();
+        const auto ticker = dataAxisRect()->axis(QCPAxis::atBottom)->ticker().dynamicCast<QCPAxisTickerText>();
         if(ticker == nullptr)
             return {};
 
@@ -372,7 +372,7 @@ class TestCorrelationPlot : public DocumentTest
     // The names the plot's left axis gives to the column annotations, from the bottom
     QStringList columnAnnotationLabels()
     {
-        auto ticker = columnAnnotationsAxisRect()->axis(QCPAxis::atLeft)->ticker().dynamicCast<QCPAxisTickerText>();
+        const auto ticker = columnAnnotationsAxisRect()->axis(QCPAxis::atLeft)->ticker().dynamicCast<QCPAxisTickerText>();
         if(ticker == nullptr)
             return {};
 
@@ -545,9 +545,9 @@ private slots:
         QCOMPARE(plottableNames(), QStringList{name});
         QCOMPARE(this->values(name), values);
 
-        auto* average = plottable(name);
+        const auto* average = plottable(name);
         QVERIFY(average != nullptr);
-        auto color = average->pen().color();
+        const auto color = average->pen().color();
         if(averagingType == AveragingType::MeanHistogram)
             QCOMPARE(color, nodeColor(u"r1"_s).darker(150));
         else
@@ -657,7 +657,7 @@ private slots:
 
         if(visualType == DispersionVisualType::Bars)
         {
-            auto* errorBars = plottable<QCPErrorBars>(name);
+            const auto* errorBars = plottable<QCPErrorBars>(name);
             QVERIFY(errorBars != nullptr);
 
             QStringList errors;
@@ -755,12 +755,12 @@ private slots:
         QVERIFY(createPlot({0, 1, 2, 3, 4, 5, 6, 7}));
         QVERIFY(set("averagingType", AveragingType::IQR));
 
-        auto outliers = [this]
+        const auto outliers = [this]
         {
             QList<double> values;
             const auto& data = *plottables<QCPStatisticalBox>().constFirst()->data();
             values.reserve(data.at(0)->outliers.size());
-            for(auto value : data.at(0)->outliers)
+            for(const auto value : data.at(0)->outliers)
                 values.append(value);
 
             return values;
@@ -786,7 +786,7 @@ private slots:
         QVERIFY(open());
         QVERIFY(createPlot({0}));
 
-        auto sortOrder = [this]
+        const auto sortOrder = [this]
         {
             const auto sortOrders = _plot->property("columnSortOrders").value<QVector<QVariantMap>>();
             QStringList list;
@@ -1128,7 +1128,7 @@ private slots:
 
         QVERIFY(hover(pixelFor(2.0, 3.0)));
         using TestEnvironment::translated;
-        auto valueText = [](const QString& plottable, const QString& column, const QString& value)
+        const auto valueText = [](const QString& plottable, const QString& column, const QString& value)
             { return translated("%1, %2: %3").arg(plottable, column, value); };
 
         QVERIFY(tooltip()->visible());
@@ -1213,7 +1213,7 @@ private slots:
         QVERIFY(layoutElement<QCPLegend>() == nullptr);
 
         QVERIFY(set("showLegend", true));
-        auto* legend = layoutElement<QCPLegend>();
+        const auto* legend = layoutElement<QCPLegend>();
         QVERIFY(legend != nullptr);
 
         QStringList names;
@@ -1244,7 +1244,7 @@ private slots:
         QVERIFY(createPlot(rows, {800.0, 200.0}));
         QVERIFY(set("showLegend", true));
 
-        auto* legend = layoutElement<QCPLegend>();
+        const auto* legend = layoutElement<QCPLegend>();
         QVERIFY(legend != nullptr);
 
         QStringList names;
@@ -1269,7 +1269,7 @@ private slots:
         QString moreText;
         for(int i = 0; i < legend->elementCount(); i++)
         {
-            if(auto* text = dynamic_cast<QCPTextElement*>(legend->elementAt(i)); text != nullptr)
+            if(const auto* text = dynamic_cast<QCPTextElement*>(legend->elementAt(i)); text != nullptr)
                 moreText = text->text();
         }
 
@@ -1335,7 +1335,7 @@ private slots:
         QVERIFY(open());
         QVERIFY(createPlot({0}, {70.0, 400.0}));
 
-        auto visibleFraction = [this] { return _plot->property("visibleHorizontalFraction").toDouble(); };
+        const auto visibleFraction = [this] { return _plot->property("visibleHorizontalFraction").toDouble(); };
 
         // Each column needs to be as wide as a line of text, for its name
         QVERIFY(visibleFraction() < 1.0);
@@ -1390,7 +1390,7 @@ private slots:
             return axisRect->width() / (axisRect->axis(QCPAxis::atBottom)->range().size() - 1.0);
         };
 
-        auto checkColumnWidth = [&](double expected)
+        const auto checkColumnWidth = [&](double expected)
         {
             QVERIFY2(std::abs(columnWidth() - expected) < 0.2,
                 qPrintable(u"%1 != %2"_s.arg(columnWidth()).arg(expected)));
@@ -1471,9 +1471,9 @@ private slots:
         QVERIFY(createPlot({0, 2}));
         QVERIFY(set("averagingType", AveragingType::MeanLine));
 
-        auto averageColor = [this]
+        const auto averageColor = [this]
         {
-            auto* average = plottable(TestEnvironment::translated("Mean average of selection"));
+            const auto* average = plottable(TestEnvironment::translated("Mean average of selection"));
             return average != nullptr ? average->pen().color() : QColor{};
         };
 
@@ -1505,7 +1505,7 @@ private slots:
         }));
         QVERIFY(createPlot({0, 1, 2, 3}));
 
-        auto barsList = [this]
+        const auto barsList = [this]
         {
             QStringList list;
             const auto bars = plottables<QCPBars>();
@@ -1523,7 +1523,7 @@ private slots:
         QCOMPARE(valueRange(), QCPRange(0.0, 4.0));
 
         // The values are stacked
-        auto* z = plottable<QCPBars>(u"z"_s);
+        const auto* z = plottable<QCPBars>(u"z"_s);
         QVERIFY(z->barAbove() != nullptr || z->barBelow() != nullptr);
 
         QVERIFY(plotRows({2}));

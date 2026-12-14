@@ -72,7 +72,7 @@ bool CloneAttributeCommand::execute()
     auto sourceAttribute = _graphModel->attributeValueByName(_sourceAttributeName);
     Q_ASSERT(sourceAttribute.isValid());
 
-    auto createAttribute = [&](const auto& elementIds)
+    const auto createAttribute = [&](const auto& elementIds)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
 
@@ -85,7 +85,7 @@ bool CloneAttributeCommand::execute()
 
         _createdVectorName = u::findUniqueName(userData->vectorNames(), _newAttributeName);
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
             // Attribute::stringValueOf limits the precision of floating point values
             QString value;

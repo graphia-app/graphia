@@ -75,7 +75,7 @@ class TestHeadless : public QObject
     // Runs headless mode on the files with the parameters, returning whether it finished
     bool run(const QTemporaryDir& dir, const QStringList& filePaths, const json& parameters)
     {
-        auto parametersFilePath = write(dir, u"parameters.json"_s, QByteArray::fromStdString(parameters.dump()));
+        const auto parametersFilePath = write(dir, u"parameters.json"_s, QByteArray::fromStdString(parameters.dump()));
         if(parametersFilePath.isEmpty())
             return false;
 
@@ -129,7 +129,7 @@ private slots:
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
 
-        auto source = write(dir, u"graph.gml"_s, R"(graph
+        const auto source = write(dir, u"graph.gml"_s, R"(graph
         [
             directed 1
             node [ id 0 label "a" score 0.5 ]
@@ -142,7 +142,7 @@ private slots:
         QVERIFY(run(dir, {source}, {{"type", "GML"}, {"plugin", {{"name", "Generic"}}}}));
 
         // With no destination, the native file is written alongside the source
-        auto target = dir.filePath(u"graph.%1"_s.arg(Application::nativeExtension()));
+        const auto target = dir.filePath(u"graph.%1"_s.arg(Application::nativeExtension()));
         QVERIFY(QFileInfo::exists(target));
 
         QVERIFY(Loader::canOpen(QUrl::fromLocalFile(target)));
@@ -164,7 +164,7 @@ private slots:
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
 
-        auto source = write(dir, u"edges.csv"_s, "a,b,1\nb,c,2\nc,d,3\nd,a,4\n");
+        const auto source = write(dir, u"edges.csv"_s, "a,b,1\nb,c,2\nc,d,3\nd,a,4\n");
         const QTemporaryDir destination;
         QVERIFY(destination.isValid());
 
@@ -185,7 +185,7 @@ private slots:
 
         QVERIFY(run(dir, {source}, parameters));
 
-        auto target = destination.filePath(u"edges.%1"_s.arg(Application::nativeExtension()));
+        const auto target = destination.filePath(u"edges.%1"_s.arg(Application::nativeExtension()));
         QVERIFY(QFileInfo::exists(target));
 
         TestPluginInstance pluginInstance(&_plugin);
@@ -209,7 +209,7 @@ private slots:
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
 
-        auto source = write(dir, u"edges.csv"_s, "From,To,Weight\na,b,1.5\nb,c,2\n");
+        const auto source = write(dir, u"edges.csv"_s, "From,To,Weight\na,b,1.5\nb,c,2\n");
 
         const json columns =
         {
@@ -234,8 +234,8 @@ private slots:
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
 
-        auto first = write(dir, u"first.csv"_s, "a,b\n");
-        auto second = write(dir, u"second.csv"_s, "c,d\nd,e\n");
+        const auto first = write(dir, u"first.csv"_s, "a,b\n");
+        const auto second = write(dir, u"second.csv"_s, "c,d\nd,e\n");
 
         const QTemporaryDir destination;
         QVERIFY(destination.isValid());
@@ -259,7 +259,7 @@ private slots:
         QVERIFY(dir.isValid());
 
         // r and s are perfectly correlated, t is anticorrelated with both, u with neither
-        auto source = write(dir, u"data.csv"_s,
+        const auto source = write(dir, u"data.csv"_s,
             "Name,c1,c2,c3,c4,c5\n"
             "r,1,2,3,4,5\n"
             "s,2,4,6,8,10\n"
@@ -282,7 +282,7 @@ private slots:
 
         QVERIFY(run(dir, {source}, parameters));
 
-        auto target = dir.filePath(u"data.%1"_s.arg(Application::nativeExtension()));
+        const auto target = dir.filePath(u"data.%1"_s.arg(Application::nativeExtension()));
         QVERIFY(QFileInfo::exists(target));
         QCOMPARE(Loader::pluginNameFor(QUrl::fromLocalFile(target)), u"Correlation"_s);
 
@@ -300,7 +300,7 @@ private slots:
     {
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        auto source = write(dir, u"edges.csv"_s, "a,b\nb,c\n");
+        const auto source = write(dir, u"edges.csv"_s, "a,b\nb,c\n");
 
         const auto target = dir.filePath(u"named.%1"_s.arg(Application::nativeExtension()));
         QVERIFY(run(dir, {source}, {{"type", "PairwiseCSV"}, {"plugin", {{"name", "Generic"}}},
@@ -316,7 +316,7 @@ private slots:
     {
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        auto source = write(dir, u"edges.csv"_s, "a,b\n");
+        const auto source = write(dir, u"edges.csv"_s, "a,b\n");
 
         const std::ostringstream errors;
         auto* previous = std::cerr.rdbuf(errors.rdbuf());
@@ -332,7 +332,7 @@ private slots:
     {
         const QTemporaryDir dir;
         QVERIFY(dir.isValid());
-        auto source = write(dir, u"edges.csv"_s, "a,b\n");
+        const auto source = write(dir, u"edges.csv"_s, "a,b\n");
 
         // A file that doesn't exist
         QVERIFY(run(dir, {dir.filePath(u"missing.csv"_s)}, {{"type", "PairwiseCSV"}, {"plugin", {{"name", "Generic"}}}}));

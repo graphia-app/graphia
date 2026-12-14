@@ -129,7 +129,7 @@ class TestUpdates : public QObject
         if(hexEncoded)
             updatesString = u::bytesToHex(updatesString);
 
-        auto signature = u::rsaSignString(updatesString, path(u"test.private.der"_s));
+        const auto signature = u::rsaSignString(updatesString, path(u"test.private.der"_s));
 
         json manifest = {{"updates", updatesString}, {"signature", u::bytesToHex(signature)}};
         manifest.update(extra);

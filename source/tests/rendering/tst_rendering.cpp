@@ -475,7 +475,7 @@ private slots:
 
         QVERIFY(removeNodes(u"b"_s));
         QVERIFY(QTest::qWaitFor([this] { return inOverviewMode(); }, Timeout));
-        auto image = grab();
+        const auto image = grab();
         QVERIFY(draws(image, {Qt::red, Qt::yellow}, 20));
         QCOMPARE(find(image, Qt::green)._pixels, 0);
 

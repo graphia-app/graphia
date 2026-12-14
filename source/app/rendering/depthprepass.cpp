@@ -42,7 +42,7 @@ void DepthPrepass::resize(int width, int height)
     _width = width;
     _height = height;
 
-    auto allocate = [&](GLuint texture, GLint internalFormat, GLenum format)
+    const auto allocate = [&](GLuint texture, GLint internalFormat, GLenum format)
     {
         glBindTexture(GL_TEXTURE_2D, texture);
         glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_FLOAT, nullptr);

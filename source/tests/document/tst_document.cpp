@@ -539,7 +539,7 @@ private slots:
     {
         QVERIFY(open());
 
-        auto k = _document->transformParameter(u"KNN"_s, u"k"_s);
+        const auto k = _document->transformParameter(u"KNN"_s, u"k"_s);
         QCOMPARE(k.value(u"name"_s).toString(), u"k"_s);
         QCOMPARE(k.value(u"displayName"_s).toString(), TestEnvironment::translated("k"));
         QCOMPARE(k.value(u"valueType"_s).toInt(), static_cast<int>(ValueType::Int));
@@ -548,7 +548,7 @@ private slots:
         QCOMPARE(k.value(u"hasMaximumValue"_s).toBool(), false);
         QCOMPARE(k.value(u"initialValue"_s).toInt(), 5);
 
-        auto rankOrder = _document->transformParameter(u"KNN"_s, u"RankOrder"_s);
+        const auto rankOrder = _document->transformParameter(u"KNN"_s, u"RankOrder"_s);
         QCOMPARE(rankOrder.value(u"initialIndex"_s).toInt(), 0);
         QCOMPARE(rankOrder.value(u"displayName"_s).toString(), TestEnvironment::translated("Rank Order"));
         QVERIFY(_document->transformParameter(u"KNN"_s, u"Not a parameter"_s).isEmpty());
@@ -576,7 +576,7 @@ private slots:
             _document->update({u"RemoveNodes where $score > 3"_s},
                 {u"score Size"_s, u"kind Colour"_s});
         }));
-        auto info = _document->visualisationInfoAtIndex(0);
+        const auto info = _document->visualisationInfoAtIndex(0);
         QCOMPARE(info.value(u"minimumNumericValue"_s).toDouble(), 1.0);
         QCOMPARE(info.value(u"maximumNumericValue"_s).toDouble(), 3.0);
         QCOMPARE(info.value(u"hasNumericRange"_s).toBool(), true);
@@ -654,7 +654,7 @@ private slots:
         QVERIFY2(reasons.contains(resemblesTsv), qPrintable(reasons.join(u'\n')));
         QVERIFY(application->failureReasons(write(u"unknown.xyz"_s, "?")).isEmpty());
 
-        auto saverNames = [application]
+        const auto saverNames = [application]
         {
             const auto saverFileTypes = application->saverFileTypes();
 
@@ -710,11 +710,11 @@ private slots:
         QVERIFY(model != nullptr);
         QVERIFY(model->roleNames().values().contains("category"));
 
-        auto valueFor = [&model](const QString& transformName, const QByteArray& roleName)
+        const auto valueFor = [&model](const QString& transformName, const QByteArray& roleName)
         {
             for(int row = 0; row < model->rowCount({}); row++)
             {
-                auto index = model->index(row);
+                const auto index = model->index(row);
                 if(model->get(index).toString() == transformName)
                     return model->data(index, model->roleNames().key(roleName));
             }
@@ -765,7 +765,7 @@ private slots:
         QVERIFY(execute([this] { _document->update({u"MCLCluster"_s}, {u"MCLClusterSize Size"_s}); }));
         QVERIFY(execute([this] { _document->update({u"MCLCluster"_s}, {u"MCLClusterSize Colour"_s}); }));
 
-        auto checkPatched = [this]
+        const auto checkPatched = [this]
         {
             QCOMPARE(_document->visualisations().size(), 2);
             QVERIFY(_document->visualisations().at(0).startsWith(u"MCLClusterSize Size"_s));
@@ -828,7 +828,7 @@ private slots:
         QVERIFY(execute([this] { _document->update({uR"(RemoveNodes where $NodeName == "a")"_s}); }));
         QCOMPARE(nodeNames(), (QStringList{u"b"_s, u"c"_s}));
 
-        auto applyFromUI = [this]
+        const auto applyFromUI = [this]
         {
             _document->apply(_document->property("transforms").toStringList(),
                 _document->property("visualisations").toStringList());
@@ -903,7 +903,7 @@ private slots:
         model.setProperty("document", QVariant::fromValue(_document.get()));
         model.setProperty("attributeName", u"kind"_s);
 
-        auto value = [&model](int row, int column)
+        const auto value = [&model](int row, int column)
             { return model.data(model.index(row, column), Qt::DisplayRole); };
 
         // Sorted by name, by default
@@ -1036,7 +1036,7 @@ private slots:
         auto tableModels = _document->property("enrichmentTableModels").toList();
         QCOMPARE(tableModels.size(), 1);
 
-        auto* tableModel = tableModels.at(0).value<EnrichmentTableModel*>();
+        const auto* tableModel = tableModels.at(0).value<EnrichmentTableModel*>();
         QVERIFY(tableModel != nullptr);
         const auto rowCount = tableModel->rowCount();
         QVERIFY(rowCount > 0);
@@ -1063,36 +1063,36 @@ private slots:
     {
         QVERIFY(open());
 
-        auto numerical = _document->availableAttributeNames(static_cast<int>(ElementType::Node),
+        const auto numerical = _document->availableAttributeNames(static_cast<int>(ElementType::Node),
             static_cast<int>(ValueType::Numerical));
         QVERIFY(numerical.contains(u"score"_s));
         QVERIFY(numerical.contains(u"NodeDegree"_s));
         QVERIFY(!numerical.contains(u"kind"_s));
 
         // Edges can be filtered by their nodes' attributes
-        auto edge = _document->availableAttributeNames(static_cast<int>(ElementType::Edge),
+        const auto edge = _document->availableAttributeNames(static_cast<int>(ElementType::Edge),
             static_cast<int>(ValueType::All));
         QVERIFY(edge.contains(u"source.kind"_s));
         QVERIFY(edge.contains(u"target.score"_s));
 
-        auto score = _document->attribute(u"score"_s);
+        const auto score = _document->attribute(u"score"_s);
         QVERIFY(score.value(u"isValid"_s).toBool());
         QVERIFY(score.value(u"userDefined"_s).toBool());
         QCOMPARE(score.value(u"minimumValue"_s).toDouble(), 1.0);
         QCOMPARE(score.value(u"maximumValue"_s).toDouble(), 5.0);
         QVERIFY(score.value(u"ops"_s).toStringList().contains(u">"_s));
 
-        auto sourceKind = _document->attribute(u"source.kind"_s);
+        const auto sourceKind = _document->attribute(u"source.kind"_s);
         QCOMPARE(sourceKind.value(u"name"_s).toString(), u"source.kind"_s);
         QCOMPARE(sourceKind.value(u"sharedValues"_s).toStringList(), (QStringList{u"x"_s, u"y"_s}));
 
         QVERIFY(!_document->attribute(u"Not an attribute"_s).value(u"isValid"_s).toBool());
 
-        auto removeNodes = _document->transform(u"RemoveNodes"_s);
+        const auto removeNodes = _document->transform(u"RemoveNodes"_s);
         QVERIFY(removeNodes.value(u"requiresCondition"_s).toBool());
         QVERIFY(!removeNodes.value(u"description"_s).toString().isEmpty());
 
-        auto pageRank = _document->transform(u"PageRank"_s);
+        const auto pageRank = _document->transform(u"PageRank"_s);
         QVERIFY(!pageRank.value(u"requiresCondition"_s).toBool());
         QVERIFY(!pageRank.value(u"defaultVisualisations"_s).toMap().isEmpty());
 
@@ -1125,17 +1125,17 @@ private slots:
 
         // Built as the display text is, from the translations of its parts
         using TestEnvironment::translated;
-        auto usingAttributes = [](const QString& action, const QString& attributes)
+        const auto usingAttributes = [](const QString& action, const QString& attributes)
             { return translated("%1 using %2").arg(action, attributes); };
-        auto withParameters = [](const QString& text, const QStringList& parameters)
+        const auto withParameters = [](const QString& text, const QStringList& parameters)
             { return translated("%1 with %2").arg(text, parameters.join(u' ')); };
-        auto parameter = [](const QString& name, const QString& value)
+        const auto parameter = [](const QString& name, const QString& value)
             { return translated("%1 = %2", "a transform parameter's value").arg(name, value); };
-        auto whereCondition = [](const QString& text, const QString& condition)
+        const auto whereCondition = [](const QString& text, const QString& condition)
             { return translated("%1 where %2").arg(text, condition); };
-        auto op = [](const char* phrase, const QString& lhs, const QString& rhs)
+        const auto op = [](const char* phrase, const QString& lhs, const QString& rhs)
             { return translated(phrase).arg(lhs, rhs); };
-        auto pinned = [](const QString& text) { return translated("📌 %1").arg(text); };
+        const auto pinned = [](const QString& text) { return translated("📌 %1").arg(text); };
 
         QTest::newRow("attributes")
             << u"AverageAttribute using $kind $score"_s
@@ -1212,7 +1212,7 @@ private slots:
         QCOMPARE(model->headerData(0, Qt::Horizontal, Qt::DisplayRole).toString(),
             TestEnvironment::translated("Attribute"));
 
-        auto roleFor = [&model](const QByteArray& name) { return model->roleNames().key(name); };
+        const auto roleFor = [&model](const QByteArray& name) { return model->roleNames().key(name); };
 
         const auto source = model->find(u"source.score"_s);
         QVERIFY(source.isValid());
@@ -1351,10 +1351,10 @@ private slots:
     edge [ source 2 target 0 ]
 ])"), u"GML"_s, u"Generic"_s));
 
-        auto edges = [this]
+        const auto edges = [this]
         {
             QStringList names;
-            for(auto edgeId : graph().edgeIds())
+            for(const auto edgeId : graph().edgeIds())
             {
                 const auto& edge = graph().edgeById(edgeId);
                 names.append(graphModel()->nodeName(edge.sourceId()) + graphModel()->nodeName(edge.targetId()));
@@ -1397,7 +1397,7 @@ private slots:
         model.setProperty("document", QVariant::fromValue(_document.get()));
         model.setProperty("attributeName", u"kind"_s);
 
-        auto value = [&model](int row, int column)
+        const auto value = [&model](int row, int column)
             { return model.data(model.index(row, column), Qt::DisplayRole); };
 
         QCOMPARE(model.rowCount(), 3);
@@ -1478,7 +1478,7 @@ private slots:
         QVERIFY(open());
 
         QStandardItemModel model(0, 2);
-        auto appendRow = [&model](const QString& name, const QVariant& value)
+        const auto appendRow = [&model](const QString& name, const QVariant& value)
         {
             auto* nameItem = new QStandardItem(name);
             auto* valueItem = new QStandardItem;
@@ -1550,7 +1550,7 @@ private slots:
 
         QVERIFY(savedPositions.at(u"a"_s) != savedPositions.at(u"c"_s));
 
-        auto displayed = [this](const QString& name) { return graphModel()->nodePositions().get(nodeId(name)); };
+        const auto displayed = [this](const QString& name) { return graphModel()->nodePositions().get(nodeId(name)); };
         const auto scale = graphModel()->nodePositions().scale();
 
         // Move a, then load the saved positions, which puts it back
@@ -1737,7 +1737,7 @@ private slots:
                 u"NodePageRank Colour"_s, u"score Colour"_s});
         }));
 
-        auto alert = [this](int index)
+        const auto alert = [this](int index)
         {
             const auto info = _document->visualisationInfoAtIndex(index);
             return u"%1: %2"_s.arg(info.value(u"alertType"_s).toInt() == static_cast<int>(AlertType::Error) ?
@@ -1745,7 +1745,7 @@ private slots:
         };
 
         using TestEnvironment::translated;
-        auto error = [](const QString& text) { return u"Error: %1"_s.arg(text); };
+        const auto error = [](const QString& text) { return u"Error: %1"_s.arg(text); };
         QCOMPARE(alert(0), error(translated("Visualisation doesn't support attribute type")));
         QCOMPARE(alert(1), error(translated("Attribute '%1' doesn't exist").arg(u"nope"_s)));
         QCOMPARE(alert(2), error(translated("Visualisation channel '%1' doesn't exist").arg(u"Nope"_s)));
@@ -1794,7 +1794,7 @@ private slots:
 
         QVERIFY(execute([this] { _document->update({u"MCLCluster"_s, u"PageRank"_s}); }));
 
-        auto addedFrom = [this](int index)
+        const auto addedFrom = [this](int index)
         {
             auto names = _document->addedOrChangedAttributeNamesAtTransformIndexOrLater(index);
             names.sort();

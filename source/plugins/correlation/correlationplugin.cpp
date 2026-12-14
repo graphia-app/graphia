@@ -105,10 +105,10 @@ bool CorrelationPluginInstance::loadUserData(const TabularData& tabularData,
 
     const uint64_t numDataPoints = static_cast<uint64_t>(tabularData.numColumns()) * tabularData.numRows();
     const size_t numColumns = _numContinuousColumns + _numDiscreteColumns;
-    auto left = static_cast<size_t>(dataRect.x());
-    auto right = static_cast<size_t>(dataRect.x()) + static_cast<size_t>(dataRect.width());
-    auto top = static_cast<size_t>(dataRect.y());
-    auto bottom = static_cast<size_t>(dataRect.y()) + static_cast<size_t>(dataRect.height());
+    const auto left = static_cast<size_t>(dataRect.x());
+    const auto right = static_cast<size_t>(dataRect.x()) + static_cast<size_t>(dataRect.width());
+    const auto top = static_cast<size_t>(dataRect.y());
+    const auto bottom = static_cast<size_t>(dataRect.y()) + static_cast<size_t>(dataRect.height());
 
     // Do a pass over the non-data column names, to ensure they're unique
     std::vector<QString> rowAttributeColumnNames(left);
@@ -188,7 +188,7 @@ bool CorrelationPluginInstance::loadUserData(const TabularData& tabularData,
                         _valuesWereImputed = true;
                     }
 
-                    auto index = (dataRowIndex * _numContinuousColumns) + dataColumnIndex;
+                    const auto index = (dataRowIndex * _numContinuousColumns) + dataColumnIndex;
                     Q_ASSERT(index < _continuousData.size());
                     _continuousData.at(index) = transformedValue;
                     break;
@@ -196,7 +196,7 @@ bool CorrelationPluginInstance::loadUserData(const TabularData& tabularData,
 
                 case CorrelationDataType::Discrete:
                 {
-                    auto index = (dataRowIndex * _numDiscreteColumns) + dataColumnIndex;
+                    const auto index = (dataRowIndex * _numDiscreteColumns) + dataColumnIndex;
                     Q_ASSERT(index < _discreteData.size());
                     _discreteData.at(index) = value;
                     break;
@@ -287,7 +287,7 @@ void CorrelationPluginInstance::createAttributes()
     QString correlationAttributeDisplayName;
     QString correlationAttributeDescription;
 
-    auto correlationDataType = normaliseQmlEnum<CorrelationDataType>(_correlationDataType);
+    const auto correlationDataType = normaliseQmlEnum<CorrelationDataType>(_correlationDataType);
     switch(correlationDataType)
     {
     default:
@@ -296,11 +296,11 @@ void CorrelationPluginInstance::createAttributes()
         dataValueAttribute
             .setFloatValueFn([this, dataValueAttributeColumn](NodeId nodeId, const IAttribute& attribute)
             {
-                auto columnName = attribute.parameterValue();
+                const auto columnName = attribute.parameterValue();
                 if(columnName.isEmpty())
                     return 0.0;
 
-                auto column = dataValueAttributeColumn.at(columnName);
+                const auto column = dataValueAttributeColumn.at(columnName);
                 return continuousDataRowForNodeId(nodeId).valueAt(column);
             })
             .setFlag(AttributeFlag::AutoRange);
@@ -368,11 +368,11 @@ void CorrelationPluginInstance::createAttributes()
         dataValueAttribute
             .setStringValueFn([this, dataValueAttributeColumn](NodeId nodeId, const IAttribute& attribute)
             {
-                auto columnName = attribute.parameterValue();
+                const auto columnName = attribute.parameterValue();
                 if(columnName.isEmpty())
                     return QString();
 
-                auto column = dataValueAttributeColumn.at(columnName);
+                const auto column = dataValueAttributeColumn.at(columnName);
                 return discreteDataRowForNodeId(nodeId).valueAt(column);
             });
 
@@ -395,13 +395,13 @@ void CorrelationPluginInstance::createAttributes()
         .setFlag(AttributeFlag::AutoRange)
         .setDescription(correlationAttributeDescription);
 
-    auto correlationPolarity = normaliseQmlEnum<CorrelationPolarity>(_correlationPolarity);
+    const auto correlationPolarity = normaliseQmlEnum<CorrelationPolarity>(_correlationPolarity);
     switch(correlationPolarity)
     {
     case CorrelationPolarity::Negative:
     case CorrelationPolarity::Both:
     {
-        auto absoluteCorrelationAttribute = absoluteAttribute(correlationAttribute);
+        const auto absoluteCorrelationAttribute = absoluteAttribute(correlationAttribute);
         _correlationAbsAttributeName = absoluteCorrelationAttribute._name;
 
         graphModel()->createAttribute(absoluteCorrelationAttribute)
@@ -424,9 +424,9 @@ void CorrelationPluginInstance::setHighlightedRows(const QVector<int>& highlight
     _highlightedRows = highlightedRows;
 
     NodeIdSet highlightedNodeIds;
-    for(auto row : highlightedRows)
+    for(const auto row : highlightedRows)
     {
-        auto nodeId = _graphModel->userNodeData().elementIdForIndex(static_cast<size_t>(row));
+        const auto nodeId = _graphModel->userNodeData().elementIdForIndex(static_cast<size_t>(row));
         highlightedNodeIds.insert(nodeId);
     }
 
@@ -437,7 +437,7 @@ void CorrelationPluginInstance::setHighlightedRows(const QVector<int>& highlight
 
 QStringList CorrelationPluginInstance::sharedValuesAttributeNames() const
 {
-    auto attributeNames = _graphModel->attributeNamesMatching(
+    const auto attributeNames = _graphModel->attributeNamesMatching(
     [](const IAttribute& attribute)
     {
         return !attribute.hasParameter() &&
@@ -450,7 +450,7 @@ QStringList CorrelationPluginInstance::sharedValuesAttributeNames() const
 
 QStringList CorrelationPluginInstance::numericalAttributeNames() const
 {
-    auto attributeNames = _graphModel->attributeNamesMatching(
+    const auto attributeNames = _graphModel->attributeNamesMatching(
     [](const IAttribute& attribute)
     {
         return !attribute.hasParameter() &&
@@ -463,7 +463,7 @@ QStringList CorrelationPluginInstance::numericalAttributeNames() const
 
 EdgeList CorrelationPluginInstance::correlation(IParser& parser)
 {
-    auto correlationDataType = normaliseQmlEnum<CorrelationDataType>(_correlationDataType);
+    const auto correlationDataType = normaliseQmlEnum<CorrelationDataType>(_correlationDataType);
     switch(correlationDataType)
     {
     default:
@@ -505,7 +505,7 @@ bool CorrelationPluginInstance::createEdges(const EdgeList& edges, IParser& pars
             static_cast<int>(edges.size()));
 
         const auto& edge = *edgeIt;
-        auto edgeId = graphModel()->mutableGraph().addEdge(edge._source, edge._target);
+        const auto edgeId = graphModel()->mutableGraph().addEdge(edge._source, edge._target);
         _correlationValues->set(edgeId, edge._weight);
     }
 
@@ -546,8 +546,8 @@ void CorrelationPluginInstance::makeDataColumnNamesUnique()
         {
             for(size_t i = 1; i < indexes.size(); i++)
             {
-                auto clashingIndex = indexes.at(i);
-                auto newName = u"%1(%2)"_s.arg(name, QString::number(i));
+                const auto clashingIndex = indexes.at(i);
+                const auto newName = u"%1(%2)"_s.arg(name, QString::number(i));
                 setDataColumnName(clashingIndex, newName);
             }
         }
@@ -563,14 +563,14 @@ void CorrelationPluginInstance::finishDataRow(size_t row)
 {
     Q_ASSERT(row < _numRows);
 
-    auto nodeId = graphModel()->mutableGraph().addNode();
+    const auto nodeId = graphModel()->mutableGraph().addNode();
 
     _continuousDataRows.emplace_back(_continuousData, row, _numContinuousColumns, nodeId);
     _discreteDataRows.emplace_back(_discreteData, row, _numDiscreteColumns, nodeId);
 
     _graphModel->userNodeData().setElementIdForIndex(nodeId, row);
 
-    auto nodeName = _graphModel->userNodeData().valueBy(nodeId,
+    const auto nodeName = _graphModel->userNodeData().valueBy(nodeId,
         _graphModel->userNodeData().firstVectorName()).toString();
     graphModel()->setNodeName(nodeId, nodeName);
 }
@@ -625,11 +625,11 @@ void CorrelationPluginInstance::rebuildColumnAnnotations()
         columnAnnotations.emplace_back(name, values->begin(), values->end());
     }
 
-    auto changed = columnAnnotations != _columnAnnotations;
+    const auto changed = columnAnnotations != _columnAnnotations;
 
-    auto before = columnAnnotationNames();
+    const auto before = columnAnnotationNames();
     _columnAnnotations = std::move(columnAnnotations);
-    auto after = columnAnnotationNames();
+    const auto after = columnAnnotationNames();
 
     const QStringList addedNames = u::toQStringList(u::setDifference(after, before));
     const QStringList removedNames = u::toQStringList(u::setDifference(before, after));
@@ -741,7 +741,7 @@ void CorrelationPluginInstance::applyParameter(const QString& name, const QVaria
         if(value.canConvert<QVariantMap>())
         {
             // This happens when the parameters are specified in headless mode
-            auto m = value.value<QVariantMap>();
+            const auto m = value.value<QVariantMap>();
 
             if(m.contains(u"x"_s))         _dataRect.setX(m.value(u"x"_s).toInt());
             if(m.contains(u"left"_s))      _dataRect.setLeft(m.value(u"left"_s).toInt());
@@ -772,8 +772,8 @@ QStringList CorrelationPluginInstance::defaultTransforms() const
         u"[pinned] RemoveComponents where $ComponentSize <= 1"_s
     };
 
-    auto correlationFilterType = normaliseQmlEnum<CorrelationFilterType>(_correlationFilterType);
-    auto correlationPolarity = normaliseQmlEnum<CorrelationPolarity>(_correlationPolarity);
+    const auto correlationFilterType = normaliseQmlEnum<CorrelationFilterType>(_correlationFilterType);
+    const auto correlationPolarity = normaliseQmlEnum<CorrelationPolarity>(_correlationPolarity);
 
     // The thresholds are magnitudes, so negative correlations are filtered by their absolute values
     const auto* filterAttribute = correlationPolarity == CorrelationPolarity::Positive ?
@@ -901,7 +901,7 @@ QColor CorrelationPluginInstance::nodeColorForRows(const std::vector<size_t>& ro
 
     auto color = nodeColorForRowNoLocking(rows.at(0));
 
-    auto colorsInconsistent = std::ranges::any_of(rows,
+    const auto colorsInconsistent = std::ranges::any_of(rows,
     [this, &color](auto row)
     {
         return nodeColorForRowNoLocking(row) != color;
@@ -918,7 +918,7 @@ QColor CorrelationPluginInstance::nodeColorForRows(const std::vector<size_t>& ro
 
 const ColumnAnnotation* CorrelationPluginInstance::columnAnnotationByName(const QString& name) const
 {
-    auto it = std::ranges::find_if(_columnAnnotations,
+    const auto it = std::ranges::find_if(_columnAnnotations,
         [&name](const auto& v) { return v.name() == name; });
 
     if(it != _columnAnnotations.end())
@@ -941,7 +941,7 @@ std::vector<size_t> CorrelationPluginInstance::rowsForGraph() const
 QString CorrelationPluginInstance::attributeValueFor(const QString& attributeName, size_t row) const
 {
     const auto* attribute = _graphModel->attributeByName(attributeName);
-    auto nodeId = _graphModel->userNodeData().elementIdForIndex(row);
+    const auto nodeId = _graphModel->userNodeData().elementIdForIndex(row);
 
     if(attribute == nullptr || nodeId.isNull())
         return {};
@@ -992,7 +992,7 @@ std::vector<int> CorrelationPluginInstance::rowsOfInterestByColumns(const std::v
     std::vector<RowScore> rowScores;
     rowScores.reserve(rows.size());
 
-    for(auto row : rows)
+    for(const auto row : rows)
     {
         const auto& dataRow = _continuousDataRows.at(static_cast<size_t>(row));
 
@@ -1018,7 +1018,7 @@ std::vector<int> CorrelationPluginInstance::rowsOfInterestByColumns(const std::v
         return a._row < b._row;
     });
 
-    auto rowsPercentile = std::max(static_cast<size_t>(1),
+    const auto rowsPercentile = std::max(static_cast<size_t>(1),
         (static_cast<size_t>(percentile) * rows.size()) / 100);
 
     rowScores.resize(rowsPercentile);
@@ -1311,7 +1311,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
 
     for(size_t row = 0; row < _numRows; row++)
     {
-        auto nodeId = _graphModel->userNodeData().elementIdForIndex(row);
+        const auto nodeId = _graphModel->userNodeData().elementIdForIndex(row);
 
         if(!nodeId.isNull())
         {
@@ -1515,7 +1515,7 @@ AttributeDeclarations CorrelationPlugin::attributeDeclarations() const
         coefficientOfVariationAttribute(),
     };
 
-    auto addCorrelation = [&declarations](const ICorrelationInfo* correlation)
+    const auto addCorrelation = [&declarations](const ICorrelationInfo* correlation)
     {
         if(correlation == nullptr || correlation->attributeName().isEmpty())
             return;
@@ -1527,7 +1527,7 @@ AttributeDeclarations CorrelationPlugin::attributeDeclarations() const
 
     for(int type = 0; type < static_cast<int>(CorrelationType::Max); type++)
     {
-        auto correlationType = static_cast<CorrelationType>(type);
+        const auto correlationType = static_cast<CorrelationType>(type);
         addCorrelation(ContinuousCorrelation::create(correlationType, CorrelationFilterType::Threshold).get());
         addCorrelation(DiscreteCorrelation::create(correlationType, CorrelationFilterType::Threshold).get());
     }
@@ -1537,7 +1537,7 @@ AttributeDeclarations CorrelationPlugin::attributeDeclarations() const
 
 QVariantMap CorrelationPlugin::correlationInfoFor(int correlationType) const
 {
-    auto makeVariantMap = [](const auto& correlation)
+    const auto makeVariantMap = [](const auto& correlation)
     {
         QVariantMap m;
 
@@ -1549,13 +1549,13 @@ QVariantMap CorrelationPlugin::correlationInfoFor(int correlationType) const
         return m;
     };
 
-    auto discreteCorrelation = DiscreteCorrelation::create(
+    const auto discreteCorrelation = DiscreteCorrelation::create(
         normaliseQmlEnum<CorrelationType>(correlationType),
         CorrelationFilterType::Threshold);
     if(discreteCorrelation != nullptr)
         return makeVariantMap(discreteCorrelation);
 
-    auto continuousCorrelation = ContinuousCorrelation::create(
+    const auto continuousCorrelation = ContinuousCorrelation::create(
         normaliseQmlEnum<CorrelationType>(correlationType),
         CorrelationFilterType::Threshold);
     if(continuousCorrelation != nullptr)
@@ -1570,7 +1570,7 @@ QStringList CorrelationPlugin::identifyUrl(const QUrl& url) const
         return {};
 
     auto urlTypes = identifyByExtension(url);
-    auto contentType = TabularData::contentIdentityOf(url);
+    const auto contentType = TabularData::contentIdentityOf(url);
 
     if(urlTypes.isEmpty() || !urlTypes.first().endsWith(contentType))
         return {};
@@ -1586,7 +1586,7 @@ QString CorrelationPlugin::failureReason(const QUrl& url) const
         return {};
 
     const auto& extensionIdentity = urlTypes.first();
-    auto contentIdentity = TabularData::contentIdentityOf(url);
+    const auto contentIdentity = TabularData::contentIdentityOf(url);
 
     if(contentIdentity.isEmpty())
     {

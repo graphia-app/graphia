@@ -56,7 +56,7 @@ ColorPalette::ColorPalette(const QString& descriptor)
         return;
     }
 
-    auto autoColorsValue = jsonDocument["autoColors"];
+    const auto autoColorsValue = jsonDocument["autoColors"];
     auto fixedColorsValue = jsonDocument["fixedColors"];
 
     if(!autoColorsValue.is_array() && !fixedColorsValue.is_object())
@@ -75,7 +75,7 @@ ColorPalette::ColorPalette(const QString& descriptor)
                 continue;
             }
 
-            auto colorString = QString::fromStdString(color.get<std::string>());
+            const auto colorString = QString::fromStdString(color.get<std::string>());
             _colors.emplace_back(colorString);
         }
     }
@@ -90,8 +90,8 @@ ColorPalette::ColorPalette(const QString& descriptor)
                 continue;
             }
 
-            auto value = QString::fromStdString(i.key());
-            auto colorString = QString::fromStdString(i.value().get<std::string>());
+            const auto value = QString::fromStdString(i.key());
+            const auto colorString = QString::fromStdString(i.value().get<std::string>());
 
             _fixedColors[value] = colorString;
         }
@@ -99,7 +99,7 @@ ColorPalette::ColorPalette(const QString& descriptor)
 
     if(jsonDocument.contains("defaultColor"))
     {
-        auto defaultColorValue = jsonDocument["defaultColor"];
+        const auto defaultColorValue = jsonDocument["defaultColor"];
 
         if(!defaultColorValue.is_string())
         {
@@ -107,7 +107,7 @@ ColorPalette::ColorPalette(const QString& descriptor)
             return;
         }
 
-        auto defaultColorString = QString::fromStdString(defaultColorValue);
+        const auto defaultColorString = QString::fromStdString(defaultColorValue);
         _defaultColor = QColor(defaultColorString);
     }
 }
@@ -133,19 +133,19 @@ QColor ColorPalette::get(const QString& value, int index) const
         auto i = re.globalMatch(value);
         while(i.hasNext())
         {
-            auto m = i.next();
+            const auto m = i.next();
             if(m.hasMatch())
             {
-                auto prefix = m.captured(1);
-                auto digits = m.captured(2);
-                auto postfix = m.captured(3);
+                const auto prefix = m.captured(1);
+                const auto digits = m.captured(2);
+                const auto postfix = m.captured(3);
 
                 nonDigitValue += prefix + postfix;
 
                 if(!digits.isEmpty())
                 {
                     bool success = false;
-                    auto n = digits.toInt(&success);
+                    const auto n = digits.toInt(&success);
 
                     if(success)
                         index += n;
@@ -160,8 +160,8 @@ QColor ColorPalette::get(const QString& value, int index) const
 
     if(!_colors.empty())
     {
-        auto colorIndex = static_cast<size_t>(index) % _colors.size();
-        auto color = _colors.at(colorIndex);
+        const auto colorIndex = static_cast<size_t>(index) % _colors.size();
+        const auto color = _colors.at(colorIndex);
         auto h = color.hue();
         auto s = color.saturation();
         auto v = color.value();

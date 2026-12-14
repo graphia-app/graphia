@@ -36,7 +36,7 @@ static void removeLeaves(TransformedGraph& target, Progressable& progressable, s
 
     for(size_t i = 0; unlimited || i < limit; i++)
     {
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
         {
             if(target.typeOf(nodeId) == MultiElementType::Tail)
                 continue;
@@ -52,7 +52,7 @@ static void removeLeaves(TransformedGraph& target, Progressable& progressable, s
             break;
 
         uint64_t progress = 0;
-        for(auto nodeId : removees)
+        for(const auto nodeId : removees)
         {
             target.mutableGraph().removeNode(nodeId);
             progressable.setProgress(static_cast<int>((progress++ * 100u) /
@@ -70,7 +70,7 @@ void RemoveLeavesTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Leaf Removal"));
 
-    auto limit = static_cast<size_t>(std::get<int>(config().parameterByName(u"Limit"_s)->_value));
+    const auto limit = static_cast<size_t>(std::get<int>(config().parameterByName(u"Limit"_s)->_value));
     removeLeaves(target, *this, limit);
 }
 

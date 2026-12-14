@@ -59,13 +59,13 @@ QString EditAttributeCommand::debugDescription() const
 
     // The values before the edits are only known while the edits are done, and the
     // attribute may since have been removed, so neither can be relied on here
-    auto appendDetails = [&text](const auto& edits, const auto& reverseEdits)
+    const auto appendDetails = [&text](const auto& edits, const auto& reverseEdits)
     {
         int maxEdits = 10;
 
         for(const auto& [elementId, value] : edits)
         {
-            auto old = reverseEdits.find(elementId);
+            const auto old = reverseEdits.find(elementId);
             text += old != reverseEdits.end() ?
                 u"\n  %1 -> %2"_s.arg(old->second, value) :
                 u"\n  -> %1"_s.arg(value);
@@ -94,7 +94,7 @@ bool EditAttributeCommand::execute()
     if(attribute == nullptr)
         return false;
 
-    auto doEdits = [this, attribute](const auto& edits, auto& reverseEdits, auto& userData)
+    const auto doEdits = [this, attribute](const auto& edits, auto& reverseEdits, auto& userData)
     {
         if(_newType != ValueType::Unknown && _newType != attribute->valueType())
         {
@@ -150,7 +150,7 @@ void EditAttributeCommand::undo()
 
     const auto* attribute = _graphModel->attributeByName(_attributeName);
 
-    auto undoEdits = [this, attribute](auto& reverseEdits, auto& userData)
+    const auto undoEdits = [this, attribute](auto& reverseEdits, auto& userData)
     {
         for(const auto& [elementId, value] : reverseEdits)
             attribute->setValueOf(elementId, value);

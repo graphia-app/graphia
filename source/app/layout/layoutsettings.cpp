@@ -74,7 +74,7 @@ const LayoutSetting* LayoutSettings::setting(const QString& name) const
 
 LayoutSetting* LayoutSettings::setting(const QString& name)
 {
-    auto setting = std::ranges::find_if(_settings,
+    const auto setting = std::ranges::find_if(_settings,
     [name](const auto& v)
     {
         return v.name() == name;
@@ -97,9 +97,9 @@ float LayoutSetting::normalisedValue() const
 
     case LayoutSettingScaleType::Log:
     {
-        auto logMin = std::log10(_minimumValue);
-        auto logMax = std::log10(_maximumValue);
-        auto logRange = logMax - logMin;
+        const auto logMin = std::log10(_minimumValue);
+        const auto logMax = std::log10(_maximumValue);
+        const auto logRange = logMax - logMin;
 
         return (std::log10(_value) - logMin) / logRange;
     }
@@ -108,7 +108,7 @@ float LayoutSetting::normalisedValue() const
 
 bool LayoutSetting::setValue(float value)
 {
-    auto newValue = std::clamp(value, _minimumValue, _maximumValue);
+    const auto newValue = std::clamp(value, _minimumValue, _maximumValue);
 
     if(newValue != _value)
     {
@@ -132,9 +132,9 @@ bool LayoutSetting::setNormalisedValue(float normalisedValue)
 
     case LayoutSettingScaleType::Log:
     {
-        auto logMin = std::log10(_minimumValue);
-        auto logMax = std::log10(_maximumValue);
-        auto logRange = logMax - logMin;
+        const auto logMin = std::log10(_minimumValue);
+        const auto logMax = std::log10(_maximumValue);
+        const auto logRange = logMax - logMin;
 
         newValue = std::pow(10.0f, logMin + (normalisedValue * logRange));
         break;

@@ -47,8 +47,8 @@ static bool calcStandardValues(const ContinuousDataVectors& dataRows,
     if(dataRows.empty())
         return true;
 
-    auto numColumns = dataRows.at(0).size();
-    auto numRows = static_cast<double>(dataRows.size());
+    const auto numColumns = dataRows.at(0).size();
+    const auto numRows = static_cast<double>(dataRows.size());
 
     if(values.mins != nullptr)
         values.mins->resize(numColumns, std::numeric_limits<double>::max());
@@ -74,7 +74,7 @@ static bool calcStandardValues(const ContinuousDataVectors& dataRows,
 
         for(size_t column = 0; column < numColumns; column++)
         {
-            auto value = dataRow.valueAt(column);
+            const auto value = dataRow.valueAt(column);
 
             if(values.mins != nullptr)
                 (*values.mins)[column] = std::min((*values.mins)[column], value);
@@ -133,7 +133,7 @@ static bool normalise(ContinuousDataVectors& dataRows,
     const std::vector<double>& denominators,
     IParser* parser)
 {
-    auto numColumns = dataRows.at(0).size();
+    const auto numColumns = dataRows.at(0).size();
 
     uint64_t i = 0;
 
@@ -223,7 +223,7 @@ bool UnitScalingNormaliser::process(ContinuousDataVectors& dataRows, IParser* pa
     if(dataRows.empty())
         return true;
 
-    auto numColumns = dataRows.at(0).size();
+    const auto numColumns = dataRows.at(0).size();
 
     std::vector<double> vectorLengthColumn(numColumns);
 
@@ -236,7 +236,7 @@ bool UnitScalingNormaliser::process(ContinuousDataVectors& dataRows, IParser* pa
 
         for(size_t column = 0; column < numColumns; column++)
         {
-            auto value = dataRow.valueAt(column);
+            const auto value = dataRow.valueAt(column);
             vectorLengthColumn[column] += (value * value);
         }
 
@@ -261,7 +261,7 @@ bool UnitScalingNormaliser::process(ContinuousDataVectors& dataRows, IParser* pa
 
         for(size_t column = 0; column < numColumns; column++)
         {
-            auto scaledValue = vectorLengthColumn[column] > 0.0 ?
+            const auto scaledValue = vectorLengthColumn[column] > 0.0 ?
                 dataRow.valueAt(column) / vectorLengthColumn[column] : 0.0;
             dataRow.setValueAt(column, scaledValue);
         }

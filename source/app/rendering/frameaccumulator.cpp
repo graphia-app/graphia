@@ -87,7 +87,7 @@ QVector2D FrameAccumulator::nextSampleOffset() const
     if(_numSamples == 0)
         return {};
 
-    auto radicalInverse = [](int index, int base)
+    const auto radicalInverse = [](int index, int base)
     {
         float result = 0.0f;
         float fraction = 1.0f;

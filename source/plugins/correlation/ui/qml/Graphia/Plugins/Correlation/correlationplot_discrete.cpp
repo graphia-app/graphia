@@ -53,7 +53,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
         _discreteXAxis->grid()->setZeroLinePen(_discreteXAxis->grid()->pen());
     }
 
-    auto numColumns = _groupByAnnotation ? _annotationGroupMap.size() : _pluginInstance->numDiscreteColumns();
+    const auto numColumns = _groupByAnnotation ? _annotationGroupMap.size() : _pluginInstance->numDiscreteColumns();
 
     std::vector<size_t> columnTotals(numColumns);
     std::vector<std::map<QString, size_t>> columnData(numColumns);
@@ -62,12 +62,12 @@ void CorrelationPlot::configureDiscreteAxisRect()
     {
         auto& m = columnData.at(column);
 
-        for(auto row : std::as_const(_selectedRows))
+        for(const auto row : std::as_const(_selectedRows))
         {
             const std::vector<size_t> indices = _groupByAnnotation ?
                 _annotationGroupMap.at(column) : std::vector<size_t>{_sortMap.at(column)};
 
-            for(auto index : indices)
+            for(const auto index : indices)
             {
                 const auto& value = _pluginInstance->discreteDataAt(static_cast<size_t>(row), index);
 
@@ -80,7 +80,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
         }
     }
 
-    auto maxY = static_cast<double>(*std::ranges::max_element(columnTotals));
+    const auto maxY = static_cast<double>(*std::ranges::max_element(columnTotals));
 
     ColorPalette colorPalette(Defaults::PALETTE);
 
@@ -89,7 +89,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
         const auto& m = columnData.at(column);
         QCPBars* last = nullptr;
 
-        auto addBars = [&](const QString& value, double size, QColor color = {})
+        const auto addBars = [&](const QString& value, double size, QColor color = {})
         {
             auto* bars = new QCPBars(_discreteXAxis, _discreteYAxis);
             bars->addData(static_cast<double>(column), size);
@@ -104,7 +104,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
 
             if(!color.isValid())
             {
-                auto index = _pluginInstance->discreteDataValueIndex(value);
+                const auto index = _pluginInstance->discreteDataValueIndex(value);
                 color = colorPalette.get(value, index);
             }
 
@@ -130,7 +130,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
                 totalSize += size;
 
             const auto& keys = u::keysFor(m);
-            auto value = tr("%1, %2 and %3 more…")
+            const auto value = tr("%1, %2 and %3 more…")
                 .arg(keys.at(0), keys.at(1), QString::number(m.size() - 2));
 
             addBars(value, static_cast<double>(totalSize), Qt::black);
@@ -184,7 +184,7 @@ void CorrelationPlot::configureDiscreteAxisRect()
 
         for(size_t x = 0U; x < _pluginInstance->numDiscreteColumns(); x++)
         {
-            auto labelName = elideLabel(_pluginInstance->columnName(_sortMap.at(x)));
+            const auto labelName = elideLabel(_pluginInstance->columnName(_sortMap.at(x)));
             categoryTicker->addTick(static_cast<double>(x), labelName);
         }
 

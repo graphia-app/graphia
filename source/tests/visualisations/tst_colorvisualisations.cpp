@@ -66,7 +66,7 @@ private slots:
         // The stops are out of order, as JSON objects are unordered
         const ColorGradient gradient(u"{\"1\": \"#0000ff\", \"0\": \"#ff0000\", \"0.5\": \"#00ff00\"}"_s);
 
-        auto actual = gradient.get(value);
+        const auto actual = gradient.get(value);
         QVERIFY2(colorsClose(actual, expected), qPrintable(actual.name() + u" != "_s + expected.name()));
     }
 
@@ -90,7 +90,7 @@ private slots:
         QCOMPARE(palette.get(u"x"_s, 2).name(), u"#0000ff"_s);
 
         // Beyond the colours given, they're varied, rather than repeated
-        auto fourth = palette.get(u"x"_s, 3);
+        const auto fourth = palette.get(u"x"_s, 3);
         QVERIFY(fourth.isValid());
         QVERIFY(fourth.name() != u"#ff0000"_s);
         QVERIFY(palette.get(u"x"_s, 4).name() != fourth.name());

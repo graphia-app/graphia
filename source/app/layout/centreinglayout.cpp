@@ -25,7 +25,7 @@ bool CentreingLayout::execute(bool, Dimensionality)
 {
     const QVector3D centreOfMass = positions().centreOfMass(nodeIds());
 
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
         positions().set(nodeId, positions().get(nodeId) - centreOfMass);
 
     return true;

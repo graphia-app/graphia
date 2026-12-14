@@ -134,7 +134,7 @@ QString OpenGLFunctions::vendor()
     format.setMajorVersion(1);
     format.setMajorVersion(0);
 
-    auto f = QueryFunctions(format);
+    const auto f = QueryFunctions(format);
 
     if(!f.valid())
         return {};
@@ -144,7 +144,7 @@ QString OpenGLFunctions::vendor()
 
 QString OpenGLFunctions::info()
 {
-    auto format = QSurfaceFormat::defaultFormat();
+    const auto format = QSurfaceFormat::defaultFormat();
     QueryFunctions f(format);
 
     if(!f.valid())

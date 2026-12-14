@@ -32,9 +32,9 @@ static QColor blend(const QPalette& palette, float f)
     const QColor& dark = palette.color(QPalette::Text);
     const QColor& light = palette.color(QPalette::Window);
 
-    auto r = std::clamp(u::interpolate(dark.redF(),     light.redF(),   f), 0.0f, 1.0f);
-    auto g = std::clamp(u::interpolate(dark.greenF(),   light.greenF(), f), 0.0f, 1.0f);
-    auto b = std::clamp(u::interpolate(dark.blueF(),    light.blueF(),  f), 0.0f, 1.0f);
+    const auto r = std::clamp(u::interpolate(dark.redF(),     light.redF(),   f), 0.0f, 1.0f);
+    const auto g = std::clamp(u::interpolate(dark.greenF(),   light.greenF(), f), 0.0f, 1.0f);
+    const auto b = std::clamp(u::interpolate(dark.blueF(),    light.blueF(),  f), 0.0f, 1.0f);
 
     QColor c;
     c.setRgbF(r, g, b);

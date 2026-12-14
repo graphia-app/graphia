@@ -85,7 +85,7 @@ QStringList NodeAttributeTableModel::columnNames() const
 
 int NodeAttributeTableModel::indexForColumnName(const QString& columnName)
 {
-    auto index = _pendingColumnNames.indexOf(columnName);
+    const auto index = _pendingColumnNames.indexOf(columnName);
     Q_ASSERT(index >= 0);
     return static_cast<int>(index);
 }
@@ -97,7 +97,7 @@ QVariant NodeAttributeTableModel::dataValue(size_t row, const QString& columnNam
     {
         Q_ASSERT(attribute->elementType() == ElementType::Node);
 
-        auto nodeId = _userNodeData->elementIdForIndex(row);
+        const auto nodeId = _userNodeData->elementIdForIndex(row);
         if(!attribute->valueMissingOf(nodeId))
         {
             auto value = attribute->valueOf(nodeId);
@@ -170,7 +170,7 @@ void NodeAttributeTableModel::update()
 
     for(const auto& columnName : std::as_const(_pendingColumnNames))
     {
-        auto index = _pendingData.size();
+        const auto index = _pendingData.size();
         _pendingData.emplace_back(makeColumn(Qt::DisplayRole, columnName,
             index < previousData.size() ? previousData.at(index) : nullptr));
     }
@@ -191,8 +191,8 @@ void NodeAttributeTableModel::publish()
 
 void NodeAttributeTableModel::onUpdateComplete(Table data, QStringList columnNames, ColumnPtr nodeSelectedColumn)
 {
-    auto namesChanged = columnNames != _columnNames;
-    auto nodeSelectionChanged = nodeSelectedColumn != _nodeSelectedColumn;
+    const auto namesChanged = columnNames != _columnNames;
+    const auto nodeSelectionChanged = nodeSelectedColumn != _nodeSelectedColumn;
 
     if(namesChanged)
     {
@@ -268,7 +268,7 @@ bool NodeAttributeTableModel::columnIsHiddenByDefault(const QString&) const
 
 void NodeAttributeTableModel::moveFocusToNodeForRowIndex(size_t row)
 {
-    auto nodeId = _userNodeData->elementIdForIndex(row);
+    const auto nodeId = _userNodeData->elementIdForIndex(row);
     _document->moveFocusToNode(nodeId);
 }
 
@@ -340,9 +340,9 @@ static std::vector<int> relatedNodes(const IUserNodeData* userNodeData,
 {
     NodeIdSet relatedNodeIds;
 
-    for(auto row : rows)
+    for(const auto row : rows)
     {
-        auto nodeId = userNodeData->elementIdForIndex(static_cast<size_t>(row));
+        const auto nodeId = userNodeData->elementIdForIndex(static_cast<size_t>(row));
         relatedNodeIds.insert(nodeId);
         auto nodeIds = relatedNodesFn(nodeId);
         relatedNodeIds.insert(nodeIds.begin(), nodeIds.end());
@@ -351,7 +351,7 @@ static std::vector<int> relatedNodes(const IUserNodeData* userNodeData,
     std::vector<int> relatedRows;
     relatedRows.reserve(relatedNodeIds.size());
 
-    for(auto nodeId : relatedNodeIds)
+    for(const auto nodeId : relatedNodeIds)
     {
         auto row = userNodeData->indexFor(nodeId);
         relatedRows.push_back(static_cast<int>(row));
@@ -388,9 +388,9 @@ void NodeAttributeTableModel::cropTo(const std::vector<int>& rows) const
 {
     NodeIdSet nodeIds;
 
-    for(auto row : rows)
+    for(const auto row : rows)
     {
-        auto nodeId = _userNodeData->elementIdForIndex(static_cast<size_t>(row));
+        const auto nodeId = _userNodeData->elementIdForIndex(static_cast<size_t>(row));
         nodeIds.insert(nodeId);
     }
 
@@ -401,7 +401,7 @@ void NodeAttributeTableModel::onAttributesChanged(QStringList added, QStringList
 {
     const std::unique_lock<std::recursive_mutex> lock(_updateMutex);
 
-    auto attributeIneligible = [this](const auto& name)
+    const auto attributeIneligible = [this](const auto& name)
     {
         const auto* attribute = _document->graphModel()->attributeByName(name);
         return attribute->elementType() != ElementType::Node || attribute->hasParameter();
@@ -431,7 +431,7 @@ void NodeAttributeTableModel::onAttributesChanged(QStringList added, QStringList
     // Ignore attribute names that aren't in the table
     removedSet.intersect({_pendingColumnNames.cbegin(), _pendingColumnNames.cend()});
 
-    auto indicesForColumnNames = [this](const auto& names, auto compare)
+    const auto indicesForColumnNames = [this](const auto& names, auto compare)
     {
         std::vector<size_t> indices;
         std::transform(names.begin(), names.end(), std::back_inserter(indices),
@@ -488,7 +488,7 @@ int NodeAttributeTableModel::columnCount(const QModelIndex&) const
 
 QVariant NodeAttributeTableModel::data(const QModelIndex& index, int role) const
 {
-    auto column = static_cast<size_t>(index.column());
+    const auto column = static_cast<size_t>(index.column());
     if(role == Qt::DisplayRole)
     {
         if(column >= _data.size() || _data.at(column) == nullptr)
@@ -496,7 +496,7 @@ QVariant NodeAttributeTableModel::data(const QModelIndex& index, int role) const
 
         const auto& dataColumn = *_data.at(column);
 
-        auto row = static_cast<size_t>(index.row());
+        const auto row = static_cast<size_t>(index.row());
         if(row >= dataColumn.size())
             return {};
 
@@ -505,7 +505,7 @@ QVariant NodeAttributeTableModel::data(const QModelIndex& index, int role) const
 
     if(role == Roles::NodeSelectedRole && _nodeSelectedColumn != nullptr)
     {
-        auto row = static_cast<size_t>(index.row());
+        const auto row = static_cast<size_t>(index.row());
         if(row < _nodeSelectedColumn->size())
             return _nodeSelectedColumn->at(row);
     }

@@ -72,7 +72,7 @@ namespace u
         std::ostringstream ss;
 
         ss << std::hex << std::setfill('0');
-        for(auto b : bytes)
+        for(const auto b : bytes)
         {
             ss << std::setw(2) << static_cast<int>(static_cast<unsigned char>(b));
         }
@@ -92,7 +92,7 @@ namespace u
 
             // The name is already used, so generate a new one
             static const QRegularExpression re(uR"(^(.*)\((\d+)\)$)"_s);
-            auto match = re.match(newName);
+            const auto match = re.match(newName);
             if(match.hasMatch())
             {
                 newName = match.captured(1);

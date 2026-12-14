@@ -107,20 +107,20 @@ QCPAxis* CorrelationPlot::configureColumnAnnotations(QCPAxisRect* axisRect)
     auto* caXAxis = columnAnnotationsAxisRect->axis(QCPAxis::atBottom);
     auto* caYAxis = columnAnnotationsAxisRect->axis(QCPAxis::atLeft);
 
-    auto h = static_cast<int>(columnAnnotationsHeight());
+    const auto h = static_cast<int>(columnAnnotationsHeight());
     columnAnnotationsAxisRect->setMinimumSize(0, h);
     columnAnnotationsAxisRect->setMaximumSize(QWIDGETSIZE_MAX, h);
 
     const size_t numColumnAnnotations = numVisibleColumnAnnotations();
 
-    auto forEachColumnAnnotation = [this, numColumnAnnotations, &columnAnnotations](auto&& fn)
+    const auto forEachColumnAnnotation = [this, numColumnAnnotations, &columnAnnotations](auto&& fn)
     {
         size_t y = numColumnAnnotations;
         size_t offset = 0;
 
         for(const auto& columnAnnotation : columnAnnotations)
         {
-            auto selected = _visibleColumnAnnotationNames.contains(columnAnnotation.name());
+            const auto selected = _visibleColumnAnnotationNames.contains(columnAnnotation.name());
             const bool visible = selected || _plotMode == PlotMode::ColumnAnnotationSelection;
 
             if(visible)
@@ -169,9 +169,9 @@ QCPAxis* CorrelationPlot::configureColumnAnnotations(QCPAxisRect* axisRect)
             if(!_columnSortOrders.empty())
             {
                 const auto& columnSortOrder = _columnSortOrders.first();
-                auto type = normaliseQmlEnum<PlotColumnSortType>(columnSortOrder[u"type"_s].toInt());
-                auto text = columnSortOrder[u"text"_s].toString();
-                auto order = static_cast<Qt::SortOrder>(columnSortOrder[u"order"_s].toInt());
+                const auto type = normaliseQmlEnum<PlotColumnSortType>(columnSortOrder[u"type"_s].toInt());
+                const auto text = columnSortOrder[u"text"_s].toString();
+                const auto order = static_cast<Qt::SortOrder>(columnSortOrder[u"order"_s].toInt());
 
                 if(type == PlotColumnSortType::ColumnAnnotation && text == columnAnnotation.name())
                 {
@@ -218,7 +218,7 @@ void CorrelationPlot::populateIQRAnnotationPlot(const QCPColumnAnnotations* qcpC
     {
         QVector<double> values;
 
-        for(auto row : std::as_const(_selectedRows))
+        for(const auto row : std::as_const(_selectedRows))
         {
             for(const size_t groupedColumn : _annotationGroupMap.at(column))
                 values.append(_pluginInstance->continuousDataAt(static_cast<size_t>(row), groupedColumn));
@@ -236,7 +236,7 @@ void CorrelationPlot::populateIQRAnnotationPlot(const QCPColumnAnnotations* qcpC
             value = rect->_value;
         }
 
-        auto minmax = addIQRBoxPlotTo(_continuousXAxis, _continuousYAxis, column,
+        const auto minmax = addIQRBoxPlotTo(_continuousXAxis, _continuousYAxis, column,
             std::move(values), _showIqrOutliers, color, value);
 
         minY = std::min(minY, minmax.first);
@@ -326,7 +326,7 @@ int CorrelationPlot::plotMode() const
 
 void CorrelationPlot::setPlotMode(int plotModeInt)
 {
-    auto plotMode = normaliseQmlEnum<PlotMode>(plotModeInt);
+    const auto plotMode = normaliseQmlEnum<PlotMode>(plotModeInt);
 
     if(_plotMode != plotMode)
     {
@@ -370,7 +370,7 @@ QString CorrelationPlot::columnAnnotationValueAt(size_t x, size_t y) const
     size_t index = 0;
     for(const auto& columnAnnotation : columnAnnotations)
     {
-        auto enabled = _visibleColumnAnnotationNames.contains(columnAnnotation.name());
+        const auto enabled = _visibleColumnAnnotationNames.contains(columnAnnotation.name());
         if(_plotMode == PlotMode::ColumnAnnotationSelection || enabled)
             visibleRowIndices.push_back({._index = index, ._enabled = enabled});
 
@@ -380,7 +380,7 @@ QString CorrelationPlot::columnAnnotationValueAt(size_t x, size_t y) const
     if(y >= visibleRowIndices.size())
         return {};
 
-    auto rowIndex = visibleRowIndices.at(y);
+    const auto rowIndex = visibleRowIndices.at(y);
     const auto& columnAnnotation = columnAnnotations.at(rowIndex._index);
 
     size_t column;
@@ -394,7 +394,7 @@ QString CorrelationPlot::columnAnnotationValueAt(size_t x, size_t y) const
         {
             std::set<QString> uniqueValues;
 
-            for(auto groupColumn : _annotationGroupMap.at(x))
+            for(const auto groupColumn : _annotationGroupMap.at(x))
                 uniqueValues.emplace(columnAnnotation.valueAt(groupColumn));
 
             if(uniqueValues.size() == 1)
@@ -418,7 +418,7 @@ QString CorrelationPlot::columnAnnotationValueAt(size_t x, size_t y) const
 
 bool CorrelationPlot::axisRectIsColumnAnnotations(const QCPAxisRect* axisRect)
 {
-    auto numPlottables = static_cast<int>(axisRect->plottables().size());
+    const auto numPlottables = static_cast<int>(axisRect->plottables().size());
 
     if(numPlottables == 0)
         return false;
@@ -440,12 +440,12 @@ bool CorrelationPlot::axisRectIsColumnAnnotations(const QCPAxisRect* axisRect)
 
 QPoint CorrelationPlot::columnAnnotationPositionForPixel(const QCPAxisRect* axisRect, const QPointF& position)
 {
-    auto* bottomAxis = axisRect->axis(QCPAxis::atBottom);
+    const auto* bottomAxis = axisRect->axis(QCPAxis::atBottom);
     const auto& bottomRange = bottomAxis->range();
-    auto xf = bottomRange.lower + 0.5 +
+    const auto xf = bottomRange.lower + 0.5 +
         (position.x() * bottomRange.size() / axisRect->width());
 
-    auto x = static_cast<int>(xf);
+    const auto x = static_cast<int>(xf);
     auto y = static_cast<int>((position.y() * static_cast<double>(numVisibleColumnAnnotations())) /
         static_cast<double>(axisRect->height()));
 
@@ -463,13 +463,13 @@ bool CorrelationPlot::columnAnnotationTooltip(const QCPAxisRect* axisRect)
     if(!axisRect->rect().contains(_hoverPoint.toPoint()))
         return false;
 
-    auto rectPoint = _hoverPoint - axisRect->topLeft();
-    auto p = columnAnnotationPositionForPixel(axisRect, rectPoint);
+    const auto rectPoint = _hoverPoint - axisRect->topLeft();
+    const auto p = columnAnnotationPositionForPixel(axisRect, rectPoint);
 
     if(p.x() < 0 || p.y() < 0)
         return false;
 
-    auto text = columnAnnotationValueAt(static_cast<size_t>(p.x()), static_cast<size_t>(p.y()));
+    const auto text = columnAnnotationValueAt(static_cast<size_t>(p.x()), static_cast<size_t>(p.y()));
     if(text.isEmpty())
         return false;
 
@@ -494,9 +494,9 @@ void CorrelationPlot::onClickColumnAnnotation(const QCPAxisRect* axisRect, const
         });
     }
 
-    auto pos = event->pos() - axisRect->topLeft();
+    const auto pos = event->pos() - axisRect->topLeft();
     const bool clickOnName = pos.x() < 0;
-    auto p = columnAnnotationPositionForPixel(axisRect, pos.toPointF());
+    const auto p = columnAnnotationPositionForPixel(axisRect, pos.toPointF());
 
     if(p.y() < 0)
         return;
@@ -562,7 +562,7 @@ void CorrelationPlot::onClickColumnAnnotation(const QCPAxisRect* axisRect, const
         const bool selected = std::ranges::all_of(indices,
             [this](size_t index) { return _selectedColumns.contains(index); });
 
-        for(auto index : indices)
+        for(const auto index : indices)
         {
             if(toggle && selected)
                 _selectedColumns.erase(index);

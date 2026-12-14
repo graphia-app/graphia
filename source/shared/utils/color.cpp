@@ -28,11 +28,11 @@ QColor u::contrastingColor(const QColor& color)
     if(color.alpha() == 0)
         return Qt::black;
 
-    auto brightness = (0.299f * color.redF()) +
+    const auto brightness = (0.299f * color.redF()) +
                       (0.587f * color.greenF()) +
                       (0.114f * color.blueF());
-    auto blackDiff = std::abs(brightness - 0.0f);
-    auto whiteDiff = std::abs(brightness - 1.0f);
+    const auto blackDiff = std::abs(brightness - 0.0f);
+    const auto whiteDiff = std::abs(brightness - 1.0f);
 
     return (blackDiff > whiteDiff) ? Qt::black : Qt::white;
 }
@@ -41,7 +41,7 @@ QColor u::colorForString(const QString& string)
 {
     QCryptographicHash hash(QCryptographicHash::Algorithm::Md5);
     hash.addData(string.toUtf8());
-    auto result = hash.result();
+    const auto result = hash.result();
     int hue = 0, lightness = 0;
 
     for(int i = 0; i < result.size(); i++)

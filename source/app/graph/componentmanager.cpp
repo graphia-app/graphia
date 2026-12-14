@@ -46,7 +46,7 @@ public:
     ComponentFlags(size_t capacity, const ComponentIdSet& componentIds) :
         _flags(capacity)
     {
-        for(auto componentId : componentIds)
+        for(const auto componentId : componentIds)
             _flags.at(static_cast<size_t>(componentId)) = true;
     }
 
@@ -100,22 +100,22 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
     ComponentIdSet oldComponentIdsAffected;
     ComponentId previousOldComponentId;
 
-    for(auto mergedNodeId : graph->mergedNodeIdsForNodeId(rootId))
+    for(const auto mergedNodeId : graph->mergedNodeIdsForNodeId(rootId))
         nodesComponentId[mergedNodeId] = componentId;
 
     for(size_t head = 0; head < nodeIds.size(); head++)
     {
-        auto nodeId = nodeIds.at(head);
+        const auto nodeId = nodeIds.at(head);
 
         // Neighbouring nodes mostly share an old component
-        auto oldComponentId = _nodesComponentId.at(nodeId);
+        const auto oldComponentId = _nodesComponentId.at(nodeId);
         if(oldComponentId != previousOldComponentId)
         {
             oldComponentIdsAffected.insert(oldComponentId);
             previousOldComponentId = oldComponentId;
         }
 
-        for(auto edgeId : graph->edgeIdsForNodeId(nodeId))
+        for(const auto edgeId : graph->edgeIdsForNodeId(nodeId))
         {
             // Already reached from its other end
             if(edgesComponentId[edgeId] == componentId)
@@ -124,15 +124,15 @@ ComponentIdSet ComponentManager::assignConnectedElementsComponentId(const Graph*
             if(edgeIdFiltered(edgeId))
                 continue;
 
-            for(auto mergedEdgeId : graph->mergedEdgeIdsForEdgeId(edgeId))
+            for(const auto mergedEdgeId : graph->mergedEdgeIdsForEdgeId(edgeId))
                 edgesComponentId[mergedEdgeId] = componentId;
 
-            auto oppositeNodeId = graph->edgeById(edgeId).oppositeId(nodeId);
+            const auto oppositeNodeId = graph->edgeById(edgeId).oppositeId(nodeId);
 
             if(nodesComponentId[oppositeNodeId] != componentId)
             {
                 nodeIds.push_back(oppositeNodeId);
-                for(auto mergedNodeId : graph->mergedNodeIdsForNodeId(oppositeNodeId))
+                for(const auto mergedNodeId : graph->mergedNodeIdsForNodeId(oppositeNodeId))
                     nodesComponentId[mergedNodeId] = componentId;
             }
         }
@@ -172,19 +172,19 @@ void ComponentManager::update(const Graph* graph)
     EdgeArray<ComponentId> newEdgesComponentId(*graph);
 
     // Search for mergers and splitters
-    for(auto nodeId : graph->nodeIds())
+    for(const auto nodeId : graph->nodeIds())
     {
         if(nodeIdFiltered(nodeId))
             continue;
 
-        auto oldComponentId = _nodesComponentId[nodeId];
+        const auto oldComponentId = _nodesComponentId[nodeId];
 
         if(newNodesComponentId[nodeId].isNull() && !oldComponentId.isNull())
         {
             if(componentIds.contains(oldComponentId))
             {
                 // We have already used this ID so this is a component that has split
-                auto newComponentId = generateComponentId();
+                const auto newComponentId = generateComponentId();
                 componentIds.insert(newComponentId);
                 assignConnectedElementsComponentId(graph, nodeId, newComponentId,
                                                    newNodesComponentId, newEdgesComponentId);
@@ -215,14 +215,14 @@ void ComponentManager::update(const Graph* graph)
     }
 
     // Search for entirely new components
-    for(auto nodeId : graph->nodeIds())
+    for(const auto nodeId : graph->nodeIds())
     {
         if(nodeIdFiltered(nodeId))
             continue;
 
         if(newNodesComponentId[nodeId].isNull() && _nodesComponentId[nodeId].isNull())
         {
-            auto newComponentId = generateComponentId();
+            const auto newComponentId = generateComponentId();
             componentIds.insert(newComponentId);
             assignConnectedElementsComponentId(graph, nodeId, newComponentId, newNodesComponentId, newEdgesComponentId);
             queueGraphComponentUpdate(graph, newComponentId);
@@ -248,12 +248,12 @@ void ComponentManager::update(const Graph* graph)
     const ComponentFlags isMerged(componentArrayCapacity(), mergedComponentIds);
 
     // The elements of a component that is added or removed whole are not signalled individually
-    auto addedWhole = [&](ComponentId componentId)
+    const auto addedWhole = [&](ComponentId componentId)
     {
         return isAdded(componentId) && !isSplit(componentId);
     };
 
-    auto removedWhole = [&](ComponentId componentId)
+    const auto removedWhole = [&](ComponentId componentId)
     {
         return isRemoved(componentId) && !isMerged(componentId);
     };
@@ -266,11 +266,11 @@ void ComponentManager::update(const Graph* graph)
     std::vector<std::tuple<NodeId, ComponentId, ComponentId>> nodeIdMoves;
     std::vector<std::tuple<EdgeId, ComponentId, ComponentId>> edgeIdMoves;
 
-    auto maxNumNodes = static_cast<int>(std::max(_nodesComponentId.size(), newNodesComponentId.size()));
+    const auto maxNumNodes = static_cast<int>(std::max(_nodesComponentId.size(), newNodesComponentId.size()));
     for(NodeId nodeId(0); nodeId < maxNumNodes; ++nodeId)
     {
-        auto oldComponentId = _nodesComponentId[nodeId];
-        auto newComponentId = newNodesComponentId[nodeId];
+        const auto oldComponentId = _nodesComponentId[nodeId];
+        const auto newComponentId = newNodesComponentId[nodeId];
 
         if(oldComponentId == newComponentId)
             continue;
@@ -288,11 +288,11 @@ void ComponentManager::update(const Graph* graph)
         }
     }
 
-    auto maxNumEdges = static_cast<int>(std::max(_edgesComponentId.size(), newEdgesComponentId.size()));
+    const auto maxNumEdges = static_cast<int>(std::max(_edgesComponentId.size(), newEdgesComponentId.size()));
     for(EdgeId edgeId(0); edgeId < maxNumEdges; ++edgeId)
     {
-        auto oldComponentId = _edgesComponentId[edgeId];
-        auto newComponentId = newEdgesComponentId[edgeId];
+        const auto oldComponentId = _edgesComponentId[edgeId];
+        const auto newComponentId = newEdgesComponentId[edgeId];
 
         if(oldComponentId == newComponentId)
             continue;
@@ -336,7 +336,7 @@ void ComponentManager::update(const Graph* graph)
     }
 
     // Removed components
-    for(auto componentId : componentIdsToBeRemoved)
+    for(const auto componentId : componentIdsToBeRemoved)
     {
         Q_ASSERT(!componentId.isNull());
         if(_debug > 0) qDebug() << "componentWillBeRemoved" << componentId;
@@ -363,14 +363,14 @@ void ComponentManager::update(const Graph* graph)
     std::ranges::copy(componentIdsToBeAdded, std::inserter(_componentIdsSet, _componentIdsSet.begin()));
 
     std::vector<size_t> componentSizes(componentArrayCapacity());
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
         componentSizes.at(static_cast<size_t>(componentId)) = componentFor(componentId)->numNodes();
 
     std::ranges::stable_sort(_componentIds,
     [&componentSizes](auto a, auto b)
     {
-        auto sizeA = componentSizes.at(static_cast<size_t>(a));
-        auto sizeB = componentSizes.at(static_cast<size_t>(b));
+        const auto sizeA = componentSizes.at(static_cast<size_t>(a));
+        const auto sizeB = componentSizes.at(static_cast<size_t>(b));
 
         if(sizeA == sizeB)
             return a < b;
@@ -381,7 +381,7 @@ void ComponentManager::update(const Graph* graph)
     lock.unlock();
 
     // Notify all the new components
-    for(auto componentId : componentIdsToBeAdded)
+    for(const auto componentId : componentIdsToBeAdded)
     {
         Q_ASSERT(!componentId.isNull());
         if(_debug > 0) qDebug() << "componentAdded" << componentId;
@@ -423,7 +423,7 @@ void ComponentManager::update(const Graph* graph)
     {
         qDebug() << "ComponentIds:" << _componentIdsSet;
 
-        for(auto componentId : _componentIds)
+        for(const auto componentId : _componentIds)
             qDebug() << componentId << componentFor(componentId)->nodeIds();
     }
 
@@ -460,7 +460,7 @@ void ComponentManager::updateGraphComponents(const Graph* graph)
 {
     const ComponentFlags updateRequired(componentArrayCapacity(), _updatesRequired);
 
-    for(auto componentId : _componentIds)
+    for(const auto componentId : _componentIds)
     {
         if(updateRequired(componentId))
         {
@@ -471,23 +471,23 @@ void ComponentManager::updateGraphComponents(const Graph* graph)
         }
     }
 
-    for(auto nodeId : graph->nodeIds())
+    for(const auto nodeId : graph->nodeIds())
     {
         if(nodeIdFiltered(nodeId))
             continue;
 
-        auto componentId = _nodesComponentId[nodeId];
+        const auto componentId = _nodesComponentId[nodeId];
 
         if(updateRequired(componentId))
             componentFor(componentId)->_nodeIds.push_back(nodeId);
     }
 
-    for(auto edgeId : graph->edgeIds())
+    for(const auto edgeId : graph->edgeIds())
     {
         if(edgeIdFiltered(edgeId))
             continue;
 
-        auto componentId = _edgesComponentId[edgeId];
+        const auto componentId = _edgesComponentId[edgeId];
 
         if(updateRequired(componentId))
             componentFor(componentId)->_edgeIds.push_back(edgeId);
@@ -508,7 +508,7 @@ GraphComponent* ComponentManager::componentFor(ComponentId componentId)
 {
     Q_ASSERT(!componentId.isNull());
 
-    auto index = static_cast<size_t>(componentId);
+    const auto index = static_cast<size_t>(componentId);
 
     if(index >= _components.size())
         return nullptr;
@@ -520,7 +520,7 @@ const GraphComponent* ComponentManager::componentFor(ComponentId componentId) co
 {
     Q_ASSERT(!componentId.isNull());
 
-    auto index = static_cast<size_t>(componentId);
+    const auto index = static_cast<size_t>(componentId);
 
     if(index >= _components.size())
         return nullptr;
@@ -532,7 +532,7 @@ void ComponentManager::setComponentFor(ComponentId componentId, std::unique_ptr<
 {
     Q_ASSERT(!componentId.isNull());
 
-    auto index = static_cast<size_t>(componentId);
+    const auto index = static_cast<size_t>(componentId);
     if(graphComponent != nullptr && index >= _components.size())
     {
         const size_t newSize = index > 0 ? index * 2 : 1;
@@ -583,7 +583,7 @@ public:
             _lock.lock();
 
             const std::chrono::time_point<std::chrono::system_clock> end = std::chrono::system_clock::now();
-            auto timeToAcquireLock = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+            const auto timeToAcquireLock = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
             if(timeToAcquireLock > MIN_WARNING_MILLISECONDS)
             {

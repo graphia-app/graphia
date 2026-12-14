@@ -84,14 +84,14 @@ bool PairwiseParser::parse(const QUrl& url, IGraphModel* graphModel)
     }
 
     const QString noValue;
-    auto valueAt = [&](size_t column, size_t row) -> const QString&
+    const auto valueAt = [&](size_t column, size_t row) -> const QString&
     {
         return column != noColumn ? _tabularData.valueAt(column, row) : noValue;
     };
 
     std::map<QString, NodeId> nodeIdMap;
 
-    auto nodeIdFor = [&](const QString& name)
+    const auto nodeIdFor = [&](const QString& name)
     {
         // A row with only one node name creates that node, without an edge
         if(name.isEmpty())
@@ -114,8 +114,8 @@ bool PairwiseParser::parse(const QUrl& url, IGraphModel* graphModel)
 
     for(size_t rowIndex = _firstRowIsHeader ? 1 : 0; rowIndex < _tabularData.numRows(); rowIndex++)
     {
-        auto sourceNodeId = nodeIdFor(valueAt(sourceNodeColumn, rowIndex));
-        auto targetNodeId = nodeIdFor(valueAt(targetNodeColumn, rowIndex));
+        const auto sourceNodeId = nodeIdFor(valueAt(sourceNodeColumn, rowIndex));
+        const auto targetNodeId = nodeIdFor(valueAt(targetNodeColumn, rowIndex));
 
         EdgeId edgeId;
         if(!sourceNodeId.isNull() && !targetNodeId.isNull())
@@ -123,7 +123,7 @@ bool PairwiseParser::parse(const QUrl& url, IGraphModel* graphModel)
 
         for(const auto& attributeColumn : _attributeColumns)
         {
-            auto value = _tabularData.valueAt(attributeColumn._column, rowIndex);
+            const auto value = _tabularData.valueAt(attributeColumn._column, rowIndex);
 
             switch(attributeColumn._type)
             {

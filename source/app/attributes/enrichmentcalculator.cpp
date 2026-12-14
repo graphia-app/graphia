@@ -57,10 +57,10 @@ static double hyperGeometricProb(double x, double r1, double r2, double c1, doub
  */
 double EnrichmentCalculator::fishers(size_t a, size_t b, size_t c, size_t d)
 {
-    auto ab = static_cast<double>(a + b);
-    auto cd = static_cast<double>(c + d);
-    auto ac = static_cast<double>(a + c);
-    auto bd = static_cast<double>(b + d);
+    const auto ab = static_cast<double>(a + b);
+    const auto cd = static_cast<double>(c + d);
+    const auto ac = static_cast<double>(a + c);
+    const auto bd = static_cast<double>(b + d);
 
     double twoPval = 0.0;
 
@@ -93,7 +93,7 @@ EnrichmentTableModel::Table EnrichmentCalculator::overRepAgainstEachAttribute(
     std::map<QString, size_t> attributeValueEntryCountBTotal;
     EnrichmentTableModel::Table tableModel;
 
-    for(auto nodeId : graphModel->graph().nodeIds())
+    for(const auto nodeId : graphModel->graph().nodeIds())
     {
         const auto* attributeA = graphModel->attributeByName(attributeAName);
         const auto* attributeB = graphModel->attributeByName(attributeBName);
@@ -110,7 +110,7 @@ EnrichmentTableModel::Table EnrichmentCalculator::overRepAgainstEachAttribute(
     // Comparing
 
     uint64_t progress = 0;
-    auto iterations = static_cast<uint64_t>(attributeValueEntryCountBTotal.size() *
+    const auto iterations = static_cast<uint64_t>(attributeValueEntryCountBTotal.size() *
         attributeValueEntryCountATotal.size());
 
     // Get all the nodeIds for each AttributeFor value
@@ -119,7 +119,7 @@ EnrichmentTableModel::Table EnrichmentCalculator::overRepAgainstEachAttribute(
     const auto* attributeB = graphModel->attributeByName(attributeBName);
 
     std::map<QString, std::vector<NodeId>> nodeIdsForAttributeValue;
-    for(auto nodeId : graphModel->graph().nodeIds())
+    for(const auto nodeId : graphModel->graph().nodeIds())
     {
         const auto& value = attributeA->stringValueOf(nodeId);
 
@@ -137,25 +137,25 @@ EnrichmentTableModel::Table EnrichmentCalculator::overRepAgainstEachAttribute(
             command.setProgress(static_cast<int>(progress * 100U / iterations));
             progress++;
 
-            auto n = graphModel->graph().numNodes();
+            const auto n = graphModel->graph().numNodes();
 
-            auto selectedInCategory = static_cast<size_t>(std::ranges::count_if(selectedNodes,
+            const auto selectedInCategory = static_cast<size_t>(std::ranges::count_if(selectedNodes,
                 [&](NodeId nodeId) { return attributeB->stringValueOf(nodeId) == attributeValueB; }));
 
-            auto r1 = attributeValueEntryCountBTotal[attributeValueB];
-            auto fexp = static_cast<double>(r1) / static_cast<double>(n);
+            const auto r1 = attributeValueEntryCountBTotal[attributeValueB];
+            const auto fexp = static_cast<double>(r1) / static_cast<double>(n);
             auto stdevs = doRandomSampling(static_cast<int>(selectedNodes.size()), fexp);
 
-            auto expectedNo = (static_cast<double>(r1) / static_cast<double>(n)) *
+            const auto expectedNo = (static_cast<double>(r1) / static_cast<double>(n)) *
                 static_cast<double>(selectedNodes.size());
-            auto expectedDev = stdevs.at(0) * static_cast<double>(selectedNodes.size());
+            const auto expectedDev = stdevs.at(0) * static_cast<double>(selectedNodes.size());
 
-            auto nonSelectedInCategory = r1 - selectedInCategory;
-            auto c1 = selectedNodes.size();
-            auto selectedNotInCategory = c1 - selectedInCategory;
-            auto c2 = n - c1;
-            auto nonSelectedNotInCategory = c2 - nonSelectedInCategory;
-            auto f = fishers(selectedInCategory, nonSelectedInCategory, selectedNotInCategory, nonSelectedNotInCategory);
+            const auto nonSelectedInCategory = r1 - selectedInCategory;
+            const auto c1 = selectedNodes.size();
+            const auto selectedNotInCategory = c1 - selectedInCategory;
+            const auto c2 = n - c1;
+            const auto nonSelectedNotInCategory = c2 - nonSelectedInCategory;
+            const auto f = fishers(selectedInCategory, nonSelectedInCategory, selectedNotInCategory, nonSelectedNotInCategory);
 
             row.at(EnrichmentTableModel::Results::SelectionA) = attributeValueA;
             row.at(EnrichmentTableModel::Results::SelectionB) = attributeValueB;

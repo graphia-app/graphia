@@ -185,7 +185,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
         auto first = rowData.indices.begin();
         auto last = rowData.indices.begin() + static_cast<std::ptrdiff_t>(nonzeros);
 
-        auto keepLargest = [&](size_t count)
+        const auto keepLargest = [&](size_t count)
         {
             count = std::min(count, nonzeros);
 
@@ -303,7 +303,7 @@ static void expandAndPruneRow(const MCLMatrix& mclMatrix, size_t columnId,
 
 void MCLTransform::apply(TransformedGraph& target)
 {
-    auto granularity = std::get<double>(
+    const auto granularity = std::get<double>(
                 config().parameterByName(u"Granularity"_s)->_value);
 
     if(_debugIteration)
@@ -493,10 +493,10 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
             if(entry._value < MCL_PRUNE_LIMIT)
                 continue;
 
-            auto rowCluster = clusterGroups.at(entry._row);
-            auto columnCluster = clusterGroups.at(k);
-            auto rowClusterAssigned = clusterGroupAssigned.at(entry._row);
-            auto columnClusterAssigned = clusterGroupAssigned.at(k);
+            const auto rowCluster = clusterGroups.at(entry._row);
+            const auto columnCluster = clusterGroups.at(k);
+            const auto rowClusterAssigned = clusterGroupAssigned.at(entry._row);
+            const auto columnClusterAssigned = clusterGroupAssigned.at(k);
 
             // If no cluster exists, make one
             if(!rowClusterAssigned && !columnClusterAssigned)
@@ -506,7 +506,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
                 newClusterNodeIndex.insert(k);
                 clusters.emplace_back(std::move(newClusterNodeIndex));
 
-                auto index = clusters.size() - 1;
+                const auto index = clusters.size() - 1;
                 clusterGroups.at(entry._row) = index;
                 clusterGroups.at(k) = index;
                 clusterGroupAssigned.at(entry._row) = true;
@@ -556,10 +556,10 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     int clusterNumber = 1;
     for(const auto& cluster : clusters)
     {
-        for(auto index : cluster)
+        for(const auto index : cluster)
         {
-            auto nodeId = indexToNodeMap.at(index);
-            auto clusterName = u"Cluster %1"_s.arg(QString::number(clusterNumber));
+            const auto nodeId = indexToNodeMap.at(index);
+            const auto clusterName = u"Cluster %1"_s.arg(QString::number(clusterNumber));
 
             clusterNames[nodeId] = clusterName;
             clusterSizes[nodeId] = static_cast<int>(cluster.size());

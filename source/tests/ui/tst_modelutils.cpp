@@ -163,7 +163,7 @@ private slots:
             (QStringList{u"Node Degree"_s, u"node degree source"_s}));
         QCOMPARE(completer.property("commonPrefix").toString(), u"Node Degree"_s);
 
-        auto reversed = createModel({{u"Node Degree Centrality"_s, {}}, {u"Node Degree"_s, {}}});
+        const auto reversed = createModel({{u"Node Degree Centrality"_s, {}}, {u"Node Degree"_s, {}}});
         completer.setProperty("model", QVariant::fromValue<QAbstractItemModel*>(reversed.get()));
         QCOMPARE(completer.property("commonPrefix").toString(), u"Node Degree"_s);
         QCOMPARE(completer.property("closestMatch").toModelIndex().data().toString(), u"Node Degree"_s);

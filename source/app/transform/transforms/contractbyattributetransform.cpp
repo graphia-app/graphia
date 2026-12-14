@@ -34,7 +34,7 @@ void ContractByAttributeTransform::apply(TransformedGraph& target)
         return;
     }
 
-    auto attributeName = config().attributeNames().front();
+    const auto attributeName = config().attributeNames().front();
 
     GraphTransformConfig::TerminalCondition condition
     {
@@ -43,7 +43,7 @@ void ContractByAttributeTransform::apply(TransformedGraph& target)
         ._rhs = GraphTransformConfig::AttributeRef{u"target.%1"_s.arg(attributeName)},
     };
 
-    auto conditionFn = CreateConditionFnFor::edge(*_graphModel, condition);
+    const auto conditionFn = CreateConditionFnFor::edge(*_graphModel, condition);
     if(conditionFn == nullptr)
     {
         addAlert(AlertType::Error, QObject::tr("Invalid condition"));
@@ -52,7 +52,7 @@ void ContractByAttributeTransform::apply(TransformedGraph& target)
 
     EdgeIdSet edgeIdsToContract;
 
-    for(auto edgeId : target.edgeIds())
+    for(const auto edgeId : target.edgeIds())
     {
         if(conditionFn(edgeId))
             edgeIdsToContract.insert(edgeId);

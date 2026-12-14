@@ -151,7 +151,7 @@ class TestLayout : public QObject
         runUntilFinished(*layout, dimensionality);
 
         std::vector<float> coordinates;
-        for(auto nodeId : m.component().nodeIds())
+        for(const auto nodeId : m.component().nodeIds())
         {
             const auto position = positions.get(nodeId);
             coordinates.insert(coordinates.end(), {position.x(), position.y(), position.z()});
@@ -170,8 +170,8 @@ private slots:
     {
         Model m({u"a-b"_s});
         auto& positions = *m._positions;
-        auto a = m.nodeId(u"a"_s);
-        auto b = m.nodeId(u"b"_s);
+        const auto a = m.nodeId(u"a"_s);
+        const auto b = m.nodeId(u"b"_s);
 
         // Nodes start at the origin
         QCOMPARE(positions.get(a), QVector3D());
@@ -277,7 +277,7 @@ private slots:
         QVERIFY(random.execute(true, Layout::Dimensionality::ThreeDee));
         QVERIFY(!random.iterative());
 
-        for(auto nodeId : component.nodeIds())
+        for(const auto nodeId : component.nodeIds())
         {
             const auto& p = positions.get(nodeId);
             QVERIFY(std::abs(p.x()) <= 5.0f && std::abs(p.y()) <= 5.0f && std::abs(p.z()) <= 5.0f);
@@ -322,7 +322,7 @@ private slots:
     {
         QFETCH(const QStringList, edges);
 
-        for(auto dimensionality : {Layout::Dimensionality::ThreeDee, Layout::Dimensionality::TwoDee})
+        for(const auto dimensionality : {Layout::Dimensionality::ThreeDee, Layout::Dimensionality::TwoDee})
         {
             Model m(edges);
             auto& positions = *m._positions;
@@ -333,7 +333,7 @@ private slots:
 
             // As the graphs are trees, every edge is part of the spanning tree the
             // layout follows, and so has the same length
-            for(auto edgeId : component.edgeIds())
+            for(const auto edgeId : component.edgeIds())
             {
                 const auto& edge = m.graph().edgeById(edgeId);
                 const auto& source = positions.get(edge.sourceId());
@@ -379,7 +379,7 @@ private slots:
         runUntilFinished(*layout, dimensionality);
         QVERIFY2(layout->finished(), "Layout didn't settle");
 
-        for(auto nodeId : m.component().nodeIds())
+        for(const auto nodeId : m.component().nodeIds())
         {
             QVERIFY(finite(positions.get(nodeId)));
 
@@ -475,36 +475,36 @@ private slots:
         tree->build(component, positions);
 
         // An inverse square repulsion, with the mass in w
-        auto kernel = [](int mass, const QVector3D& difference, float distanceSq)
+        const auto kernel = [](int mass, const QVector3D& difference, float distanceSq)
         {
             return -difference * (static_cast<float>(mass) / (distanceSq * std::sqrt(distanceSq)));
         };
 
-        for(auto nodeId : component.nodeIds())
+        for(const auto nodeId : component.nodeIds())
         {
             // The forces from the other nodes largely cancel, so the error is
             // relative to their total magnitude rather than to their sum
             QVector3D expected;
             float magnitude = 0.0f;
-            for(auto otherNodeId : component.nodeIds())
+            for(const auto otherNodeId : component.nodeIds())
             {
                 if(otherNodeId == nodeId)
                     continue;
 
-                auto difference = positions.get(otherNodeId) - positions.get(nodeId);
-                auto force = kernel(1, difference, difference.lengthSquared());
+                const auto difference = positions.get(otherNodeId) - positions.get(nodeId);
+                const auto force = kernel(1, difference, difference.lengthSquared());
                 expected += force;
                 magnitude += force.length();
             }
 
-            auto actual = tree->evaluateKernel(positions, nodeId, kernel);
+            const auto actual = tree->evaluateKernel(positions, nodeId, kernel);
             QVERIFY2((actual - expected).length() <= tolerance * magnitude,
                 qPrintable(u"(%1, %2, %3) != (%4, %5, %6)"_s
                     .arg(actual.x()).arg(actual.y()).arg(actual.z())
                     .arg(expected.x()).arg(expected.y()).arg(expected.z())));
 
             // The total mass is the number of other nodes
-            auto mass = tree->evaluateKernel(positions, nodeId,
+            const auto mass = tree->evaluateKernel(positions, nodeId,
                 [](int count, const QVector3D&, float) { return QVector3D(static_cast<float>(count), 0.0f, 0.0f); });
 
             if(theta == 0.0f)
@@ -530,9 +530,9 @@ private slots:
         tree.setTheta(0.0f);
         tree.build(component, positions);
 
-        for(auto nodeId : component.nodeIds())
+        for(const auto nodeId : component.nodeIds())
         {
-            auto mass = tree.evaluateKernel(positions, nodeId,
+            const auto mass = tree.evaluateKernel(positions, nodeId,
                 [](int count, const QVector3D&, float) { return QVector3D(static_cast<float>(count), 0.0f, 0.0f); });
             QCOMPARE(mass.x(), 5.0f);
         }
@@ -606,7 +606,7 @@ private slots:
         QVERIFY(std::abs(boundingBox.left()) < 1e-3);
         QVERIFY(std::abs(boundingBox.top()) < 1e-3);
 
-        for(auto componentId : componentIds)
+        for(const auto componentId : componentIds)
         {
             const auto& circle = data[componentId];
             QVERIFY(std::isfinite(circle.x()) && std::isfinite(circle.y()));
@@ -614,9 +614,9 @@ private slots:
         }
 
         // Bigger components get circles at least as big
-        for(auto a : componentIds)
+        for(const auto a : componentIds)
         {
-            for(auto b : componentIds)
+            for(const auto b : componentIds)
             {
                 if(graph.componentById(a)->numNodes() > graph.componentById(b)->numNodes())
                     QVERIFY(data[a].radius() >= data[b].radius());
@@ -711,7 +711,7 @@ private slots:
         // Radius 1 at z = 0, widening to 3 at z = 10
         const ConicalFrustum frustum({{0.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 10.0F}},
             {{1.0F, 0.0F, 0.0F}, {3.0F, 0.0F, 10.0F}});
-        auto componentId = model.graph().componentIdOfNode(model.nodeId(u"a"_s));
+        const auto componentId = model.graph().componentIdOfNode(model.nodeId(u"a"_s));
         QCOMPARE(namesOf(model, u::vectorFrom(nodeIdsInsideFrustum(graphModel, componentId, frustum))),
             (QStringList{u"a"_s, u"b"_s}));
 
@@ -743,7 +743,7 @@ private slots:
 
         const QVector3D origin;
         const QVector3D direction(0.0F, 0.0F, -1.0F);
-        auto componentId = model.graph().componentIdOfNode(model.nodeId(u"a"_s));
+        const auto componentId = model.graph().componentIdOfNode(model.nodeId(u"a"_s));
 
         Collision collision(graphModel, componentId);
         QCOMPARE(graphModel.nodeName(collision.nearestNodeIntersectingLine(origin, direction)), u"a"_s);
@@ -766,7 +766,7 @@ private:
     {
         QStringList names;
         names.reserve(static_cast<qsizetype>(nodeIds.size()));
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
             names.append(model.graphModel().nodeName(nodeId));
 
         names.sort();

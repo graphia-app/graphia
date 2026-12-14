@@ -145,7 +145,7 @@ QString VisualisationConfig::asString(NamedBool<"forDisplay"> forDisplay, const 
 
 QString VisualisationConfig::parameterValue(const QString& name) const
 {
-    auto parameter = std::ranges::find(_parameters, name, &Parameter::_name);
+    const auto parameter = std::ranges::find(_parameters, name, &Parameter::_name);
     if(parameter != _parameters.end())
         return parameter->valueAsString();
 

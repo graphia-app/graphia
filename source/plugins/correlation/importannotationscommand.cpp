@@ -82,7 +82,7 @@ bool ImportAnnotationsCommand::execute()
 
         for(size_t dataColumn = 1; dataColumn < _data.numColumns(); dataColumn++)
         {
-            auto keyRowValue = _data.valueAt(dataColumn, _keyRowIndex);
+            const auto keyRowValue = _data.valueAt(dataColumn, _keyRowIndex);
 
             if(columnName == keyRowValue)
             {
@@ -102,10 +102,10 @@ bool ImportAnnotationsCommand::execute()
 
     auto& userData = _plugin->userColumnData();
 
-    for(auto rowIndex : _importRowIndices)
+    for(const auto rowIndex : _importRowIndices)
     {
         auto annotationName = _data.valueAt(0, static_cast<size_t>(rowIndex));
-        auto* existingVector = userData.vector(annotationName);
+        const auto* existingVector = userData.vector(annotationName);
 
         const bool replace = _replace && existingVector != nullptr &&
             existingVector->type() == _data.rowTypeIdentity(static_cast<size_t>(rowIndex)).type();
@@ -123,7 +123,7 @@ bool ImportAnnotationsCommand::execute()
         {
             const auto& columnName = _plugin->columnName(column);
 
-            auto value = map.contains(columnName) ?
+            const auto value = map.contains(columnName) ?
                 _data.valueAt(map.at(columnName), static_cast<size_t>(rowIndex)) : QString{};
             userData.setValue(column, annotationName, value);
         }

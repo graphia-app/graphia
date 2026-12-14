@@ -110,7 +110,7 @@ bool UserElementData<E>::setAttributeType(IGraphModel& graphModel,
     if(!graphModel.attributeExists(attributeName))
         return false;
 
-    auto userDataVectorName = _inverseExposedAsAttributes.at(attributeName);
+    const auto userDataVectorName = _inverseExposedAsAttributes.at(attributeName);
     const auto* userDataVector = vector(userDataVectorName);
     auto* attribute = graphModel.attributeByName(attributeName);
 
@@ -224,7 +224,7 @@ std::vector<QString> UserElementData<E>::exposeAsAttributes(IGraphModel& graphMo
 
         QString attributeName;
 
-        auto savedOverride = std::ranges::find_if(_exposedAttributeOverrides,
+        const auto savedOverride = std::ranges::find_if(_exposedAttributeOverrides,
             [&userDataVectorName](const auto& exposedAttributeOverride)
             {
                 return exposedAttributeOverride.second._vectorName == userDataVectorName;
@@ -248,7 +248,7 @@ std::vector<QString> UserElementData<E>::exposeAsAttributes(IGraphModel& graphMo
         attributeOverride._vectorName = userDataVectorName;
         createdAttributeNames.emplace_back(attributeName);
 
-        auto type = attributeOverride._type != ValueType::Unknown ?
+        const auto type = attributeOverride._type != ValueType::Unknown ?
             UserDataVector::equivalentTypeFor(attributeOverride._type) :
             userDataVector->type();
 
@@ -279,7 +279,7 @@ std::vector<QString> UserElementData<E>::exposeAsAttributes(IGraphModel& graphMo
             return QVariantMap{{u"userDataType"_s, static_cast<int>(valueType)}};
         });
 
-        auto description = !attributeOverride._description.isEmpty() ?
+        const auto description = !attributeOverride._description.isEmpty() ?
             attributeOverride._description :
             QObject::tr("%1 is a user defined attribute.").arg(graphModel.attributeDisplayName(attributeName));
 
@@ -330,9 +330,9 @@ json UserElementData<E>::save(const IMutableGraph &, const std::vector<E> &eleme
     std::vector<size_t> indexes;
     json jsonIds = json::array();
 
-    for(auto elementId : elementIds)
+    for(const auto elementId : elementIds)
     {
-        auto index = _indexes->at(elementId);
+        const auto index = _indexes->at(elementId);
         if(index._set)
         {
             jsonIds.push_back(elementId);
@@ -392,7 +392,7 @@ bool UserElementData<E>::load(const json &jsonObject, Progressable &progressable
 
     if(!_indexes->empty())
     {
-        auto it = std::max_element(_indexes->begin(), _indexes->end(),
+        const auto it = std::max_element(_indexes->begin(), _indexes->end(),
                                    [](const auto& a, const auto& b)
                                    {
                                        if(!a._set && b._set)
@@ -421,7 +421,7 @@ bool UserElementData<E>::load(const json &jsonObject, Progressable &progressable
         const auto& attributeTypes = jsonObject["attributes"];
         for(const auto& i : attributeTypes.items())
         {
-            auto attributeName = QString::fromStdString(i.key());
+            const auto attributeName = QString::fromStdString(i.key());
             const auto& override = i.value();
 
             if(override.contains("type"))

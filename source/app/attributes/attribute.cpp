@@ -454,7 +454,7 @@ Attribute::Name Attribute::parseAttributeName(QString name)
         name = name.mid(0, dotIndex);
     }
 
-    auto unquoted = [](const QString& text)
+    const auto unquoted = [](const QString& text)
     {
         if(text.size() < 2 || !text.startsWith('"') || !text.endsWith('"'))
             return text;
@@ -467,7 +467,7 @@ Attribute::Name Attribute::parseAttributeName(QString name)
 
 QString Attribute::attributeNameForExpression(const QString& name)
 {
-    auto parsedAttributeName = parseAttributeName(name);
+    const auto parsedAttributeName = parseAttributeName(name);
 
     QString prefix;
     switch(parsedAttributeName._type)
@@ -559,7 +559,7 @@ QString Attribute::storedValue(const QString& displayValue) const
 
 Attribute::DisplayValueFns Attribute::numberedDisplayValueFns(const QString& prefix, const QString& displayTemplate)
 {
-    auto numberOf = [](const QString& text, const QString& before, const QString& after) -> std::optional<int>
+    const auto numberOf = [](const QString& text, const QString& before, const QString& after) -> std::optional<int>
     {
         if(!text.startsWith(before) || !text.endsWith(after) || text.size() <= before.size() + after.size())
             return std::nullopt;
@@ -571,9 +571,9 @@ Attribute::DisplayValueFns Attribute::numberedDisplayValueFns(const QString& pre
     };
 
     // The text either side of the number when shown
-    auto placeholderIndex = displayTemplate.indexOf(u"%1"_s);
-    auto displayBefore = displayTemplate.left(placeholderIndex);
-    auto displayAfter = placeholderIndex >= 0 ? displayTemplate.mid(placeholderIndex + 2) : QString();
+    const auto placeholderIndex = displayTemplate.indexOf(u"%1"_s);
+    const auto displayBefore = displayTemplate.left(placeholderIndex);
+    const auto displayAfter = placeholderIndex >= 0 ? displayTemplate.mid(placeholderIndex + 2) : QString();
 
     return
     {
@@ -600,7 +600,7 @@ Attribute::DisplayValueFns Attribute::mappedDisplayValueFns(const std::map<QStri
         },
         ._storedValue = [displayValues](const QString& displayValue)
         {
-            auto it = std::ranges::find_if(displayValues,
+            const auto it = std::ranges::find_if(displayValues,
                 [&displayValue](const auto& pair) { return pair.second == displayValue; });
 
             return it != displayValues.end() ? it->first : displayValue;
@@ -611,7 +611,7 @@ Attribute::DisplayValueFns Attribute::mappedDisplayValueFns(const std::map<QStri
 QString Attribute::fullyQualifiedDisplayName(const QString& name,
     const std::function<QString(const QString&)>& displayNameOf)
 {
-    auto attributeName = parseAttributeName(name);
+    const auto attributeName = parseAttributeName(name);
     auto displayName = displayNameOf(attributeName._name);
 
     if(!attributeName._parameter.isEmpty())

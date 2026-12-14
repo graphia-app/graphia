@@ -104,7 +104,7 @@ bool GMLSaver::save()
     stream << "graph\n[\n";
     level++;
 
-    auto attributes = [&](auto elementId, const std::vector<QString>& attributeNames)
+    const auto attributes = [&](auto elementId, const std::vector<QString>& attributeNames)
     {
         for(const auto& attributeName : attributeNames)
         {
@@ -128,7 +128,7 @@ bool GMLSaver::save()
             }
             else if(attribute->valueType() & ValueType::Numerical)
             {
-                auto value = attribute->numericValueOf(elementId);
+                const auto value = attribute->numericValueOf(elementId);
                 if(!std::isnan(value))
                 {
                     stream << indent(level) << alphanumAttributeNames[attributeName] << " "
@@ -139,7 +139,7 @@ bool GMLSaver::save()
     };
 
     setPhase(QObject::tr("Nodes"));
-    for(auto nodeId : _graphModel->graph().nodeIds())
+    for(const auto nodeId : _graphModel->graph().nodeIds())
     {
         const QString nodeName = escape(_graphModel->nodeName(nodeId));
         stream << indent(level) << "node\n";
@@ -156,7 +156,7 @@ bool GMLSaver::save()
     }
 
     setPhase(QObject::tr("Edges"));
-    for(auto edgeId : _graphModel->graph().edgeIds())
+    for(const auto edgeId : _graphModel->graph().edgeIds())
     {
         const auto& edge = _graphModel->graph().edgeById(edgeId);
 

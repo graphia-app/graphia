@@ -40,11 +40,11 @@ void TabularDataModel::setTransposed(bool transposed)
 
 bool TabularDataModel::columnIsNumerical(int column, int fromRow) const
 {
-    auto c = static_cast<size_t>(column);
+    const auto c = static_cast<size_t>(column);
 
     if(_data != nullptr && c < _data->numColumns())
     {
-        auto type = _data->columnTypeIdentity(c, static_cast<size_t>(fromRow)).type();
+        const auto type = _data->columnTypeIdentity(c, static_cast<size_t>(fromRow)).type();
 
         return type == TypeIdentity::Type::Int || type == TypeIdentity::Type::Float;
     }
@@ -70,8 +70,8 @@ int TabularDataModel::columnCount(const QModelIndex&) const
 
 QVariant TabularDataModel::data(const QModelIndex& index, int) const
 {
-    auto row = static_cast<size_t>(index.row());
-    auto column = static_cast<size_t>(index.column());
+    const auto row = static_cast<size_t>(index.row());
+    const auto column = static_cast<size_t>(index.column());
 
     if(row >= _data->numRows() || column >= _data->numColumns())
         return  {};

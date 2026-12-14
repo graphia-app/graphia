@@ -98,7 +98,7 @@ void ShaderTools::loadShaderProgram(QOpenGLShaderProgram& program,
         std::cerr << shaderName.toStdString() << ": " << msg.toStdString() << lineEnding;
     });
 
-    auto atExit = std::experimental::make_scope_exit([previousHandler] { qInstallMessageHandler(previousHandler); });
+    const auto atExit = std::experimental::make_scope_exit([previousHandler] { qInstallMessageHandler(previousHandler); });
 
     shaderName = vertexShader;
     if(!program.addShaderFromSourceCode(QOpenGLShader::Vertex, shaderStringFromFile(vertexShader, defines)))

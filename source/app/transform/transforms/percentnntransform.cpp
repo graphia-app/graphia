@@ -39,8 +39,8 @@ void PercentNNTransform::apply(TransformedGraph& target)
         return;
     }
 
-    auto percent = static_cast<size_t>(std::get<int>(config().parameterByName(u"Percent"_s)->_value));
-    auto minimum = static_cast<size_t>(std::get<int>(config().parameterByName(u"Minimum"_s)->_value));
+    const auto percent = static_cast<size_t>(std::get<int>(config().parameterByName(u"Percent"_s)->_value));
+    const auto minimum = static_cast<size_t>(std::get<int>(config().parameterByName(u"Minimum"_s)->_value));
 
     auto attribute = _graphModel->attributeValueByName(config().attributeNames().front());
     const bool ascending = config().parameterHasValue(u"RankOrder"_s, u"Ascending"_s);
@@ -56,12 +56,12 @@ void PercentNNTransform::apply(TransformedGraph& target)
     EdgeArray<bool> removees(target, true);
 
     uint64_t progress = 0;
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
         auto edgeIds = target.nodeById(nodeId).edgeIds();
 
-        auto k = std::max((edgeIds.size() * percent) / 100, minimum);
-        auto kthPlus1 = edgeIds.begin() + static_cast<std::ptrdiff_t>(std::min(k, edgeIds.size()));
+        const auto k = std::max((edgeIds.size() * percent) / 100, minimum);
+        const auto kthPlus1 = edgeIds.begin() + static_cast<std::ptrdiff_t>(std::min(k, edgeIds.size()));
 
         if(ascending)
         {
@@ -76,7 +76,7 @@ void PercentNNTransform::apply(TransformedGraph& target)
 
         for(auto it = edgeIds.begin(); it != kthPlus1; ++it)
         {
-            auto position = static_cast<size_t>(std::distance(edgeIds.begin(), it) + 1);
+            const auto position = static_cast<size_t>(std::distance(edgeIds.begin(), it) + 1);
 
             if(target.edgeById(*it).sourceId() == nodeId)
                 ranks[*it]._source = position;

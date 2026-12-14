@@ -37,7 +37,7 @@ template<typename C, typename T> QDebug operator<<(QDebug d, const ElementIdDist
 template<typename T> QDebug operator<<(QDebug d, const ElementIdDistinctSets<T>& set)
 {
     d << "[";
-    for(auto id : set)
+    for(const auto id : set)
         d << id;
     d << "]";
 

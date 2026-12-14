@@ -80,10 +80,10 @@ private:
     template<typename Event>
     DragType dragTypeForEvent(const Event* event) const
     {
-        auto minPixel = customPlot().yAxis->coordToPixel(_min);
-        auto maxPixel = customPlot().yAxis->coordToPixel(_max);
+        const auto minPixel = customPlot().yAxis->coordToPixel(_min);
+        const auto maxPixel = customPlot().yAxis->coordToPixel(_max);
 
-        auto yPos = static_cast<double>(event->position().y());
+        const auto yPos = static_cast<double>(event->position().y());
 
         const double hoverThreshold = 5.0;
         const bool overMin = std::abs(minPixel - yPos) < hoverThreshold;

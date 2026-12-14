@@ -37,14 +37,14 @@ static Alert combineAttributesTransformConfigIsValid(const GraphModel& graphMode
 
     if(atApplication)
     {
-        auto firstAttribute = graphModel.attributeValueByName(attributeNames.at(0));
-        auto secondAttribute = graphModel.attributeValueByName(attributeNames.at(1));
+        const auto firstAttribute = graphModel.attributeValueByName(attributeNames.at(0));
+        const auto secondAttribute = graphModel.attributeValueByName(attributeNames.at(1));
 
         if(firstAttribute.elementType() != secondAttribute.elementType())
             return {AlertType::Error, QObject::tr("Attributes must both be node or edge attributes, not a mixture")};
     }
 
-    auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
+    const auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
     if(!GraphModel::attributeNameIsValid(newAttributeName))
         return {AlertType::Error, QObject::tr("Invalid Attribute Name: '%1'").arg(newAttributeName)};
 
@@ -55,7 +55,7 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Combine Attributes"));
 
-    auto alert = combineAttributesTransformConfigIsValid(*_graphModel, config(), true);
+    const auto alert = combineAttributesTransformConfigIsValid(*_graphModel, config(), true);
     if(alert._type != AlertType::None)
     {
         addAlert(alert);
@@ -70,7 +70,7 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
     auto newAttributeName = config().parameterByName(u"Name"_s)->valueAsString();
     auto attributeValue = config().parameterByName(u"AttributeValue"_s)->valueAsString();
 
-    auto combine =
+    const auto combine =
     [&](const auto& elementIds)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
@@ -78,7 +78,7 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
         ElementIdArray<E, QString> newValues(target);
         TypeIdentity typeIdentity;
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
             const QString firstValue = firstAttribute.stringValueOf(elementId);
             const QString secondValue = secondAttribute.stringValueOf(elementId);
@@ -107,7 +107,7 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
         case TypeIdentity::Type::Int:
         {
             ElementIdArray<E, int> newIntValues(target);
-            for(auto elementId : elementIds)
+            for(const auto elementId : elementIds)
                 newIntValues[elementId] = newValues[elementId].toInt();
 
             attribute.setIntValueFn([newIntValues](E elementId) { return newIntValues[elementId]; })
@@ -118,7 +118,7 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
         case TypeIdentity::Type::Float:
         {
             ElementIdArray<E, double> newFloatValues(target);
-            for(auto elementId : elementIds)
+            for(const auto elementId : elementIds)
                 newFloatValues[elementId] = newValues[elementId].toDouble();
 
             attribute.setFloatValueFn([newFloatValues](E elementId) { return newFloatValues[elementId]; })

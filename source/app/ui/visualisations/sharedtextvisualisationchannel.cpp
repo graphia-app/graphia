@@ -54,7 +54,7 @@ TextVisuals SharedTextVisualisationChannel::textVisuals(const QString& attribute
         ._rhs = GraphTransformConfig::AttributeRef{u"target.%1"_s.arg(attributeName)},
     };
 
-    auto conditionFn = CreateConditionFnFor::edge(graphModel, condition);
+    const auto conditionFn = CreateConditionFnFor::edge(graphModel, condition);
     Q_ASSERT(conditionFn != nullptr);
     if(conditionFn == nullptr)
         return {};
@@ -82,7 +82,7 @@ TextVisuals SharedTextVisualisationChannel::textVisuals(const QString& attribute
 
         case MultiElementType::Head:
         {
-            auto mergedNodeIds = contractedGraph.mergedNodeIdsForNodeId(nodeId);
+            const auto mergedNodeIds = contractedGraph.mergedNodeIdsForNodeId(nodeId);
 
             textVisual._nodeIds.reserve(static_cast<size_t>(mergedNodeIds.size()));
             for(const NodeId mergedNodeId : mergedNodeIds)

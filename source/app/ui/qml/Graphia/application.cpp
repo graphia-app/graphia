@@ -192,7 +192,7 @@ Application::Application(QObject *parent, bool enableUpdateCheck) :
     registerSaverFactory(std::make_unique<PairwiseSaverFactory>());
     registerSaverFactory(std::make_unique<JSONGraphSaverFactory>());
 
-    auto addTransformFactory = [this](std::unique_ptr<GraphTransformFactory> factory)
+    const auto addTransformFactory = [this](std::unique_ptr<GraphTransformFactory> factory)
     {
         auto transformName = factory->name();
         _graphTransformFactories.emplace(transformName, std::move(factory));
@@ -229,7 +229,7 @@ Application::Application(QObject *parent, bool enableUpdateCheck) :
     addTransformFactory(std::make_unique<RemoveLeavesTransformFactory>());
     addTransformFactory(std::make_unique<RemoveBranchesTransformFactory>());
 
-    auto addVisualisationChannelFactory = [this](std::unique_ptr<VisualisationChannelFactory> factory)
+    const auto addVisualisationChannelFactory = [this](std::unique_ptr<VisualisationChannelFactory> factory)
     {
         auto channelName = factory->name();
         _visualisationChannelFactories.emplace(channelName, std::move(factory));
@@ -256,7 +256,7 @@ Application::~Application() = default;
 
 IPlugin* Application::pluginForName(const QString& pluginName) const
 {
-    auto pluginIt = std::ranges::find_if(_loadedPlugins,
+    const auto pluginIt = std::ranges::find_if(_loadedPlugins,
     [&pluginName](const auto& loadedPlugin)
     {
         return loadedPlugin._interface->name().compare(pluginName) == 0;
@@ -375,7 +375,7 @@ QStringList Application::urlTypesFor(const QString& extension) const
 
 QString Application::descriptionForUrlType(const QString& urlType) const
 {
-    auto loadedPlugin = std::ranges::find_if(_loadedPlugins, [&urlType](const auto& candidate)
+    const auto loadedPlugin = std::ranges::find_if(_loadedPlugins, [&urlType](const auto& candidate)
         { return candidate._interface->loadableUrlTypeNames().contains(urlType); });
 
     if(loadedPlugin != _loadedPlugins.end())
@@ -412,7 +412,7 @@ QStringList Application::failureReasons(const QUrl& url) const
 
     for(const auto& loadedPlugin : _loadedPlugins)
     {
-        auto failureReason = loadedPlugin._interface->failureReason(url);
+        const auto failureReason = loadedPlugin._interface->failureReason(url);
 
         if(!failureReason.isEmpty())
             failureReasons.append(failureReason);
@@ -450,7 +450,7 @@ void Application::registerSaverFactory(std::unique_ptr<ISaverFactory> saver)
 
 ISaverFactory* Application::saverFactoryByName(const QString& name)
 {
-    auto factoryIt = std::ranges::find_if(_factories,
+    const auto factoryIt = std::ranges::find_if(_factories,
     [&name](const auto& factory)
     {
         return factory->name() == name;
@@ -630,7 +630,7 @@ int Application::linkVersionFor(const QUrl& url) const
 
     host = host.mid(1);
     bool success = false;
-    auto version = host.toInt(&success);
+    const auto version = host.toInt(&success);
 
     if(!success)
         return -1;
@@ -644,7 +644,7 @@ QStringList Application::linkArgumentsFor(const QUrl& url) const
     if(!isNativeLink(url))
         return {};
 
-    auto path = url.path(QUrl::FullyEncoded);
+    const auto path = url.path(QUrl::FullyEncoded);
     auto arguments = path.split('/');
 
     arguments.erase(std::ranges::remove_if(arguments,
@@ -712,7 +712,7 @@ void Application::crash(int crashType)
 {
     std::cerr << "Application::crash() invoked!\n";
 
-    auto _crashType = normaliseQmlEnum<CrashType>(crashType);
+    const auto _crashType = normaliseQmlEnum<CrashType>(crashType);
 
     switch(_crashType)
     {
@@ -738,7 +738,7 @@ void Application::crash(int crashType)
     {
         std::vector<int> v;
         // cppcheck-suppress containerOutOfBounds
-        auto unused = v.at(10000);
+        const auto unused = v.at(10000);
         Q_UNUSED(unused);
         break;
     }
@@ -811,9 +811,9 @@ void Application::submitTrackingData() const
 
 const AttributeDeclaration* Application::attributeDeclaration(const QString& name, const IPlugin* plugin) const
 {
-    auto find = [&name](const AttributeDeclarations& declarations) -> const AttributeDeclaration*
+    const auto find = [&name](const AttributeDeclarations& declarations) -> const AttributeDeclaration*
     {
-        auto it = std::ranges::find_if(declarations,
+        const auto it = std::ranges::find_if(declarations,
             [&name](const auto& declaredAttribute) { return declaredAttribute._name == name; });
 
         return it != declarations.end() ? &*it : nullptr;
@@ -1006,7 +1006,7 @@ bool Application::initialisePlugin(IPlugin* plugin, std::unique_ptr<QPluginLoade
 
     if(pluginNameAlreadyUsed)
     {
-        auto message = QObject::tr("  ...%1 (%2) is already loaded from a different location\n")
+        const auto message = QObject::tr("  ...%1 (%2) is already loaded from a different location\n")
             .arg(pluginName, fileName);
 
         std::cerr << message.toStdString();
@@ -1021,7 +1021,7 @@ bool Application::initialisePlugin(IPlugin* plugin, std::unique_ptr<QPluginLoade
     plugin->initialise(this);
     _loadedPlugins.emplace_back(plugin, std::move(pluginLoader));
 
-    auto message = QObject::tr("  ...%1 (%2)\n")
+    const auto message = QObject::tr("  ...%1 (%2)\n")
         .arg(pluginName, fileName);
 
     std::cerr << message.toStdString();

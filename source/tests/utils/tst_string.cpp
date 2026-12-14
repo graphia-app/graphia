@@ -44,7 +44,7 @@ QString localised(const QString& string)
     const auto locale = QLocale::system();
     QString result;
 
-    for(auto c : string)
+    for(const auto c : string)
     {
         if(c == u'.')
             result += locale.decimalPoint();
@@ -253,7 +253,7 @@ private slots:
         QFETCH(const QString, b);
         QFETCH(const int, expected);
 
-        auto sign = [](int v) { return (v > 0) - (v < 0); };
+        const auto sign = [](int v) { return (v > 0) - (v < 0); };
 
         QCOMPARE(sign(u::numericCompare(a, b)), expected);
         QCOMPARE(sign(u::numericCompare(b, a)), -expected);

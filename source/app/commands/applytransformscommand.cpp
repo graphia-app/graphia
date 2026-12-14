@@ -69,7 +69,7 @@ QString ApplyTransformsCommand::verb() const
 
 QString ApplyTransformsCommand::debugDescription() const
 {
-    auto prev = QSet<QString>(_previousTransformations.begin(), _previousTransformations.end());
+    const auto prev = QSet<QString>(_previousTransformations.begin(), _previousTransformations.end());
     auto diff = QSet<QString>(_transformations.begin(), _transformations.end());
     diff.subtract(prev);
 

@@ -30,7 +30,7 @@ void TextVisual::updatePositions(const NodePositions& nodePositions)
 
     for(const NodeId nodeId : _nodeIds)
     {
-        auto nodePosition = nodePositions.get(nodeId);
+        const auto nodePosition = nodePositions.get(nodeId);
         points.push_back(nodePosition);
     }
 

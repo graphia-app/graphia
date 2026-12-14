@@ -115,7 +115,7 @@ class TestPlots : public QObject
 
     static QStringList tickLabels(QCPAxis* axis)
     {
-        auto ticker = axis->ticker().dynamicCast<QCPAxisTickerText>();
+        const auto ticker = axis->ticker().dynamicCast<QCPAxisTickerText>();
         return ticker != nullptr ? ticker->ticks().values() : QStringList{};
     }
 
@@ -147,7 +147,7 @@ private slots:
         auto plot = createPlot<GraphSizeEstimatePlot>(customPlot);
         QVERIFY(customPlot != nullptr);
 
-        auto estimate = [](int numNodes, int numEdges)
+        const auto estimate = [](int numNodes, int numEdges)
         {
             return TestEnvironment::translated("Estimated Graph Size: %1 Nodes, %2 Edges")
                 .arg(numNodes).arg(numEdges);
@@ -196,7 +196,7 @@ private slots:
         plot->setProperty("graphSizeEstimate", ::graphSizeEstimate());
         customPlot->replot();
 
-        auto pixelFor = [&](double x) { return QPointF(customPlot->xAxis->coordToPixel(x), 150.0); };
+        const auto pixelFor = [&](double x) { return QPointF(customPlot->xAxis->coordToPixel(x), 150.0); };
 
         sendMouseEvent(plot.get(), QEvent::MouseButtonPress, pixelFor(2.0));
         QVERIFY(std::abs(plot->property("threshold").toDouble() - 2.0) < 0.05);
@@ -300,7 +300,7 @@ private slots:
         customPlot->replot();
 
         // Each change rebuilds the plot, so the axis is looked up afresh
-        auto pixelFor = [&](double y) { return QPointF(200.0, customPlot->graph(0)->valueAxis()->coordToPixel(y)); };
+        const auto pixelFor = [&](double y) { return QPointF(200.0, customPlot->graph(0)->valueAxis()->coordToPixel(y)); };
 
         const QSignalSpy manualChange(plot.get(), SIGNAL(manualChangeToMinMax()));
         sendMouseEvent(plot.get(), QEvent::MouseButtonPress, pixelFor(4.0));
@@ -339,20 +339,20 @@ private slots:
         const QCPColorMap* colorMap = nullptr;
         for(int i = 0; i < customPlot->plottableCount(); i++)
         {
-            if(auto* map = qobject_cast<QCPColorMap*>(customPlot->plottable(i)); map != nullptr)
+            if(const auto* map = qobject_cast<QCPColorMap*>(customPlot->plottable(i)); map != nullptr)
                 colorMap = map;
         }
 
         QVERIFY(colorMap != nullptr);
 
         // The cells are offset by a margin of one cell
-        auto cell = [colorMap](int x, int y) { return colorMap->data()->cell(x + 1, y + 1); };
+        const auto cell = [colorMap](int x, int y) { return colorMap->data()->cell(x + 1, y + 1); };
         QCOMPARE(cell(0, 1), 0.001);   // A1, B1
         QCOMPARE(cell(0, 0), 0.5);     // A1, B2
         QCOMPARE(cell(2, 1), 0.02);    // A10, B1
         QCOMPARE(cell(1, 0), 0.03);    // A2, B2
 
-        auto pixelFor = [&](double x, double y)
+        const auto pixelFor = [&](double x, double y)
             { return QPointF(customPlot->xAxis->coordToPixel(x), customPlot->yAxis2->coordToPixel(y)); };
 
         // Clicking a cell gives its row in the table
@@ -369,7 +369,7 @@ private slots:
         const QCPItemText* hoverLabel = nullptr;
         for(int i = 0; i < customPlot->itemCount(); i++)
         {
-            if(auto* text = qobject_cast<QCPItemText*>(customPlot->item(i)); text != nullptr)
+            if(const auto* text = qobject_cast<QCPItemText*>(customPlot->item(i)); text != nullptr)
                 hoverLabel = text;
         }
 

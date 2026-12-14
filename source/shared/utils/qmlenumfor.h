@@ -36,10 +36,10 @@ QmlEnumType qmlEnumFor(const QVariant& v)
 
     if(!success)
     {
-        auto s = v.toString();
+        const auto s = v.toString();
         if(!s.isEmpty())
         {
-            auto metaEnum = QMetaEnum::fromType<QmlEnumType>();
+            const auto metaEnum = QMetaEnum::fromType<QmlEnumType>();
             i = metaEnum.keyToValue(s.toUtf8().constData());
         }
     }

@@ -38,7 +38,7 @@ static TypeIdentity::Type typeOf(const QString& value)
         return TypeIdentity::Type::Int;
 
     // A whole number with more digits than a double holds is most likely an identifier
-    auto isWholeNumberBeyondFloatPrecision = [](const QString& number)
+    const auto isWholeNumberBeyondFloatPrecision = [](const QString& number)
     {
         const qint64 largestExactWholeNumber = qint64{1} << std::numeric_limits<double>::digits;
 
@@ -84,8 +84,8 @@ void TypeIdentity::decrement(Type type)
 
 void TypeIdentity::updateType(const QString& value, const QString& previousValue)
 {
-    auto previousType = typeOf(previousValue);
-    auto type = typeOf(value);
+    const auto previousType = typeOf(previousValue);
+    const auto type = typeOf(value);
 
     if(previousType != Type::Unknown)
         decrement(previousType);

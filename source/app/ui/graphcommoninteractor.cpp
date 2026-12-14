@@ -83,12 +83,12 @@ NodeId nodeIdInsideFrustumNearestPoint(const GraphModel& graphModel,
                                        const BaseFrustum& frustum,
                                        const QVector3D& point)
 {
-    auto nodeIds = nodeIdsInsideFrustum(graphModel, componentId, frustum);
+    const auto nodeIds = nodeIdsInsideFrustum(graphModel, componentId, frustum);
 
     NodeId closestNodeId;
     float minimumDistance = std::numeric_limits<float>::max();
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         if(graphModel.nodeVisual(nodeId).state().test(VisualFlags::Unhighlighted))
             continue;
@@ -315,7 +315,7 @@ static QQuaternion mouseMoveToRotation(const QPoint& prev, const QPoint& cur,
         const QVector2D previous(prev - centre);
         const QVector2D current(cur - centre);
 
-        auto distanceFromCentre = current.length();
+        const auto distanceFromCentre = current.length();
 
         float radians = std::atan2(previous.y(), previous.x()) -
             std::atan2(current.y(), current.x());
@@ -330,7 +330,7 @@ static QQuaternion mouseMoveToRotation(const QPoint& prev, const QPoint& cur,
         const float dampingDistance = deadzoneDistance * 2.0f;
         if(distanceFromCentre < dampingDistance)
         {
-            auto dampingFactor = distanceFromCentre >= deadzoneDistance ?
+            const auto dampingFactor = distanceFromCentre >= deadzoneDistance ?
                 ((distanceFromCentre - deadzoneDistance) /
                 (dampingDistance - deadzoneDistance)) : 0.0f;
 
@@ -370,7 +370,7 @@ void GraphCommonInteractor::rotateRendererByMouseMove(GraphComponentRenderer* re
     const QPoint& from, const QPoint& to)
 {
     auto* camera = renderer->camera();
-    auto rotation = mouseMoveToRotation(from, to, renderer);
+    const auto rotation = mouseMoveToRotation(from, to, renderer);
     camera->setRotation(rotation);
 }
 
@@ -396,7 +396,7 @@ void GraphCommonInteractor::leftMouseUp()
         if(_frustumSelecting)
         {
             const QPoint frustumSelectEnd = cursorPosition();
-            auto selection = selectionForRect(QRect(_frustumSelectStart, frustumSelectEnd));
+            const auto selection = selectionForRect(QRect(_frustumSelectStart, frustumSelectEnd));
 
             if(!selection.empty())
             {
@@ -549,7 +549,7 @@ NodeId GraphCommonInteractor::nodeIdAtPosition(const QPoint& localPosition) cons
     if(renderer == nullptr || !renderer->componentIsValid())
         return {};
 
-    auto ray = renderer->camera()->rayForViewportCoordinates(localPosition.x(), localPosition.y());
+    const auto ray = renderer->camera()->rayForViewportCoordinates(localPosition.x(), localPosition.y());
 
     Collision collision(*_graphModel, renderer->componentId());
     return collision.nearestNodeIntersectingLine(ray.origin(), ray.dir());
@@ -563,9 +563,9 @@ NodeId GraphCommonInteractor::nodeIdNearPosition(const QPoint& localPosition) co
     if(renderer == nullptr || !renderer->componentIsValid())
         return {};
 
-    auto frustum = renderer->camera()->conicalFrustumForViewportCoordinates(
+    const auto frustum = renderer->camera()->conicalFrustumForViewportCoordinates(
                 localPosition.x(), localPosition.y(), PICK_RADIUS);
-    auto ray = renderer->camera()->rayForViewportCoordinates(localPosition.x(), localPosition.y());
+    const auto ray = renderer->camera()->rayForViewportCoordinates(localPosition.x(), localPosition.y());
 
     return nodeIdInsideFrustumNearestPoint(*_graphModel, renderer->componentId(),
                                            frustum, ray.origin());

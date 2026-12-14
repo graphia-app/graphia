@@ -57,7 +57,7 @@ private slots:
     // Each key is a threshold, with the size of the graph its edges would give
     void threshold()
     {
-        auto estimate = graphSizeEstimateThreshold(cycle());
+        const auto estimate = graphSizeEstimateThreshold(cycle());
 
         QCOMPARE(valuesOf(estimate, u"keys"_s), (QVector<double>{0.1, 0.5, 0.8, 0.9}));
         QCOMPARE(valuesOf(estimate, u"numNodes"_s), (QVector<double>{4.0, 4.0, 3.0, 2.0}));
@@ -85,7 +85,7 @@ private slots:
         auto edgeList = cycle();
         edgeList.push_back({._source = NodeId(1), ._target = NodeId(0), ._weight = 0.95});
 
-        auto estimate = graphSizeEstimateThreshold(edgeList);
+        const auto estimate = graphSizeEstimateThreshold(edgeList);
         QCOMPARE(valuesOf(estimate, u"numEdges"_s).at(0), 5.0);
         QCOMPARE(valuesOf(estimate, u"numUniqueEdges"_s).at(0), 4.0);
     }
@@ -93,7 +93,7 @@ private slots:
     // Each key is a value of k, with the size of the graph keeping each node's k best edges
     void knn()
     {
-        auto estimate = graphSizeEstimateKnn(cycle(), 2, 4, 4);
+        const auto estimate = graphSizeEstimateKnn(cycle(), 2, 4, 4);
 
         QCOMPARE(valuesOf(estimate, u"keys"_s), (QVector<double>{2.0, 1.0}));
         QCOMPARE(valuesOf(estimate, u"numNodes"_s), (QVector<double>{4.0, 4.0}));
@@ -104,7 +104,7 @@ private slots:
     // By default, the sample is the whole data
     void knnUnscaled()
     {
-        auto estimate = graphSizeEstimateKnn(cycle(), 2);
+        const auto estimate = graphSizeEstimateKnn(cycle(), 2);
 
         QCOMPARE(valuesOf(estimate, u"numNodes"_s), (QVector<double>{4.0, 4.0}));
         QCOMPARE(valuesOf(estimate, u"numEdges"_s), (QVector<double>{4.0, 3.0}));
@@ -113,7 +113,7 @@ private slots:
     // For k-NN, the number of edges grows linearly with the number of nodes
     void knnScaled()
     {
-        auto estimate = graphSizeEstimateKnn(cycle(), 2, 4, 8);
+        const auto estimate = graphSizeEstimateKnn(cycle(), 2, 4, 8);
 
         QCOMPARE(valuesOf(estimate, u"numNodes"_s), (QVector<double>{8.0, 8.0}));
         QCOMPARE(valuesOf(estimate, u"numEdges"_s), (QVector<double>{8.0, 6.0}));
@@ -122,7 +122,7 @@ private slots:
     // There are at most 100 samples, spread evenly
     void knnSamples()
     {
-        auto estimate = graphSizeEstimateKnn(cycle(), 1000, 4, 4);
+        const auto estimate = graphSizeEstimateKnn(cycle(), 1000, 4, 4);
         auto keys = valuesOf(estimate, u"keys"_s);
 
         QCOMPARE(keys.size(), 100);

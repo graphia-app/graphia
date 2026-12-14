@@ -80,7 +80,7 @@ QVariantMap graphSizeEstimateThreshold(EdgeList edgeList,
     std::set<UndirectedEdge> uniqueEdges;
     auto weight = largestWeight;
 
-    auto append = [&](double w, size_t n, size_t e, size_t ue)
+    const auto append = [&](double w, size_t n, size_t e, size_t ue)
     {
         keys.append(w);
         estimatedNumNodes.append(std::ceil(std::min(static_cast<double>(n) * nodesScale, static_cast<double>(maxNodes))));
@@ -131,13 +131,13 @@ QVariantMap graphSizeEstimateKnn(EdgeList edgeList, size_t maximumK,
     if(edgeList.empty() || maximumK == 0)
         return {};
 
-    auto maxEdges = maxEdgesFor(maxNodes);
-    auto scale = static_cast<double>(maxNodes) / static_cast<double>(numSampleNodes);
+    const auto maxEdges = maxEdgesFor(maxNodes);
+    const auto scale = static_cast<double>(maxNodes) / static_cast<double>(numSampleNodes);
 
     std::ranges::sort(edgeList,
         [](const auto& a, const auto& b) { return std::abs(a._weight) > std::abs(b._weight); });
 
-    auto numEstimateSamples = std::min(static_cast<size_t>(100), maximumK);
+    const auto numEstimateSamples = std::min(static_cast<size_t>(100), maximumK);
     auto sampleIntervals = u::evenDivisionOf(maximumK - 1, numEstimateSamples - 1);
 
     QVector<double> keys;
@@ -173,7 +173,7 @@ QVariantMap graphSizeEstimateKnn(EdgeList edgeList, size_t maximumK,
                 if(i >= indices.size())
                     continue;
 
-                auto index = indices.at(i);
+                const auto index = indices.at(i);
                 edges.insert(index);
 
                 const auto& edge = edgeList.at(index);
@@ -185,8 +185,8 @@ QVariantMap graphSizeEstimateKnn(EdgeList edgeList, size_t maximumK,
             i++;
         }
 
-        auto numEdges = edges.size();
-        auto numUniqueEdges = uniqueEdges.size();
+        const auto numEdges = edges.size();
+        const auto numUniqueEdges = uniqueEdges.size();
 
         keys.append(static_cast<double>(k));
         estimatedNumNodes.append(std::ceil(std::min(static_cast<double>(numNonSingletonNodes) * scale, static_cast<double>(maxNodes))));

@@ -122,7 +122,7 @@ void GraphComponentScene::setViewportSize(int width, int height)
     _height = height;
 
     const auto& componentIds = _graphRenderer->graphModel()->graph().componentIds();
-    for(auto componentId : componentIds)
+    for(const auto componentId : componentIds)
     {
         auto* renderer = _graphRenderer->componentRendererForId(componentId);
         renderer->setDimensions(QRect(0, 0, width, height));
@@ -169,7 +169,7 @@ void GraphComponentScene::finishComponentTransition(ComponentId componentId, Nam
             transitionStyle = TransitionStyle::SlideLeft;
         else if(!componentId.isNull() && !_componentId.isNull())
         {
-            auto incomingComponentSize = _graphRenderer->graphModel()->graph().componentById(componentId)->numNodes();
+            const auto incomingComponentSize = _graphRenderer->graphModel()->graph().componentById(componentId)->numNodes();
 
             if(incomingComponentSize > _componentSize)
                 transitionStyle = TransitionStyle::SlideRight;
@@ -459,12 +459,12 @@ void GraphComponentScene::onComponentSplit(const Graph* graph, const ComponentSp
     if(!visible())
         return;
 
-    auto oldComponentId = componentSplitSet.oldComponentId();
+    const auto oldComponentId = componentSplitSet.oldComponentId();
     if(oldComponentId == _componentId)
     {
         // Both of these things still exist after this returns
-        auto largestSplitter = graph->componentIdOfLargestComponent(componentSplitSet.splitters());
-        auto* oldGraphComponentRenderer = _graphRenderer->componentRendererForId(oldComponentId);
+        const auto largestSplitter = graph->componentIdOfLargestComponent(componentSplitSet.splitters());
+        const auto* oldGraphComponentRenderer = _graphRenderer->componentRendererForId(oldComponentId);
 
         _graphRenderer->executeOnRendererThread([this, largestSplitter, oldGraphComponentRenderer]
         {
@@ -500,9 +500,9 @@ void GraphComponentScene::onComponentsWillMerge(const Graph*, const ComponentMer
     if(!mergers.contains(_componentId))
         return;
 
-    auto newComponentId = componentMergeSet.newComponentId();
+    const auto newComponentId = componentMergeSet.newComponentId();
     auto* newGraphComponentRenderer = _graphRenderer->componentRendererForId(newComponentId);
-    auto* oldGraphComponentRenderer = _graphRenderer->componentRendererForId(_componentId);
+    const auto* oldGraphComponentRenderer = _graphRenderer->componentRendererForId(_componentId);
 
     _graphRenderer->executeOnRendererThread(
     [this, newComponentId, newGraphComponentRenderer, oldGraphComponentRenderer]
@@ -542,7 +542,7 @@ void GraphComponentScene::onGraphWillChange(const Graph* graph)
 
 void GraphComponentScene::onGraphChanged(const Graph* graph, bool changed)
 {
-    auto atExit = std::experimental::make_scope_exit([this] { _graphRenderer->resumeRendererThreadExecution(); });
+    const auto atExit = std::experimental::make_scope_exit([this] { _graphRenderer->resumeRendererThreadExecution(); });
 
     if(!changed)
         return;
@@ -555,7 +555,7 @@ void GraphComponentScene::onGraphChanged(const Graph* graph, bool changed)
         {
             setViewportSize(_width, _height);
 
-            auto finishTransition = [this, graph](bool fromTransition = true)
+            const auto finishTransition = [this, graph](bool fromTransition = true)
             {
                 _graphRenderer->sceneFinishedTransition();
 
@@ -630,7 +630,7 @@ void GraphComponentScene::setProjection(Projection projection)
         }
     }
 
-    auto startProjectionTransition = [this, projection]
+    const auto startProjectionTransition = [this, projection]
     {
         _graphRenderer->executeOnRendererThread([this, projection]
         {

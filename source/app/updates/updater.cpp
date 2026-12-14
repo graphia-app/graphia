@@ -59,7 +59,7 @@ using namespace Qt::Literals::StringLiterals;
 
 static QString tempUpdaterPath()
 {
-    auto appDataLocation = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    const auto appDataLocation = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
 
     if(appDataLocation.isEmpty())
         return {};
@@ -167,7 +167,7 @@ void Updater::downloadUpdate(QNetworkReply* reply)
 {
     u::doAsync([this, reply]
     {
-        auto updateString = reply->readAll();
+        const auto updateString = reply->readAll();
         auto update = updateStringToJson(updateString);
 
         if(update.is_null())
@@ -289,7 +289,7 @@ void Updater::saveUpdate(QNetworkReply* reply)
         emit progressChanged();
 
         // Recursively delete existing update files
-        auto location = updatesLocation();
+        const auto location = updatesLocation();
         if(!location.isEmpty())
         {
             const QDir dir(location);
@@ -384,7 +384,7 @@ void Updater::onReplyReceived(QNetworkReply* reply)
     }
     else
     {
-        auto error = reply->errorString();
+        const auto error = reply->errorString();
         std::cerr << "Error while retrieving update from server (" << error.toStdString() << ").\n";
 
         _state = Updater::State::Idle;
@@ -494,7 +494,7 @@ static bool copyUpdaterToTemporaryLocation(QString& updaterExeFileName)
 bool Updater::showUpdatePrompt(const QStringList& arguments)
 {
 #if QT_CONFIG(process)
-    auto updaterExeFileName = Application::resolvedExe(u"Updater"_s);
+    auto updaterExeFileName = Application::resolvedExe(u"Updater"_s); // NOLINT(misc-const-correctness)
 
 #ifdef Q_OS_WIN
     if(!copyUpdaterToTemporaryLocation(updaterExeFileName))

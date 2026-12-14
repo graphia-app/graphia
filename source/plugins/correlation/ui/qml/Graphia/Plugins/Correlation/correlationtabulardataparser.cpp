@@ -55,7 +55,7 @@ static bool dataRectHasDiscreteValues(const TabularData& tabularData, const QRec
 
         if(progressable != nullptr)
         {
-            auto columnIndex = column - dataRect.left();
+            const auto columnIndex = column - dataRect.left();
             progressable->setProgress((columnIndex * 100) / dataRect.width());
         }
     }
@@ -78,7 +78,7 @@ static bool dataRectHasMissingValues(const TabularData& tabularData, const QRect
 
         if(progressable != nullptr)
         {
-            auto columnIndex = column - dataRect.left();
+            const auto columnIndex = column - dataRect.left();
             progressable->setProgress((columnIndex * 100) / dataRect.width());
         }
     }
@@ -115,7 +115,7 @@ static bool dataRectAppearsToBeContinuous(const TabularData& tabularData, const 
             uniqueValues.emplace(value);
         }
 
-        auto percentOfValuesInColumnThatAreUnique =
+        const auto percentOfValuesInColumnThatAreUnique =
             (uniqueValues.size() * 100) / static_cast<size_t>(dataRect.height());
 
         // If we have few values relative to the size of the column,
@@ -125,7 +125,7 @@ static bool dataRectAppearsToBeContinuous(const TabularData& tabularData, const 
 
         if(progressable != nullptr)
         {
-            auto columnIndex = column - dataRect.left();
+            const auto columnIndex = column - dataRect.left();
             progressable->setProgress((columnIndex * 100) / dataRect.width());
         }
     }
@@ -151,7 +151,7 @@ static std::pair<double, double> dataRectMinMax(const TabularData& tabularData, 
             // We should only be getting called on numeric dataRects
             Q_ASSERT(u::isNumeric(value));
 
-            auto number = u::toNumber(value);
+            const auto number = u::toNumber(value);
 
             min = std::min(number, min);
             max = std::max(number, max);
@@ -159,7 +159,7 @@ static std::pair<double, double> dataRectMinMax(const TabularData& tabularData, 
 
         if(progressable != nullptr)
         {
-            auto columnIndex = column - dataRect.left();
+            const auto columnIndex = column - dataRect.left();
             progressable->setProgress((columnIndex * 100) / dataRect.width());
         }
     }
@@ -294,7 +294,7 @@ bool CorrelationTabularDataParser::parse(const QUrl& fileUrl, const QString& fil
         parseUsing(fileType, [fileUrl, this](auto&& parser)
         {
             _cancellableParser = &parser;
-            auto atExit = std::experimental::make_scope_exit([this] { _cancellableParser = nullptr; });
+            const auto atExit = std::experimental::make_scope_exit([this] { _cancellableParser = nullptr; });
 
             parser.setProgressFn([this](int progress) { setProgress(progress); });
 
@@ -349,7 +349,7 @@ void CorrelationTabularDataParser::autoDetectDataRectangle()
         bool appearsToBeContinuous = false;
         auto numericalMinMax = _numericalMinMax;
 
-        auto numericalDataRect = _dataPtr->findLargestNumericalDataRect(this);
+        const auto numericalDataRect = _dataPtr->findLargestNumericalDataRect(this);
 
         if(numericalDataRect.isEmpty())
         {
@@ -452,23 +452,23 @@ ContinuousDataVectors CorrelationTabularDataParser::sampledContinuousDataRows(
     if(_dataRect.isEmpty())
         return {};
 
-    auto missingDataType = normaliseQmlEnum<MissingDataType>(parameters[u"missingDataType"_s].toInt());
-    auto replacementValue = parameters[u"missingDataValue"_s].toDouble();
-    auto scalingType = normaliseQmlEnum<ScalingType>(parameters[u"scaling"_s].toInt());
-    auto normaliseType = normaliseQmlEnum<NormaliseType>(parameters[u"normalise"_s].toInt());
-    auto clippingType = normaliseQmlEnum<ClippingType>(parameters[u"clippingType"_s].toInt());
-    auto clippingValue = parameters[u"clippingValue"_s].toDouble();
+    const auto missingDataType = normaliseQmlEnum<MissingDataType>(parameters[u"missingDataType"_s].toInt());
+    const auto replacementValue = parameters[u"missingDataValue"_s].toDouble();
+    const auto scalingType = normaliseQmlEnum<ScalingType>(parameters[u"scaling"_s].toInt());
+    const auto normaliseType = normaliseQmlEnum<NormaliseType>(parameters[u"normalise"_s].toInt());
+    const auto clippingType = normaliseQmlEnum<ClippingType>(parameters[u"clippingType"_s].toInt());
+    const auto clippingValue = parameters[u"clippingValue"_s].toDouble();
 
     ContinuousDataVectors dataRows;
     std::vector<double> rowData;
 
-    auto rowIndices = randomRowIndices(static_cast<size_t>(_dataRect.y()), _dataPtr->numRows(), numSampleRows);
+    const auto rowIndices = randomRowIndices(static_cast<size_t>(_dataRect.y()), _dataPtr->numRows(), numSampleRows);
     rowData.reserve(rowIndices.size() * static_cast<size_t>(_dataRect.width()));
 
     for(const size_t rowIndex : rowIndices)
     {
-        auto startColumn = static_cast<size_t>(_dataRect.x());
-        auto finishColumn = startColumn + static_cast<size_t>(_dataRect.width());
+        const auto startColumn = static_cast<size_t>(_dataRect.x());
+        const auto finishColumn = startColumn + static_cast<size_t>(_dataRect.width());
         for(auto columnIndex = startColumn; columnIndex < finishColumn; columnIndex++)
         {
             if(_graphSizeEstimateCancellable.cancelled())
@@ -502,7 +502,7 @@ ContinuousDataVectors CorrelationTabularDataParser::sampledContinuousDataRows(
     CorrelationFileParser::clipValues(clippingType, clippingValue,
         static_cast<size_t>(_dataRect.width()), rowData);
 
-    auto epsilon = CorrelationFileParser::epsilonFor(rowData);
+    const auto epsilon = CorrelationFileParser::epsilonFor(rowData);
     std::ranges::transform(rowData, rowData.begin(),
     [scalingType, epsilon](double value)
     {
@@ -537,13 +537,13 @@ DiscreteDataVectors CorrelationTabularDataParser::sampledDiscreteDataRows(
 
     NodeId nodeId(0);
 
-    auto rowIndices = randomRowIndices(static_cast<size_t>(_dataRect.y()), _dataPtr->numRows(), numSampleRows);
+    const auto rowIndices = randomRowIndices(static_cast<size_t>(_dataRect.y()), _dataPtr->numRows(), numSampleRows);
     for(const size_t rowIndex : rowIndices)
     {
         rowData.clear();
 
-        auto startColumn = static_cast<size_t>(_dataRect.x());
-        auto finishColumn = startColumn + static_cast<size_t>(_dataRect.width());
+        const auto startColumn = static_cast<size_t>(_dataRect.x());
+        const auto finishColumn = startColumn + static_cast<size_t>(_dataRect.width());
         for(auto columnIndex = startColumn; columnIndex < finishColumn; columnIndex++)
         {
             if(_graphSizeEstimateCancellable.cancelled())
@@ -580,11 +580,11 @@ void CorrelationTabularDataParser::estimateGraphSize(const QVariantMap& paramete
     {
         Q_ASSERT(!parameters.isEmpty());
 
-        auto maximumK = static_cast<size_t>(parameters[u"maximumK"_s].toUInt());
-        auto correlationFilterType = normaliseQmlEnum<CorrelationFilterType>(parameters[u"correlationFilterType"_s].toInt());
-        auto correlationDataType = normaliseQmlEnum<CorrelationDataType>(parameters[u"correlationDataType"_s].toInt());
-        auto continuousCorrelationType = normaliseQmlEnum<CorrelationType>(parameters[u"continuousCorrelationType"_s].toInt());
-        auto discreteCorrelationType = normaliseQmlEnum<CorrelationType>(parameters[u"discreteCorrelationType"_s].toInt());
+        const auto maximumK = static_cast<size_t>(parameters[u"maximumK"_s].toUInt());
+        const auto correlationFilterType = normaliseQmlEnum<CorrelationFilterType>(parameters[u"correlationFilterType"_s].toInt());
+        const auto correlationDataType = normaliseQmlEnum<CorrelationDataType>(parameters[u"correlationDataType"_s].toInt());
+        const auto continuousCorrelationType = normaliseQmlEnum<CorrelationType>(parameters[u"continuousCorrelationType"_s].toInt());
+        const auto discreteCorrelationType = normaliseQmlEnum<CorrelationType>(parameters[u"discreteCorrelationType"_s].toInt());
 
         if(_dataPtr->numRows() == 0)
             return QVariantMap();
@@ -602,7 +602,7 @@ void CorrelationTabularDataParser::estimateGraphSize(const QVariantMap& paramete
         case CorrelationDataType::Continuous:
         {
             auto correlation = ContinuousCorrelation::create(continuousCorrelationType, correlationFilterType);
-            auto dataRows = sampledContinuousDataRows(numSampleRows, parameters);
+            const auto dataRows = sampledContinuousDataRows(numSampleRows, parameters);
 
             if(correlation == nullptr || dataRows.empty())
                 return QVariantMap();
@@ -614,7 +614,7 @@ void CorrelationTabularDataParser::estimateGraphSize(const QVariantMap& paramete
         case CorrelationDataType::Discrete:
         {
             auto correlation = DiscreteCorrelation::create(discreteCorrelationType, correlationFilterType);
-            auto dataRows = sampledDiscreteDataRows(numSampleRows, parameters);
+            const auto dataRows = sampledDiscreteDataRows(numSampleRows, parameters);
 
             if(correlation == nullptr || dataRows.empty())
                 return QVariantMap();

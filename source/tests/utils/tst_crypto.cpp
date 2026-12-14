@@ -99,7 +99,7 @@ private slots:
         generateKeyPair(u"b"_s);
 
         // The private key, as PEM
-        auto base64 = readFile(u"a.private.der"_s).toBase64();
+        const auto base64 = readFile(u"a.private.der"_s).toBase64();
         QByteArray pem = "-----BEGIN PRIVATE KEY-----\n";
         for(qsizetype i = 0; i < base64.size(); i += 64)
             pem += base64.mid(i, 64) + "\n";
@@ -113,7 +113,7 @@ private slots:
     {
         const std::string string = "Some text to sign";
 
-        auto signature = u::rsaSignString(string, path(u"a.private.der"_s));
+        const auto signature = u::rsaSignString(string, path(u"a.private.der"_s));
         QVERIFY(!signature.empty());
 
         std::string message;
@@ -130,7 +130,7 @@ private slots:
         QCOMPARE(u::rsaSignString(string, path(u"a.private.pem"_s)), signature);
 
         // As NativeUtils::rsaSignatureForString does, for the updates
-        auto hexSignature = u::bytesToHex(signature);
+        const auto hexSignature = u::bytesToHex(signature);
         QCOMPARE(hexSignature.size(), 2 * signature.size());
         QVERIFY(u::isHex(hexSignature));
         QCOMPARE(u::hexToString(hexSignature), signature);
@@ -139,7 +139,7 @@ private slots:
     void verifyFailures()
     {
         const std::string string = "Some text to sign";
-        auto signature = u::rsaSignString(string, path(u"a.private.der"_s));
+        const auto signature = u::rsaSignString(string, path(u"a.private.der"_s));
 
         std::string message = "unchanged";
 
@@ -189,7 +189,7 @@ private slots:
 
         // Encrypting gives hex, while decrypting takes bytes
         const std::string string = "Some text that is longer than a single AES block";
-        auto encrypted = u::aesEncryptString(string, key);
+        const auto encrypted = u::aesEncryptString(string, key);
         QVERIFY(u::isHex(encrypted));
 
         // CFB mode needs no padding

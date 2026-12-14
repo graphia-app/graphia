@@ -55,15 +55,15 @@ static QString findEdgeWeightAttributeName(const IGraphModel* graphModel)
     std::ranges::sort(edgeAttributeNames,
     [&isWeight, &isValue](const auto& a, const auto& b)
     {
-        auto aIsWeight = isWeight(a);
-        auto bIsWeight = isWeight(b);
+        const auto aIsWeight = isWeight(a);
+        const auto bIsWeight = isWeight(b);
 
         if(aIsWeight && bIsWeight) return a < b;
         if(aIsWeight) return true;
         if(bIsWeight) return false;
 
-        auto aIsValue = isValue(a);
-        auto bIsValue = isValue(b);
+        const auto aIsValue = isValue(a);
+        const auto bIsValue = isValue(b);
 
         if(aIsValue && bIsValue) return a < b;
         if(aIsValue) return true;
@@ -88,7 +88,7 @@ bool PairwiseSaver::save()
     const size_t elementCount = _graphModel->graph().numEdges() + _graphModel->graph().numNodes();
     size_t runningCount = 0;
 
-    auto nameOf = [this](NodeId nodeId)
+    const auto nameOf = [this](NodeId nodeId)
     {
         auto name = _graphModel->nodeName(nodeId);
         name.replace(u"\""_s, u"\"\""_s);
@@ -99,16 +99,16 @@ bool PairwiseSaver::save()
         return name;
     };
 
-    auto edgeWeightAttributeName = findEdgeWeightAttributeName(_graphModel);
+    const auto edgeWeightAttributeName = findEdgeWeightAttributeName(_graphModel);
     const auto* weightAttribute = !edgeWeightAttributeName.isEmpty() ?
         _graphModel->attributeByName(edgeWeightAttributeName) : nullptr;
 
     setPhase(QObject::tr("Edges"));
-    for(auto edgeId : _graphModel->graph().edgeIds())
+    for(const auto edgeId : _graphModel->graph().edgeIds())
     {
         const auto& edge = _graphModel->graph().edgeById(edgeId);
-        auto sourceName = nameOf(edge.sourceId());
-        auto targetName = nameOf(edge.targetId());
+        const auto sourceName = nameOf(edge.sourceId());
+        const auto targetName = nameOf(edge.targetId());
 
         if(weightAttribute != nullptr && !weightAttribute->valueMissingOf(edgeId))
         {
@@ -124,7 +124,7 @@ bool PairwiseSaver::save()
 
     // A row with only one name is a node with no edges
     setPhase(QObject::tr("Nodes"));
-    for(auto nodeId : _graphModel->graph().nodeIds())
+    for(const auto nodeId : _graphModel->graph().nodeIds())
     {
         if(_graphModel->graph().nodeById(nodeId).degree() == 0)
             stream << u"\"%1\"\n"_s.arg(nameOf(nodeId));

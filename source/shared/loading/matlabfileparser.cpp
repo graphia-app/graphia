@@ -31,8 +31,8 @@ struct MatLabMatrix
 
     bool operator>(const MatLabMatrix& other) const
     {
-        auto area = _var != nullptr ? _var->dims[0] * _var->dims[1] : 0;
-        auto otherArea = other._var != nullptr ? other._var->dims[0] * other._var->dims[1] : 0;
+        const auto area = _var != nullptr ? _var->dims[0] * _var->dims[1] : 0;
+        const auto otherArea = other._var != nullptr ? other._var->dims[0] * other._var->dims[1] : 0;
 
         return area > otherArea;
     }
@@ -122,7 +122,7 @@ bool MatLabFileParser::parse(const QUrl& url, IGraphModel*)
 
     while((matVar = Mat_VarReadNext(matFile)) != nullptr)
     {
-        auto candidate = findBiggestMatrix(matVar, complexFound);
+        const auto candidate = findBiggestMatrix(matVar, complexFound);
 
         if(candidate > biggestMatrix)
         {

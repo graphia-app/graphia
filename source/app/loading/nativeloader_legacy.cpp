@@ -138,12 +138,12 @@ static std::set<QString> recordUserDataVectorNames(json& jsonUserData)
 
         // Dots were replaced, as GraphModel::normalisedAttributeName did, and names that were taken
         // numbered, as u::findUniqueName did; a vector whose attribute has no saved settings keeps its name
-        auto name = QString::fromStdString(vectorName).replace(u'.', u'_');
+        const auto name = QString::fromStdString(vectorName).replace(u'.', u'_');
         auto attributeName = name;
 
         for(size_t number = 0; number <= jsonSavedAttributes.size(); number++)
         {
-            auto numberedName = number == 0 ? name : u"%1(%2)"_s.arg(name, QString::number(number));
+            const auto numberedName = number == 0 ? name : u"%1(%2)"_s.arg(name, QString::number(number));
 
             if(jsonSavedAttributes.contains(numberedName.toStdString()) && !attributeNames.contains(numberedName))
             {

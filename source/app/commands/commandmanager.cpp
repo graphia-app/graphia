@@ -133,8 +133,8 @@ void CommandManager::executeReal(ICommandPtr command, CommandAction action)
     commandStartDebug(_debug, _busy, command->description());
 
     auto* commandPtr = command.get();
-    auto verb = command->verb();
-    auto maxUndoLevels = u::pref(u"misc/maxUndoLevels"_s).toInt();
+    const auto verb = command->verb();
+    const auto maxUndoLevels = u::pref(u"misc/maxUndoLevels"_s).toInt();
     doCommand(commandPtr, verb, [this, command = std::move(command), action, maxUndoLevels] mutable
     {
         const std::unique_lock<std::recursive_mutex> lock(_mutex);
@@ -221,7 +221,7 @@ void CommandManager::undoReal(NamedBool<"rollback"> rollback)
         const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
         u::setCurrentThreadName(u"(u) "_s + command->description());
-        auto description = QObject::tr("Undo %1").arg(command->description());
+        const auto description = QObject::tr("Undo %1").arg(command->description());
 
         command->undo();
         _numExecuted--;
@@ -258,7 +258,7 @@ void CommandManager::redoReal()
         const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
         u::setCurrentThreadName(u"(r) "_s + command->description());
-        auto description = QObject::tr("Redo %1").arg(command->description());
+        const auto description = QObject::tr("Redo %1").arg(command->description());
 
         command->execute();
 
@@ -515,7 +515,7 @@ void CommandManager::timerEvent(QTimerEvent*)
     if(_currentCommand == nullptr)
         return;
 
-    auto newCommandProgress = _currentCommand->progress();
+    const auto newCommandProgress = _currentCommand->progress();
 
     if(newCommandProgress != _commandProgress)
     {

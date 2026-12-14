@@ -52,7 +52,7 @@ bool FastInitialLayout::execute(bool, Dimensionality dimensionality)
     // The end result is a quick and dirty "spanning tree" layout
     while(!nodeQueue.empty())
     {
-        auto parentNodeId = nodeQueue.front();
+        const auto parentNodeId = nodeQueue.front();
         nodeQueue.pop();
 
         auto edgeIds = graph.nodeById(parentNodeId).edgeIds();
@@ -67,7 +67,7 @@ bool FastInitialLayout::execute(bool, Dimensionality dimensionality)
         {
             QVector3D up = QVector3D(forward.z(), -forward.x(), forward.y());
 
-            auto dot = QVector3D::dotProduct(up, forward);
+            const auto dot = QVector3D::dotProduct(up, forward);
             up -= (dot * forward);
             up.normalize();
 
@@ -87,7 +87,7 @@ bool FastInitialLayout::execute(bool, Dimensionality dimensionality)
         if(edgeIdIterator != edgeIds.end() && parentNodeId == nodeIds().front())
         {
             const auto& edge = graph.edgeById(*edgeIdIterator);
-            auto childNodeId = edge.oppositeId(parentNodeId);
+            const auto childNodeId = edge.oppositeId(parentNodeId);
 
             const bool visited = visitedNodes.get(childNodeId);
             if(!visited)
@@ -155,16 +155,16 @@ bool FastInitialLayout::execute(bool, Dimensionality dimensionality)
         for(;edgeIdIterator != edgeIds.end(); ++edgeIdIterator)
         {
             const auto& edge = graph.edgeById(*edgeIdIterator);
-            auto childNodeId = edge.oppositeId(parentNodeId);
+            const auto childNodeId = edge.oppositeId(parentNodeId);
 
             if(visitedNodes.get(childNodeId))
                 continue;
 
             nodeQueue.push(childNodeId);
 
-            auto h = -1.0f + ((2.0f * (static_cast<float>(i) - 1.0f)) / static_cast<float>(
+            const auto h = -1.0f + ((2.0f * (static_cast<float>(i) - 1.0f)) / static_cast<float>(
                 static_cast<int>(edgeIds.size()) - 1 + edgeCountOffset));
-            auto theta = std::acos(h);
+            const auto theta = std::acos(h);
             phi = phi + (3.6f / std::sqrt((static_cast<float>(
                 static_cast<int>(edgeIds.size()) + edgeCountOffset)) * (1.0f - (h * h))));
             phi = std::fmod(phi, 2.0f * static_cast<float>(std::numbers::pi_v<float>));

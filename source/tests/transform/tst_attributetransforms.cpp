@@ -82,7 +82,7 @@ QStringList mergedNodeNames(const TestGraphModel& model, const QString& nodeName
     // The merged set is only complete when queried from its head
     if(model.graph().typeOf(nodeId) == MultiElementType::Tail)
     {
-        for(auto otherNodeId : model.graph().nodeIds())
+        for(const auto otherNodeId : model.graph().nodeIds())
         {
             if(model.graph().typeOf(otherNodeId) != MultiElementType::Head)
                 continue;
@@ -100,7 +100,7 @@ QStringList mergedNodeNames(const TestGraphModel& model, const QString& nodeName
 
     QStringList names;
     names.reserve(mergedNodeIds.size());
-    for(auto mergedNodeId : mergedNodeIds)
+    for(const auto mergedNodeId : mergedNodeIds)
         names.append(const_cast<TestGraphModel&>(model).graphModel().nodeName(mergedNodeId));
 
     names.sort();
@@ -181,7 +181,7 @@ private slots:
         auto model = createWeightedCompleteGraph();
         QCOMPARE(model->applyTransforms({u"KNN using $Weight with k = 2"_s}), QStringList{});
 
-        auto check = [&model](const QString& from, const QString& to, int source, int target, double mean)
+        const auto check = [&model](const QString& from, const QString& to, int source, int target, double mean)
         {
             QCOMPARE(model->edgeNumericValue(u"KNNSourceRank"_s, from, to), static_cast<double>(source));
             QCOMPARE(model->edgeNumericValue(u"KNNTargetRank"_s, from, to), static_cast<double>(target));
@@ -208,7 +208,7 @@ private slots:
         QCOMPARE(model->applyTransforms({u"EdgeReduction with Percentage = 0 Minimum = 3"_s}), QStringList{});
 
         QVERIFY(model->graph().numEdges() < 45);
-        for(auto nodeId : model->graph().nodeIds())
+        for(const auto nodeId : model->graph().nodeIds())
             QVERIFY(model->graph().nodeById(nodeId).degree() >= 3);
     }
 
@@ -393,7 +393,7 @@ private slots:
         }), QStringList{});
 
         // a and b are merged, so they now share the value of whichever is the head
-        auto aScore = model->nodeValue(u"Score"_s, u"a"_s);
+        const auto aScore = model->nodeValue(u"Score"_s, u"a"_s);
         QCOMPARE(model->nodeValue(u"Score"_s, u"b"_s), aScore);
         QVERIFY(aScore == u"1"_s || aScore == u"3"_s);
 
@@ -414,7 +414,7 @@ private slots:
             u"ForwardAttribute using $Weight"_s
         }), QStringList{});
 
-        auto acWeight = model->edgeValue(u"Weight"_s, u"a"_s, u"c"_s);
+        const auto acWeight = model->edgeValue(u"Weight"_s, u"a"_s, u"c"_s);
         QCOMPARE(model->edgeValue(u"Weight"_s, u"b"_s, u"c"_s), acWeight);
         QVERIFY(acWeight == u"5"_s || acWeight == u"7"_s);
     }

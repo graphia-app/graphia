@@ -231,8 +231,8 @@ void Preferences::componentComplete()
         {
             if(property.hasNotifySignal())
             {
-                auto index = metaObject()->indexOfSlot("onPropertyChanged()");
-                auto slot = metaObject()->method(index);
+                const auto index = metaObject()->indexOfSlot("onPropertyChanged()");
+                const auto slot = metaObject()->method(index);
                 QObject::connect(this, property.notifySignal(), this, slot);
             }
         });
@@ -250,7 +250,7 @@ QMetaProperty Preferences::propertyByName(const QString& propertyName) const
 {
     if(!propertyName.isEmpty())
     {
-        auto index = metaObject()->indexOfProperty(propertyName.toLatin1().constData());
+        const auto index = metaObject()->indexOfProperty(propertyName.toLatin1().constData());
         if(index >= 0)
             return metaObject()->property(index);
     }
@@ -263,7 +263,7 @@ static QString propertyNameFrom(const QString& preferenceName)
     static const QRegularExpression sepRegex(uR"(\/)"_s);
     if(preferenceName.contains(sepRegex))
     {
-        auto stringList = preferenceName.split(sepRegex);
+        const auto stringList = preferenceName.split(sepRegex);
         if(stringList.size() == 2)
             return stringList.at(1);
     }

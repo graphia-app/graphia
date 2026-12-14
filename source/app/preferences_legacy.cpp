@@ -36,8 +36,8 @@ static void normaliseDefaultSizes()
 {
     if(u::prefExists(u"visuals/defaultNodeSize"_s))
     {
-        auto absNodeSize = u::pref(u"visuals/defaultNodeSize"_s).toFloat();
-        auto normalNodeSize = u::normalise(LimitConstants::minimumNodeSize(),
+        const auto absNodeSize = u::pref(u"visuals/defaultNodeSize"_s).toFloat();
+        const auto normalNodeSize = u::normalise(LimitConstants::minimumNodeSize(),
                                            LimitConstants::maximumNodeSize(), absNodeSize);
 
         u::setPref(u"visuals/defaultNormalNodeSize"_s, normalNodeSize);
@@ -46,8 +46,8 @@ static void normaliseDefaultSizes()
 
     if(u::prefExists(u"visuals/defaultEdgeSize"_s))
     {
-        auto absEdgeSize = u::pref(u"visuals/defaultEdgeSize"_s).toFloat();
-        auto normalEdgeSize = u::normalise(LimitConstants::minimumEdgeSize(),
+        const auto absEdgeSize = u::pref(u"visuals/defaultEdgeSize"_s).toFloat();
+        const auto normalEdgeSize = u::normalise(LimitConstants::minimumEdgeSize(),
                                            LimitConstants::maximumEdgeSize(), absEdgeSize);
 
         u::setPref(u"visuals/defaultNormalEdgeSize"_s, normalEdgeSize);

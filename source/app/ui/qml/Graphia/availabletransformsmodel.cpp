@@ -36,7 +36,7 @@ AvailableTransformsModel::AvailableTransformsModel(const GraphModel& graphModel,
     _graphModel(&graphModel),
     _transformNames(graphModel.availableTransformNames())
 {
-    auto updateFavouriteTransforms = [this](const QString& favouriteTransformsString)
+    const auto updateFavouriteTransforms = [this](const QString& favouriteTransformsString)
     {
         auto jsonArray = parseJsonFrom(favouriteTransformsString.toUtf8());
 

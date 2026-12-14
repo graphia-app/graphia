@@ -63,7 +63,7 @@ public:
 
             for(const auto& command : _commands)
             {
-                auto subCommandPastParticiple = command->pastParticiple();
+                const auto subCommandPastParticiple = command->pastParticiple();
 
                 if(subCommandPastParticiple.isEmpty())
                     continue;
@@ -92,7 +92,7 @@ public:
 
         for(const auto& command : _commands)
         {
-            auto indent = u"  "_s;
+            const auto indent = u"  "_s;
             auto commandDescription = indent + command->debugDescription();
             commandDescription.replace(u"\n"_s, u"\n"_s + indent);
 

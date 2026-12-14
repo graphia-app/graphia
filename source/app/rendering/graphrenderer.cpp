@@ -71,7 +71,7 @@ using namespace Qt::Literals::StringLiterals;
 template<typename Target>
 void initialiseFromGraph(const Graph* graph, Target& target)
 {
-    for(auto componentId : graph->componentIds())
+    for(const auto componentId : graph->componentIds())
         target.onComponentAdded(graph, componentId, false);
 
     target.onGraphChanged(graph, true);
@@ -139,7 +139,7 @@ GraphRenderer::GraphRenderer(GraphModel* graphModel, CommandManager* commandMana
     connect(_graphModel, &GraphModel::visualsChanged, [this](
         VisualChangeFlags nodeChange, VisualChangeFlags edgeChange, VisualChangeFlags textChange)
     {
-        auto textChanged = [](VisualChangeFlags change)
+        const auto textChanged = [](VisualChangeFlags change)
         {
             return Flags<VisualChangeFlags>(change).test(VisualChangeFlags::Text);
         };
@@ -234,7 +234,7 @@ void GraphRenderer::createGPUGlyphData(const QString& text, const GPUGraphData::
 {
     Q_ASSERT(gpuGraphData != nullptr);
 
-    auto& textLayout = _textLayoutResults._layouts[text];
+    const auto& textLayout = _textLayoutResults._layouts[text];
     Q_ASSERT(textLayout._initialised);
 
     const auto verticalCentre = -textLayout._xHeight * textScale * 0.5f;
@@ -260,7 +260,7 @@ void GraphRenderer::createGPUGlyphData(const QString& text, const GPUGraphData::
     {
         GPUGraphData::GlyphData glyphData;
 
-        auto textureGlyph = _textLayoutResults._glyphs[glyph._index];
+        const auto textureGlyph = _textLayoutResults._glyphs[glyph._index];
 
         glyphData._component = componentIndex;
 
@@ -300,7 +300,7 @@ void GraphRenderer::updateGPUNodePositions()
 
 void GraphRenderer::updateGPUNodeSizes()
 {
-    for(auto nodeId : _graphModel->graph().nodeIds())
+    for(const auto nodeId : _graphModel->graph().nodeIds())
         _nodeGeometry.setSize(nodeId, _graphModel->nodeVisual(nodeId)._size);
 }
 
@@ -326,8 +326,8 @@ void GraphRenderer::updateGPUDataIfRequired()
 
     const float textScale = u::pref(u"visuals/textSize"_s).toFloat();
     auto textAlignment = normaliseQmlEnum<TextAlignment>(u::pref(u"visuals/textAlignment"_s).toInt());
-    auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
-    auto showEdgeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showEdgeText"_s).toInt());
+    const auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
+    const auto showEdgeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showEdgeText"_s).toInt());
     auto edgeVisualType = normaliseQmlEnum<EdgeVisualType>(u::pref(u"visuals/edgeVisualType"_s).toInt());
 
     // Ignore the setting if the graph is undirected
@@ -381,13 +381,13 @@ void GraphRenderer::updateGPUDataIfRequired()
         Layer textLayer([this, componentAlpha]
             { return gpuGraphDataForOverlay(componentAlpha); });
 
-        auto layerFor = [&](const ElementVisual& visual)
+        const auto layerFor = [&](const ElementVisual& visual)
         {
             return visual._state.test(VisualFlags::Unhighlighted) ?
                 unhighlightedLayer.get() : highlightedLayer.get();
         };
 
-        for(auto nodeId : componentRenderer->nodeIds())
+        for(const auto nodeId : componentRenderer->nodeIds())
         {
             if(_hiddenNodes.get(nodeId))
                 continue;
@@ -645,7 +645,7 @@ void GraphRenderer::moveFocusToNode(NodeId nodeId, float radius)
     else if(mode() == Mode::Overview)
     {
         // To focus on a node, we need to be in component mode
-        auto componentId = _graphModel->graph().componentIdOfNode(nodeId);
+        const auto componentId = _graphModel->graph().componentIdOfNode(nodeId);
         switchToComponentMode("doTransition"_yes, componentId, nodeId, radius);
     }
 }
@@ -692,7 +692,7 @@ void GraphRenderer::rendererFinishedTransition()
     }
 
     // If the focused node may have changed, its text will need an update
-    auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
+    const auto showNodeText = normaliseQmlEnum<TextState>(u::pref(u"visuals/showNodeText"_s).toInt());
     if(showNodeText == TextState::Focused)
         updateGPUData(When::Later);
 
@@ -776,7 +776,7 @@ void GraphRenderer::finishTransitionToOverviewMode(NamedBool<"doTransition"> doT
     {
         // When we first change to overview mode we want all
         // the renderers to be in their reset state
-        for(auto componentId : _graphModel->graph().componentIds())
+        for(const auto componentId : _graphModel->graph().componentIds())
         {
             auto* renderer = componentRendererForId(componentId);
             renderer->resetView();
@@ -843,7 +843,7 @@ void GraphRenderer::switchToOverviewMode(NamedBool<"doTransition"> doTransition,
         {
             _graphComponentScene->clearQueuedTransition();;
 
-            auto doPostViewResetTransition = [this, focusComponentIds]
+            const auto doPostViewResetTransition = [this, focusComponentIds]
             {
                 sceneFinishedTransition();
                 _transition.willBeImmediatelyReused();
@@ -1047,10 +1047,10 @@ void GraphRenderer::updateText()
 {
     const std::unique_lock<std::recursive_mutex> lock(_glyphMap->mutex());
 
-    for(auto nodeId : _graphModel->graph().nodeIds())
+    for(const auto nodeId : _graphModel->graph().nodeIds())
         _glyphMap->addText(_graphModel->nodeVisual(nodeId)._text);
 
-    for(auto edgeId : _graphModel->graph().edgeIds())
+    for(const auto edgeId : _graphModel->graph().edgeIds())
         _glyphMap->addText(_graphModel->edgeVisual(edgeId)._text);
 
     _graphModel->forEachTextVisual([this](const TextVisual& textVisual)
@@ -1100,9 +1100,9 @@ void GraphRenderer::processEventQueue()
         // used to generate them, specifically a touchscreen laptop. Under this
         // regime, we seem to only get QSinglePointEvents. This is a base for
         // QMouseEvent, so we get the same information we need for both cases.
-        auto* singlePointEvent = dynamic_cast<QSinglePointEvent*>(e.get());
-        auto* wheelEvent = dynamic_cast<QWheelEvent*>(e.get());
-        auto* nativeEvent = dynamic_cast<QNativeGestureEvent*>(e.get());
+        const auto* singlePointEvent = dynamic_cast<QSinglePointEvent*>(e.get());
+        const auto* wheelEvent = dynamic_cast<QWheelEvent*>(e.get());
+        const auto* nativeEvent = dynamic_cast<QNativeGestureEvent*>(e.get());
 
         // Anything but moving over the graph delays accumulation, wheels and gestures included
         if(e->isSinglePointEvent())
@@ -1265,7 +1265,7 @@ GraphRenderer::Mode GraphRenderer::bestFocusParameters(GraphDisplay* graphDispla
         return Mode::Component;
     }
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
         componentIds.insert(_graphModel->graph().componentIdOfNode(nodeId));
 
     if(componentIds.size() > 1)
@@ -1293,9 +1293,9 @@ GraphRenderer::Mode GraphRenderer::bestFocusParameters(GraphDisplay* graphDispla
     // pick the closest node to where ever this happens to be
     std::vector<QVector3D> points;
     points.reserve(nodeIds.size());
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
-        auto nodePosition = _graphModel->nodePositions().get(nodeId);
+        const auto nodePosition = _graphModel->nodePositions().get(nodeId);
         points.push_back(nodePosition);
     }
 
@@ -1303,9 +1303,9 @@ GraphRenderer::Mode GraphRenderer::bestFocusParameters(GraphDisplay* graphDispla
     const QVector3D centre = boundingSphere.centre();
     float minDistance = std::numeric_limits<float>::max();
     NodeId closestToCentreNodeId;
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
-        auto nodePosition = _graphModel->nodePositions().get(nodeId);
+        const auto nodePosition = _graphModel->nodePositions().get(nodeId);
         const float distance = (centre - nodePosition).length();
 
         if(distance < minDistance)
@@ -1354,7 +1354,7 @@ void GraphRenderer::render()
     QQuickOpenGLUtils::resetOpenGLState();
     glViewport(0, 0, width(), height());
 
-    auto renderFrame = [this]
+    const auto renderFrame = [this]
     {
         renderGraph();
         render2D(_selectionRect);
@@ -1373,7 +1373,7 @@ void GraphRenderer::render()
             const int MaxSamplesPerFrame = 4;
             const auto BudgetMs = 1000.0 / 30.0;
 
-            auto samplesPerFrame = [this, MaxSamplesPerFrame, BudgetMs]
+            const auto samplesPerFrame = [this, MaxSamplesPerFrame, BudgetMs]
             {
                 return std::clamp(static_cast<int>(std::lround(BudgetMs / std::max(_msPerAccumulatedSample, 0.001))),
                     1, MaxSamplesPerFrame);
@@ -1479,7 +1479,7 @@ void GraphRenderer::synchronize(QQuickFramebufferObject* item)
     ComponentIdSet componentIds;
     NodeId focusNodeId;
     float radius = GraphComponentRenderer::COMFORTABLE_ZOOM_RADIUS;
-    auto targetMode = bestFocusParameters(graphDisplay, componentIds, focusNodeId, radius);
+    const auto targetMode = bestFocusParameters(graphDisplay, componentIds, focusNodeId, radius);
     const ComponentId focusComponentId = graphDisplay->desiredFocusComponentId();
 
     if(mode() == Mode::Component && targetMode == Mode::Overview)

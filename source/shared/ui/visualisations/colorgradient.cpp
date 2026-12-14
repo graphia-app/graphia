@@ -47,7 +47,7 @@ ColorGradient::ColorGradient(const QString& descriptor)
     for(const auto& i : jsonDocument.items())
     {
         bool isNumber = false;
-        auto value = QString::fromStdString(i.key()).toDouble(&isNumber);
+        const auto value = QString::fromStdString(i.key()).toDouble(&isNumber);
 
         if(!isNumber || !i.value().is_string())
         {
@@ -55,7 +55,7 @@ ColorGradient::ColorGradient(const QString& descriptor)
             continue;
         }
 
-        auto colorString = QString::fromStdString(i.value().get<std::string>());
+        const auto colorString = QString::fromStdString(i.value().get<std::string>());
 
         _stops.emplace_back(Stop{._value = value, ._color = colorString});
     }
@@ -78,13 +78,13 @@ QColor ColorGradient::get(double value) const
 
         if(value >= from._value && value < to._value)
         {
-            auto nv = static_cast<float>(u::normalise(from._value, to._value, value));
+            const auto nv = static_cast<float>(u::normalise(from._value, to._value, value));
             auto const& fc = from._color;
             auto const& tc = to._color;
 
-            auto rd = tc.redF()   - fc.redF();
-            auto gd = tc.greenF() - fc.greenF();
-            auto bd = tc.blueF()  - fc.blueF();
+            const auto rd = tc.redF()   - fc.redF();
+            const auto gd = tc.greenF() - fc.greenF();
+            const auto bd = tc.blueF()  - fc.blueF();
 
             QColor blend;
             blend.setRedF(   fc.redF()   + (nv * rd));

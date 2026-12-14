@@ -102,7 +102,7 @@ bool UserData::setValue(size_t index, const QString& name, const QString& value)
     // Make sure the vector exists first
     add(normalisedName);
 
-    auto it = std::ranges::find_if(_userDataVectors,
+    const auto it = std::ranges::find_if(_userDataVectors,
         [&normalisedName](const auto& it2) { return it2.first == normalisedName; });
 
     Q_ASSERT(it != _userDataVectors.end());
@@ -121,7 +121,7 @@ bool UserData::setValue(size_t index, const QString& name, const QString& value)
 QVariant UserData::value(size_t index, const QString& name) const
 {
     QString normalisedName = normalise(name);
-    auto it = std::ranges::find_if(_userDataVectors,
+    const auto it = std::ranges::find_if(_userDataVectors,
         [&normalisedName](const auto& it2) { return it2.first == normalisedName; });
 
     if(it != _userDataVectors.end())
@@ -149,14 +149,14 @@ QVariant UserData::value(size_t index, const QString& name) const
 
 size_t UserData::vectorNamesPositionOf(const QString& name) const
 {
-    auto it = std::ranges::find(_vectorNames, normalise(name));
+    const auto it = std::ranges::find(_vectorNames, normalise(name));
     return static_cast<size_t>(std::distance(_vectorNames.begin(), it));
 }
 
 UserDataVector* UserData::vector(const QString& name)
 {
     QString normalisedName = normalise(name);
-    auto it = std::ranges::find_if(_userDataVectors,
+    const auto it = std::ranges::find_if(_userDataVectors,
     [&normalisedName](const auto& pair)
     {
         return pair.first == normalisedName;
@@ -227,7 +227,7 @@ bool UserData::load(const json& jsonObject, Progressable& progressable)
         if(!vector.is_object())
             return false;
 
-        auto it = vector.begin();
+        const auto it = vector.begin();
 
         const QString& name = normalise(QString::fromStdString(it.key()));
 

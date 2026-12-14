@@ -31,7 +31,7 @@ void NodeGeometry::setPositions(const std::vector<NodeId>& nodeIds, const NodePo
         _bounds.set(position, position);
     }
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         const auto position = nodePositions.get(nodeId);
         auto* texel = texelFor(nodeId);

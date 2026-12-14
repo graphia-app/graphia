@@ -45,7 +45,7 @@ void VisualisationsBuilder<ElementId>::apply(const T& value, const Visualisation
     ElementId elementId, size_t index)
 {
     auto& visual = (*_visuals)[elementId];
-    auto oldVisual = visual;
+    const auto oldVisual = visual;
     channel.apply(value, visual);
 
     Q_ASSERT(index < _applications.at(0).size());
@@ -93,7 +93,7 @@ void VisualisationsBuilder<ElementId>::findOverrideAlerts(VisualisationInfosMap&
                 const auto& jv = _applications.at(c).at(j);
                 int bothSet = 0, sourceSet = 0;
 
-                for(auto elementId : elementIds())
+                for(const auto elementId : elementIds())
                 {
                     if(iv._array.get(elementId))
                     {
@@ -151,7 +151,7 @@ void VisualisationsBuilder<ElementId>::build(const Attribute& attribute,
 
         size_t numApplications = 0;
 
-        auto applyTo = [&](const auto& graph, const u::Statistics& statistics)
+        const auto applyTo = [&](const auto& graph, const u::Statistics& statistics)
         {
             if(channelFactory.requiresRange() && statistics._range == 0.0)
             {
@@ -165,7 +165,7 @@ void VisualisationsBuilder<ElementId>::build(const Attribute& attribute,
             visualisationInfo.setMappedMinimum(mapping.min());
             visualisationInfo.setMappedMaximum(mapping.max());
 
-            for(auto elementId : elementIds(graph))
+            for(const auto elementId : elementIds(graph))
             {
                 double value = attribute.numericValueOf(elementId);
 
@@ -185,14 +185,14 @@ void VisualisationsBuilder<ElementId>::build(const Attribute& attribute,
             numApplications++;
         };
 
-        auto statistics = attribute.findStatisticsforElements(elementIds(), "includeValues"_yes);
+        const auto statistics = attribute.findStatisticsforElements(elementIds(), "includeValues"_yes);
 
         if(perComponent)
         {
-            for(auto componentId : _graph->componentIds())
+            for(const auto componentId : _graph->componentIds())
             {
                 const auto* component = _graph->componentById(componentId);
-                auto componentStatistics = attribute.findStatisticsforElements(elementIds(component));
+                const auto componentStatistics = attribute.findStatisticsforElements(elementIds(component));
                 applyTo(component, componentStatistics);
             }
         }
@@ -210,7 +210,7 @@ void VisualisationsBuilder<ElementId>::build(const Attribute& attribute,
 
     case ValueType::String:
     {
-        for(auto elementId : elementIds())
+        for(const auto elementId : elementIds())
         {
             auto stringValue = attribute.stringValueOf(elementId);
 

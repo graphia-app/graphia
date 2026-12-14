@@ -41,7 +41,7 @@ void FilterTransform::apply(TransformedGraph& target)
     {
     case ElementType::Node:
     {
-        auto conditionFn = CreateConditionFnFor::node(*_graphModel, config()._condition);
+        const auto conditionFn = CreateConditionFnFor::node(*_graphModel, config()._condition);
         if(conditionFn == nullptr)
         {
             addAlert(AlertType::Error, QObject::tr("Invalid condition"));
@@ -50,7 +50,7 @@ void FilterTransform::apply(TransformedGraph& target)
 
         std::vector<NodeId> removees;
 
-        for(auto nodeId : target.nodeIds())
+        for(const auto nodeId : target.nodeIds())
         {
             if(target.typeOf(nodeId) == MultiElementType::Tail)
                 continue;
@@ -62,9 +62,9 @@ void FilterTransform::apply(TransformedGraph& target)
             }
         }
 
-        auto numRemovees = static_cast<uint64_t>(removees.size());
+        const auto numRemovees = static_cast<uint64_t>(removees.size());
         uint64_t progress = 0;
-        for(auto nodeId : removees)
+        for(const auto nodeId : removees)
         {
             target.mutableGraph().removeNode(nodeId);
             setProgress(static_cast<int>((progress++ * 100) / numRemovees));
@@ -74,7 +74,7 @@ void FilterTransform::apply(TransformedGraph& target)
 
     case ElementType::Edge:
     {
-        auto conditionFn = CreateConditionFnFor::edge(*_graphModel, config()._condition);
+        const auto conditionFn = CreateConditionFnFor::edge(*_graphModel, config()._condition);
         if(conditionFn == nullptr)
         {
             addAlert(AlertType::Error, QObject::tr("Invalid condition"));
@@ -83,15 +83,15 @@ void FilterTransform::apply(TransformedGraph& target)
 
         std::vector<EdgeId> removees;
 
-        for(auto edgeId : target.edgeIds())
+        for(const auto edgeId : target.edgeIds())
         {
             if(u::exclusiveOr(conditionFn(edgeId), _invert))
                 removees.push_back(edgeId);
         }
 
-        auto numRemovees = static_cast<uint64_t>(removees.size());
+        const auto numRemovees = static_cast<uint64_t>(removees.size());
         uint64_t progress = 0;
-        for(auto edgeId : removees)
+        for(const auto edgeId : removees)
         {
             target.mutableGraph().removeEdge(edgeId);
             setProgress(static_cast<int>((progress++ * 100) / numRemovees));
@@ -101,7 +101,7 @@ void FilterTransform::apply(TransformedGraph& target)
 
     case ElementType::Component:
     {
-        auto conditionFn = CreateConditionFnFor::component(*_graphModel, config()._condition);
+        const auto conditionFn = CreateConditionFnFor::component(*_graphModel, config()._condition);
         if(conditionFn == nullptr)
         {
             addAlert(AlertType::Error, QObject::tr("Invalid condition"));
@@ -111,19 +111,19 @@ void FilterTransform::apply(TransformedGraph& target)
         const ComponentManager componentManager(target);
         std::vector<NodeId> removees;
 
-        for(auto componentId : componentManager.componentIds())
+        for(const auto componentId : componentManager.componentIds())
         {
             const auto* component = componentManager.componentById(componentId);
             if(u::exclusiveOr(conditionFn(*component), _invert))
             {
-                auto nodeIds = target.mutableGraph().mergedNodeIdsForNodeIds(component->nodeIds());
+                const auto nodeIds = target.mutableGraph().mergedNodeIdsForNodeIds(component->nodeIds());
                 removees.insert(removees.end(), nodeIds.begin(), nodeIds.end());
             }
         }
 
-        auto numRemovees = static_cast<uint64_t>(removees.size());
+        const auto numRemovees = static_cast<uint64_t>(removees.size());
         uint64_t progress = 0;
-        for(auto nodeId : removees)
+        for(const auto nodeId : removees)
         {
             target.mutableGraph().removeNode(nodeId);
             setProgress(static_cast<int>((progress++ * 100) / numRemovees));

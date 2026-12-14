@@ -125,7 +125,7 @@ public:
     {
         NodeIdSet mergedNodeIdSet;
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
         {
             if(typeOf(nodeId) == MultiElementType::Tail)
                 continue;
@@ -146,7 +146,7 @@ public:
     {
         EdgeIdSet mergedEdgeIdSet;
 
-        for(auto edgeId : edgeIds)
+        for(const auto edgeId : edgeIds)
         {
             if(typeOf(edgeId) == MultiElementType::Tail)
                 continue;
@@ -165,9 +165,9 @@ public:
     {
         EdgeIdSet edgeIds;
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
         {
-            for(auto edgeId : edgeIdsForNodeId(nodeId))
+            for(const auto edgeId : edgeIdsForNodeId(nodeId))
                 edgeIds.insert(edgeId);
         }
 
@@ -176,7 +176,7 @@ public:
 
     template<typename C> std::vector<Edge> edgesForNodeIds(const C& nodeIds) const
     {
-        auto edgeIds = edgeIdsForNodeIds(nodeIds);
+        const auto edgeIds = edgeIdsForNodeIds(nodeIds);
         std::vector<Edge> edges;
         edges.reserve(edgeIds.size());
 
@@ -211,7 +211,7 @@ public:
 
         ComponentId largestComponentId;
         size_t maxNumNodes = 0;
-        for(auto componentId : componentIds)
+        for(const auto componentId : componentIds)
         {
             auto component = componentById(componentId);
             if(component->numNodes() > maxNumNodes)

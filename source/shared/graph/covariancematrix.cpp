@@ -25,9 +25,9 @@
 
 CovarianceMatrix::CovarianceMatrix(size_t size) : _size(size)
 {
-    auto square = size * size;
-    auto diagonal = size;
-    auto twoHalves = square - diagonal;
+    const auto square = size * size;
+    const auto diagonal = size;
+    const auto twoHalves = square - diagonal;
 
     _values.resize(twoHalves / 2);
 }
@@ -39,8 +39,8 @@ static size_t indexOf(size_t column, size_t row, size_t size)
     if(row > column)
         std::swap(column, row);
 
-    auto tri = (row * (row + 1)) / 2;
-    auto index = (row * (size - 1)) + (column - 1);
+    const auto tri = (row * (row + 1)) / 2;
+    const auto index = (row * (size - 1)) + (column - 1);
 
     return index - tri;
 }

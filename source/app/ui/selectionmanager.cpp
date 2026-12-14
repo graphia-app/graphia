@@ -64,7 +64,7 @@ NodeIdSet SelectionManager::unselectedNodes() const
 
     const auto& nodeIds = _graphModel->graph().nodeIds();
     auto unselectedNodeIds = NodeIdSet(nodeIds.begin(), nodeIds.end());
-    for(auto nodeId : _selectedNodeIds)
+    for(const auto nodeId : _selectedNodeIds)
         unselectedNodeIds.erase(nodeId);
 
     return unselectedNodeIds;
@@ -82,21 +82,21 @@ template<typename C> static bool _selectNodes(const GraphModel& graphModel, Node
 {
     NodeIdSet newSelectedNodeIds;
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         if(graphModel.graph().typeOf(nodeId) == MultiElementType::Tail)
             continue;
 
-        auto mergedNodeIds = graphModel.graph().mergedNodeIdsForNodeId(nodeId);
+        const auto mergedNodeIds = graphModel.graph().mergedNodeIdsForNodeId(nodeId);
 
-        for(auto mergedNodeId : mergedNodeIds)
+        for(const auto mergedNodeId : mergedNodeIds)
         {
             if(mask.empty() || mask.contains(mergedNodeId))
                 newSelectedNodeIds.insert(mergedNodeId);
         }
     }
 
-    auto oldSize = selectedNodeIds.size();
+    const auto oldSize = selectedNodeIds.size();
     selectedNodeIds.merge(newSelectedNodeIds);
     return selectedNodeIds.size() > oldSize;
 }
@@ -131,14 +131,14 @@ template<typename C> static bool _deselectNodes(const GraphModel& graphModel, No
 {
     bool selectionWillChange = false;
 
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         if(graphModel.graph().typeOf(nodeId) == MultiElementType::Tail)
             continue;
 
-        auto mergedNodeIds = graphModel.graph().mergedNodeIdsForNodeId(nodeId);
+        const auto mergedNodeIds = graphModel.graph().mergedNodeIdsForNodeId(nodeId);
 
-        for(auto mergedNodeId : mergedNodeIds)
+        for(const auto mergedNodeId : mergedNodeIds)
             selectionWillChange |= (selectedNodeIds.erase(mergedNodeId) > 0);
     }
 
@@ -172,7 +172,7 @@ bool SelectionManager::deselectNodes(const std::vector<NodeId>& nodeIds)
 template<typename C> static void _toggleNodes(NodeIdSet& selectedNodeIds, NodeIdSet& mask, const C& nodeIds)
 {
     NodeIdSet difference;
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         if(!selectedNodeIds.contains(nodeId))
         {
@@ -219,7 +219,7 @@ bool SelectionManager::selectAllNodes()
         if(!_nodeIdsMask.empty() && !_selectedNodeIds.empty())
         {
             NodeIdSet deselectedNodeIds;
-            for(auto nodeId : _selectedNodeIds)
+            for(const auto nodeId : _selectedNodeIds)
             {
                 if(!_nodeIdsMask.contains(nodeId))
                     deselectedNodeIds.insert(nodeId);
@@ -258,7 +258,7 @@ bool SelectionManager::replaceSelectionWith(const NodeIdSet& nodeIds)
 {
     return callFnAndMaybeEmit([this, &nodeIds]
     {
-        auto previousSelectedNodeIds = std::exchange(_selectedNodeIds, {});
+        const auto previousSelectedNodeIds = std::exchange(_selectedNodeIds, {});
         _selectNodes(*_graphModel, _selectedNodeIds, _nodeIdsMask, nodeIds);
         return u::setsDiffer(previousSelectedNodeIds, _selectedNodeIds);
     });
@@ -317,7 +317,7 @@ QString SelectionManager::numNodesSelectedAsString() const
 
     if(selectionSize == 1)
     {
-        auto nodeId = *_selectedNodeIds.begin();
+        const auto nodeId = *_selectedNodeIds.begin();
         const auto& nodeName = _graphModel->nodeNames()[nodeId];
 
         if(!nodeName.isEmpty())

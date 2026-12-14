@@ -73,7 +73,7 @@ private slots:
         QVERIFY2(parser.parse(config), qPrintable(parser.failedInput()));
 
         const auto& original = parser.result();
-        auto serialised = original.asString();
+        const auto serialised = original.asString();
 
         GraphTransformConfigParser reparser;
         QVERIFY2(reparser.parse(serialised), qPrintable(serialised));

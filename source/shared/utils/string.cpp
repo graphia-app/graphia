@@ -98,7 +98,7 @@ double u::toNumber(const std::string& string)
 double u::toNumber(const QString& string)
 {
     bool success = false;
-    auto value = string.toDouble(&success);
+    const auto value = string.toDouble(&success);
 
     if(success)
         return value;
@@ -209,7 +209,7 @@ static QString stripZeroes(QString value)
 
 static int maxDecimalPlacesFor(double value)
 {
-    auto absValue = std::abs(value);
+    const auto absValue = std::abs(value);
 
     if(absValue <= 0.001)   return 5;
     if(absValue <= 0.01)    return 4;
@@ -238,8 +238,8 @@ QString u::formatNumberScientific(double value, int minDecimalPlaces, int maxDec
     const double smallThreshold = std::pow(10, -minScientificFormattedStringDigitsThreshold);
     const double largeThreshold = std::pow(10, maxScientificFormattedStringDigitsThreshold);
     const auto locale = QLocale::system();
-    auto exponentChar = locale.exponential();
-    auto absValue = std::abs(value);
+    const auto exponentChar = locale.exponential();
+    const auto absValue = std::abs(value);
 
     if(maxDecimalPlaces == 0)
         maxDecimalPlaces = maxDecimalPlacesFor(value);
@@ -251,7 +251,7 @@ QString u::formatNumberScientific(double value, int minDecimalPlaces, int maxDec
         formattedString = locale.toString(value, 'e', 2);
 
         // The 'e' format gives a lower case exponent separator, whatever the case of the locale's
-        auto splitString = formattedString.split(exponentChar, Qt::KeepEmptyParts, Qt::CaseInsensitive);
+        const auto splitString = formattedString.split(exponentChar, Qt::KeepEmptyParts, Qt::CaseInsensitive);
 
         const QString superScript = u"⁰¹²³⁴⁵⁶⁷⁸⁹"_s;
         if(splitString.length() > 1)
@@ -298,7 +298,7 @@ QString u::formatNumberSIPostfix(double value)
         {._threshold = 1e4, ._divider = 1e3, ._symbol = 'k'},
     };
 
-    auto postfix = std::ranges::find_if(postfixes, [value](const auto& p) { return value >= p._threshold; });
+    const auto postfix = std::ranges::find_if(postfixes, [value](const auto& p) { return value >= p._threshold; });
     if(postfix == postfixes.end())
         return QString::number(value);
 
@@ -325,7 +325,7 @@ std::string u::hexToString(const std::string& string)
         for(size_t i = 0; i < string.length(); i += 2)
         {
             auto byteString = string.substr(i, 2);
-            auto b = static_cast<char>(std::strtol(byteString.data(), nullptr, 16));
+            const auto b = static_cast<char>(std::strtol(byteString.data(), nullptr, 16));
             output.push_back(b);
         }
     }
@@ -348,7 +348,7 @@ std::vector<std::byte> u::hexToBytes(const std::string& string)
         for(size_t i = 0; i < string.length(); i += 2)
         {
             auto byteString = string.substr(i, 2);
-            auto b = static_cast<std::byte>(std::strtol(byteString.data(), nullptr, 16));
+            const auto b = static_cast<std::byte>(std::strtol(byteString.data(), nullptr, 16));
             bytes.push_back(b);
         }
     }
@@ -372,7 +372,7 @@ static int numericCompare(const QString& a, const QString& b, Qt::CaseSensitivit
     if(a.isEmpty() || b.isEmpty())
         return a.compare(b, cs);
 
-    auto tokenise = [](const QStringView& s)
+    const auto tokenise = [](const QStringView& s)
     {
         std::vector<qsizetype> indices;
 
@@ -397,15 +397,15 @@ static int numericCompare(const QString& a, const QString& b, Qt::CaseSensitivit
 
     while(aIt != aTokens.end() && bIt != bTokens.end())
     {
-        auto aToken = QStringView(a).sliced(aIndex, *aIt - aIndex);
-        auto bToken = QStringView(b).sliced(bIndex, *bIt - bIndex);
+        const auto aToken = QStringView(a).sliced(aIndex, *aIt - aIndex);
+        const auto bToken = QStringView(b).sliced(bIndex, *bIt - bIndex);
         int diff = 0;
 
         if(aToken.front().isDigit() && bToken.front().isDigit())
         {
             // Compare the numbers without converting them, so that their size doesn't matter;
             // without leading zeroes, a longer number is larger, otherwise compare the digits
-            auto withoutLeadingZeroes = [](QStringView number)
+            const auto withoutLeadingZeroes = [](QStringView number)
             {
                 while(number.size() > 1 && number.front() == u'0')
                     number = number.sliced(1);
@@ -413,8 +413,8 @@ static int numericCompare(const QString& a, const QString& b, Qt::CaseSensitivit
                 return number;
             };
 
-            auto aNumber = withoutLeadingZeroes(aToken);
-            auto bNumber = withoutLeadingZeroes(bToken);
+            const auto aNumber = withoutLeadingZeroes(aToken);
+            const auto bNumber = withoutLeadingZeroes(bToken);
 
             if(aNumber.size() != bNumber.size())
                 diff = aNumber.size() < bNumber.size() ? -1 : 1;

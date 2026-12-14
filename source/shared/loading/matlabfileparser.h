@@ -70,7 +70,7 @@ private:
 
         if(v->class_type == MAT_C_SPARSE)
         {
-            auto* sparseMatrix = reinterpret_cast<mat_sparse_t*>(v->data);
+            const auto* sparseMatrix = reinterpret_cast<mat_sparse_t*>(v->data);
 
             _tabularData.reserve(3, static_cast<size_t>(sparseMatrix->njc));
             size_t tabularDataRow = 0;
@@ -82,11 +82,11 @@ private:
                 if(cancelled())
                     return false;
 
-                auto row = static_cast<size_t>(i);
+                const auto row = static_cast<size_t>(i);
 
                 for(mat_uint32_t j = sparseMatrix->jc[i]; j < sparseMatrix->jc[i + 1] && j < sparseMatrix->ndata; j++ )
                 {
-                    auto column = static_cast<size_t>(sparseMatrix->ir[j]);
+                    const auto column = static_cast<size_t>(sparseMatrix->ir[j]);
 
                     T value = *(dataPtr + j);
 
@@ -105,12 +105,12 @@ private:
 
             const size_t numRows = v->dims[0];
             const size_t numColumns = v->dims[1];
-            auto totalIterations = static_cast<uint64_t>(numColumns * numRows);
+            const auto totalIterations = static_cast<uint64_t>(numColumns * numRows);
             uint64_t progress = 0;
 
             _tabularData.reserve(numColumns, numRows);
 
-            auto* dataPtr = reinterpret_cast<T*>(v->data);
+            const auto* dataPtr = reinterpret_cast<T*>(v->data);
 
             // MATLAB stores matrices a column at a time
             for(size_t column = 0; column < numColumns; column++)

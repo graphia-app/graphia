@@ -37,7 +37,7 @@ QString ScramblingTranslator::scrambled(const QString& sourceText)
     const QString lower = u"áƀçďéƒĝĥíĵķĺɱñóƥʠŕšťúṽŵẋýž"_s;
     const QString upper = u"ÁƁÇĎÉƑĜĤÍĴĶĹṀÑÓƤɊŔŠŤÚṼŴẊÝŽ"_s;
 
-    auto accented = [&](const QString& text)
+    const auto accented = [&](const QString& text)
     {
         QString result;
         result.reserve(text.size());
@@ -55,7 +55,7 @@ QString ScramblingTranslator::scrambled(const QString& sourceText)
         return result;
     };
 
-    auto isNumberedPlaceholder = [](const QString& markup)
+    const auto isNumberedPlaceholder = [](const QString& markup)
         { return markup.startsWith(u'%') && !markup.endsWith(u'n'); };
 
     QStringList texts;

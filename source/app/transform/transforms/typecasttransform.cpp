@@ -30,7 +30,7 @@ static Alert typecastTransformConfigIsValid(const GraphTransformConfig& config)
     if(config.attributeNames().empty())
         return {AlertType::Error, QObject::tr("Invalid parameter")};
 
-    auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
+    const auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
     if(!GraphModel::attributeNameIsValid(newAttributeName))
         return {AlertType::Error, QObject::tr("Invalid Attribute Name: '%1'").arg(newAttributeName)};
 
@@ -41,7 +41,7 @@ void TypeCastTransform::apply(TransformedGraph&)
 {
     setPhase(QObject::tr("Type Cast"));
 
-    auto alert = typecastTransformConfigIsValid(config());
+    const auto alert = typecastTransformConfigIsValid(config());
     if(alert._type != AlertType::None)
     {
         addAlert(alert);
@@ -59,14 +59,14 @@ void TypeCastTransform::apply(TransformedGraph&)
 
     auto type = config().parameterByName(u"Type"_s)->valueAsString();
 
-    auto newAttributeName = config().parameterByName(u"Name"_s)->valueAsString();
+    const auto newAttributeName = config().parameterByName(u"Name"_s)->valueAsString();
 
     auto& attribute = _graphModel->createAttribute(newAttributeName)
         .setDescription(QObject::tr("A copy of the attribute '%1' with its type converted to '%2'.")
         .arg(_graphModel->attributeDisplayName(sourceAttributeName),
         _graphModel->transformFactory(u"TypeCast"_s)->parameter(u"Type"_s).displayValue(type)));
 
-    auto cast = [&]<typename E>
+    const auto cast = [&]<typename E>
     {
         if(type == u"Integer"_s)
         {

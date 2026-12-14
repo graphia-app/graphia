@@ -23,7 +23,7 @@
 
 bool RandomLayout::execute(bool, Dimensionality)
 {
-    for(auto nodeId : nodeIds())
+    for(const auto nodeId : nodeIds())
         positions().set(nodeId, u::randQVector3D(-_spread, _spread));
 
     return true;

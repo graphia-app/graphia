@@ -44,8 +44,8 @@ Installer::Installer(const json& details, const QString& version,
     connect(&_process, &QProcess::finished,
     [this](int exitCode, QProcess::ExitStatus exitStatus)
     {
-        auto allStdOut = _process.readAllStandardOutput();
-        auto allStdErr = _process.readAllStandardError();
+        const auto allStdOut = _process.readAllStandardOutput();
+        const auto allStdErr = _process.readAllStandardError();
         QString error = allStdOut + allStdErr;
 
         if(exitCode == 0 && exitStatus == QProcess::NormalExit)

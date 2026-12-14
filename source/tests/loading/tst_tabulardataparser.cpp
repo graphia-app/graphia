@@ -64,7 +64,7 @@ class TestTabularDataParser : public QObject
 
     QUrl write(const QString& fileName, const QByteArray& content)
     {
-        auto filePath = _dir.filePath(fileName);
+        const auto filePath = _dir.filePath(fileName);
         QFile file(filePath);
         if(!file.open(QIODevice::WriteOnly) || file.write(content) != content.size())
             return {};
@@ -95,7 +95,7 @@ class TestTabularDataParser : public QObject
 
         for(int row = 0; row < model->rowCount({}); row++)
         {
-            auto index = model->index(row);
+            const auto index = model->index(row);
             values.append(model->data(index, Qt::DisplayRole).toString());
             indices.push_back(model->indexFor(index));
         }
@@ -137,7 +137,7 @@ private slots:
         QCOMPARE(data->numColumns(), 6uz);
         QCOMPARE(data->numRows(), 4uz);
 
-        auto* tableModel = model(parser);
+        const auto* tableModel = model(parser);
         QCOMPARE(tableModel->rowCount(), 4);
         QCOMPARE(tableModel->columnCount(), 6);
         QCOMPARE(tableModel->data(tableModel->index(2, 2)).toString(), u"2.5"_s);
@@ -154,7 +154,7 @@ private slots:
         TabularDataParser parser;
         QVERIFY(parse(parser, write(u"table.csv"_s, Csv)));
 
-        auto check = [&parser](int valueTypes, const QStringList& skip,
+        const auto check = [&parser](int valueTypes, const QStringList& skip,
             const QStringList& expectedValues, const std::vector<int>& expectedIndices)
         {
             const std::unique_ptr<TabularDataHeaderModel> model(parser.rowHeaders(valueTypes, skip));

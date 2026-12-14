@@ -41,8 +41,8 @@ double CorrelationFileParser::imputeValue(MissingDataType missingDataType,
 {
     double imputedValue = 0.0;
 
-    auto left = static_cast<size_t>(dataRect.x());
-    auto right = static_cast<size_t>(dataRect.x()) + static_cast<size_t>(dataRect.width());
+    const auto left = static_cast<size_t>(dataRect.x());
+    const auto right = static_cast<size_t>(dataRect.x()) + static_cast<size_t>(dataRect.width());
 
     switch(missingDataType)
     {
@@ -53,8 +53,8 @@ double CorrelationFileParser::imputeValue(MissingDataType missingDataType,
     }
     case MissingDataType::ColumnAverage:
     {
-        auto top = static_cast<size_t>(dataRect.y());
-        auto bottom = static_cast<size_t>(dataRect.y()) + static_cast<size_t>(dataRect.height());
+        const auto top = static_cast<size_t>(dataRect.y());
+        const auto bottom = static_cast<size_t>(dataRect.y()) + static_cast<size_t>(dataRect.height());
 
         // Calculate column averages
         double averageValue = 0.0;
@@ -151,11 +151,11 @@ void CorrelationFileParser::clipValues(ClippingType clippingType, double clippin
             using dt = std::vector<double>::difference_type;
 
             auto sortedIndices = u::sortedIndicesOf(std::span(it, width));
-            auto metaIndex = static_cast<size_t>((clippingValue * static_cast<double>(width - 1)) / 100.0);
-            auto clipIndex = sortedIndices.at(metaIndex);
-            auto clipValue = *(it + static_cast<dt>(clipIndex));
+            const auto metaIndex = static_cast<size_t>((clippingValue * static_cast<double>(width - 1)) / 100.0);
+            const auto clipIndex = sortedIndices.at(metaIndex);
+            const auto clipValue = *(it + static_cast<dt>(clipIndex));
 
-            auto begin = sortedIndices.begin() + static_cast<dt>(metaIndex + 1);
+            const auto begin = sortedIndices.begin() + static_cast<dt>(metaIndex + 1);
             for(auto i = begin; i != sortedIndices.end(); i++)
                 *(it + static_cast<dt>(*i)) = clipValue;
 

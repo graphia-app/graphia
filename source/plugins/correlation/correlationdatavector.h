@@ -61,7 +61,7 @@ public:
 
         for(size_t row = 0; row < numRows; row++)
         {
-            auto index = (row * numColumns) + column;
+            const auto index = (row * numColumns) + column;
             _data.push_back(data.at(index));
         }
     }

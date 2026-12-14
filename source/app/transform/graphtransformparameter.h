@@ -57,7 +57,7 @@ public:
 
     QString displayValue(const QString& value) const
     {
-        auto index = _initialValue.toStringList().indexOf(value);
+        const auto index = _initialValue.toStringList().indexOf(value);
         return index >= 0 && index < _displayValues.size() ? _displayValues.at(index) : value;
     }
 

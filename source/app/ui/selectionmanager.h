@@ -76,7 +76,7 @@ public:
     {
         const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
-        for(auto nodeId : _selectedNodeIds)
+        for(const auto nodeId : _selectedNodeIds)
         {
             if(!fn(nodeId))
                 return;

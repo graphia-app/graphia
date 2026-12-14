@@ -245,7 +245,7 @@ static void appendOps(QStringList& list, const Table& table)
 template<typename Table, typename Op>
 static QString opAsString(const Table& table, Op op)
 {
-    auto entry = std::ranges::find_if(table, [op](const auto& candidate) { return candidate.value == op; });
+    const auto entry = std::ranges::find_if(table, [op](const auto& candidate) { return candidate.value == op; });
     return entry != std::ranges::end(table) ? QString::fromUtf8(entry->symbol) : QString{};
 }
 
@@ -284,7 +284,7 @@ bool GraphTransformConfigParser::parse(const QString& text, NamedBool<"warnOnFai
             failurePosition = error.position();
     });
 
-    auto result = lexy::parse<LexyGraphTransformParser::Transform>(input, onError);
+    const auto result = lexy::parse<LexyGraphTransformParser::Transform>(input, onError);
     _success = result.is_success();
 
     if(_success)

@@ -57,7 +57,7 @@ using CreateMatVarFn = std::function<matvar_t*()>;
 QByteArray matFile(const std::vector<CreateMatVarFn>& createVariables)
 {
     const QTemporaryDir dir;
-    auto fileName = dir.filePath(u"data.mat"_s);
+    const auto fileName = dir.filePath(u"data.mat"_s);
 
     auto* matFile = Mat_CreateVer(qPrintable(fileName), nullptr, MAT_FT_MAT5);
     if(matFile == nullptr)
@@ -179,7 +179,7 @@ std::unique_ptr<TestGraphModel> parse(const QString& format, const QByteArray& c
         return TestGraphModel::parse(content, createParser, failureReason);
     };
 
-    auto parseWithType = [&]<typename Parser>(const Parser*)
+    const auto parseWithType = [&]<typename Parser>(const Parser*)
     {
         return parseWith([](auto* userNodeData, auto* userEdgeData)
             { return std::make_unique<Parser>(userNodeData, userEdgeData); });
@@ -691,7 +691,7 @@ private slots:
 
         for(const auto& value : values)
         {
-            auto fields = value.split(u'|');
+            const auto fields = value.split(u'|');
 
             if(fields.size() == 3)
                 QCOMPARE(model->nodeValue(fields.at(0), fields.at(1)), fields.at(2));
@@ -713,7 +713,7 @@ private slots:
 
         QStringList weights;
         weights.reserve(static_cast<qsizetype>(model->graph().edgeIds().size()));
-        for(auto edgeId : model->graph().edgeIds())
+        for(const auto edgeId : model->graph().edgeIds())
             weights.append(model->graphModel().attributeValueByName(u"EdgeWeight"_s).stringValueOf(edgeId));
 
         weights.sort();
@@ -771,7 +771,7 @@ private slots:
         QTest::addColumn<QByteArray>("content");
         QTest::addColumn<QStringList>("expected");
 
-        auto addRow = [](const char* name, const auto& values, matio_classes classType, matio_types dataType,
+        const auto addRow = [](const char* name, const auto& values, matio_classes classType, matio_types dataType,
             const QStringList& expected)
         {
             QTest::newRow(name) << matFile({denseMatrix("m", 1, 2, values, classType, dataType)}) << expected;
@@ -820,7 +820,7 @@ private slots:
     // Variables that aren't numeric matrices are ignored
     void matLabText()
     {
-        auto text = [](const char* name, const char* value)
+        const auto text = [](const char* name, const char* value)
         {
             return [=]
             {
@@ -879,7 +879,7 @@ private slots:
         auto model = ::parse(format, content, &failureReason);
         QVERIFY2(model != nullptr, qPrintable(failureReason));
 
-        auto actual = element.size() == 1 ? model->nodeNumericValue(attribute, element.at(0)) :
+        const auto actual = element.size() == 1 ? model->nodeNumericValue(attribute, element.at(0)) :
             model->edgeNumericValue(attribute, element.at(0), element.at(1));
 
         // Attribute values are stored as floats; these must be exactly

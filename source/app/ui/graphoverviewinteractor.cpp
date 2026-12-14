@@ -62,14 +62,14 @@ void GraphOverviewInteractor::rightDrag()
     if(!mouseMoving())
         emit userInteractionStarted();
 
-    auto delta = cursorPosition() - prevCursorPosition();
+    const auto delta = cursorPosition() - prevCursorPosition();
     _scene->pan(static_cast<float>(delta.x()),
         static_cast<float>(delta.y()));
 }
 
 void GraphOverviewInteractor::leftDoubleClick()
 {
-    auto componentId = componentIdAtPosition(cursorPosition());
+    const auto componentId = componentIdAtPosition(cursorPosition());
 
     if(!componentId.isNull())
         _graphRenderer->switchToComponentMode("doTransition"_yes, componentId, clickedNodeId());
@@ -110,9 +110,9 @@ ComponentId GraphOverviewInteractor::componentIdAtPosition(const QPoint& positio
 
     for(auto componentId : _graphModel->graph().componentIds())
     {
-        auto radius = componentLayout[componentId].radius();
-        auto separation = componentLayout[componentId].centre() - position;
-        auto lengthSq = static_cast<float>((separation.x() * separation.x()) +
+        const auto radius = componentLayout[componentId].radius();
+        const auto separation = componentLayout[componentId].centre() - position;
+        const auto lengthSq = static_cast<float>((separation.x() * separation.x()) +
             (separation.y() * separation.y()));
 
         if(lengthSq < (radius * radius))
@@ -124,7 +124,7 @@ ComponentId GraphOverviewInteractor::componentIdAtPosition(const QPoint& positio
 
 GraphComponentRenderer* GraphOverviewInteractor::componentRendererAtPosition(const QPoint& position) const
 {
-    auto componentId = componentIdAtPosition(position);
+    const auto componentId = componentIdAtPosition(position);
 
     if(!componentId.isNull())
         return _graphRenderer->componentRendererForId(componentId);
@@ -135,7 +135,7 @@ GraphComponentRenderer* GraphOverviewInteractor::componentRendererAtPosition(con
 QPoint GraphOverviewInteractor::componentLocalCursorPosition(const ComponentId& componentId, const QPoint& position) const
 {
     const auto& componentLayout = _scene->componentLayout();
-    auto rect = componentLayout[componentId].boundingBox();
+    const auto rect = componentLayout[componentId].boundingBox();
 
     QPoint transformedPos(position.x() - static_cast<int>(rect.x()),
         position.y() - static_cast<int>(rect.y()));
@@ -148,20 +148,20 @@ NodeIdSet GraphOverviewInteractor::selectionForRect(const QRectF& rect) const
 
     const auto& componentLayout = _scene->componentLayout();
 
-    for(auto componentId : _graphModel->graph().componentIds())
+    for(const auto componentId : _graphModel->graph().componentIds())
     {
-        auto layoutRect = componentLayout[componentId].boundingBox();
+        const auto layoutRect = componentLayout[componentId].boundingBox();
 
         if(rect.intersects(layoutRect))
         {
             const auto* renderer = _graphRenderer->componentRendererForId(componentId);
-            auto subRect = rect.intersected(layoutRect).translated(-layoutRect.topLeft());
+            const auto subRect = rect.intersected(layoutRect).translated(-layoutRect.topLeft());
 
-            auto frustum = renderer->camera()->frustumForViewportCoordinates(
+            const auto frustum = renderer->camera()->frustumForViewportCoordinates(
                 static_cast<int>(subRect.topLeft().x()), static_cast<int>(subRect.topLeft().y()),
                 static_cast<int>(subRect.bottomRight().x()), static_cast<int>(subRect.bottomRight().y()));
 
-            auto subSelection = nodeIdsInsideFrustum(*_graphModel, componentId, frustum);
+            const auto subSelection = nodeIdsInsideFrustum(*_graphModel, componentId, frustum);
             selection.insert(subSelection.begin(), subSelection.end());
         }
     }

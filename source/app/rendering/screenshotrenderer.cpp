@@ -54,7 +54,7 @@ static const int TILE_SIZE_PLUS_EXTRA = TILE_SIZE + (2 * TILE_EXTRA);
 
 QString ScreenshotRenderer::fetchPreview(QSize screenshotSize)
 {
-    auto pixelCount = screenshotSize.width() * screenshotSize.height() * 4;
+    const auto pixelCount = screenshotSize.width() * screenshotSize.height() * 4;
     std::vector<GLubyte> pixels(static_cast<size_t>(pixelCount));
     glReadPixels(0, 0, screenshotSize.width(), screenshotSize.height(), GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
 
@@ -82,7 +82,7 @@ static QPoint renderOffsetForFill(int imageWidth, int imageHeight, float aspect)
 {
     QPoint offset;
 
-    auto fullWidth = static_cast<float>(imageHeight) * aspect;
+    const auto fullWidth = static_cast<float>(imageHeight) * aspect;
     offset.setX(static_cast<int>((fullWidth - static_cast<float>(imageWidth)) * 0.5f));
 
     return offset;
@@ -112,7 +112,7 @@ void ScreenshotRenderer::requestPreview(const GraphRenderer& renderer, int image
 {
     copyState(renderer);
 
-    auto viewportAspectRatio = static_cast<float>(renderer.width()) / static_cast<float>(renderer.height());
+    const auto viewportAspectRatio = static_cast<float>(renderer.width()) / static_cast<float>(renderer.height());
 
     QSize screenshotSize(imageWidth, imageHeight);
     const QPoint renderOffset = fillSize ? renderOffsetForFill(imageWidth, imageHeight, viewportAspectRatio) : QPoint();
@@ -130,7 +130,7 @@ void ScreenshotRenderer::requestPreview(const GraphRenderer& renderer, int image
         return;
     }
 
-    auto scale = static_cast<float>(screenshotSize.height()) / static_cast<float>(renderer.height());
+    const auto scale = static_cast<float>(screenshotSize.height()) / static_cast<float>(renderer.height());
     setOutlineScale(renderer.outlineScale() * scale);
     setViewportFraction(static_cast<float>(screenshotSize.width()) / (static_cast<float>(renderer.width()) * scale));
 
@@ -173,7 +173,7 @@ void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int im
 {
     copyState(renderer);
 
-    auto viewportAspectRatio = static_cast<float>(renderer.width()) / static_cast<float>(renderer.height());
+    const auto viewportAspectRatio = static_cast<float>(renderer.width()) / static_cast<float>(renderer.height());
 
     QSize screenshotSize(imageWidth, imageHeight);
     const QPoint renderOffset = fillSize ? renderOffsetForFill(imageWidth, imageHeight, viewportAspectRatio) : QPoint();
@@ -192,7 +192,7 @@ void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int im
         tileOffset.setY((imageHeight - screenshotSize.height()) / 2);
     }
 
-    auto scale = static_cast<float>(screenshotSize.height()) / static_cast<float>(renderer.height());
+    const auto scale = static_cast<float>(screenshotSize.height()) / static_cast<float>(renderer.height());
     setOutlineScale(renderer.outlineScale() * scale);
     setViewportFraction(static_cast<float>(TILE_SIZE_PLUS_EXTRA) / (static_cast<float>(renderer.width()) * scale));
 
@@ -204,11 +204,11 @@ void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int im
 
     // Need a pixmap to construct the full image
     auto pixmap = QPixmap(imageWidth, imageHeight);
-    auto backgroundColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
+    const auto backgroundColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
     pixmap.fill(backgroundColor);
 
-    auto tileXCount = static_cast<int>(std::ceil(static_cast<float>(screenshotSize.width()) / static_cast<float>(TILE_SIZE)));
-    auto tileYCount = static_cast<int>(std::ceil(static_cast<float>(screenshotSize.height()) / static_cast<float>(TILE_SIZE)));
+    const auto tileXCount = static_cast<int>(std::ceil(static_cast<float>(screenshotSize.width()) / static_cast<float>(TILE_SIZE)));
+    const auto tileYCount = static_cast<int>(std::ceil(static_cast<float>(screenshotSize.height()) / static_cast<float>(TILE_SIZE)));
     for(auto tileY = 0; tileY < tileYCount; tileY++)
     {
         for(auto tileX = 0; tileX < tileXCount; tileX++)
@@ -245,14 +245,14 @@ void ScreenshotRenderer::updateComponentGPUData(ScreenshotType screenshotType, Q
 
         if(screenshotType == ScreenshotType::Tile)
         {
-            auto tileXOffset = ((tileX * TILE_SIZE) - TILE_EXTRA) + offset.x();
-            auto tileYOffset = ((tileY * TILE_SIZE) - TILE_EXTRA) + offset.y();
+            const auto tileXOffset = ((tileX * TILE_SIZE) - TILE_EXTRA) + offset.x();
+            const auto tileYOffset = ((tileY * TILE_SIZE) - TILE_EXTRA) + offset.y();
             viewport = {tileXOffset, tileYOffset, TILE_SIZE_PLUS_EXTRA, TILE_SIZE_PLUS_EXTRA};
         }
         else
             viewport = {offset, screenshotSize};
 
-        auto projectionMatrix = GraphComponentRenderer::subViewportMatrix(componentViewport, viewport) *
+        const auto projectionMatrix = GraphComponentRenderer::subViewportMatrix(componentViewport, viewport) *
             componentCamera.projectionMatrix();
 
         appendGPUComponentData(componentCamera.viewMatrix(),

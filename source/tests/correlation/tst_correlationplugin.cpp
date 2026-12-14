@@ -106,7 +106,7 @@ QByteArray gunzip(QByteArray compressed)
 // Rewrites the plugin's data, as saved now, as an earlier version of the plugin saved it
 void downgrade(json& data, int version)
 {
-    auto rename = [&data](const char* from, const char* to)
+    const auto rename = [&data](const char* from, const char* to)
     {
         data[to] = data[from];
         data.erase(from);
@@ -251,7 +251,7 @@ class TestCorrelationPlugin : public DocumentTest
     QStringList edgeNames()
     {
         QStringList names;
-        for(auto edgeId : graph().edgeIds())
+        for(const auto edgeId : graph().edgeIds())
         {
             const auto& edge = graph().edgeById(edgeId);
             names.append(u"%1-%2"_s.arg(graphModel()->nodeName(edge.sourceId()),
@@ -270,7 +270,7 @@ class TestCorrelationPlugin : public DocumentTest
     double edgeValue(const QString& attributeName, const QString& edgeName)
     {
         const auto names = edgeName.split(u'-');
-        for(auto edgeId : graph().edgeIds())
+        for(const auto edgeId : graph().edgeIds())
         {
             const auto& edge = graph().edgeById(edgeId);
             if(graphModel()->nodeName(edge.sourceId()) == names.at(0) &&
@@ -299,7 +299,7 @@ class TestCorrelationPlugin : public DocumentTest
 
     bool openNative(const json& content)
     {
-        auto url = write(u"edited.%1"_s.arg(Application::nativeExtension()),
+        const auto url = write(u"edited.%1"_s.arg(Application::nativeExtension()),
             QByteArray::fromStdString(content.dump()));
 
         return open(url, QString::fromLatin1(Application::NativeFileType), {});
@@ -702,7 +702,7 @@ private slots:
     {
         QVERIFY(open());
 
-        auto annotationNames = [this]
+        const auto annotationNames = [this]
         {
             auto names = plugin()->property("columnAnnotationNames").toStringList();
             names.sort();
@@ -775,7 +775,7 @@ private slots:
         QTest::addColumn<double>("value");
         QTest::addColumn<QString>("log");
 
-        auto imputation = [](const QString& method) { return translated("Imputation: %1").arg(method); };
+        const auto imputation = [](const QString& method) { return translated("Imputation: %1").arg(method); };
         QTest::newRow("Constant") << u"Constant"_s << 7.0 << imputation(translated("Constant (%1)").arg(7));
         QTest::newRow("Column mean") << u"ColumnAverage"_s << 3.0 << imputation(translated("Column Mean"));
         QTest::newRow("Row interpolation") << u"RowInterpolation"_s << 3.0 << imputation(translated("Row Interpolate"));
@@ -893,7 +893,7 @@ private slots:
         // Before the default transforms remove the columns that don't correlate
         QStringList names;
         names.reserve(static_cast<qsizetype>(graphModel()->mutableGraph().nodeIds().size()));
-        for(auto id : graphModel()->mutableGraph().nodeIds())
+        for(const auto id : graphModel()->mutableGraph().nodeIds())
             names.append(graphModel()->nodeName(id));
         names.sort();
         QCOMPARE(names, (QStringList{u"c1"_s, u"c2"_s, u"c3"_s, u"c4"_s, u"c5"_s, u"c6"_s}));
@@ -1085,7 +1085,7 @@ private slots:
         QVERIFY(open());
 
         auto* model = tableModel();
-        auto is = [&](const char* method, const QString& columnName)
+        const auto is = [&](const char* method, const QString& columnName)
         {
             bool result = false;
             QMetaObject::invokeMethod(model, method, Q_RETURN_ARG(bool, result), Q_ARG(QString, columnName));
@@ -1270,7 +1270,7 @@ private slots:
         QVERIFY(!parser->property("failed").toBool());
         QVERIFY(parser->property("dataHasNumericalRect").toBool());
 
-        auto* model = parser->property("model").value<QAbstractTableModel*>();
+        const auto* model = parser->property("model").value<QAbstractTableModel*>();
         QVERIFY(model != nullptr);
         QCOMPARE(model->rowCount(), 7);
         QCOMPARE(model->columnCount(), 8);
@@ -1423,7 +1423,7 @@ private slots:
     // Estimates for missing values are made with them imputed
     void importParserMissingValues()
     {
-        auto parser = parse(write(u"missing.csv"_s,
+        const auto parser = parse(write(u"missing.csv"_s,
             "Name,c1,c2,c3,c4\n"
             "r1,1,2,3,4\n"
             "r2,2,,6,8\n"
@@ -1500,7 +1500,7 @@ private slots:
     // Once the dialog's data is cleared, there's nothing to estimate
     void importParserClearData()
     {
-        auto parser = parse(write(u"data.csv"_s, Csv));
+        const auto parser = parse(write(u"data.csv"_s, Csv));
         QVERIFY(parser != nullptr);
         QCOMPARE(rect(dataRect(parser.get(), "autoDetectDataRectangle")), QRect(2, 2, 6, 5));
 
@@ -1592,7 +1592,7 @@ private slots:
 
         QVERIFY(open());
 
-        auto data = std::make_shared<TabularData>();
+        const auto data = std::make_shared<TabularData>();
         data->reserve(static_cast<size_t>(rows.at(0).size()), static_cast<size_t>(rows.size()));
         for(qsizetype r = 0; r < rows.size(); r++)
         {

@@ -35,7 +35,7 @@ static Alert attributeSynthesisTransformConfigIsValid(const GraphTransformConfig
     if(config.attributeNames().empty())
         return {AlertType::Error, QObject::tr("Invalid parameter")};
 
-    auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
+    const auto newAttributeName = config.parameterByName(u"Name"_s)->valueAsString();
     if(!GraphModel::attributeNameIsValid(newAttributeName))
         return {AlertType::Error, QObject::tr("Invalid Attribute Name: '%1'").arg(newAttributeName)};
 
@@ -50,7 +50,7 @@ void AttributeSynthesisTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Attribute Synthesis"));
 
-    auto alert = attributeSynthesisTransformConfigIsValid(config());
+    const auto alert = attributeSynthesisTransformConfigIsValid(config());
     if(alert._type != AlertType::None)
     {
         addAlert(alert);
@@ -63,7 +63,7 @@ void AttributeSynthesisTransform::apply(TransformedGraph& target)
     QRegularExpression regex(config().parameterByName(u"RegularExpression"_s)->valueAsString());
     auto attributeValue = config().parameterByName(u"AttributeValue"_s)->valueAsString();
 
-    auto synthesise =
+    const auto synthesise =
     [&](const auto& elementIds)
     {
         using E = std::remove_reference_t<decltype(elementIds)>::value_type;
@@ -72,11 +72,11 @@ void AttributeSynthesisTransform::apply(TransformedGraph& target)
         ElementIdArray<E, bool> missing(target, true);
         TypeIdentity typeIdentity;
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
             QString value = sourceAttribute.stringValueOf(elementId);
 
-            auto match = regex.match(value);
+            const auto match = regex.match(value);
             if(match.hasMatch())
             {
                 newValues[elementId] = value.replace(regex, attributeValue);
@@ -101,7 +101,7 @@ void AttributeSynthesisTransform::apply(TransformedGraph& target)
         case TypeIdentity::Type::Int:
         {
             ElementIdArray<E, int> newIntValues(target);
-            for(auto elementId : elementIds)
+            for(const auto elementId : elementIds)
                 newIntValues[elementId] = newValues[elementId].toInt();
 
             attribute.setIntValueFn([newIntValues](E elementId) { return newIntValues[elementId]; })
@@ -112,7 +112,7 @@ void AttributeSynthesisTransform::apply(TransformedGraph& target)
         case TypeIdentity::Type::Float:
         {
             ElementIdArray<E, double> newFloatValues(target);
-            for(auto elementId : elementIds)
+            for(const auto elementId : elementIds)
                 newFloatValues[elementId] = newValues[elementId].toDouble();
 
             attribute.setFloatValueFn([newFloatValues](E elementId) { return newFloatValues[elementId]; })

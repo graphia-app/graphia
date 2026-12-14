@@ -51,7 +51,7 @@ int SortFilterProxyModel::role(const QString& name) const
     if(name.isEmpty())
         return Qt::DisplayRole;
 
-    auto value = name.toUtf8();
+    const auto value = name.toUtf8();
     return sourceModel()->roleNames().key(value);
 }
 
@@ -68,9 +68,9 @@ bool SortFilterProxyModel::lessThan(const QModelIndex& left, const QModelIndex& 
     auto* engine = qjsEngine(this);
     if(engine != nullptr && _sortExpression.isCallable())
     {
-        auto leftValue = engine->toScriptValue(left);
-        auto rightValue = engine->toScriptValue(right);
-        auto value = _sortExpression.call({leftValue, rightValue});
+        const auto leftValue = engine->toScriptValue(left);
+        const auto rightValue = engine->toScriptValue(right);
+        const auto value = _sortExpression.call({leftValue, rightValue});
 
         if(value.isError())
         {
@@ -93,8 +93,8 @@ bool SortFilterProxyModel::filterAcceptsRow(int row, const QModelIndex& parent) 
     auto* engine = qjsEngine(this);
     if(engine != nullptr && _filterExpression.isCallable())
     {
-        auto parentValue = engine->toScriptValue(parent);
-        auto value = _filterExpression.call({row, parentValue});
+        const auto parentValue = engine->toScriptValue(parent);
+        const auto value = _filterExpression.call({row, parentValue});
 
         if(value.isError())
         {

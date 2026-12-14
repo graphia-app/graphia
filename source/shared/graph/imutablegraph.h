@@ -44,7 +44,7 @@ public:
 
         beginTransaction();
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
             addNode(nodeId);
 
         endTransaction();
@@ -58,7 +58,7 @@ public:
 
         beginTransaction();
 
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
             removeNode(nodeId);
 
         endTransaction();
@@ -90,7 +90,7 @@ public:
 
         beginTransaction();
 
-        for(auto edgeId : edgeIds)
+        for(const auto edgeId : edgeIds)
             removeEdge(edgeId);
 
         endTransaction();

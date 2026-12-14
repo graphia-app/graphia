@@ -47,7 +47,7 @@ TabularDataHeaderModel::TabularDataHeaderModel(const TabularDataParser* parser,
 
     for(size_t index = 0; index < num; index++)
     {
-        auto type = _type == HeaderModelType::Rows ?
+        const auto type = _type == HeaderModelType::Rows ?
             _parser->_columnTypeIdentities.at(index).type() :
             _parser->_rowTypeIdentities.at(index).type();
 
@@ -81,12 +81,12 @@ int TabularDataHeaderModel::rowCount(const QModelIndex&) const
 
 QVariant TabularDataHeaderModel::data(const QModelIndex& modelIndex, int role) const
 {
-    auto indicesIndex = static_cast<size_t>(modelIndex.row());
+    const auto indicesIndex = static_cast<size_t>(modelIndex.row());
 
     if(indicesIndex >= _indices.size())
         return {};
 
-    auto index = _indices.at(indicesIndex);
+    const auto index = _indices.at(indicesIndex);
 
     if(role == Qt::DisplayRole)
     {
@@ -117,7 +117,7 @@ int TabularDataHeaderModel::indexFor(const QModelIndex& modelIndex) const
 
 QModelIndex TabularDataHeaderModel::modelIndexOf(int roleIndex) const
 {
-    auto row = u::indexOf(_indices, roleIndex);
+    const auto row = u::indexOf(_indices, roleIndex);
 
     if(row < 0)
         return {};
@@ -170,7 +170,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
         {
             (*_dataPtr).reset();
             _cancellableParser = &parser;
-            auto atExit = std::experimental::make_scope_exit([this] { _cancellableParser = nullptr; });
+            const auto atExit = std::experimental::make_scope_exit([this] { _cancellableParser = nullptr; });
 
             if(!parser.canLoad(fileUrl))
                 return false;
@@ -200,7 +200,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
             {u"txt"_s,     [&tryToParseUsing]{ return tryToParseUsing(TxtFileParser()); }}
         };
 
-        auto extension = QFileInfo(fileUrl.toLocalFile()).suffix();
+        const auto extension = QFileInfo(fileUrl.toLocalFile()).suffix();
         bool success = false;
 
         if(parsers.contains(extension))
@@ -237,7 +237,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
         }
         else
         {
-            auto result = onParseComplete();
+            const auto result = onParseComplete();
 
             if(!result)
             {
@@ -292,7 +292,7 @@ TabularDataHeaderModel* TabularDataParser::rowHeaders(int _valueTypes, const QSt
     if(_dataPtr == nullptr)
         return {};
 
-    auto valueTypes = static_cast<ValueType>(_valueTypes);
+    const auto valueTypes = static_cast<ValueType>(_valueTypes);
 
     // Caller takes ownership (usually QML/JS)
     return new TabularDataHeaderModel(this, valueTypes, skip, HeaderModelType::Rows);
@@ -304,7 +304,7 @@ TabularDataHeaderModel* TabularDataParser::columnHeaders(int _valueTypes, const 
     if(_dataPtr == nullptr)
         return {};
 
-    auto valueTypes = static_cast<ValueType>(_valueTypes);
+    const auto valueTypes = static_cast<ValueType>(_valueTypes);
 
     // Caller takes ownership (usually QML/JS)
     return new TabularDataHeaderModel(this, valueTypes, skip, HeaderModelType::Columns);

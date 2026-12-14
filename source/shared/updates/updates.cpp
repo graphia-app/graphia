@@ -41,7 +41,7 @@ using namespace Qt::Literals::StringLiterals;
 
 QString updatesLocation()
 {
-    auto appDataLocation = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    const auto appDataLocation = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
 
     if(appDataLocation.isEmpty())
         return {};
@@ -69,9 +69,9 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     if(!updateObject["updates"].is_string() || !updateObject["signature"].is_string())
         return {};
 
-    auto updatesString = updateObject["updates"].get<std::string>();
-    auto hexSignature = updateObject["signature"].get<std::string>();
-    auto signature = u::hexToString(hexSignature);
+    const auto updatesString = updateObject["updates"].get<std::string>();
+    const auto hexSignature = updateObject["signature"].get<std::string>();
+    const auto signature = u::hexToString(hexSignature);
 
     if(!u::rsaVerifySignature(updatesString, signature, publicKeyFileName))
         return {};
@@ -169,7 +169,7 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
 
 QString fullyQualifiedInstallerFileName(const json& update)
 {
-    auto filename = QString::fromStdString(update["installerFileName"]);
+    const auto filename = QString::fromStdString(update["installerFileName"]);
     return u"%1/%2"_s
         .arg(updatesLocation(), filename);
 }
@@ -189,26 +189,26 @@ static QString latestUpdateString()
 
 json latestUpdateJson(QString* status)
 {
-    auto updateString = latestUpdateString();
+    const auto updateString = latestUpdateString();
     return updateStringToJson(updateString, status);
 }
 
 bool storeUpdateJson(const QString& updateString)
 {
-    auto fileName = updateFilePath();
+    const auto fileName = updateFilePath();
     QDir().mkpath(QFileInfo(fileName).absolutePath());
     QFile updateFile(fileName);
 
     if(!updateFile.open(QFile::WriteOnly | QFile::Text))
         return false;
 
-    auto byteArray = updateString.toUtf8();
+    const auto byteArray = updateString.toUtf8();
     return updateFile.write(byteArray) == byteArray.size();
 }
 
 bool storeUpdateStatus(const QString& status)
 {
-    auto updateString = latestUpdateString();
+    const auto updateString = latestUpdateString();
     auto updateStringStdString = updateString.toStdString();
     auto payload = json::parse(updateStringStdString.begin(), updateStringStdString.end(),
         nullptr, false);
@@ -233,14 +233,14 @@ static QString changeLogFilePath()
 
 bool storeChangeLogJson(const QString& changeLogString)
 {
-    auto fileName = changeLogFilePath();
+    const auto fileName = changeLogFilePath();
     QDir().mkpath(QFileInfo(fileName).absolutePath());
     QFile changeLogFile(fileName);
 
     if(!changeLogFile.open(QFile::WriteOnly | QFile::Text))
         return false;
 
-    auto byteArray = changeLogString.toUtf8();
+    const auto byteArray = changeLogString.toUtf8();
     return changeLogFile.write(byteArray) == byteArray.size();
 }
 

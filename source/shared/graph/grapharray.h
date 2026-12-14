@@ -286,7 +286,7 @@ public:
 
     std::vector<Element>::const_iterator end() const
     {
-        auto highest = static_cast<int>(this->_graph->lastNodeIdInUse());
+        const auto highest = static_cast<int>(this->_graph->lastNodeIdInUse());
         return begin() + (highest + 1);
     }
 };
@@ -349,7 +349,7 @@ public:
 
     std::vector<Element>::const_iterator end() const
     {
-        auto highest = static_cast<int>(this->_graph->lastEdgeIdInUse());
+        const auto highest = static_cast<int>(this->_graph->lastEdgeIdInUse());
         return begin() + (highest + 1);
     }
 };

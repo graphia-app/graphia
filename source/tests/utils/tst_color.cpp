@@ -56,8 +56,8 @@ private slots:
 
     void colorForString()
     {
-        auto a = u::colorForString(u"a"_s);
-        auto b = u::colorForString(u"b"_s);
+        const auto a = u::colorForString(u"a"_s);
+        const auto b = u::colorForString(u"b"_s);
 
         QVERIFY(a.isValid());
         QCOMPARE(u::colorForString(u"a"_s), a);
@@ -65,7 +65,7 @@ private slots:
 
         for(const auto& string : {u""_s, u"a"_s, u"Some longer value"_s, u"ünïcode"_s})
         {
-            auto color = u::colorForString(string);
+            const auto color = u::colorForString(string);
             QCOMPARE(color.hslSaturation(), 255);
             QVERIFY(color.lightness() >= 64 && color.lightness() <= 190);
         }
@@ -90,7 +90,7 @@ private slots:
         QFETCH(const int, hue);
         QFETCH(const int, lightness);
 
-        auto color = u::colorForString(string);
+        const auto color = u::colorForString(string);
         QCOMPARE(color.hslHue(), hue);
         QCOMPARE(color.lightness(), lightness);
     }

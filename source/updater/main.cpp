@@ -73,7 +73,7 @@ static QStringList showUpdater(int argc, char *argv[])
     const SharedTools::QtSingleApplication app(QStringLiteral(PRODUCT_NAME), argc, argv);
     u::installTranslator();
 
-    auto arguments = QApplication::arguments();
+    const auto arguments = QApplication::arguments();
 
     if(arguments.size() <= 1)
         return {};
@@ -81,7 +81,7 @@ static QStringList showUpdater(int argc, char *argv[])
     const static QRegularExpression re(u"^\"(.*)\"$"_s);
     auto unquotedArguments = arguments.mid(1);
     unquotedArguments.replaceInStrings(re, uR"(\1)"_s);
-    auto exe = unquotedArguments.at(0);
+    const auto exe = unquotedArguments.at(0);
 
     Q_INIT_RESOURCE(update_keys);
 
@@ -119,9 +119,9 @@ static QStringList showUpdater(int argc, char *argv[])
                 if(!image.contains("filename") || !image.contains("content"))
                     continue;
 
-                auto fileName = QString::fromStdString(image["filename"]);
-                auto base64EncodedContent = QString::fromStdString(image["content"]);
-                auto content = QByteArray::fromBase64(base64EncodedContent.toUtf8());
+                const auto fileName = QString::fromStdString(image["filename"]);
+                const auto base64EncodedContent = QString::fromStdString(image["content"]);
+                const auto content = QByteArray::fromBase64(base64EncodedContent.toUtf8());
 
                 QFile imageFile(u"%1/%2"_s.arg(imagesDir.path(), fileName));
                 if(!imageFile.open(QIODevice::ReadWrite))
@@ -158,7 +158,7 @@ int main(int argc, char *argv[])
     QApplication::setApplicationName(QStringLiteral(PRODUCT_NAME));
     QApplication::setApplicationVersion(QStringLiteral(VERSION));
 
-    auto consoleOutputFiles = captureConsoleOutput(
+    const auto consoleOutputFiles = captureConsoleOutput(
         QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation),
         u"updater"_s);
 

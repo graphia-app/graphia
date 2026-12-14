@@ -438,9 +438,9 @@ public:
         bool hasSharedValues = false;
         std::map<QString, int> values;
 
-        for(auto elementId : elementIds)
+        for(const auto elementId : elementIds)
         {
-            auto value = stringValueOf(elementId);
+            const auto value = stringValueOf(elementId);
 
             if(!value.isEmpty())
             {
@@ -489,7 +489,7 @@ public:
 
         for(auto elementId : elementIds)
         {
-            auto v = valueOf<T>(elementId);
+            const auto v = valueOf<T>(elementId);
             std::get<0>(minMax) = std::min(v, std::get<0>(minMax));
             std::get<1>(minMax) = std::max(v, std::get<1>(minMax));
         }
@@ -518,7 +518,7 @@ public:
     template<typename T, typename E>
     void autoSetRangeForElements(const std::vector<E>& elementIds)
     {
-        auto previousFlags = flags();
+        const auto previousFlags = flags();
         auto minMax = findRangeforElements<T>(elementIds);
 
         range<T>().setMin(std::get<0>(minMax));

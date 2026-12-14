@@ -55,8 +55,8 @@ public:
 
     void join(size_t a, size_t b)
     {
-        auto parentA = find(a);
-        auto parentB = find(b);
+        const auto parentA = find(a);
+        const auto parentB = find(b);
 
         if(parentB > parentA)
             _unions.at(parentA) = parentB;
@@ -93,7 +93,7 @@ bool HierarchicalClusteringCommand::execute()
     auto correlation = ContinuousCorrelation::createEuclideanDistance();
 
     setPhase(QObject::tr("Correlating"));
-    auto matrix = correlation->matrix(dataColumns, {}, this, this);
+    const auto matrix = correlation->matrix(dataColumns, {}, this, this);
 
     if(cancelled())
         return false;
@@ -121,7 +121,7 @@ bool HierarchicalClusteringCommand::execute()
 
         for(size_t j = 0; j < i; j++)
         {
-            auto pi = ps[j];
+            const auto pi = ps[j];
 
             if(ls[j] >= ms[j])
             {
@@ -135,7 +135,7 @@ bool HierarchicalClusteringCommand::execute()
 
         for(size_t j = 0; j < i; j++)
         {
-            auto pi = ps[j];
+            const auto pi = ps[j];
 
             if(ls[j] >= ls[pi])
                 ps[j] = i;
@@ -164,11 +164,11 @@ bool HierarchicalClusteringCommand::execute()
     // Generate linkage
     for(size_t i = 0; i < dataColumns.size() - 1; i++)
     {
-        auto index = sortedIndices.at(i);
-        auto pi = ps.at(index);
+        const auto index = sortedIndices.at(i);
+        const auto pi = ps.at(index);
 
-        auto rIndex = unions.find(index);
-        auto rPi = unions.find(pi);
+        const auto rIndex = unions.find(index);
+        const auto rPi = unions.find(pi);
 
         links.push_back({._index = rIndex, ._pi = rPi});
 
@@ -184,7 +184,7 @@ bool HierarchicalClusteringCommand::execute()
     std::vector<bool> visited(dataColumns.size() * 2);
     std::vector<size_t> ordering(dataColumns.size());
 
-    auto add = [&](size_t index)
+    const auto add = [&](size_t index)
     {
         if(visited.at(index))
             return false;

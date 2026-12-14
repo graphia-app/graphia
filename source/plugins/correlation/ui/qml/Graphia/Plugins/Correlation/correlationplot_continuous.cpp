@@ -73,7 +73,7 @@ void CorrelationPlot::setContinousYAxisRangeForSelection()
     double minY = std::numeric_limits<double>::max();
     double maxY = std::numeric_limits<double>::lowest();
 
-    for(auto row : std::as_const(_selectedRows))
+    for(const auto row : std::as_const(_selectedRows))
     {
         for(size_t column = 0; column < _pluginInstance->numContinuousColumns(); column++)
         {
@@ -167,7 +167,7 @@ void CorrelationPlot::setAveragingType(int averagingType)
         if(_averagingType != static_cast<int>(PlotAveragingType::IQR))
             _showIqrOutliers = true;
 
-        auto scaleType = normaliseQmlEnum<PlotScaleType>(_scaleType);
+        const auto scaleType = normaliseQmlEnum<PlotScaleType>(_scaleType);
         switch(scaleType)
         {
         case PlotScaleType::Raw:
@@ -273,7 +273,7 @@ static void addPlotPerAttributeValue(const CorrelationPluginInstance* pluginInst
     const QVector<int>& selectedRows, const Fn& addPlotFn)
 {
     QMap<QString, QVector<int>> map;
-    for(auto selectedRow : selectedRows)
+    for(const auto selectedRow : selectedRows)
     {
         const auto value = pluginInstance->attributeValueFor(attributeName, static_cast<size_t>(selectedRow));
         map[value].append(selectedRow); // clazy:exclude=reserve-candidates
@@ -283,7 +283,7 @@ static void addPlotPerAttributeValue(const CorrelationPluginInstance* pluginInst
     for(const auto& value : keys)
     {
         const auto& rows = map.value(value);
-        auto color = pluginInstance->nodeColorForRows({rows.begin(), rows.end()});
+        const auto color = pluginInstance->nodeColorForRows({rows.begin(), rows.end()});
 
         addPlotFn(color, nameTemplate.arg(pluginInstance->attributeDisplayName(attributeName),
             pluginInstance->attributeDisplayValue(attributeName, value)), rows);
@@ -298,7 +298,7 @@ void CorrelationPlot::populateMeanLinePlot()
     double minY = std::numeric_limits<double>::max();
     double maxY = std::numeric_limits<double>::lowest();
 
-    auto addMeanPlot =
+    const auto addMeanPlot =
     [this, &minY, &maxY](const QColor& color, const QString& name, const QVector<int>& rows)
     {
         auto* graph = _customPlot.addGraph();
@@ -340,7 +340,7 @@ void CorrelationPlot::populateMedianLinePlot()
     double minY = std::numeric_limits<double>::max();
     double maxY = std::numeric_limits<double>::lowest();
 
-    auto addMedianPlot =
+    const auto addMedianPlot =
     [this, &minY, &maxY](const QColor& color, const QString& name, const QVector<int>& rows)
     {
         Q_ASSERT(!rows.empty());
@@ -401,7 +401,7 @@ void CorrelationPlot::populateMeanHistogramPlot()
     double minY = std::numeric_limits<double>::max();
     double maxY = std::numeric_limits<double>::lowest();
 
-    auto addMeanBars =
+    const auto addMeanBars =
     [this, &minY, &maxY](const QColor& color, const QString& name, const QVector<int>& rows)
     {
         QVector<double> xData(static_cast<int>(_pluginInstance->numContinuousColumns()));
@@ -505,7 +505,7 @@ std::pair<double, double> CorrelationPlot::addIQRBoxPlotTo(QCPAxis* keyAxis, QCP
     QVector<double> outliers;
     outliers.reserve(values.size());
 
-    for(auto value : std::as_const(values))
+    for(const auto value : std::as_const(values))
     {
         // Find Maximum and minimum non-outliers
         if(value < thirdQuartile + (iqr * 1.5))
@@ -524,9 +524,9 @@ std::pair<double, double> CorrelationPlot::addIQRBoxPlotTo(QCPAxis* keyAxis, QCP
 
     outliers.shrink_to_fit();
 
-    auto minmax = std::ranges::minmax_element(outliers);
-    auto minOutlier = !outliers.empty() ? *minmax.min : minValue;
-    auto maxOutlier = !outliers.empty() ? *minmax.max : maxValue;
+    const auto minmax = std::ranges::minmax_element(outliers);
+    const auto minOutlier = !outliers.empty() ? *minmax.min : minValue;
+    const auto maxOutlier = !outliers.empty() ? *minmax.max : maxValue;
 
     const size_t maxOutliers = 100;
     if(std::cmp_greater(outliers.size(), maxOutliers))
@@ -567,7 +567,7 @@ void CorrelationPlot::populateIQRPlot()
 
         scale(values);
 
-        auto minmax = addIQRBoxPlotTo(_continuousXAxis, _continuousYAxis, column, std::move(values), _showIqrOutliers);
+        const auto minmax = addIQRBoxPlotTo(_continuousXAxis, _continuousYAxis, column, std::move(values), _showIqrOutliers);
         minY = std::min(minY, minmax.first);
         maxY = std::max(maxY, minmax.second);
     }
@@ -579,7 +579,7 @@ void CorrelationPlot::plotDispersion(QCPAbstractPlottable* meanPlot,
     double& minY, double& maxY,
     const QVector<double>& stdDevs, const QString& name = tr("Deviation"))
 {
-    auto visualType = normaliseQmlEnum<PlotDispersionVisualType>(_dispersionVisualType);
+    const auto visualType = normaliseQmlEnum<PlotDispersionVisualType>(_dispersionVisualType);
     if(visualType == PlotDispersionVisualType::Bars)
     {
         auto* stdDevBars = new QCPErrorBars(_continuousXAxis, _continuousYAxis);
@@ -644,7 +644,7 @@ void CorrelationPlot::populateStdDevPlot(QCPAbstractPlottable* meanPlot,
     for(size_t column = 0; column < _pluginInstance->numContinuousColumns(); column++)
     {
         double stdDev = 0.0;
-        for(auto row : rows)
+        for(const auto row : rows)
         {
             auto value = _pluginInstance->continuousDataAt(static_cast<size_t>(row), _sortMap.at(column));
             value = scale(value);
@@ -670,7 +670,7 @@ void CorrelationPlot::populateStdErrorPlot(QCPAbstractPlottable* meanPlot,
     for(size_t column = 0; column < _pluginInstance->numContinuousColumns(); column++)
     {
         double stdErr = 0.0;
-        for(auto row : rows)
+        for(const auto row : rows)
         {
             auto value = _pluginInstance->continuousDataAt(static_cast<size_t>(row), _sortMap.at(column));
             value = scale(value);
@@ -694,8 +694,8 @@ void CorrelationPlot::populateDispersion(QCPAbstractPlottable* meanPlot,
     if(_groupByAnnotation)
         return;
 
-    auto averagingType = normaliseQmlEnum<PlotAveragingType>(_averagingType);
-    auto dispersionType = normaliseQmlEnum<PlotDispersionType>(_dispersionType);
+    const auto averagingType = normaliseQmlEnum<PlotAveragingType>(_averagingType);
+    const auto dispersionType = normaliseQmlEnum<PlotDispersionType>(_dispersionType);
 
     if(averagingType == PlotAveragingType::Individual || averagingType == PlotAveragingType::IQR)
         return;
@@ -715,7 +715,7 @@ void CorrelationPlot::populateLinePlot()
     QVector<double> xData; xData.reserve(static_cast<int>(_pluginInstance->numContinuousColumns()));
 
     // Plot each row individually
-    for(auto row : std::as_const(_selectedRows))
+    for(const auto row : std::as_const(_selectedRows))
     {
         QCPGraph* graph = nullptr;
         double rowMinY = std::numeric_limits<double>::max();
@@ -735,7 +735,7 @@ void CorrelationPlot::populateLinePlot()
             double variance = 0.0;
             for(size_t col = 0; col < _pluginInstance->numContinuousColumns(); col++)
             {
-                auto value = _pluginInstance->continuousDataAt(static_cast<size_t>(row), _sortMap.at(col)) - rowMean;
+                const auto value = _pluginInstance->continuousDataAt(static_cast<size_t>(row), _sortMap.at(col)) - rowMean;
                 variance += (value * value);
             }
 
@@ -852,7 +852,7 @@ void CorrelationPlot::configureContinuousAxisRect()
     selectedColumnsColorMap->setGradient(gradient);
     selectedColumnsColorMap->setSelectable(QCP::SelectionType::stNone);
 
-    auto numColumns = static_cast<int>(_pluginInstance->numContinuousColumns());
+    const auto numColumns = static_cast<int>(_pluginInstance->numContinuousColumns());
     selectedColumnsColorMap->data()->setSize(numColumns, 1);
     selectedColumnsColorMap->data()->setRange(QCPRange(0, numColumns - 1),
         QCPRange(-QCPRange::maxRange, QCPRange::maxRange));
@@ -865,7 +865,7 @@ void CorrelationPlot::configureContinuousAxisRect()
             _selectedColumns.contains(_sortMap.at(static_cast<size_t>(column))) ? 1.0 : 0.0);
     }
 
-    auto plotAveragingType = normaliseQmlEnum<PlotAveragingType>(_averagingType);
+    const auto plotAveragingType = normaliseQmlEnum<PlotAveragingType>(_averagingType);
 
     if(!_groupByAnnotation || _visibleColumnAnnotationNames.empty())
     {
@@ -918,7 +918,7 @@ void CorrelationPlot::configureContinuousAxisRect()
 
         for(size_t x = 0U; x < _pluginInstance->numContinuousColumns(); x++)
         {
-            auto labelName = elideLabel(_pluginInstance->columnName(_sortMap.at(x)));
+            const auto labelName = elideLabel(_pluginInstance->columnName(_sortMap.at(x)));
             categoryTicker->addTick(static_cast<double>(x), labelName);
         }
 

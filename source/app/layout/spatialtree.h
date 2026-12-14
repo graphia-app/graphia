@@ -180,7 +180,7 @@ private:
             // clang-format on
         }
 
-        for(auto& subVolume : _subVolumes)
+        for(const auto& subVolume : _subVolumes)
             Q_ASSERT(subVolume._boundingBox.valid());
     }
 
@@ -238,7 +238,7 @@ private:
         std::vector<NewTree> newTrees;
         newTrees.emplace_back(this, nodeIds);
 
-        auto distribute = [&nodePositions](std::vector<NewTree>::iterator it)
+        const auto distribute = [&nodePositions](std::vector<NewTree>::iterator it)
         {
             auto* subTree = it->_tree;
             const auto& nodeIdsToDistribute = it->_nodeIds;
@@ -355,7 +355,7 @@ public:
     {
         if constexpr(NumDimensions == 2)
         {
-            auto boundingBox3D = nodePositions.boundingBox(graph.nodeIds());
+            const auto boundingBox3D = nodePositions.boundingBox(graph.nodeIds());
             _boundingBox = {boundingBox3D.min().toVector2D(), boundingBox3D.max().toVector2D()};
         }
         else if constexpr(NumDimensions == 3)

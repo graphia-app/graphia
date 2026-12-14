@@ -221,21 +221,21 @@ float GraphComponentRenderer::maxNodeDistanceFromPoint(const GraphModel& graphMo
 
 QMatrix4x4 GraphComponentRenderer::subViewportMatrix(QRectF sub, QRect viewport)
 {
-    auto subCentre = sub.center();
-    auto viewportF = QRectF(viewport);
+    const auto subCentre = sub.center();
+    const auto viewportF = QRectF(viewport);
 
     // The translation values effectively represent the centre of
     // sub in terms of viewport, using NDC
-    auto xNormalised = static_cast<float>((subCentre.x() - viewportF.x()) / viewportF.width());
-    auto yNormalised = static_cast<float>((subCentre.y() - viewportF.y()) / viewportF.height());
-    auto xTranslation = (2.0f * xNormalised) - 1.0f;
-    auto yTranslation = (2.0f * yNormalised) - 1.0f;
+    const auto xNormalised = static_cast<float>((subCentre.x() - viewportF.x()) / viewportF.width());
+    const auto yNormalised = static_cast<float>((subCentre.y() - viewportF.y()) / viewportF.height());
+    const auto xTranslation = (2.0f * xNormalised) - 1.0f;
+    const auto yTranslation = (2.0f * yNormalised) - 1.0f;
 
     QMatrix4x4 m;
     m.translate(xTranslation, -yTranslation);
 
-    auto xScale = sub.width() / viewportF.width();
-    auto yScale = sub.height() / viewportF.height();
+    const auto xScale = sub.width() / viewportF.width();
+    const auto yScale = sub.height() / viewportF.height();
     m.scale(static_cast<float>(xScale), static_cast<float>(yScale));
 
     return m;
@@ -277,7 +277,7 @@ float GraphComponentRenderer::maxDistanceFor(NodeId nodeId) const
 
 float GraphComponentRenderer::entireComponentZoomDistanceFor(NodeId nodeId) const
 {
-    auto maxDistance = maxDistanceFor(nodeId);
+    const auto maxDistance = maxDistanceFor(nodeId);
     return zoomDistanceForRadius(maxDistance);
 }
 
@@ -291,7 +291,7 @@ void GraphComponentRenderer::updateCentreAndZoomDistance()
 
     _viewData._componentCentre = _graphModel->nodePositions().centreOfMass(nodeIds);
 
-    auto maxDistance = maxDistanceFor(_viewData._focusNodeId);
+    const auto maxDistance = maxDistanceFor(_viewData._focusNodeId);
     if(maxDistance >= 0.0f)
     {
         _entireComponentZoomDistance = zoomDistanceForRadius(maxDistance);
@@ -340,7 +340,7 @@ void GraphComponentRenderer::update(float t)
 
 void GraphComponentRenderer::updateCameraProjection(Camera& camera)
 {
-    auto aspectRatio = static_cast<float>(_dimensions.width() / _dimensions.height());
+    const auto aspectRatio = static_cast<float>(_dimensions.width() / _dimensions.height());
 
     auto minCameraDistance = _viewData.camera().distance();
 
@@ -363,8 +363,8 @@ void GraphComponentRenderer::updateCameraProjection(Camera& camera)
     }
     else
     {
-        auto horizontal = _viewData._zoomDistance * aspectRatio;
-        auto vertical = _viewData._zoomDistance;
+        const auto horizontal = _viewData._zoomDistance * aspectRatio;
+        const auto vertical = _viewData._zoomDistance;
 
         camera.setOrthographicProjection(-horizontal, horizontal,
             -vertical, vertical, nearClip, farClip);
@@ -400,7 +400,7 @@ void GraphComponentRenderer::setDimensions(const QRectF& dimensions)
 {
     _dimensions = dimensions;
 
-    auto aspectRatio = static_cast<float>(_dimensions.width() / _dimensions.height());
+    const auto aspectRatio = static_cast<float>(_dimensions.width() / _dimensions.height());
     _fovy = 60.0f;
     _fovx = _fovy * aspectRatio;
 
@@ -443,8 +443,8 @@ void GraphComponentRenderer::zoom(float delta, NamedBool<"doTransition"> doTrans
 
     const float INTERSECTION_AVOIDANCE_OFFSET = 1.0f;
     const float MIN_SEPARATION = 2.0f;
-    auto separation = std::max(((_targetZoomDistance - size) - INTERSECTION_AVOIDANCE_OFFSET), MIN_SEPARATION);
-    auto step = delta * separation;
+    const auto separation = std::max(((_targetZoomDistance - size) - INTERSECTION_AVOIDANCE_OFFSET), MIN_SEPARATION);
+    const auto step = delta * separation;
 
     _targetZoomDistance -= step;
     _targetZoomDistance = std::max(_targetZoomDistance, MINIMUM_ZOOM_DISTANCE);
@@ -541,7 +541,7 @@ void GraphComponentRenderer::centrePositionInViewport(const QVector3D& focus,
     if(!_zoomTransition.active())
         zoomToDistance(zoomDistance);
 
-    auto cameraDistance = _projection == Projection::Perspective ?
+    const auto cameraDistance = _projection == Projection::Perspective ?
         // In perspective, camera moves
         zoomDistance :
         // In ortho, camera is fixed in a non-intersecting position
@@ -674,7 +674,7 @@ void GraphComponentRenderer::doProjectionTransition()
     {
         // When moving to 2D mode, rotate to look along the Z axis, so that
         // there is no perceptible change when the layout is flattened
-        auto delta = QQuaternion::rotationTo(camera()->viewVector(), {0.0f, 0.0f, -1.0f});
+        const auto delta = QQuaternion::rotationTo(camera()->viewVector(), {0.0f, 0.0f, -1.0f});
         rotation = delta * camera()->rotation();
     }
 
@@ -690,7 +690,7 @@ bool GraphComponentRenderer::transitionRequired() const
         return true;
 
     Q_ASSERT(!_viewData._focusNodeId.isNull());
-    auto entireComponentZoomDistance =
+    const auto entireComponentZoomDistance =
         entireComponentZoomDistanceFor(_viewData._focusNodeId);
 
     return _viewData.camera().distance() > entireComponentZoomDistance;
@@ -722,7 +722,7 @@ static QMatrix4x4 interpolateProjectionMatrices(const QMatrix4x4& a, const QMatr
 
                 ai = ai != 0.0f ? 1.0f / ai : ai;
                 bi = bi != 0.0f ? 1.0f / bi : bi;
-                auto mi = u::interpolate(ai, bi, f);
+                const auto mi = u::interpolate(ai, bi, f);
                 m(row, column) = mi != 0.0f ? 1.0f / mi : mi;
             }
         }

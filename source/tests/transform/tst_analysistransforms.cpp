@@ -88,10 +88,10 @@ const QStringList twoCliquesPartition = {u"a1 a2 a3 a4"_s, u"b1 b2 b3 b4"_s};
 QStringList disconnectedClusters(TestGraphModel& model, const QString& attributeName)
 {
     const auto& graph = model.graph();
-    auto attribute = model.graphModel().attributeValueByName(attributeName);
+    const auto attribute = model.graphModel().attributeValueByName(attributeName);
 
     std::map<QString, std::vector<NodeId>> clusters;
-    for(auto nodeId : graph.nodeIds())
+    for(const auto nodeId : graph.nodeIds())
         clusters[attribute.stringValueOf(nodeId)].push_back(nodeId);
 
     QStringList disconnected;
@@ -102,10 +102,10 @@ QStringList disconnectedClusters(TestGraphModel& model, const QString& attribute
 
         while(!toVisit.empty())
         {
-            auto nodeId = toVisit.back();
+            const auto nodeId = toVisit.back();
             toVisit.pop_back();
 
-            for(auto neighbourId : graph.neighboursOf(nodeId))
+            for(const auto neighbourId : graph.neighboursOf(nodeId))
             {
                 if(attribute.stringValueOf(neighbourId) == cluster && reached.insert(neighbourId).second)
                     toVisit.push_back(neighbourId);
@@ -155,7 +155,7 @@ private slots:
         auto model = createShapesGraph();
         QCOMPARE(model->applyTransforms({u"PageRank"_s}), QStringList{});
 
-        auto actual = model->nodeNumericValue(u"NodePageRank"_s, node);
+        const auto actual = model->nodeNumericValue(u"NodePageRank"_s, node);
         QVERIFY2(std::abs(actual - expected) < 1e-4,
             qPrintable(u"%1 != %2"_s.arg(actual).arg(expected)));
     }
@@ -269,9 +269,9 @@ private slots:
         QCOMPARE(model->applyTransforms({transform}), QStringList{});
         QCOMPARE(model->nodePartition(clusterAttribute), twoCliquesPartition);
 
-        for(auto nodeId : model->graph().nodeIds())
+        for(const auto nodeId : model->graph().nodeIds())
         {
-            auto name = model->graphModel().nodeName(nodeId);
+            const auto name = model->graphModel().nodeName(nodeId);
             QCOMPARE(model->nodeValue(sizeAttribute, name), u"4"_s);
         }
     }
@@ -394,7 +394,7 @@ private slots:
         std::map<std::pair<QString, QString>, double> weights;
         for(const auto& edgeName : twoCliquesEdges)
         {
-            auto nodes = edgeName.split(u'-');
+            const auto nodes = edgeName.split(u'-');
             weights[{nodes.at(0), nodes.at(1)}] = 1.0;
         }
 
@@ -403,7 +403,7 @@ private slots:
 
         QCOMPARE(model->applyTransforms({u"%1 using $Weight"_s.arg(transform)}), QStringList{});
 
-        auto partition = model->nodePartition(transform);
+        const auto partition = model->nodePartition(transform);
         QVERIFY2(partition.contains(u"a1 b1"_s), qPrintable(partition.join(u", "_s)));
     }
 
@@ -420,14 +420,14 @@ private slots:
     {
         QFETCH(const QString, transform);
 
-        for(auto weight : {0.1, 1.0, 10.0})
+        for(const auto weight : {0.1, 1.0, 10.0})
         {
             auto model = createTwoCliquesGraph();
 
             std::map<std::pair<QString, QString>, double> weights;
             for(const auto& edgeName : twoCliquesEdges)
             {
-                auto nodes = edgeName.split(u'-');
+                const auto nodes = edgeName.split(u'-');
                 weights[{nodes.at(0), nodes.at(1)}] = weight;
             }
 
@@ -448,8 +448,8 @@ private slots:
 
         for(int i = 0; i < numCliques; i++)
         {
-            auto prefix = QString(QChar(u'a' + i));
-            auto nextPrefix = QString(QChar(u'a' + ((i + 1) % numCliques)));
+            const auto prefix = QString(QChar(u'a' + i));
+            const auto nextPrefix = QString(QChar(u'a' + ((i + 1) % numCliques)));
             edges.append(cliqueEdges(prefix, 5));
             edges.append(u"%1%2-%3%4"_s.arg(prefix).arg(0).arg(nextPrefix).arg(4)); // clazy:exclude=reserve-candidates
 
@@ -480,12 +480,12 @@ private slots:
 
         for(int granularity = 0; granularity <= 10; granularity++)
         {
-            auto granularityText = QString::number(granularity / 10.0, 'f', 1);
+            const auto granularityText = QString::number(granularity / 10.0, 'f', 1);
 
             TestGraphModel model(edges);
             QCOMPARE(model.applyTransforms({u"LeidenCluster with Granularity = %1"_s.arg(granularityText)}), QStringList{});
 
-            auto disconnected = disconnectedClusters(model, u"LeidenCluster"_s);
+            const auto disconnected = disconnectedClusters(model, u"LeidenCluster"_s);
             QVERIFY2(disconnected.isEmpty(), qPrintable(u"Granularity %1: %2"_s.arg(granularityText, disconnected.join(u", "_s))));
         }
     }

@@ -78,7 +78,7 @@ std::unique_ptr<IParser> BaseGenericPluginInstance::parserForUrlTypeName(const Q
     {
         std::unique_ptr<IParser> parser;
 
-        auto configurePairwiseParser = [&](auto pairwiseParser)
+        const auto configurePairwiseParser = [&](auto pairwiseParser)
         {
             pairwiseParser->setFirstRowIsHeader(_pairwiseParameters._firstRowIsHeader);
 
@@ -108,7 +108,7 @@ std::unique_ptr<IParser> BaseGenericPluginInstance::parserForUrlTypeName(const Q
     {
         std::unique_ptr<IParser> parser;
 
-        auto configureMatrixParser = [&](auto matrixParser)
+        const auto configureMatrixParser = [&](auto matrixParser)
         {
             if(_adjacencyMatrixParameters._filterEdges)
                 matrixParser->setMinimumAbsEdgeWeight(_adjacencyMatrixParameters._minimumAbsEdgeWeight);
@@ -157,11 +157,11 @@ static auto pairwiseColumns(const QVariant& value)
     {
         Q_ASSERT(u::isInteger(key));
 
-        auto column = static_cast<size_t>(key.toInt());
-        auto info = map.value(key).toMap();
-        auto type = info.contains(u"type"_s) ?
+        const auto column = static_cast<size_t>(key.toInt());
+        const auto info = map.value(key).toMap();
+        const auto type = info.contains(u"type"_s) ?
             static_cast<PairwiseColumnType>(info.value(u"type"_s).toInt()) : PairwiseColumnType::Unused;
-        auto name = info.contains(u"name"_s) ? info.value(u"name"_s).toString() : QString();
+        const auto name = info.contains(u"name"_s) ? info.value(u"name"_s).toString() : QString();
 
         columns[column] = {._type = type, ._name = name};
     }
@@ -229,7 +229,7 @@ QString BaseGenericPluginInstance::selectedNodeNames() const
 {
     QString s;
 
-    for(auto nodeId : selectionManager()->selectedNodes())
+    for(const auto nodeId : selectionManager()->selectedNodes())
     {
         if(!s.isEmpty())
             s += u", "_s;
@@ -248,9 +248,9 @@ void BaseGenericPluginInstance::setHighlightedRows(const QVector<int>& highlight
     _highlightedRows = highlightedRows;
 
     NodeIdSet highlightedNodeIds;
-    for(auto row : highlightedRows)
+    for(const auto row : highlightedRows)
     {
-        auto nodeId = _graphModel->userNodeData().elementIdForIndex(static_cast<size_t>(row));
+        const auto nodeId = _graphModel->userNodeData().elementIdForIndex(static_cast<size_t>(row));
         highlightedNodeIds.insert(nodeId);
     }
 
@@ -336,7 +336,7 @@ QStringList BaseGenericPlugin::identifyUrl(const QUrl& url) const
 
 QString BaseGenericPlugin::failureReason(const QUrl& url) const
 {
-    auto urlTypes = identifyByExtension(url);
+    const auto urlTypes = identifyByExtension(url);
     if(!urlTypes.isEmpty())
     {
         return tr("The file cannot be loaded. The file extension "

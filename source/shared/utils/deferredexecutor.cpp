@@ -78,7 +78,7 @@ void DeferredExecutor::executeOne()
     if(_paused)
         return;
 
-    auto task = _tasks.front();
+    const auto task = _tasks.front();
     _tasks.pop_front();
 
     if(_debug > 2)
@@ -146,7 +146,7 @@ void DeferredExecutor::waitFor(size_t numTasks)
     }
 
     numTasks = std::min(_tasks.size(), numTasks);
-    auto threadId = std::this_thread::get_id();
+    const auto threadId = std::this_thread::get_id();
     _waitCount[threadId] = numTasks;
 
     if(_debug > 1)

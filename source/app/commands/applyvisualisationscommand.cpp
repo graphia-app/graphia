@@ -55,7 +55,7 @@ QString ApplyVisualisationsCommand::verb() const
 
 QString ApplyVisualisationsCommand::debugDescription() const
 {
-    auto prev = QSet<QString>(_previousVisualisations.begin(), _previousVisualisations.end());
+    const auto prev = QSet<QString>(_previousVisualisations.begin(), _previousVisualisations.end());
     auto diff = QSet<QString>(_visualisations.begin(), _visualisations.end());
     diff.subtract(prev);
 

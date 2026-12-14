@@ -97,13 +97,13 @@ bool DownloadQueue::resume()
 
 bool DownloadQueue::downloaded(const QUrl& url) const
 {
-    auto fileinfo = QFileInfo(url.toLocalFile());
+    const auto fileinfo = QFileInfo(url.toLocalFile());
     auto filename = fileinfo.canonicalFilePath();
     auto dirname = fileinfo.canonicalPath();
 
     return std::ranges::any_of(_downloaded, [&](const auto& deletee)
     {
-        auto downloadedFilename =
+        const auto downloadedFilename =
             QFileInfo(deletee.first).canonicalFilePath();
 
         const bool match = deletee.second == IsDir::Yes ?
@@ -138,7 +138,7 @@ void DownloadQueue::start(const QUrl& url)
     {
         _timeoutTimer.start(HTTP_TIMEOUT);
 
-        auto oldProgress = _progress;
+        const auto oldProgress = _progress;
 
         if(bytesTotal > 0)
             _progress = static_cast<int>((bytesReceived * 100u) / bytesTotal);
@@ -172,9 +172,9 @@ void DownloadQueue::onReplyReceived(QNetworkReply* reply)
 
     if(_reply->error() != QNetworkReply::NetworkError::NoError)
     {
-        auto httpCode = static_cast<int>(_reply->error());
-        auto networkErrorString = QVariant::fromValue(_reply->error()).toString();
-        auto errorString = u"Network Error: %1 (%2/%3)"_s
+        const auto httpCode = static_cast<int>(_reply->error());
+        const auto networkErrorString = QVariant::fromValue(_reply->error()).toString();
+        const auto errorString = u"Network Error: %1 (%2/%3)"_s
             .arg(_reply->errorString(), QString::number(httpCode), networkErrorString);
 
 #ifdef Q_OS_WASM
@@ -203,7 +203,7 @@ void DownloadQueue::onReplyReceived(QNetworkReply* reply)
 
     QString filename;
 
-    auto contentDisposition = _reply->header(QNetworkRequest::ContentDispositionHeader);
+    const auto contentDisposition = _reply->header(QNetworkRequest::ContentDispositionHeader);
     if(contentDisposition.isValid())
     {
         filename = contentDisposition.toString();

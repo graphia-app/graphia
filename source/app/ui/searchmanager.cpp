@@ -69,7 +69,7 @@ void SearchManager::findNodes(QString term, Flags<FindOptions> options,
         if(!_graphModel->attributeExists(attributeName))
             continue;
 
-        auto attribute = _graphModel->attributeValueByName(attributeName);
+        const auto attribute = _graphModel->attributeValueByName(attributeName);
 
         if(attribute.testFlag(AttributeFlag::Searchable) &&
             attribute.elementType() == ElementType::Node)
@@ -125,13 +125,13 @@ void SearchManager::findNodes(QString term, Flags<FindOptions> options,
                 continue;
             }
 
-            auto conditionFn = CreateConditionFnFor::node(attribute, op, term);
+            const auto conditionFn = CreateConditionFnFor::node(attribute, op, term);
 
             if(conditionFn != nullptr)
                 conditionFns.emplace_back(conditionFn);
         }
 
-        for(auto nodeId : _graphModel->graph().nodeIds())
+        for(const auto nodeId : _graphModel->graph().nodeIds())
         {
             // We can't add tail nodes to the results since merge sets can only be found
             // using head nodes... (cont.)

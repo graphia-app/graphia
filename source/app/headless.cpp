@@ -132,7 +132,7 @@ void Headless::processNext()
         auto verb = _->_document->commandVerb().toStdString();
         if(!verb.empty()) verb += ' ';
 
-        auto progressBarWidth = std::max(static_cast<size_t>(3), columns - verb.size());
+        const auto progressBarWidth = std::max(static_cast<size_t>(3), columns - verb.size());
 
         std::cout << "\r" << verb << progressBarText(progressBarWidth, _->_document->commandProgress());
         std::cout.flush();
@@ -187,7 +187,7 @@ void Headless::processNext()
         if(_->_displayProgress)
             std::cout << "\x1b[2K\r"; // Clear line
 
-        auto filename = filenameToStdString(fileUrl.toLocalFile());
+        const auto filename = filenameToStdString(fileUrl.toLocalFile());
 
         if(success)
             std::cout << "Wrote " << filename << " successfully.\n";
@@ -254,7 +254,7 @@ void Headless::run()
         return;
     }
 
-    auto type = parameters["type"];
+    const auto type = parameters["type"];
 
     if(type == Application::NativeFileType)
     {
@@ -274,7 +274,7 @@ void Headless::run()
         {
             for(const auto& e : j.items())
             {
-                auto key = QString::fromStdString(e.key());
+                const auto key = QString::fromStdString(e.key());
                 QVariant value;
                 from_json(e.value(), value);
                 _->_pluginParameters.insert(key, value);

@@ -62,7 +62,7 @@ namespace u
 
     template<typename C, typename T> int indexOf(C& container, const T& value)
     {
-        auto it = std::find(container.begin(), container.end(), value);
+        const auto it = std::find(container.begin(), container.end(), value);
         return it != container.end() ? static_cast<int>(std::distance(container.begin(), it)) : -1;
     }
 
@@ -114,7 +114,7 @@ namespace u
 
         for (const auto& value : a)
         {
-            auto it = std::find(remaining.begin(), remaining.end(), value);
+            const auto it = std::find(remaining.begin(), remaining.end(), value);
 
             if (it != remaining.end())
                 remaining.erase(it);
@@ -133,7 +133,7 @@ namespace u
             return true;
 
         // Both ways round, as either may have duplicates
-        auto notIn = [](const auto& container)
+        const auto notIn = [](const auto& container)
         {
             return [&container](const auto& value) { return !contains(container, value); };
         };
@@ -179,7 +179,7 @@ namespace u
     std::vector<typename C::key_type> keysFor(const C& container)
     {
         std::vector<typename C::key_type> keys;
-        auto keyWrapper = make_key_wrapper(container);
+        const auto keyWrapper = make_key_wrapper(container);
         std::copy(keyWrapper.begin(), keyWrapper.end(), std::back_inserter(keys));
         return keys;
     }
@@ -188,7 +188,7 @@ namespace u
     std::vector<typename C::mapped_type> valuesFor(const C& container)
     {
         std::vector<typename C::mapped_type> values;
-        auto valueWrapper = make_value_wrapper(container);
+        const auto valueWrapper = make_value_wrapper(container);
         std::copy(valueWrapper.begin(), valueWrapper.end(), std::back_inserter(values));
         return values;
     }
@@ -243,7 +243,7 @@ namespace u
                 j++;
 
             // The values at i to j - 1 have ranks i + 1 to j
-            auto rank = static_cast<double>(i + 1 + j) * 0.5;
+            const auto rank = static_cast<double>(i + 1 + j) * 0.5;
             for(auto k = i; k < j; k++)
                 ranking.at(index.at(k)) = rank;
 

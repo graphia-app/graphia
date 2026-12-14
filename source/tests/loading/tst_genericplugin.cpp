@@ -90,7 +90,7 @@ class TestGenericPlugin_ : public QObject
 
     QUrl write(const QString& fileName, const QByteArray& content)
     {
-        auto filePath = _dir.filePath(fileName);
+        const auto filePath = _dir.filePath(fileName);
         QFile file(filePath);
         if(!file.open(QIODevice::WriteOnly))
             return {};
@@ -147,10 +147,10 @@ private slots:
         QFETCH(const QByteArray, content);
         QFETCH(const QStringList, expected);
 
-        auto url = write(fileName, content);
+        const auto url = write(fileName, content);
         QVERIFY(url.isValid());
 
-        auto actual = _plugin.identifyUrl(url);
+        const auto actual = _plugin.identifyUrl(url);
         QCOMPARE(actual, expected);
 
         if(!expected.isEmpty())
@@ -186,7 +186,7 @@ private slots:
         instance->initialise(&_plugin, &document, &parserThread);
 
         using IsParserFn = std::function<bool(const IParser*)>;
-        auto is = []<typename Parser>(const Parser*) -> IsParserFn
+        const auto is = []<typename Parser>(const Parser*) -> IsParserFn
             { return [](const IParser* parser) { return dynamic_cast<const Parser*>(parser) != nullptr; }; };
 
         const std::vector<std::pair<QString, IsParserFn>> expected
@@ -213,7 +213,7 @@ private slots:
 
         for(const auto& [urlTypeName, isExpectedParser] : expected)
         {
-            auto parser = instance->parserForUrlTypeName(urlTypeName);
+            const auto parser = instance->parserForUrlTypeName(urlTypeName);
             QVERIFY2(isExpectedParser(parser.get()), qPrintable(urlTypeName));
         }
 
@@ -239,7 +239,7 @@ private slots:
         QVERIFY(genericInstance != nullptr);
 
         const auto& userNodeData = model->graphModel().userNodeData();
-        auto rowFor = [&](const QString& name) { return static_cast<int>(userNodeData.indexFor(model->nodeId(name))); };
+        const auto rowFor = [&](const QString& name) { return static_cast<int>(userNodeData.indexFor(model->nodeId(name))); };
 
         document.selectNodes({model->nodeId(u"a"_s), model->nodeId(u"c"_s)});
         QCOMPARE(genericInstance->property("selectedNodeNames").toString(), u"a, c"_s);

@@ -187,14 +187,14 @@ private slots:
         QCOMPARE(model->applyTransforms({u"ContractEdges where $Weight == 1"_s}), QStringList{});
 
         // a and b become a single merged node, which keeps the edges to c
-        auto headNodeId = model->graph().typeOf(model->nodeId(u"a"_s)) == MultiElementType::Head ?
+        const auto headNodeId = model->graph().typeOf(model->nodeId(u"a"_s)) == MultiElementType::Head ?
             model->nodeId(u"a"_s) : model->nodeId(u"b"_s);
 
         const auto mergedNodeIds = model->graph().mergedNodeIdsForNodeId(headNodeId);
 
         QStringList mergedNames;
         mergedNames.reserve(mergedNodeIds.size());
-        for(auto nodeId : mergedNodeIds)
+        for(const auto nodeId : mergedNodeIds)
             mergedNames.append(model->graphModel().nodeName(nodeId));
 
         mergedNames.sort();
@@ -226,7 +226,7 @@ private slots:
 
         QCOMPARE(model->nodeNames(), (QStringList{u"a"_s, u"b"_s, u"c"_s}));
 
-        auto headNodeId = model->graph().typeOf(model->nodeId(u"a"_s)) == MultiElementType::Head ?
+        const auto headNodeId = model->graph().typeOf(model->nodeId(u"a"_s)) == MultiElementType::Head ?
             model->nodeId(u"a"_s) : model->nodeId(u"b"_s);
         QCOMPARE(model->graph().mergedNodeIdsForNodeId(headNodeId).size(), 2);
         QCOMPARE(model->graph().numComponents(), 1);
@@ -254,7 +254,7 @@ private slots:
 
         QCOMPARE(model->nodeNames(), (QStringList{u"a"_s, u"b"_s, u"c"_s}));
 
-        auto headNodeId = model->graph().typeOf(model->nodeId(u"a"_s)) == MultiElementType::Head ?
+        const auto headNodeId = model->graph().typeOf(model->nodeId(u"a"_s)) == MultiElementType::Head ?
             model->nodeId(u"a"_s) : model->nodeId(u"b"_s);
         QCOMPARE(model->graph().mergedNodeIdsForNodeId(headNodeId).size(), 2);
     }

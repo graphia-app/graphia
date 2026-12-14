@@ -33,13 +33,13 @@ void EdgeReductionTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Edge Reduction"));
 
-    auto percentage = static_cast<size_t>(std::get<int>(config().parameterByName(u"Percentage"_s)->_value));
-    auto minimum = static_cast<size_t>(std::get<int>(config().parameterByName(u"Minimum"_s)->_value));
+    const auto percentage = static_cast<size_t>(std::get<int>(config().parameterByName(u"Percentage"_s)->_value));
+    const auto minimum = static_cast<size_t>(std::get<int>(config().parameterByName(u"Minimum"_s)->_value));
 
     EdgeArray<bool> removees(target, true);
 
     uint64_t progress = 0;
-    for(auto nodeId : target.nodeIds())
+    for(const auto nodeId : target.nodeIds())
     {
         auto edgeIds = target.nodeById(nodeId).edgeIds();
 
@@ -55,7 +55,7 @@ void EdgeReductionTransform::apply(TransformedGraph& target)
         // directly, for consistency across every platform
         for(size_t i = 0u; i < numEdgesToRetain; i++)
         {
-            auto index = i + static_cast<size_t>(generator() % (edgeIds.size() - i));
+            const auto index = i + static_cast<size_t>(generator() % (edgeIds.size() - i));
             std::swap(edgeIds.at(i), edgeIds.at(index));
             removees.set(edgeIds.at(i), false);
         }

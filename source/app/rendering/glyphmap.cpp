@@ -70,7 +70,7 @@ void GlyphMap::update()
 
     if(!stringsAreRenderable(font))
     {
-        auto defaultFontName = QGuiApplication::font().family();
+        const auto defaultFontName = QGuiApplication::font().family();
 
         qWarning() << "Font" << _fontName << "is not renderable; "
                       "falling back to" << defaultFontName;
@@ -152,8 +152,8 @@ void GlyphMap::layoutStrings(const QFont& font)
             textLayoutPair.second._glyphs.clear();
             for(int i = 0; i < glyphRuns[0].glyphIndexes().size(); i++)
             {
-                auto index = glyphRuns[0].glyphIndexes().at(i);
-                auto advance = glyphRuns[0].positions().at(i).x() / TextureSize;
+                const auto index = glyphRuns[0].glyphIndexes().at(i);
+                const auto advance = glyphRuns[0].positions().at(i).x() / TextureSize;
                 textLayoutPair.second._glyphs.push_back({._index = index, ._advance = advance});
             }
 
@@ -162,7 +162,7 @@ void GlyphMap::layoutStrings(const QFont& font)
             textLayoutPair.second._xHeight = static_cast<float>(fontMetrics.xHeight()) /
                     static_cast<float>(TextureSize);
 
-            for(auto glyph : textLayoutPair.second._glyphs)
+            for(const auto glyph : textLayoutPair.second._glyphs)
             {
                 if(!_results._glyphs.contains(glyph._index))
                 {
@@ -184,9 +184,9 @@ bool GlyphMap::stringsAreRenderable(const QFont &font) const
     // is not something we want to use to render with
     return std::ranges::any_of(_results._glyphs, [&](const auto& glyphPair)
     {
-        auto glyph = glyphPair.first;
-        auto path = rawFont.pathForGlyph(glyph);
-        auto boundingRect = path.boundingRect();
+        const auto glyph = glyphPair.first;
+        const auto path = rawFont.pathForGlyph(glyph);
+        const auto boundingRect = path.boundingRect();
 
         return !boundingRect.isEmpty();
     });
@@ -197,7 +197,7 @@ void GlyphMap::renderImages(const QFont &font)
     if(_results._glyphs.empty() || _updateTypeRequired < UpdateType::Images)
         return;
 
-    auto rawFont = QRawFont::fromFont(font);
+    const auto rawFont = QRawFont::fromFont(font);
 
     _images.clear();
 
@@ -210,17 +210,17 @@ void GlyphMap::renderImages(const QFont &font)
 
     std::vector<QImage> debugImages;
 
-    for(auto& glyphPair : _results._glyphs)
+    for(const auto& glyphPair : _results._glyphs)
     {
-        auto glyph = glyphPair.first;
+        const auto glyph = glyphPair.first;
         auto path = rawFont.pathForGlyph(glyph);
-        auto boundingRect = path.boundingRect();
-        auto glyphWidth = static_cast<float>(boundingRect.x() + boundingRect.width());
+        const auto boundingRect = path.boundingRect();
+        const auto glyphWidth = static_cast<float>(boundingRect.x() + boundingRect.width());
         auto glyphAscent = static_cast<float>(boundingRect.y());
-        auto glyphHeight = static_cast<float>(boundingRect.height());
-        auto right = x + glyphWidth + padding;
+        const auto glyphHeight = static_cast<float>(boundingRect.height());
+        const auto right = x + glyphWidth + padding;
 
-        auto paintGlyphTo = [&](QImage& image)
+        const auto paintGlyphTo = [&](QImage& image)
         {
             QPainter painter(&image);
 
@@ -274,11 +274,11 @@ void GlyphMap::renderImages(const QFont &font)
 
             QPainter debugPainter(&debugImage);
 
-            auto xi = static_cast<int>(x);
-            auto yi = static_cast<int>(y);
-            auto wi = static_cast<int>(glyphWidth);
-            auto hi = static_cast<int>(glyphHeight);
-            auto ai = static_cast<int>(glyphAscent);
+            const auto xi = static_cast<int>(x);
+            const auto yi = static_cast<int>(y);
+            const auto wi = static_cast<int>(glyphWidth);
+            const auto hi = static_cast<int>(glyphHeight);
+            const auto ai = static_cast<int>(glyphAscent);
 
             debugPainter.setPen(Qt::red);
             debugPainter.drawLine(xi,      yi,      xi,      yi + hi);

@@ -93,7 +93,7 @@ class TestLayoutThread : public QObject
         const auto& graph = _model->graph();
         return std::ranges::all_of(graph.nodeIds(), [this](NodeId nodeId)
         {
-            auto p = _model->graphModel().nodePositions().get(nodeId);
+            const auto p = _model->graphModel().nodePositions().get(nodeId);
             return finite(p) && !p.isNull();
         });
     }
@@ -145,7 +145,7 @@ private slots:
         QVERIFY(waitUntilFinished());
         QVERIFY(allPositioned());
 
-        for(auto nodeId : _model->graph().nodeIds())
+        for(const auto nodeId : _model->graph().nodeIds())
             QCOMPARE(_model->graphModel().nodePositions().get(nodeId).z(), 0.0f);
     }
 
@@ -223,7 +223,7 @@ private slots:
             auto previous = graph.addNode();
             for(int i = 0; i < 4; i++)
             {
-                auto next = graph.addNode();
+                const auto next = graph.addNode();
                 graph.addEdge(previous, next);
                 previous = next;
             }

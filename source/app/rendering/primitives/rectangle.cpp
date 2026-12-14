@@ -62,7 +62,7 @@ static void generateVertexData(std::vector<float>& vertices, std::vector<float>&
     vertices.assign(std::begin(verts), std::end(verts));
     for(size_t i = 0; i < 4; ++i)
     {
-        auto index = i*3;
+        const auto index = i*3;
         vertices.at(index) = verts.at(index);
         vertices.at(index+1) = verts.at(index+1);
         vertices.at(index+2) = verts.at(index+2);
@@ -71,13 +71,13 @@ static void generateVertexData(std::vector<float>& vertices, std::vector<float>&
         normals.at(index+1) = norm.at(1);
         normals.at(index+2) = norm.at(2);
 
-        auto tindex = i*4;
+        const auto tindex = i*4;
         tangents.at(tindex) = tangs.at(0);
         tangents.at(tindex+1) = tangs.at(1);
         tangents.at(tindex+2) = tangs.at(2);
         tangents.at(tindex+3) = tangs.at(3);
 
-        auto texIndex = i*2;
+        const auto texIndex = i*2;
         texCoords.at(texIndex) = verts.at(i*3);
         texCoords.at(texIndex+1) = verts.at((i*3)+1);
     }

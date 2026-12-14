@@ -49,8 +49,8 @@ float PerformanceCounter::ticksPerSecond()
 
     for(size_t index = 0; index < numSamples - 1; index++)
     {
-        auto start = _samples.at(index);
-        auto end = _samples.at(index + 1);
+        const auto start = _samples.at(index);
+        const auto end = _samples.at(index + 1);
 
         const std::chrono::duration<float> duration = end - start;
 

@@ -56,7 +56,7 @@ struct Links
 
 static void insert(ComponentArray<Links>& links, ComponentId position, ComponentId value)
 {
-    auto c = links[position]._next;
+    const auto c = links[position]._next;
     links[position]._next = value;
     links[value]._prev = position;
     links[value]._next = c;
@@ -105,7 +105,7 @@ static void circlePack(const std::vector<ComponentId>& componentIds,
     if(componentIds.empty())
         return;
 
-    auto numComponents = componentIds.size();
+    const auto numComponents = componentIds.size();
 
     ComponentId a = componentIds.at(0);
     ComponentId b;
@@ -133,7 +133,7 @@ static void circlePack(const std::vector<ComponentId>& componentIds,
         b = links[a]._next;
     }
 
-    auto intersects = [&componentLayoutData](ComponentId x, ComponentId y)
+    const auto intersects = [&componentLayoutData](ComponentId x, ComponentId y)
     {
         const float EPSILON = 0.01f;
         return componentLayoutData[x].distanceToSq(componentLayoutData[y]) < -EPSILON;
@@ -203,10 +203,10 @@ void CirclePackComponentLayout::executeReal(const Graph& graph, const std::vecto
         return;
 
     // Find the number of nodes in the largest component
-    auto largestComponentId = graph.componentIdOfLargestComponent();
+    const auto largestComponentId = graph.componentIdOfLargestComponent();
     const size_t maxNumNodes = graph.componentById(largestComponentId)->numNodes();
 
-    for(auto componentId : componentIds)
+    for(const auto componentId : componentIds)
     {
         const auto* component = graph.componentById(componentId);
         const float size = (static_cast<float>(component->numNodes()) * 100.0f) /
@@ -225,8 +225,8 @@ void CirclePackComponentLayout::executeReal(const Graph& graph, const std::vecto
 
     ComponentArray<Links> links(graph);
 
-    auto minimumComponentRadius = u::pref(u"visuals/minimumComponentRadius"_s).toFloat();
-    for(auto componentId : sortedComponentIds)
+    const auto minimumComponentRadius = u::pref(u"visuals/minimumComponentRadius"_s).toFloat();
+    for(const auto componentId : sortedComponentIds)
     {
         componentLayoutData[componentId].setRadius(std::max(componentLayoutData[componentId].radius(),
                                                             minimumComponentRadius));

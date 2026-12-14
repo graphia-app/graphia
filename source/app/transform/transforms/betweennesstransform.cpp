@@ -82,9 +82,9 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
         for(size_t head = 0; head < visitOrder.size() && !cancelled(); head++)
         {
-            auto other = visitOrder.at(head);
+            const auto other = visitOrder.at(head);
 
-            for(auto neighbour : target.neighboursOf(other))
+            for(const auto neighbour : target.neighboursOf(other))
             {
                 if(distance[neighbour] < 0)
                 {
@@ -102,17 +102,17 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
         for(auto it = visitOrder.rbegin(); it != visitOrder.rend() && !cancelled(); ++it)
         {
-            auto other = *it;
+            const auto other = *it;
 
-            for(auto predecessor : predecessors[other])
+            for(const auto predecessor : predecessors[other])
             {
-                auto d = (static_cast<double>(sigma[predecessor]) /
+                const auto d = (static_cast<double>(sigma[predecessor]) /
                     static_cast<double>(sigma[other])) * (1.0 + delta[other]);
 
                 // When there are multiple edges between the nodes, the predecessor appears
                 // once for each of them, so share each appearance across the edges
-                auto edgeIdsBetween = target.edgeIdsBetween(predecessor, other);
-                for(auto edgeId : edgeIdsBetween)
+                const auto edgeIdsBetween = target.edgeIdsBetween(predecessor, other);
+                for(const auto edgeId : edgeIdsBetween)
                     _edgeBetweenness[edgeId] += d / static_cast<double>(edgeIdsBetween.size());
 
                 delta[predecessor] += d;
@@ -137,10 +137,10 @@ void BetweennessTransform::apply(TransformedGraph& target)
     // Each shortest path is found twice from each of its ends, so the totals are halved
     for(const auto& arrays : betweennessArrays)
     {
-        for(auto nodeId : nodeIds)
+        for(const auto nodeId : nodeIds)
             nodeBetweenness[nodeId] += arrays.nodeBetweenness[nodeId] * 0.5;
 
-        for(auto edgeId : edgeIds)
+        for(const auto edgeId : edgeIds)
             edgeBetweenness[edgeId] += arrays.edgeBetweenness[edgeId] * 0.5;
     }
 

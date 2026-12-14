@@ -32,7 +32,7 @@ NeighbourLists::NeighbourLists(const IGraph& graph, const std::vector<NodeId>& n
         indices.at(nodeIds.at(index)) = static_cast<uint32_t>(index);
 
     _offsets.reserve(nodeIds.size() + 1);
-    for(auto nodeId : nodeIds)
+    for(const auto nodeId : nodeIds)
     {
         _offsets.push_back(_neighbours.size());
 
@@ -44,8 +44,8 @@ NeighbourLists::NeighbourLists(const IGraph& graph, const std::vector<NodeId>& n
 
 std::span<const uint32_t> NeighbourLists::of(size_t index) const
 {
-    auto from = _offsets.at(index);
-    auto to = _offsets.at(index + 1);
+    const auto from = _offsets.at(index);
+    const auto to = _offsets.at(index + 1);
 
     return std::span(_neighbours).subspan(from, to - from);
 }
@@ -65,7 +65,7 @@ std::vector<std::vector<uint32_t>> NeighbourLists::components() const
 
         for(size_t head = 0; head < component.size(); head++)
         {
-            for(auto neighbour : of(component.at(head)))
+            for(const auto neighbour : of(component.at(head)))
             {
                 if(!visited.at(neighbour))
                 {

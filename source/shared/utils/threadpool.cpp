@@ -35,7 +35,7 @@ ThreadPool::ThreadPool(const QString& threadNamePrefix, unsigned int numThreads)
 
     for(unsigned int i = 0U; i < numThreads; i++)
     {
-        auto threadName = u"%1%2"_s.arg(threadNamePrefix).arg(i + 1);
+        const auto threadName = u"%1%2"_s.arg(threadNamePrefix).arg(i + 1);
 
         _threads.emplace_back([threadName, this]
         {

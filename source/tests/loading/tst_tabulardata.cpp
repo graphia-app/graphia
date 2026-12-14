@@ -114,7 +114,7 @@ private:
 
     QUrl writeFile(const QByteArray& content, const QString& name = u"data"_s)
     {
-        auto fileName = _dir.filePath(name);
+        const auto fileName = _dir.filePath(name);
 
         QFile file(fileName);
         if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
@@ -187,7 +187,7 @@ private slots:
         auto parser = createParser(u"CSV"_s);
         QVERIFY(parser->parse(writeFile(QByteArray("a\xff,b\n"))));
 
-        auto cells = cellsOf(parser->tabularData());
+        const auto cells = cellsOf(parser->tabularData());
         QCOMPARE(cells.size(), 1);
         QCOMPARE(cells.at(0).size(), 2);
         QCOMPARE(cells.at(0).at(1), u"b"_s);
@@ -235,7 +235,7 @@ private slots:
         QFETCH(const QByteArray, content);
         QFETCH(const bool, expected);
 
-        auto url = writeFile(content);
+        const auto url = writeFile(content);
 
         if(type == u"CSV"_s)
             QCOMPARE(CsvFileParser::canLoad(url), expected);

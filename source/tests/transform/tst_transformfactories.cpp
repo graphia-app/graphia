@@ -77,7 +77,7 @@ bool overlaps(T a, T b) { return (static_cast<int>(a) & static_cast<int>(b)) != 
 const GraphTransformFactory* factoryFor(const QString& name)
 {
     const auto& factories = TestGraphModel::application()->transformFactories();
-    auto it = factories.find(name);
+    const auto it = factories.find(name);
     return it != factories.end() ? it->second.get() : nullptr;
 }
 
@@ -94,7 +94,7 @@ QString configFor(const QString& name, const GraphTransformFactory& factory)
 
         for(const auto& attributeParameter : attributeParameters)
         {
-            auto it = std::ranges::find_if(userAttributes, [&](const auto& userAttribute)
+            const auto it = std::ranges::find_if(userAttributes, [&](const auto& userAttribute)
             {
                 return overlaps(userAttribute._elementType, attributeParameter.elementType()) &&
                     overlaps(userAttribute._valueType, attributeParameter.valueType());
@@ -170,7 +170,7 @@ private slots:
             case ValueType::Float:
             {
                 bool isNumber = false;
-                auto value = initialValue.toDouble(&isNumber);
+                const auto value = initialValue.toDouble(&isNumber);
                 QVERIFY2(isNumber, qPrintable(parameter.name()));
 
                 if(parameter.hasMin())
