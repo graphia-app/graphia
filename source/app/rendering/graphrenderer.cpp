@@ -607,6 +607,8 @@ void GraphRenderer::setProjection(Projection projection)
 
         if(_scene != nullptr)
             _scene->setProjection(projection);
+
+        updateGPUData(When::Later, GPUDataUpdate::NodePositions);
     }
 }
 
