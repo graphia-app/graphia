@@ -62,11 +62,8 @@ void ScopeTimerManager::reportToQDebug() const
 {
     const std::unique_lock<std::mutex> lock(_mutex);
 
-    for(const auto& result : _results)
+    for(const auto& [name, samples] : _results)
     {
-        const auto& name = result.first;
-        const auto& samples = result.second;
-
         if(samples.size() > 1)
         {
             auto sum = std::accumulate(samples.begin(), samples.end(), 0LL);
