@@ -85,7 +85,7 @@ void TransformCache::attributeAddedOrChanged(const QString& attributeName)
     auto invalidatedBy = [&attributeName](const Result& result)
     {
         return u::contains(result._config.referencedAttributeNames(), attributeName) ||
-            u::contains(result._addedOrChangedAttributes, attributeName);
+            result._addedOrChangedAttributes.contains(attributeName);
     };
 
     for(auto resultSetIt = _cache.begin(); resultSetIt != _cache.end(); ++resultSetIt)

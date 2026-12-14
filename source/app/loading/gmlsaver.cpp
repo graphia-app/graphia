@@ -22,7 +22,6 @@
 #include "shared/attributes/iattribute.h"
 #include "shared/graph/igraph.h"
 #include "shared/graph/igraphmodel.h"
-#include "shared/utils/container.h"
 
 #include <QFile>
 #include <QLocale>
@@ -66,7 +65,7 @@ bool GMLSaver::save()
     setPhase(QObject::tr("Attributes"));
     for(const auto& attributeName : _graphModel->attributeNames())
     {
-        if(!u::contains(exportedNames, attributeName))
+        if(!exportedNames.contains(attributeName))
             continue;
 
         auto cleanName = exportedNames.at(attributeName);
@@ -79,14 +78,14 @@ bool GMLSaver::save()
             cleanName = u"Attribute"_s + cleanName;
 
         // Duplicate attributenames can occur when removing non alphanum chars, append a number.
-        if(u::contains(usedCleanNames, cleanName))
+        if(usedCleanNames.contains(cleanName))
         {
             int suffix = 1;
             while(true)
             {
                 auto uniqueCleanName = cleanName;
                 uniqueCleanName.append(QString::number(suffix++));
-                if(!u::contains(usedCleanNames, uniqueCleanName))
+                if(!usedCleanNames.contains(uniqueCleanName))
                 {
                     cleanName = uniqueCleanName;
                     break;
@@ -110,7 +109,7 @@ bool GMLSaver::save()
         for(const auto& attributeName : attributeNames)
         {
             const auto* attribute = _graphModel->attributeByName(attributeName);
-            if(attribute->hasParameter() || !u::contains(exportedNames, attributeName))
+            if(attribute->hasParameter() || !exportedNames.contains(attributeName))
                 continue;
 
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(elementId))

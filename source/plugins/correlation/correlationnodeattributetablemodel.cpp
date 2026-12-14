@@ -19,8 +19,6 @@
 
 #include "correlationnodeattributetablemodel.h"
 
-#include "shared/utils/container.h"
-
 #include <QtGlobal>
 
 #include <algorithm>
@@ -61,7 +59,7 @@ void CorrelationNodeAttributeTableModel::addDataColumnNames(const QString& attri
 
 QVariant CorrelationNodeAttributeTableModel::dataValue(size_t row, const QString& columnName) const
 {
-    if(!_dataColumnIndexes.empty() && u::contains(_dataColumnIndexes, columnName))
+    if(!_dataColumnIndexes.empty() && _dataColumnIndexes.contains(columnName))
     {
         const size_t column = _dataColumnIndexes.at(columnName);
         const size_t index = (row * _dataColumnIndexes.size()) + column;
@@ -102,7 +100,7 @@ void CorrelationNodeAttributeTableModel::addDiscreteDataColumns(const QString& a
 
 bool CorrelationNodeAttributeTableModel::columnIsCalculated(const QString& columnName) const
 {
-    if(u::contains(_dataColumnIndexes, columnName))
+    if(_dataColumnIndexes.contains(columnName))
         return false;
 
     return NodeAttributeTableModel::columnIsCalculated(columnName);
@@ -110,7 +108,7 @@ bool CorrelationNodeAttributeTableModel::columnIsCalculated(const QString& colum
 
 bool CorrelationNodeAttributeTableModel::columnIsHiddenByDefault(const QString& columnName) const
 {
-    if(u::contains(_dataColumnIndexes, columnName))
+    if(_dataColumnIndexes.contains(columnName))
         return true;
 
     return NodeAttributeTableModel::columnIsHiddenByDefault(columnName);
@@ -118,7 +116,7 @@ bool CorrelationNodeAttributeTableModel::columnIsHiddenByDefault(const QString& 
 
 bool CorrelationNodeAttributeTableModel::columnIsFloatingPoint(const QString& columnName) const
 {
-    if(u::contains(_dataColumnIndexes, columnName))
+    if(_dataColumnIndexes.contains(columnName))
         return _continuousDataValues != nullptr;
 
     return NodeAttributeTableModel::columnIsFloatingPoint(columnName);
@@ -126,7 +124,7 @@ bool CorrelationNodeAttributeTableModel::columnIsFloatingPoint(const QString& co
 
 bool CorrelationNodeAttributeTableModel::columnIsNumerical(const QString& columnName) const
 {
-    if(u::contains(_dataColumnIndexes, columnName))
+    if(_dataColumnIndexes.contains(columnName))
         return _continuousDataValues != nullptr;
 
     return NodeAttributeTableModel::columnIsNumerical(columnName);

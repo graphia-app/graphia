@@ -88,7 +88,7 @@ QVariant AvailableTransformsModel::data(const QModelIndex& index, int role) cons
 
         case Roles::TransformCategoryRole:
         {
-            if(u::contains(_favouriteTransforms, transformName))
+            if(_favouriteTransforms.contains(transformName))
                 return tr("Favourites");
 
             if(transform->category() == GraphTransformFactory::Category::None)
@@ -98,7 +98,7 @@ QVariant AvailableTransformsModel::data(const QModelIndex& index, int role) cons
         }
 
         case Roles::TransformFavouriteRole:
-            return u::contains(_favouriteTransforms, transformName);
+            return _favouriteTransforms.contains(transformName);
 
         default:
             return {};

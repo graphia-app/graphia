@@ -21,7 +21,6 @@
 
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
-#include "shared/utils/container.h"
 
 #include <QObject>
 #include <QString>
@@ -169,7 +168,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
 
                 const auto& nodeName = attributes.value(u"id"_s).toString();
 
-                if(u::contains(nodes, nodeName))
+                if(nodes.contains(nodeName))
                 {
                     setFailureReason(QObject::tr("Duplicate node id: %1").arg(nodeName));
                     return false;
@@ -198,7 +197,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
                 const auto& sourceName = attributes.value(u"source"_s).toString();
                 const auto& targetName = attributes.value(u"target"_s).toString();
 
-                if(!u::contains(nodes, sourceName) || !u::contains(nodes, targetName))
+                if(!nodes.contains(sourceName) || !nodes.contains(targetName))
                 {
                     pendingEdges.push_back({._source = sourceName, ._target = targetName,
                         ._name = attributes.value(u"id"_s).toString(), ._values = {}});
@@ -292,9 +291,9 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
             }
             else if(elementName == u"data"_s && !activeKey.isEmpty())
             {
-                if(!activeNodeId.isNull() && u::contains(nodeAttributes, activeKey))
+                if(!activeNodeId.isNull() && nodeAttributes.contains(activeKey))
                     _userNodeData->setValueBy(activeNodeId, nodeAttributes.at(activeKey), activeData);
-                else if(!activeEdgeId.isNull() && u::contains(edgeAttributes, activeKey))
+                else if(!activeEdgeId.isNull() && edgeAttributes.contains(activeKey))
                     _userEdgeData->setValueBy(activeEdgeId, edgeAttributes.at(activeKey), activeData);
                 else if(pendingEdgeActive)
                     pendingEdges.back()._values.emplace_back(activeKey, activeData);
@@ -343,7 +342,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
 
     for(const auto& pendingEdge : pendingEdges)
     {
-        if(!u::contains(nodes, pendingEdge._source) || !u::contains(nodes, pendingEdge._target))
+        if(!nodes.contains(pendingEdge._source) || !nodes.contains(pendingEdge._target))
         {
             qDebug() << "WARNING: Edge has unknown source or target:" << pendingEdge._source << pendingEdge._target;
             continue;
@@ -357,7 +356,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
 
         for(const auto& [key, value] : pendingEdge._values)
         {
-            if(u::contains(edgeAttributes, key))
+            if(edgeAttributes.contains(key))
                 _userEdgeData->setValueBy(edgeId, edgeAttributes.at(key), value);
         }
     }
@@ -365,7 +364,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
     // Elements without a value for a key that has a default take the default
     for(const auto& [keyId, defaultValue] : defaults)
     {
-        if(u::contains(nodeAttributes, keyId))
+        if(nodeAttributes.contains(keyId))
         {
             const auto& attributeName = nodeAttributes.at(keyId);
 
@@ -376,7 +375,7 @@ bool GraphMLParser::parse(const QUrl& url, IGraphModel* graphModel)
             }
         }
 
-        if(u::contains(edgeAttributes, keyId))
+        if(edgeAttributes.contains(keyId))
         {
             const auto& attributeName = edgeAttributes.at(keyId);
 

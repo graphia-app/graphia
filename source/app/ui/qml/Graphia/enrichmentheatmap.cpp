@@ -20,7 +20,6 @@
 #include "enrichmentheatmap.h"
 
 #include "shared/utils/string.h"
-#include "shared/utils/container.h"
 #include "shared/rendering/multisamples.h"
 
 #include <QtGlobal>
@@ -405,7 +404,7 @@ void EnrichmentHeatmap::showTooltip()
     _colorMap->pixelsToCoords(_hoverPoint, key, value);
 
     const std::pair<int, int> colorMapIndexPair = {std::round(key), std::round(value)};
-    if(!u::containsKey(_colorMapKeyValueToTableIndex, colorMapIndexPair))
+    if(!_colorMapKeyValueToTableIndex.contains(colorMapIndexPair))
     {
         hideTooltip();
         return;

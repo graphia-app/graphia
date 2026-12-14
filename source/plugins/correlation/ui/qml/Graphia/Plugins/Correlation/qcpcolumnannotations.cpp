@@ -20,7 +20,6 @@
 #include "qcpcolumnannotations.h"
 
 #include "shared/utils/color.h"
-#include "shared/utils/container.h"
 
 #include "shared/ui/visualisations/defaultgradients.h"
 #include "shared/ui/visualisations/defaultpalettes.h"
@@ -126,7 +125,7 @@ const QCPColumnAnnotations::Rect* QCPColumnAnnotations::rectAt(size_t x, const C
 {
     const auto& name = annotation.name();
 
-    if(!u::contains(_rects, name))
+    if(!_rects.contains(name))
         return nullptr;
 
     const auto& rects = _rects.at(name);
@@ -139,7 +138,7 @@ const QCPColumnAnnotations::Rect* QCPColumnAnnotations::rectAt(size_t x, const C
 
 int QCPColumnAnnotations::widthForValue(const QCPPainter* painter, const QString& value)
 {
-    if(!u::contains(_valueWidths, value))
+    if(!_valueWidths.contains(value))
     {
         const auto& fontMetrics = painter->fontMetrics();
         _valueWidths.emplace(value, fontMetrics.boundingRect(value).width());

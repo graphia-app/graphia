@@ -23,7 +23,6 @@
 #include "shared/attributes/iattribute.h"
 #include "shared/graph/igraph.h"
 #include "shared/graph/igraphmodel.h"
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include <QByteArray>
@@ -58,7 +57,7 @@ bool JSONGraphSaver::save()
         for(const auto& nodeAttributeName : _graphModel->attributeNames(ElementType::Node))
         {
             const auto* attribute = _graphModel->attributeByName(nodeAttributeName);
-            if(attribute->hasParameter() || !u::contains(exportedNames, nodeAttributeName))
+            if(attribute->hasParameter() || !exportedNames.contains(nodeAttributeName))
                 continue;
 
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(nodeId))
@@ -87,7 +86,7 @@ bool JSONGraphSaver::save()
         for(const auto& edgeAttributeName : _graphModel->attributeNames(ElementType::Edge))
         {
             const auto* attribute = _graphModel->attributeByName(edgeAttributeName);
-            if(attribute->hasParameter() || !u::contains(exportedNames, edgeAttributeName))
+            if(attribute->hasParameter() || !exportedNames.contains(edgeAttributeName))
                 continue;
 
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(edgeId))

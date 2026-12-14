@@ -19,7 +19,6 @@
 
 #include "visualisationmapping.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 #include "shared/utils/statistics.h"
 #include "shared/utils/utils.h"
@@ -56,7 +55,7 @@ VisualisationMapping::VisualisationMapping(const u::Statistics& statistics,
         return;
     }
 
-    if(u::contains(jsonDocument, "min") && u::contains(jsonDocument, "max"))
+    if(jsonDocument.contains("min") && jsonDocument.contains("max"))
     {
         const auto& min = jsonDocument["min"];
         const auto& max = jsonDocument["max"];
@@ -70,7 +69,7 @@ VisualisationMapping::VisualisationMapping(const u::Statistics& statistics,
             qDebug() << "VisualisationMapping.min or max is not a number" << descriptor;
     }
 
-    if(u::contains(jsonDocument, "type"))
+    if(jsonDocument.contains("type"))
     {
         auto type = jsonDocument["type"];
 
@@ -105,7 +104,7 @@ VisualisationMapping::VisualisationMapping(const u::Statistics& statistics,
         _max = statistics._max;
     }
 
-    if(u::contains(jsonDocument, "exponent"))
+    if(jsonDocument.contains("exponent"))
     {
         const auto& exponent = jsonDocument["exponent"];
 

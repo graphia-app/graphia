@@ -19,8 +19,6 @@
 
 #include "urltypes.h"
 
-#include "shared/utils/container.h"
-
 #include <QFileInfo>
 #include <QtGlobal>
 #include <QUrl>
@@ -66,21 +64,21 @@ QStringList UrlTypes::loadableUrlTypeNames() const
 
 QString UrlTypes::individualDescriptionForUrlTypeName(const QString& urlTypeName) const
 {
-    Q_ASSERT(u::contains(_urlTypes, urlTypeName));
+    Q_ASSERT(_urlTypes.contains(urlTypeName));
 
     return _urlTypes.at(urlTypeName).individualDescription();
 }
 
 QString UrlTypes::collectiveDescriptionForUrlTypeName(const QString& urlTypeName) const
 {
-    Q_ASSERT(u::contains(_urlTypes, urlTypeName));
+    Q_ASSERT(_urlTypes.contains(urlTypeName));
 
     return _urlTypes.at(urlTypeName).collectiveDescription();
 }
 
 QStringList UrlTypes::extensionsForUrlTypeName(const QString& urlTypeName) const
 {
-    Q_ASSERT(u::contains(_urlTypes, urlTypeName));
+    Q_ASSERT(_urlTypes.contains(urlTypeName));
 
     return _urlTypes.at(urlTypeName).extensions();
 }

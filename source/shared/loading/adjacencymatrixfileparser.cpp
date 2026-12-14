@@ -22,7 +22,6 @@
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
 #include "shared/loading/iuserelementdata.h"
-#include "shared/utils/container.h"
 #include "shared/utils/string.h"
 
 #include <QLocale>
@@ -122,7 +121,7 @@ bool AdjacencyMatrixParser::parseAdjacencyMatrix(const TabularData& tabularData,
     // whichever headers there are, if any
     auto addNode = [&](size_t index)
     {
-        if(u::contains(indexToNodeId, index))
+        if(indexToNodeId.contains(index))
             return indexToNodeId.at(index);
 
         QString nodeName;
@@ -202,7 +201,7 @@ bool AdjacencyMatrixParser::parseEdgeList(const TabularData& tabularData, IGraph
         NodeId sourceNodeId;
         NodeId targetNodeId;
 
-        if(!u::contains(nodeIdMap, firstCell))
+        if(!nodeIdMap.contains(firstCell))
         {
             sourceNodeId = graphModel->mutableGraph().addNode();
             nodeIdMap.emplace(firstCell, sourceNodeId);
@@ -214,7 +213,7 @@ bool AdjacencyMatrixParser::parseEdgeList(const TabularData& tabularData, IGraph
         else
             sourceNodeId = nodeIdMap[firstCell];
 
-        if(!u::contains(nodeIdMap, secondCell))
+        if(!nodeIdMap.contains(secondCell))
         {
             targetNodeId = graphModel->mutableGraph().addNode();
             nodeIdMap.emplace(secondCell, targetNodeId);

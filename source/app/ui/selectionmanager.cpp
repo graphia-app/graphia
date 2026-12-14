@@ -103,7 +103,7 @@ template<typename C> static bool _selectNodes(const GraphModel& graphModel, Node
 
         for(auto mergedNodeId : mergedNodeIds)
         {
-            if(mask.empty() || u::contains(mask, mergedNodeId))
+            if(mask.empty() || mask.contains(mergedNodeId))
                 newSelectedNodeIds.insert(mergedNodeId);
         }
     }
@@ -186,9 +186,9 @@ template<typename C> static void _toggleNodes(NodeIdSet& selectedNodeIds, NodeId
     NodeIdSet difference;
     for(auto nodeId : nodeIds)
     {
-        if(!u::contains(selectedNodeIds, nodeId))
+        if(!selectedNodeIds.contains(nodeId))
         {
-            if(mask.empty() || u::contains(mask, nodeId))
+            if(mask.empty() || mask.contains(nodeId))
                 difference.insert(nodeId);
         }
     }
@@ -215,7 +215,7 @@ bool SelectionManager::nodeIsSelected(NodeId nodeId) const
 #ifdef EXPENSIVE_DEBUG_CHECKS
     Q_ASSERT(u::contains(_graphModel->graph().nodeIds(), nodeId));
 #endif
-    return u::contains(_selectedNodeIds, nodeId);
+    return _selectedNodeIds.contains(nodeId);
 }
 
 bool SelectionManager::nodesAreSelected() const
@@ -237,7 +237,7 @@ bool SelectionManager::selectAllNodes()
             NodeIdSet deselectedNodeIds;
             for(auto nodeId : _selectedNodeIds)
             {
-                if(!u::contains(_nodeIdsMask, nodeId))
+                if(!_nodeIdsMask.contains(nodeId))
                     deselectedNodeIds.insert(nodeId);
             }
 

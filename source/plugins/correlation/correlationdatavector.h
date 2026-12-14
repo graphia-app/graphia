@@ -22,7 +22,6 @@
 
 #include "shared/graph/elementid.h"
 #include "shared/utils/statistics.h"
-#include "shared/utils/container.h"
 
 #include <QString>
 #include <QtGlobal>
@@ -179,7 +178,7 @@ TokenisedDataVectors tokeniseDataVectors(const DataVectors& dataVectors)
 
         for(const auto& value : dataVector)
         {
-            if(!u::contains(valueMap, value))
+            if(!valueMap.contains(value))
             {
                 valueMap[value] = token;
                 token++;

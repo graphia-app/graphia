@@ -21,7 +21,6 @@
 
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include <QXmlStreamReader>
@@ -158,7 +157,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
 
                 const auto& id = attributes.value(u"id"_s).toString();
 
-                if(u::contains(nodes, id))
+                if(nodes.contains(id))
                 {
                     setFailureReason(QObject::tr("Duplicate node id: %1").arg(id));
                     return false;
@@ -191,7 +190,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
                 const auto& sourceName = attributes.value(u"source"_s).toString();
                 const auto& targetName = attributes.value(u"target"_s).toString();
 
-                if(u::contains(nodes, sourceName) && u::contains(nodes, targetName))
+                if(nodes.contains(sourceName) && nodes.contains(targetName))
                     activeEdgeId = graphModel->mutableGraph().addEdge(nodes.at(sourceName), nodes.at(targetName));
                 else
                 {
@@ -310,7 +309,7 @@ bool XgmmlParser::parse(const QUrl& url, IGraphModel* graphModel)
 
     for(const auto& pendingEdge : pendingEdges)
     {
-        if(!u::contains(nodes, pendingEdge._source) || !u::contains(nodes, pendingEdge._target))
+        if(!nodes.contains(pendingEdge._source) || !nodes.contains(pendingEdge._target))
         {
             qDebug() << "WARNING: Edge has unknown source or target:" << pendingEdge._source << pendingEdge._target;
             continue;

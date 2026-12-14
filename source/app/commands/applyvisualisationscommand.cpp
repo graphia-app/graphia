@@ -24,8 +24,6 @@
 
 #include "app/ui/visualisations/visualisationconfigparser.h"
 
-#include "shared/utils/container.h"
-
 #include <QObject>
 #include <QSet>
 #include <QtGlobal>
@@ -108,7 +106,7 @@ QStringList ApplyVisualisationsCommand::patchedVisualisations(const QStringList&
 
         auto visualisationConfig = p.result();
 
-        if(u::contains(assignedAttributeNames, visualisationConfig._attributeName))
+        if(assignedAttributeNames.contains(visualisationConfig._attributeName))
             visualisationConfig._attributeName = assignedAttributeNames.at(visualisationConfig._attributeName);
 
         patched.append(visualisationConfig.asString());

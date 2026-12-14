@@ -22,7 +22,6 @@
 #include "tracking.h"
 
 #include "app/preferences.h"
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include <QNetworkAccessManager>
@@ -94,7 +93,7 @@ static QString postToTrackingServer(const QString& text)
     auto replyJsonString = reply->readAll();
     auto replyJson = json::parse(replyJsonString.begin(), replyJsonString.end(), nullptr, false);
 
-    if(!u::contains(replyJson, "error") || !u::contains(replyJson, "content"))
+    if(!replyJson.contains("error") || !replyJson.contains("content"))
     {
         qDebug() << "postToTrackingServer malformed reply";
         return {};

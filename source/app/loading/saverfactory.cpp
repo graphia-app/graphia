@@ -23,7 +23,6 @@
 #include "app/graph/graphmodel.h"
 #include "shared/graph/igraphmodel.h"
 #include "shared/attributes/iattribute.h"
-#include "shared/utils/container.h"
 
 #include <set>
 #include <utility>
@@ -43,7 +42,7 @@ std::map<QString, QString> exportedAttributeNames(const IGraphModel& graphModel)
 
     for(const auto& attributeName : graphModel.attributeNames())
     {
-        if(u::contains(structuralAttributeNames, attributeName))
+        if(structuralAttributeNames.contains(attributeName))
             continue;
 
         const auto* attribute = graphModel.attributeByName(attributeName);

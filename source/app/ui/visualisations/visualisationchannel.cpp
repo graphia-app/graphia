@@ -19,8 +19,6 @@
 
 #include "visualisationchannel.h"
 
-#include "shared/utils/container.h"
-
 void VisualisationChannel::addValue(const QString& value)
 {
     _values.emplace_back(value);
@@ -29,7 +27,7 @@ void VisualisationChannel::addValue(const QString& value)
 
 int VisualisationChannel::indexOf(const QString& value) const
 {
-    if(u::contains(_valueIndexMap, value))
+    if(_valueIndexMap.contains(value))
         return static_cast<int>(_valueIndexMap.at(value));
 
     return -1;

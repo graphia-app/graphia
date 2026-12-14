@@ -265,7 +265,7 @@ void NodeAttributeTableDisplayModel::setColumnOrder(const QStringList& columnOrd
     for(int i = 0; i < _columnNames.size(); i++)
     {
         const auto& value = _columnNames.at(i);
-        if(!u::contains(newColumnOrder, value))
+        if(!newColumnOrder.contains(value))
             newColumns.emplace_back(i, value);
     }
 
@@ -372,7 +372,7 @@ void NodeAttributeTableDisplayModel::updateSourceColumns()
 
     for(const auto& columnName : std::as_const(_columnOrder))
     {
-        if(u::contains(_hiddenColumns, columnName))
+        if(_hiddenColumns.contains(columnName))
             continue;
 
         auto sourceColumn = _columnNames.indexOf(columnName);

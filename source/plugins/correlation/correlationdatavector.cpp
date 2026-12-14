@@ -19,6 +19,8 @@
 
 #include "correlationdatavector.h"
 
+#include "shared/utils/container.h"
+
 void ContinuousDataVector::update()
 {
     _statistics = u::findStatisticsFor(_data);

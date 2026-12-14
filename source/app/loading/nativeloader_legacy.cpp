@@ -22,7 +22,6 @@
 #include "app/legacynames.h"
 #include "app/graph/graphmodel.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 #include "shared/utils/string.h"
 
@@ -58,14 +57,14 @@ static json graphArrayFrom(const json& jsonArray, const std::set<int>& nodeIds)
 // Version 3 and earlier call the ids indexes
 static const char* idsKeyFor(const json& jsonUserData)
 {
-    return u::contains(jsonUserData, "ids") ? "ids" : "indexes";
+    return jsonUserData.contains("ids") ? "ids" : "indexes";
 }
 
 static bool isUserData(const json& jsonUserData)
 {
     return jsonUserData.is_object() &&
-        u::contains(jsonUserData, idsKeyFor(jsonUserData)) && jsonUserData[idsKeyFor(jsonUserData)].is_array() &&
-        u::contains(jsonUserData, "vectors") && jsonUserData["vectors"].is_array();
+        jsonUserData.contains(idsKeyFor(jsonUserData)) && jsonUserData[idsKeyFor(jsonUserData)].is_array() &&
+        jsonUserData.contains("vectors") && jsonUserData["vectors"].is_array();
 }
 
 // Merges one set of user data into another, matching their values by element id
@@ -107,7 +106,7 @@ static void mergeUserData(const json& jsonFrom, json& jsonTo)
             jsonVectors.push_back(jsonVector);
         }
 
-        if(u::contains(*jsonUserData, "attributes"))
+        if(jsonUserData->contains("attributes"))
             jsonAttributes.update((*jsonUserData)["attributes"]);
     }
 
@@ -124,7 +123,7 @@ static std::set<QString> recordUserDataVectorNames(json& jsonUserData)
     if(!isUserData(jsonUserData))
         return attributeNames;
 
-    if(!u::contains(jsonUserData, "attributes") || !jsonUserData["attributes"].is_object())
+    if(!jsonUserData.contains("attributes") || !jsonUserData["attributes"].is_object())
         jsonUserData["attributes"] = json::object();
 
     auto& jsonAttributes = jsonUserData["attributes"];
@@ -146,7 +145,7 @@ static std::set<QString> recordUserDataVectorNames(json& jsonUserData)
         {
             auto numberedName = number == 0 ? name : u"%1(%2)"_s.arg(name, QString::number(number));
 
-            if(u::contains(jsonSavedAttributes, numberedName.toStdString()) && !u::contains(attributeNames, numberedName))
+            if(jsonSavedAttributes.contains(numberedName.toStdString()) && !attributeNames.contains(numberedName))
             {
                 attributeName = numberedName;
                 break;
@@ -166,7 +165,7 @@ static void renameLegacyNames(json& jsonBody, const GraphModel& graphModel)
 
     for(const auto* key : {"userNodeData", "userEdgeData"})
     {
-        if(u::contains(jsonBody, key))
+        if(jsonBody.contains(key))
             userAttributeNames.merge(recordUserDataVectorNames(jsonBody[key]));
     }
 
@@ -175,22 +174,22 @@ static void renameLegacyNames(json& jsonBody, const GraphModel& graphModel)
         [&graphModel](const QString& name) { return graphModel.attributeIsDeclared(name); },
         userAttributeNames);
 
-    if(u::contains(jsonBody, "transforms"))
+    if(jsonBody.contains("transforms"))
         renameEachIn(jsonBody["transforms"], [&legacyNames](const QString& transform) { return legacyNames.transform(transform); });
 
-    if(u::contains(jsonBody, "visualisations"))
+    if(jsonBody.contains("visualisations"))
         renameEachIn(jsonBody["visualisations"], [&legacyNames](const QString& visualisation) { return legacyNames.visualisation(visualisation); });
 
-    if(u::contains(jsonBody, "enrichmentTables") && jsonBody["enrichmentTables"].is_array())
+    if(jsonBody.contains("enrichmentTables") && jsonBody["enrichmentTables"].is_array())
     {
         for(auto& jsonTable : jsonBody["enrichmentTables"])
             legacyNames.renameAttributesIn(jsonTable, {"selectionA", "selectionB"});
     }
 
-    if(u::contains(jsonBody, "ui"))
+    if(jsonBody.contains("ui"))
         legacyNames.renameAttributesIn(jsonBody["ui"], {"lastAdvancedFindAttributeName", "lastFindByAttributeName"});
 
-    if(u::contains(jsonBody, "pluginUiData"))
+    if(jsonBody.contains("pluginUiData"))
     {
         auto& jsonPluginUiData = jsonBody["pluginUiData"];
 
@@ -211,44 +210,44 @@ static void renameLegacyNames(json& jsonBody, const GraphModel& graphModel)
 
 void upgradeLegacyFormat(json& jsonBody, int version, const GraphModel& graphModel)
 {
-    if(version < 2 && u::contains(jsonBody, "ui"))
+    if(version < 2 && jsonBody.contains("ui"))
     {
         // There is no UI data of our own, and the plugin's is stored under "ui"
         jsonBody["pluginUiData"] = jsonBody["ui"];
         jsonBody.erase("ui");
     }
 
-    if(version < 4 && u::contains(jsonBody, "graph") && u::contains(jsonBody["graph"], "nodes"))
+    if(version < 4 && jsonBody.contains("graph") && jsonBody["graph"].contains("nodes"))
     {
         // Node names and positions are plain arrays indexed by NodeId
         std::set<int> nodeIds;
         for(const auto& jsonNode : jsonBody["graph"]["nodes"])
         {
-            if(u::contains(jsonNode, "id") && jsonNode["id"].is_string() &&
+            if(jsonNode.contains("id") && jsonNode["id"].is_string() &&
                 u::isNumeric(jsonNode["id"].get<std::string>()))
             {
                 nodeIds.insert(std::stoi(jsonNode["id"].get<std::string>()));
             }
         }
 
-        if(u::contains(jsonBody, "nodeNames"))
+        if(jsonBody.contains("nodeNames"))
             jsonBody["nodeNames"] = graphArrayFrom(jsonBody["nodeNames"], nodeIds);
 
-        if(u::contains(jsonBody, "layout") && u::contains(jsonBody["layout"], "positions"))
+        if(jsonBody.contains("layout") && jsonBody["layout"].contains("positions"))
             jsonBody["layout"]["positions"] = graphArrayFrom(jsonBody["layout"]["positions"], nodeIds);
     }
 
-    if(version < 6 && u::contains(jsonBody, "pluginData") && jsonBody["pluginData"].is_object())
+    if(version < 6 && jsonBody.contains("pluginData") && jsonBody["pluginData"].is_object())
     {
         // The user data is stored in the plugin section, and sometimes partly in the body too
         auto& jsonPluginData = jsonBody["pluginData"];
 
         for(const auto* key : {"userNodeData", "userEdgeData"})
         {
-            if(!u::contains(jsonPluginData, key))
+            if(!jsonPluginData.contains(key))
                 continue;
 
-            const bool bodyHasUserData = u::contains(jsonBody, key) && isUserData(jsonBody[key]);
+            const bool bodyHasUserData = jsonBody.contains(key) && isUserData(jsonBody[key]);
 
             if(bodyHasUserData && isUserData(jsonPluginData[key]))
                 mergeUserData(jsonPluginData[key], jsonBody[key]);

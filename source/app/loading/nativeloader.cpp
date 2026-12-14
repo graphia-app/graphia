@@ -32,7 +32,6 @@
 #include "shared/plugins/iplugin.h"
 
 #include "shared/utils/scope_exit.h"
-#include "shared/utils/container.h"
 #include "shared/utils/source_location.h"
 #include "shared/utils/json.h"
 
@@ -261,13 +260,13 @@ static bool parseHeader(const QUrl& url, Header* header = nullptr)
     if(jsonHeader.is_discarded() || jsonHeader.is_null() || !jsonHeader.is_object())
         return false;
 
-    if(!u::contains(jsonHeader, "version") || !jsonHeader["version"].is_number_integer())
+    if(!jsonHeader.contains("version") || !jsonHeader["version"].is_number_integer())
         return false;
 
-    if(!u::contains(jsonHeader, "pluginName") || !jsonHeader["pluginName"].is_string())
+    if(!jsonHeader.contains("pluginName") || !jsonHeader["pluginName"].is_string())
         return false;
 
-    if(!u::contains(jsonHeader, "pluginDataVersion") || !jsonHeader["pluginDataVersion"].is_number_integer())
+    if(!jsonHeader.contains("pluginDataVersion") || !jsonHeader["pluginDataVersion"].is_number_integer())
         return false;
 
     if(header != nullptr)
@@ -365,7 +364,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
     auto& jsonBody = jsonArray.at(1);
     upgradeLegacyFormat(jsonBody, version, *graphModel);
 
-    if(u::contains(jsonBody, "infiniteParse"))
+    if(jsonBody.contains("infiniteParse"))
     {
         while(!cancelled())
         {
@@ -376,7 +375,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         return false;
     }
 
-    if(!u::contains(jsonBody, "graph") || !jsonBody["graph"].is_object())
+    if(!jsonBody.contains("graph") || !jsonBody["graph"].is_object())
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -389,7 +388,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
 
     setProgress(-1);
 
-    if(u::contains(jsonBody, "nodeNames"))
+    if(jsonBody.contains("nodeNames"))
     {
         u::forEachJsonGraphArray(jsonBody["nodeNames"], [graphModel](NodeId nodeId, const QString& nodeName)
         {
@@ -398,7 +397,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         });
     }
 
-    if(u::contains(jsonBody, "userNodeData") && jsonBody["userNodeData"].is_object())
+    if(jsonBody.contains("userNodeData") && jsonBody["userNodeData"].is_object())
     {
         if(!graphModel->userNodeData().load(jsonBody["userNodeData"], *this))
         {
@@ -407,7 +406,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         }
     }
 
-    if(u::contains(jsonBody, "userEdgeData") && jsonBody["userEdgeData"].is_object())
+    if(jsonBody.contains("userEdgeData") && jsonBody["userEdgeData"].is_object())
     {
         if(!graphModel->userEdgeData().load(jsonBody["userEdgeData"], *this))
         {
@@ -416,28 +415,28 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         }
     }
 
-    if(u::contains(jsonBody, "transforms"))
+    if(jsonBody.contains("transforms"))
     {
         for(const auto& transform : jsonBody["transforms"])
             _transforms.append(QString::fromStdString(transform));
     }
 
-    if(u::contains(jsonBody, "visualisations"))
+    if(jsonBody.contains("visualisations"))
     {
         for(const auto& visualisation : jsonBody["visualisations"])
             _visualisations.append(QString::fromStdString(visualisation));
     }
 
-    if(u::contains(jsonBody, "projection"))
+    if(jsonBody.contains("projection"))
         _projection = jsonBody["projection"];
 
-    if(u::contains(jsonBody, "2dshading"))
+    if(jsonBody.contains("2dshading"))
         _shading2D = jsonBody["2dshading"];
 
-    if(u::contains(jsonBody, "3dshading"))
+    if(jsonBody.contains("3dshading"))
         _shading3D = jsonBody["3dshading"];
 
-    if(u::contains(jsonBody, "bookmarks"))
+    if(jsonBody.contains("bookmarks"))
     {
         const auto bookmarks = jsonBody["bookmarks"];
         for(auto bookmarkIt = bookmarks.begin(); bookmarkIt != bookmarks.end(); ++bookmarkIt)
@@ -457,17 +456,17 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         }
     }
 
-    if(u::contains(jsonBody, "log"))
+    if(jsonBody.contains("log"))
         _log = QString::fromStdString(jsonBody["log"]);
 
-    if(u::contains(jsonBody, "enrichmentTables"))
+    if(jsonBody.contains("enrichmentTables"))
     {
         for(const auto& tableModel : jsonBody["enrichmentTables"])
         {
             auto& data = _enrichmentTableData.emplace_back();
 
             // If Data is empty then it's just an empty table
-            if(u::contains(tableModel, "data"))
+            if(tableModel.contains("data"))
             {
                 for(const auto& dataRow : tableModel["data"])
                 {
@@ -496,22 +495,22 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
                 }
             }
 
-            if(u::contains(tableModel, "selectionA"))
+            if(tableModel.contains("selectionA"))
                 data._selectionA = QString::fromStdString(tableModel["selectionA"]);
 
-            if(u::contains(tableModel, "selectionB"))
+            if(tableModel.contains("selectionB"))
                 data._selectionB = QString::fromStdString(tableModel["selectionB"]);
         }
     }
 
-    if(u::contains(jsonBody, "layout"))
+    if(jsonBody.contains("layout"))
     {
         const auto& jsonLayout = jsonBody["layout"];
 
-        if(u::contains(jsonLayout, "algorithm"))
+        if(jsonLayout.contains("algorithm"))
             _layoutName = QString::fromStdString(jsonLayout["algorithm"]);
 
-        if(u::contains(jsonLayout, "settings"))
+        if(jsonLayout.contains("settings"))
         {
             const auto settings = jsonLayout["settings"];
             for(auto settingsIt = settings.begin(); settingsIt != settings.end(); ++settingsIt)
@@ -524,7 +523,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
             }
         }
 
-        if(u::contains(jsonLayout, "positions"))
+        if(jsonLayout.contains("positions"))
         {
             _nodePositions = std::make_unique<ExactNodePositions>(graphModel->mutableGraph());
 
@@ -543,16 +542,16 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         _layoutPaused = jsonLayout["paused"];
     }
 
-    if(u::contains(jsonBody, "nodeSize"))
+    if(jsonBody.contains("nodeSize"))
         graphModel->setNodeSize(jsonBody["nodeSize"]);
 
-    if(u::contains(jsonBody, "edgeSize"))
+    if(jsonBody.contains("edgeSize"))
         graphModel->setEdgeSize(jsonBody["edgeSize"]);
 
-    if(u::contains(jsonBody, "textSize"))
+    if(jsonBody.contains("textSize"))
         graphModel->setTextSize(jsonBody["textSize"]);
 
-    if(u::contains(jsonBody, "ui"))
+    if(jsonBody.contains("ui"))
     {
         const auto& jsonUiDataJsonValue = jsonBody["ui"];
 
@@ -565,7 +564,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         }
     }
 
-    if(!u::contains(jsonBody, "pluginData"))
+    if(!jsonBody.contains("pluginData"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -605,7 +604,7 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         return false;
     }
 
-    if(u::contains(jsonBody, "pluginUiData"))
+    if(jsonBody.contains("pluginUiData"))
     {
         const auto& pluginUiDataJsonValue = jsonBody["pluginUiData"];
 

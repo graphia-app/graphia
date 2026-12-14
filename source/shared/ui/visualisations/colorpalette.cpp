@@ -19,7 +19,6 @@
 
 #include "colorpalette.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/color.h"
 #include "shared/utils/json.h"
 
@@ -48,8 +47,8 @@ ColorPalette::ColorPalette(const QString& descriptor)
         return;
     }
 
-    const bool hasAutoColors = u::contains(jsonDocument, "autoColors");
-    const bool hasFixedColors = u::contains(jsonDocument, "fixedColors");
+    const bool hasAutoColors = jsonDocument.contains("autoColors");
+    const bool hasFixedColors = jsonDocument.contains("fixedColors");
 
     if(!hasAutoColors && !hasFixedColors)
     {
@@ -98,7 +97,7 @@ ColorPalette::ColorPalette(const QString& descriptor)
         }
     }
 
-    if(u::contains(jsonDocument, "defaultColor"))
+    if(jsonDocument.contains("defaultColor"))
     {
         auto defaultColorValue = jsonDocument["defaultColor"];
 
@@ -115,7 +114,7 @@ ColorPalette::ColorPalette(const QString& descriptor)
 
 QColor ColorPalette::get(const QString& value, int index) const
 {
-    if(u::contains(_fixedColors, value))
+    if(_fixedColors.contains(value))
     {
         // Fixed colors always take precedence
         auto fixedColor = _fixedColors.at(value);

@@ -120,7 +120,7 @@ bool TransformedGraph::update()
 
 std::map<QString, QString> TransformedGraph::assignedAttributeNamesAtTransformIndex(int index) const
 {
-    if(u::contains(_assignedAttributeNames, index))
+    if(_assignedAttributeNames.contains(index))
         return _assignedAttributeNames.at(index);
 
     return {};

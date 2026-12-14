@@ -466,7 +466,7 @@ void LayoutThread::removeComponent(ComponentId componentId)
     // Most of the time this is a no-op
     std::erase(_componentsToBeAdded, componentId);
 
-    if(u::contains(_layouts, componentId))
+    if(_layouts.contains(componentId))
     {
         _layoutsToBeRemoved.emplace_back(std::move(_layouts.at(componentId)));
         _layouts.erase(componentId);

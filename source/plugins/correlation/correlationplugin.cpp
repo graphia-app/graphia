@@ -661,7 +661,7 @@ void CorrelationPluginInstance::buildDiscreteDataValueIndex(Progressable& progre
 
         for(const auto& sortedValue : sortedValues)
         {
-            if(!u::contains(_discreteDataValueIndex, sortedValue))
+            if(!_discreteDataValueIndex.contains(sortedValue))
                 _discreteDataValueIndex[sortedValue] = dataValueIndex++;
         }
 
@@ -840,7 +840,7 @@ QString CorrelationPluginInstance::discreteDataAt(size_t row, size_t column) con
 
 int CorrelationPluginInstance::discreteDataValueIndex(const QString& value) const
 {
-    if(!u::contains(_discreteDataValueIndex, value) || _discreteDataValueIndex.empty())
+    if(!_discreteDataValueIndex.contains(value) || _discreteDataValueIndex.empty())
         return -1;
 
     return static_cast<int>(_discreteDataValueIndex.at(value));
@@ -1116,7 +1116,7 @@ QByteArray CorrelationPluginInstance::save(IMutableGraph& graph, Progressable& p
 
 static void renameKey(json& jsonObject, const char* from, const char* to)
 {
-    if(!u::contains(jsonObject, from))
+    if(!jsonObject.contains(from))
         return;
 
     jsonObject[to] = jsonObject[from];
@@ -1126,7 +1126,7 @@ static void renameKey(json& jsonObject, const char* from, const char* to)
 // Rewrites plugin data saved by an older version into the current format
 static void upgradeLegacyFormat(json& jsonObject, int dataVersion, const IGraph& graph)
 {
-    if(dataVersion < 2 && u::contains(jsonObject, "pearsonValues"))
+    if(dataVersion < 2 && jsonObject.contains("pearsonValues"))
     {
         // Correlation values are a plain array indexed by EdgeId
         json jsonCorrelationValues = json::array();
@@ -1196,7 +1196,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
 
     upgradeLegacyFormat(jsonObject, dataVersion, graph);
 
-    if(!u::contains(jsonObject, "numContinuousColumns") || !u::contains(jsonObject, "numDiscreteColumns"))
+    if(!jsonObject.contains("numContinuousColumns") || !jsonObject.contains("numDiscreteColumns"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -1205,7 +1205,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
     _numContinuousColumns = static_cast<size_t>(jsonObject["numContinuousColumns"].get<int>());
     _numDiscreteColumns = static_cast<size_t>(jsonObject["numDiscreteColumns"].get<int>());
 
-    if(!u::contains(jsonObject, "userColumnData"))
+    if(!jsonObject.contains("userColumnData"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -1219,7 +1219,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
 
     parser.setProgress(-1);
 
-    if(!u::contains(jsonObject, "dataColumnNames"))
+    if(!jsonObject.contains("dataColumnNames"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -1236,7 +1236,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
 
     parser.setPhase(QObject::tr("Data"));
 
-    if(!u::contains(jsonObject, "continuousData"))
+    if(!jsonObject.contains("continuousData"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -1262,7 +1262,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
 
     _continuousEpsilon = CorrelationFileParser::epsilonFor(_continuousData);
 
-    if(!u::contains(jsonObject, "discreteData"))
+    if(!jsonObject.contains("discreteData"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -1293,7 +1293,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
         return false;
     }
 
-    if(!u::contains(jsonObject, "hcOrdering"))
+    if(!jsonObject.contains("hcOrdering"))
     {
         setGenericFailureReason(CURRENT_SOURCE_LOCATION);
         return false;
@@ -1324,7 +1324,7 @@ bool CorrelationPluginInstance::load(const QByteArray& data, int dataVersion, IM
 
     parser.setProgress(-1);
 
-    if(!u::contains(jsonObject, "correlationValues"))
+    if(!jsonObject.contains("correlationValues"))
     {
         setFailureReason(tr("Plugin data is missing '%1' key.").arg(u"correlationValues"_s));
         return false;

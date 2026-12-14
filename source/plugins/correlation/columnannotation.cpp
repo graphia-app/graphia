@@ -19,7 +19,6 @@
 
 #include "columnannotation.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/string.h"
 
 #include <QDebug>
@@ -62,7 +61,7 @@ ColumnAnnotation::ColumnAnnotation(const QString& name,
 
 size_t ColumnAnnotation::uniqueIndexOf(const QString& value) const
 {
-    if(u::contains(_uniqueValues, value))
+    if(_uniqueValues.contains(value))
         return _uniqueValues.at(value);
 
     qDebug() << "ColumnAnnotation::uniqueIndexOf: unique value" << value << "not found";

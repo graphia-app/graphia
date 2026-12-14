@@ -23,7 +23,6 @@
 #include "app/layout/nodepositions.h"
 #include "shared/graph/igraph.h"
 #include "shared/attributes/iattribute.h"
-#include "shared/utils/container.h"
 
 #include <QFile>
 #include <QLocale>
@@ -122,7 +121,7 @@ bool GraphMLSaver::save()
         setProgress(static_cast<int>(runningCount * 100 / numElements));
 
         const auto* attribute = _graphModel->attributeByName(attributeName);
-        if(attribute->hasParameter() || !u::contains(exportedNames, attributeName))
+        if(attribute->hasParameter() || !exportedNames.contains(attributeName))
             continue;
 
         stream.writeStartElement(u"key"_s);
@@ -180,7 +179,7 @@ bool GraphMLSaver::save()
         for(const auto& nodeAttributeName : _graphModel->attributeNames(ElementType::Node))
         {
             const auto* attribute = _graphModel->attributeByName(nodeAttributeName);
-            if(attribute->hasParameter() || !u::contains(exportedNames, nodeAttributeName))
+            if(attribute->hasParameter() || !exportedNames.contains(nodeAttributeName))
                 continue;
 
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(nodeId))
@@ -229,7 +228,7 @@ bool GraphMLSaver::save()
         for(const auto& edgeAttributeName : _graphModel->attributeNames(ElementType::Edge))
         {
             const auto* attribute = _graphModel->attributeByName(edgeAttributeName);
-            if(attribute->hasParameter() || !u::contains(exportedNames, edgeAttributeName))
+            if(attribute->hasParameter() || !exportedNames.contains(edgeAttributeName))
                 continue;
 
             if((attribute->valueType() & ValueType::Numerical) && attribute->valueMissingOf(edgeId))

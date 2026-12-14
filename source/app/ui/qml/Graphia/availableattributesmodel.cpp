@@ -24,7 +24,6 @@
 
 #include "app/graph/graphmodel.h"
 
-#include "shared/utils/container.h"
 #include <QtGlobal>
 #include <utility>
 
@@ -338,7 +337,7 @@ QString AvailableAttributesModel::get(const QModelIndex& index) const
     QString text = LexyConfigGrammar::stringForExpression(item->value());
 
     auto* parent = parentItem(index);
-    if(u::contains(_attributeItemsWithParameters, parent))
+    if(_attributeItemsWithParameters.contains(parent))
     {
         const QString parentText = get(index.parent());
         text = u"%1.%2"_s.arg(parentText, text);

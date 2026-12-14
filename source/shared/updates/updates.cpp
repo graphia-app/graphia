@@ -21,7 +21,6 @@
 
 #include "updates.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/checksum.h"
 #include "shared/utils/json.h"
 #include "shared/utils/string.h"
@@ -64,7 +63,7 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     if(updateObject.is_discarded())
         return {};
 
-    if(!u::contains(updateObject, "updates") || !u::contains(updateObject, "signature"))
+    if(!updateObject.contains("updates") || !updateObject.contains("signature"))
         return {};
 
     if(!updateObject["updates"].is_string() || !updateObject["signature"].is_string())
@@ -88,10 +87,10 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     [](const auto& update)
     {
         // Retain if it matches the running version, so that the changelog can be grabbed
-        if(u::contains(update, "version") && update["version"] == VERSION)
+        if(update.contains("version") && update["version"] == VERSION)
             return false;
 
-        if(!u::contains(update, "targetVersionRegex"))
+        if(!update.contains("targetVersionRegex"))
             return true;
 
         const std::string targetVersionRegex = update["targetVersionRegex"];
@@ -103,7 +102,7 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     updates.erase(std::ranges::remove_if(updates,
     [](const auto& update)
     {
-        if(!u::contains(update, "payloads"))
+        if(!update.contains("payloads"))
             return true;
 
         const auto& payloads = update["payloads"];
@@ -116,7 +115,7 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     [](const auto& update)
     {
         // Don't discard updates on the basis of version number if they are forced
-        if(u::contains(update, "force"))
+        if(update.contains("force"))
             return false;
 
         return u::numericCompare(update["version"], VERSION) < 0;
@@ -132,8 +131,8 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     [](const auto& a, const auto& b)
     {
         // Forced updates get sorted to the front
-        if(u::exclusiveOr(u::contains(a, "force"), u::contains(b, "force")))
-            return u::contains(a, "force");
+        if(u::exclusiveOr(a.contains("force"), b.contains("force")))
+            return a.contains("force");
 
         return u::numericCompare(QString::fromStdString(a["version"]),
             QString::fromStdString(b["version"])) > 0;
@@ -142,7 +141,7 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     json latestUpdate = updates.at(0);
     json payload = *latestUpdate["payloads"].find(QSysInfo::kernelType().toStdString());
 
-    if(status != nullptr && u::contains(updateObject, "status"))
+    if(status != nullptr && updateObject.contains("status"))
         *status = QString::fromStdString(updateObject["status"]);
 
     json update =
@@ -159,7 +158,7 @@ json updateStringToJson(const QString& updateString, QString* status, const std:
     for(const auto& image : latestUpdate["images"])
         update["images"].push_back(image);
 
-    if(u::contains(payload, "httpUserName") || u::contains(payload, "httpPassword"))
+    if(payload.contains("httpUserName") || payload.contains("httpPassword"))
     {
         update["httpUserName"] = payload["httpUserName"];
         update["httpPassword"] = payload["httpPassword"];
@@ -263,7 +262,7 @@ json changeLogJson()
     if(changeLogObject.is_discarded())
         return {};
 
-    if(!u::contains(changeLogObject, "text") || !u::contains(changeLogObject, "images"))
+    if(!changeLogObject.contains("text") || !changeLogObject.contains("images"))
         return {};
 
     return changeLogObject;

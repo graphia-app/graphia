@@ -23,7 +23,6 @@
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/recursivevalue.h"
 #include "shared/utils/visitor.h"
 
@@ -492,7 +491,7 @@ static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graph
         if(!dot._directed && key.second < key.first)
             std::swap(key.first, key.second);
 
-        if(!u::contains(strictEdges, key))
+        if(!strictEdges.contains(key))
             strictEdges.emplace(key, graphModel.mutableGraph().addEdge(sourceNodeId, targetNodeId));
 
         return strictEdges.at(key);
@@ -500,7 +499,7 @@ static void build(DotFileParser& parser, const DotGraph& dot, IGraphModel& graph
 
     auto addNode = [&](const QString& nodeName)
     {
-        if(!u::contains(dotNodeToNodeId, nodeName))
+        if(!dotNodeToNodeId.contains(nodeName))
         {
             auto nodeId = graphModel.mutableGraph().addNode();
 

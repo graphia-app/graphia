@@ -21,8 +21,6 @@
 
 #include "app/configgrammar.h"
 
-#include "shared/utils/container.h"
-
 #include <lexy_utils.h>
 #include <lexy/action/parse.hpp>
 #include <lexy/input/string_input.hpp>
@@ -133,7 +131,7 @@ QString VisualisationConfigParser::parseForDisplay(const QString& text, const Vi
     if(parser.parse(text))
     {
         const auto& result = parser.result();
-        const auto* factory = u::contains(factories, result._channelName) ?
+        const auto* factory = factories.contains(result._channelName) ?
             factories.at(result._channelName).get() : nullptr;
 
         return result.asString("forDisplay"_yes, factory, attributeDisplayName);

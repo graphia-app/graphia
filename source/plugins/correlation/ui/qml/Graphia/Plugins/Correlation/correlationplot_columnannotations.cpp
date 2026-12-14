@@ -120,7 +120,7 @@ QCPAxis* CorrelationPlot::configureColumnAnnotations(QCPAxisRect* axisRect)
 
         for(const auto& columnAnnotation : columnAnnotations)
         {
-            auto selected = u::contains(_visibleColumnAnnotationNames, columnAnnotation.name());
+            auto selected = _visibleColumnAnnotationNames.contains(columnAnnotation.name());
             const bool visible = selected || _plotMode == PlotMode::ColumnAnnotationSelection;
 
             if(visible)
@@ -370,7 +370,7 @@ QString CorrelationPlot::columnAnnotationValueAt(size_t x, size_t y) const
     size_t index = 0;
     for(const auto& columnAnnotation : columnAnnotations)
     {
-        auto enabled = u::contains(_visibleColumnAnnotationNames, columnAnnotation.name());
+        auto enabled = _visibleColumnAnnotationNames.contains(columnAnnotation.name());
         if(_plotMode == PlotMode::ColumnAnnotationSelection || enabled)
             visibleRowIndices.push_back({._index = index, ._enabled = enabled});
 
@@ -490,7 +490,7 @@ void CorrelationPlot::onClickColumnAnnotation(const QCPAxisRect* axisRect, const
         // Remove any annotations not currently visible, so that looking up by index works
         std::erase_if(columnAnnotations, [this](const auto* v)
         {
-            return !u::contains(_visibleColumnAnnotationNames, v->name());
+            return !_visibleColumnAnnotationNames.contains(v->name());
         });
     }
 
@@ -519,12 +519,12 @@ void CorrelationPlot::onClickColumnAnnotation(const QCPAxisRect* axisRect, const
         if(clickOnName)
         {
             // Click is on the annotation name itself (with checkbox)
-            if(u::contains(_visibleColumnAnnotationNames, name))
+            if(_visibleColumnAnnotationNames.contains(name))
                 hideColumnAnnotations({name});
             else
                 showColumnAnnotations({name});
         }
-        else if(!u::contains(_visibleColumnAnnotationNames, name))
+        else if(!_visibleColumnAnnotationNames.contains(name))
         {
             // Clicking anywhere else enables a column annotation
             // when it's disabled...

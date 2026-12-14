@@ -240,14 +240,14 @@ void Headless::run()
 
     auto plugin = parameters["plugin"];
 
-    if(!u::contains(plugin, "name") || !plugin["name"].is_string())
+    if(!plugin.contains("name") || !plugin["name"].is_string())
     {
         std::cerr << "Parameters file 'plugin' must specify 'name'.\n";
         emit done();
         return;
     }
 
-    if(u::contains(parameters, "destination") && !parameters["destination"].is_string())
+    if(parameters.contains("destination") && !parameters["destination"].is_string())
     {
         std::cerr << "Parameters file 'destination' must be a path.\n";
         emit done();
@@ -265,10 +265,10 @@ void Headless::run()
 
     _->_type = QString::fromStdString(type);
     _->_pluginName = QString::fromStdString(plugin["name"]);
-    _->_destination = u::contains(parameters, "destination") ?
+    _->_destination = parameters.contains("destination") ?
         QString::fromStdString(parameters["destination"]) : QString();
 
-    if(u::contains(plugin, "parameters"))
+    if(plugin.contains("parameters"))
     {
         if(auto j = plugin["parameters"]; j.is_object())
         {

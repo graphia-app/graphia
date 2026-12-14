@@ -21,7 +21,6 @@
 
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
-#include "shared/utils/container.h"
 
 #include <QString>
 
@@ -98,7 +97,7 @@ bool PairwiseParser::parse(const QUrl& url, IGraphModel* graphModel)
         if(name.isEmpty())
             return NodeId();
 
-        if(u::contains(nodeIdMap, name))
+        if(nodeIdMap.contains(name))
             return nodeIdMap.at(name);
 
         auto nodeId = graphModel->mutableGraph().addNode();

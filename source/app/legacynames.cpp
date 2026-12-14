@@ -25,7 +25,6 @@
 #include "app/transform/graphtransformparameter.h"
 #include "app/transform/transforms/averageattributetransform.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include <QRegularExpression>
@@ -134,11 +133,11 @@ QString LegacyNames::transformName(const QString& name) const
 
 QString LegacyNames::attributeName(const QString& name) const
 {
-    if(u::contains(_attributeNames, name))
+    if(_attributeNames.contains(name))
         return _attributeNames.at(name);
 
     // Attributes from the user's data keep the names they had
-    if(u::contains(_userAttributeNames, name))
+    if(_userAttributeNames.contains(name))
         return name;
 
     auto compactedName = compactName(name);
@@ -257,7 +256,7 @@ void LegacyNames::renameAttributesIn(json& jsonObject, const std::vector<const c
 
     for(const auto* key : keys)
     {
-        if(u::contains(jsonObject, key))
+        if(jsonObject.contains(key))
             renameAttributesInValue(jsonObject[key]);
     }
 }

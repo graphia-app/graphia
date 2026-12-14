@@ -22,7 +22,6 @@
 #include "installer.h"
 
 #include "shared/updates/updates.h"
-#include "shared/utils/container.h"
 #include "shared/utils/preferences.h"
 #include "shared/utils/consolecapture.h"
 #include "shared/utils/translator.h"
@@ -103,21 +102,21 @@ static QStringList showUpdater(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
 
-        const QString version = u::contains(update, "version") ?
+        const QString version = update.contains("version") ?
             QString::fromStdString(update["version"]) :
             QObject::tr("Unknown");
 
-        const QString changeLog = u::contains(update, "changeLog") ?
+        const QString changeLog = update.contains("changeLog") ?
             QString::fromStdString(update["changeLog"]) :
             QObject::tr("No release notes available.");
 
         const QTemporaryDir imagesDir;
 
-        if(u::contains(update, "images") && imagesDir.isValid())
+        if(update.contains("images") && imagesDir.isValid())
         {
             for(const auto& image : update["images"])
             {
-                if(!u::contains(image, "filename") || !u::contains(image, "content"))
+                if(!image.contains("filename") || !image.contains("content"))
                     continue;
 
                 auto fileName = QString::fromStdString(image["filename"]);

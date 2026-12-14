@@ -694,7 +694,7 @@ QStringList GraphModel::avaliableConditionFnOps(const QString& attributeName) co
 {
     QStringList ops;
 
-    if(attributeName.isEmpty() || !u::contains(_->_attributes, attributeName))
+    if(attributeName.isEmpty() || !_->_attributes.contains(attributeName))
         return ops;
 
     const auto& attribute = _->_attributes.at(attributeName);
@@ -715,7 +715,7 @@ const TransformInfo& GraphModel::transformInfoAtIndex(int index) const
 {
     static const TransformInfo nullTransformInfo;
 
-    if(u::contains(_->_transformInfos, index))
+    if(_->_transformInfos.contains(index))
         return _->_transformInfos.at(index);
 
     return nullTransformInfo;
@@ -996,7 +996,7 @@ const VisualisationInfo& GraphModel::visualisationInfoAtIndex(int index) const
 {
     static const VisualisationInfo nullVisualisationInfo;
 
-    if(u::contains(_->_visualisationInfos, index))
+    if(_->_visualisationInfos.contains(index))
         return _->_visualisationInfos.at(index);
 
     return nullVisualisationInfo;
@@ -1066,7 +1066,7 @@ void GraphModel::addAttributes(const std::map<QString, Attribute>& attributes)
 
 void GraphModel::removeAttribute(const QString& name)
 {
-    if(!u::contains(_->_attributes, name))
+    if(!_->_attributes.contains(name))
         return;
 
     _->_attributes.erase(name);
@@ -1079,7 +1079,7 @@ const Attribute* GraphModel::attributeByName(const QString& name) const
 {
     auto attributeName = Attribute::parseAttributeName(name);
 
-    if(!u::contains(_->_attributes, attributeName._name))
+    if(!_->_attributes.contains(attributeName._name))
     {
         qDebug() << "WARNING: attribute unknown in attributeByName" << attributeName._name;
         return nullptr;
@@ -1096,7 +1096,7 @@ Attribute* GraphModel::attributeByName(const QString& name)
 bool GraphModel::attributeExists(const QString& name) const
 {
     auto attributeName = Attribute::parseAttributeName(name);
-    return u::contains(_->_attributes, attributeName._name);
+    return _->_attributes.contains(attributeName._name);
 }
 
 QString GraphModel::attributeDisplayValue(const QString& name, const QString& value) const
@@ -1129,7 +1129,7 @@ QString GraphModel::attributeDisplayName(const QString& name) const
 
     auto displayNameOf = [this](const QString& attributeName)
     {
-        const auto* attribute = u::contains(_->_attributes, attributeName) ?
+        const auto* attribute = _->_attributes.contains(attributeName) ?
             &_->_attributes.at(attributeName) : nullptr;
 
         if(attribute != nullptr && !attribute->displayName().isEmpty())
@@ -1146,7 +1146,7 @@ QString GraphModel::attributeDisplayName(const QString& name) const
         return QObject::tr("Unknown Attribute");
     };
 
-    if(u::contains(_->_attributes, name))
+    if(_->_attributes.contains(name))
         return displayNameOf(name);
 
     return Attribute::fullyQualifiedDisplayName(name, displayNameOf);
@@ -1170,7 +1170,7 @@ Attribute GraphModel::attributeValueByName(const QString& name) const
 {
     auto attributeName = Attribute::parseAttributeName(name);
 
-    if(!u::contains(_->_attributes, attributeName._name))
+    if(!_->_attributes.contains(attributeName._name))
     {
         qDebug() << "WARNING: attribute unknown in attributeValueByName" << attributeName._name;
         return {};
@@ -1308,9 +1308,9 @@ static float mappedTextSize(float user, float mapped = -1.0f)
 
 bool GraphModel::nodeIsUnhighlighted(NodeId nodeId, bool nodeIsSelected) const
 {
-    auto isNotFound = !_->_foundNodeIds.empty() && !u::contains(_->_foundNodeIds, nodeId);
+    auto isNotFound = !_->_foundNodeIds.empty() && !_->_foundNodeIds.contains(nodeId);
     auto isNotHighlighted = !_->_highlightedNodeIds.empty() && nodeIsSelected &&
-        !u::contains(_->_highlightedNodeIds, nodeId);
+        !_->_highlightedNodeIds.contains(nodeId);
 
     return (isNotFound && _->_nodesMaskActive) || isNotHighlighted;
 }
@@ -1481,7 +1481,7 @@ void GraphModel::updateVisuals(bool force)
             mappedSize(LimitConstants::minimumNodeSize(), LimitConstants::maximumNodeSize(),
             nodeSize, mapped._size), nodeColor, nodeName(nodeId), nodeChanges);
 
-        auto nodeIsSelected = u::contains(_->_selectedNodeIds, nodeId);
+        auto nodeIsSelected = _->_selectedNodeIds.contains(nodeId);
         auto nodeUnhighlighted = nodeIsUnhighlighted(nodeId, nodeIsSelected);
 
         auto state = visual._state;
@@ -1610,7 +1610,7 @@ void GraphModel::updateSelectionVisuals(const NodeIdSet& previousSelectedNodeIds
         auto& nodeVisual = _->_nodeVisuals[nodeId];
         const auto previousState = nodeVisual._state;
 
-        auto nodeIsSelected = u::contains(_->_selectedNodeIds, nodeId);
+        auto nodeIsSelected = _->_selectedNodeIds.contains(nodeId);
 
         nodeVisual._state.setState(VisualFlags::Selected, nodeIsSelected);
         nodeVisual._state.setState(VisualFlags::Unhighlighted,
@@ -1753,15 +1753,15 @@ void GraphModel::onTransformedGraphChanged(const Graph*, bool changeOccurred)
     changedAttributeNames.erase(std::ranges::remove_if(changedAttributeNames,
     [&removedAttributeNames, &addedAttributeNames](const auto& dynamicAttributeName)
     {
-        return u::contains(removedAttributeNames, dynamicAttributeName) ||
-            u::contains(addedAttributeNames, dynamicAttributeName);
+        return removedAttributeNames.contains(dynamicAttributeName) ||
+            addedAttributeNames.contains(dynamicAttributeName);
     }).begin(), changedAttributeNames.end());
 
     // When the graph changes, every attribute's range and shared values also potentially change
     for(auto& [name, attribute] : _->_attributes)
     {
         // These ones will be taken care of in onAttributesChanged, below...
-        if(u::contains(addedAttributeNames, name) || u::contains(changedAttributeNames, name))
+        if(addedAttributeNames.contains(name) || changedAttributeNames.contains(name))
             continue;
 
         calculateAttributeRange(attribute);
@@ -1838,13 +1838,13 @@ void AttributeChangesTracker::assignName(const QString& requestedName, const QSt
 
 void AttributeChangesTracker::add(const QString& name)
 {
-    if(u::contains(_changed, name))
+    if(_changed.contains(name))
     {
         qDebug() << "AttributeChangesTracker::add called on attribute marked as changed" << name;
         _changed.remove(name);
     }
 
-    if(u::contains(_removed, name))
+    if(_removed.contains(name))
     {
         // If it's been removed and added, count that as changed (potentially)
         _removed.remove(name);
@@ -1856,7 +1856,7 @@ void AttributeChangesTracker::add(const QString& name)
 
 void AttributeChangesTracker::remove(const QString& name)
 {
-    if(u::contains(_added, name))
+    if(_added.contains(name))
     {
         // If it's been added and removed, count that as net zero
         _added.remove(name);
@@ -1868,7 +1868,7 @@ void AttributeChangesTracker::remove(const QString& name)
 void AttributeChangesTracker::change(const QString& name)
 {
     // Only count an attribute as changed if it's not new
-    if(!u::contains(_added, name))
+    if(!_added.contains(name))
         _changed.insert(name);
 }
 

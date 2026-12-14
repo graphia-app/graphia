@@ -22,7 +22,6 @@
 #include "shared/attributes/iattribute.h"
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 #include "shared/utils/string.h"
 
@@ -81,7 +80,7 @@ bool UserElementData<E>::setValueBy(E elementId, const AttributeDeclaration& dec
 template<typename E>
 E UserElementData<E>::elementIdForIndex(size_t index) const
 {
-    if(u::contains(_indexToElementIdMap, index))
+    if(_indexToElementIdMap.contains(index))
         return _indexToElementIdMap.at(index);
 
     // This can happen if the user has deleted some nodes then saved and reloaded
@@ -379,11 +378,11 @@ bool UserElementData<E>::load(const json &jsonObject, Progressable &progressable
         return false;
 
     const char* idsKey = "ids";
-    if(!u::contains(jsonObject, idsKey) || !jsonObject[idsKey].is_array())
+    if(!jsonObject.contains(idsKey) || !jsonObject[idsKey].is_array())
     {
         // version <= 3 files call it indexes, try that too
         idsKey = "indexes";
-        if(!u::contains(jsonObject, idsKey) || !jsonObject[idsKey].is_array())
+        if(!jsonObject.contains(idsKey) || !jsonObject[idsKey].is_array())
             return false;
     }
 
@@ -417,7 +416,7 @@ bool UserElementData<E>::load(const json &jsonObject, Progressable &progressable
             setElementIdForIndex(elementId, index++);
     }
 
-    if(u::contains(jsonObject, "attributes"))
+    if(jsonObject.contains("attributes"))
     {
         const auto& attributeTypes = jsonObject["attributes"];
         for(const auto& i : attributeTypes.items())
@@ -425,7 +424,7 @@ bool UserElementData<E>::load(const json &jsonObject, Progressable &progressable
             auto attributeName = QString::fromStdString(i.key());
             const auto& override = i.value();
 
-            if(u::contains(override, "type"))
+            if(override.contains("type"))
             {
                 const auto& typeString = override["type"];
                 ValueType type = ValueType::Unknown;
@@ -440,13 +439,13 @@ bool UserElementData<E>::load(const json &jsonObject, Progressable &progressable
                 _exposedAttributeOverrides[attributeName]._type = type;
             }
 
-            if(u::contains(override, "description"))
+            if(override.contains("description"))
             {
                 _exposedAttributeOverrides[attributeName]._description =
                     QString::fromStdString(override["description"]);
             }
 
-            if(u::contains(override, "vector") && override["vector"].is_string())
+            if(override.contains("vector") && override["vector"].is_string())
                 _exposedAttributeOverrides[attributeName]._vectorName = QString::fromStdString(override["vector"]);
         }
     }

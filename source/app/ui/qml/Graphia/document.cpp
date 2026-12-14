@@ -500,7 +500,7 @@ QStringList Document::bookmarks() const
 
 NodeIdSet Document::nodeIdsForBookmark(const QString& name) const
 {
-    if(u::containsKey(_bookmarks, name))
+    if(_bookmarks.contains(name))
         return _bookmarks.at(name);
 
     return {};
@@ -1758,7 +1758,7 @@ void Document::selectByAttributeValue(const QString& attributeName, const QStrin
     std::vector<NodeId> nodeIds;
 
     auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
-    if(u::contains(_graphModel->availableAttributeNames(), parsedAttributeName._name))
+    if(_graphModel->availableAttributeNames().contains(parsedAttributeName._name))
     {
         const auto& attribute = _graphModel->attributeValueByName(parsedAttributeName._name);
         NodeConditionFn conditionFn;
@@ -2233,7 +2233,7 @@ QVariantMap Document::attribute(const QString& attributeName) const
         return map;
 
     auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
-    if(u::contains(_graphModel->availableAttributeNames(), parsedAttributeName._name))
+    if(_graphModel->availableAttributeNames().contains(parsedAttributeName._name))
     {
         auto attribute = _graphModel->attributeValueByName(attributeName);
 
@@ -2303,7 +2303,7 @@ AvailableAttributesModel* Document::attributesSimilarTo(const QString& attribute
         return nullptr;
 
     auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
-    if(u::contains(_graphModel->availableAttributeNames(), parsedAttributeName._name))
+    if(_graphModel->availableAttributeNames().contains(parsedAttributeName._name))
     {
         const auto& attribute = _graphModel->attributeValueByName(attributeName);
         const auto& underlyingAttribute = _graphModel->attributeValueByName(parsedAttributeName._name);
@@ -3060,7 +3060,7 @@ void Document::removeBookmarks(const QStringList& names)
 
 void Document::renameBookmark(const QString& from, const QString& to)
 {
-    if(u::containsKey(_bookmarks, from) && !u::containsKey(_bookmarks, to))
+    if(_bookmarks.contains(from) && !_bookmarks.contains(to))
     {
         const auto it = _bookmarks.find(from);
         std::swap(_bookmarks[to], it->second);
@@ -3072,7 +3072,7 @@ void Document::renameBookmark(const QString& from, const QString& to)
 
 void Document::gotoBookmark(const QString& name)
 {
-    if(_selectionManager != nullptr && u::containsKey(_bookmarks, name))
+    if(_selectionManager != nullptr && _bookmarks.contains(name))
     {
         std::vector<NodeId> nodeIds;
         std::ranges::copy_if(_graphModel->graph().nodeIds(), std::back_inserter(nodeIds),
@@ -3251,7 +3251,7 @@ void Document::loadNodePositionsFromFile(const QUrl& fileUrl)
 
         for(const auto& jsonNode : jsonArray)
         {
-            if(!u::contains(jsonNode, "id") || !u::contains(jsonNode, "position"))
+            if(!jsonNode.contains("id") || !jsonNode.contains("position"))
                 return false;
 
             if(!jsonNode["id"].is_number_integer())

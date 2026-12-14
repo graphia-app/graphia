@@ -22,8 +22,6 @@
 #include "componentmanager.h"
 #include "graphcomponent.h"
 
-#include "shared/utils/container.h"
-
 #include <QtGlobal>
 
 #include <algorithm>
@@ -486,7 +484,7 @@ void MutableGraph::contractEdges(const EdgeIdSet& edgeIds)
     const ComponentManager componentManager(*this, nullptr,
     [&edgeIds](EdgeId edgeId)
     {
-        return !u::contains(edgeIds, edgeId);
+        return !edgeIds.contains(edgeId);
     });
 
     removeEdges(edgeIds);

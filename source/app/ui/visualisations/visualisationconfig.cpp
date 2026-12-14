@@ -133,7 +133,7 @@ QString VisualisationConfig::asString(NamedBool<"forDisplay"> forDisplay, const 
                 {"invert",              QObject::tr("Inverted")}
             };
 
-            if(u::contains(replacements, flag))
+            if(replacements.contains(flag))
                 flagsString += replacements.at(flag);
         }
 

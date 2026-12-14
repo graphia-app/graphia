@@ -21,7 +21,6 @@
 #define GRAPHARRAY_JSON_H
 
 #include "shared/utils/progressable.h"
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include <QDebug>
@@ -84,8 +83,8 @@ namespace u
                 return;
             }
 
-            if(!u::contains(element, "id") || !element["id"].is_number() ||
-                !u::contains(element, "value"))
+            if(!element.contains("id") || !element["id"].is_number() ||
+                !element.contains("value"))
             {
                 qWarning() << "forEachJsonGraphArray: element does not have id or value";
                 return;

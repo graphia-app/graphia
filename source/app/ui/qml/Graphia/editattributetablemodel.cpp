@@ -224,14 +224,14 @@ void EditAttributeTableModel::resetRowValue(int row)
         {
             auto nodeId = rowToNodeId(sortedRow);
 
-            if(u::contains(_edits._nodeValues, nodeId))
+            if(_edits._nodeValues.contains(nodeId))
                 n = _edits._nodeValues.erase(nodeId);
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
             auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(sortedRow));
 
-            if(u::contains(_edits._edgeValues, edgeId))
+            if(_edits._edgeValues.contains(edgeId))
                 n = _edits._edgeValues.erase(edgeId);
         }
     }
@@ -272,25 +272,25 @@ bool EditAttributeTableModel::rowIsEdited(int row) const
             const auto& nodeIds = _nodeIdsMap.at(row);
 
             if(!nodeIds.empty())
-                return u::contains(_edits._nodeValues, nodeIds.front());
+                return _edits._nodeValues.contains(nodeIds.front());
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
             const auto& edgeIds = _edgeIdsMap.at(row);
 
             if(!edgeIds.empty())
-                return u::contains(_edits._edgeValues, edgeIds.front());
+                return _edits._edgeValues.contains(edgeIds.front());
         }
     }
     else
     {
         if(_attribute->elementType() == ElementType::Node)
-            return u::contains(_edits._nodeValues, rowToNodeId(row));
+            return _edits._nodeValues.contains(rowToNodeId(row));
 
         if(_attribute->elementType() == ElementType::Edge)
         {
             auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(row));
-            return u::contains(_edits._edgeValues, edgeId);
+            return _edits._edgeValues.contains(edgeId);
         }
     }
 
@@ -333,14 +333,14 @@ QVariant EditAttributeTableModel::valueAt(int column, int row) const
             {
                 const auto& nodeIds = _nodeIdsMap.at(row);
 
-                if(!nodeIds.empty() && u::contains(_edits._nodeValues, nodeIds.front()))
+                if(!nodeIds.empty() && _edits._nodeValues.contains(nodeIds.front()))
                     return _edits._nodeValues.at(nodeIds.front());
             }
             else if(_attribute->elementType() == ElementType::Edge)
             {
                 const auto& edgeIds = _edgeIdsMap.at(row);
 
-                if(!edgeIds.empty() && u::contains(_edits._edgeValues, edgeIds.front()))
+                if(!edgeIds.empty() && _edits._edgeValues.contains(edgeIds.front()))
                     return _edits._edgeValues.at(edgeIds.front());
             }
 
@@ -352,14 +352,14 @@ QVariant EditAttributeTableModel::valueAt(int column, int row) const
         if(_attribute->elementType() == ElementType::Node)
         {
             auto nodeId = rowToNodeId(row);
-            const auto& value = u::contains(_edits._nodeValues, nodeId) ? _edits._nodeValues.at(nodeId) : _attribute->valueOf(nodeId);
+            const auto& value = _edits._nodeValues.contains(nodeId) ? _edits._nodeValues.at(nodeId) : _attribute->valueOf(nodeId);
             return column == 0 ? _document->graphModel()->nodeName(nodeId) : value;
         }
 
         if(_attribute->elementType() == ElementType::Edge)
         {
             auto edgeId = _document->graphModel()->graph().edgeIds().at(static_cast<size_t>(row));
-            const auto& value = u::contains(_edits._edgeValues, edgeId) ? _edits._edgeValues.at(edgeId) : _attribute->valueOf(edgeId);
+            const auto& value = _edits._edgeValues.contains(edgeId) ? _edits._edgeValues.at(edgeId) : _attribute->valueOf(edgeId);
             return column == 0 ? static_cast<int>(edgeId) : value;
         }
     }

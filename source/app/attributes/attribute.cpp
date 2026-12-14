@@ -297,7 +297,7 @@ QString Attribute::parameterValue() const
 
 bool Attribute::setParameterValue(const QString& value)
 {
-    if(!u::contains(_.validParameterValues, value))
+    if(!_.validParameterValues.contains(value))
         return false;
 
     _.parameterIndex = u::indexOf(_.validParameterValues, value);
@@ -596,7 +596,7 @@ Attribute::DisplayValueFns Attribute::mappedDisplayValueFns(const std::map<QStri
     {
         ._displayValue = [displayValues](const QString& value)
         {
-            return u::contains(displayValues, value) ? displayValues.at(value) : value;
+            return displayValues.contains(value) ? displayValues.at(value) : value;
         },
         ._storedValue = [displayValues](const QString& displayValue)
         {

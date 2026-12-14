@@ -363,7 +363,7 @@ QStringList Application::urlTypesFor(const QString& extension) const
         const auto loadableUrlTypeNames = loadedPlugin._interface->loadableUrlTypeNames();
         for(const auto& urlTypeName : loadableUrlTypeNames)
         {
-            if(u::contains(loadedPlugin._interface->extensionsForUrlTypeName(urlTypeName), extension))
+            if(loadedPlugin._interface->extensionsForUrlTypeName(urlTypeName).contains(extension))
                 urlTypeNames.append(urlTypeName);
         }
     }
@@ -376,7 +376,7 @@ QStringList Application::urlTypesFor(const QString& extension) const
 QString Application::descriptionForUrlType(const QString& urlType) const
 {
     auto loadedPlugin = std::ranges::find_if(_loadedPlugins, [&urlType](const auto& candidate)
-        { return u::contains(candidate._interface->loadableUrlTypeNames(), urlType); });
+        { return candidate._interface->loadableUrlTypeNames().contains(urlType); });
 
     if(loadedPlugin != _loadedPlugins.end())
         return loadedPlugin->_interface->collectiveDescriptionForUrlTypeName(urlType);
@@ -464,7 +464,7 @@ ISaverFactory* Application::saverFactoryByName(const QString& name)
 
 const GraphTransformFactory* Application::transformFactory(const QString& transformName) const
 {
-    if(!u::contains(_graphTransformFactories, transformName))
+    if(!_graphTransformFactories.contains(transformName))
         return nullptr;
 
     return _graphTransformFactories.at(transformName).get();
@@ -472,7 +472,7 @@ const GraphTransformFactory* Application::transformFactory(const QString& transf
 
 const VisualisationChannelFactory* Application::visualisationChannelFactory(const QString& channelName) const
 {
-    if(!u::contains(_visualisationChannelFactories, channelName))
+    if(!_visualisationChannelFactories.contains(channelName))
         return nullptr;
 
     return _visualisationChannelFactories.at(channelName).get();
@@ -822,7 +822,7 @@ const AttributeDeclaration* Application::attributeDeclaration(const QString& nam
     if(const auto* declaredAttribute = find(_declaredAttributes))
         return declaredAttribute;
 
-    if(u::contains(_pluginDeclaredAttributes, plugin))
+    if(_pluginDeclaredAttributes.contains(plugin))
         return find(_pluginDeclaredAttributes.at(plugin));
 
     return nullptr;

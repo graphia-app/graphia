@@ -20,7 +20,6 @@
 #include "changelog.h"
 
 #include "shared/updates/updates.h"
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include <QByteArray>
@@ -42,7 +41,7 @@ void ChangeLog::refresh()
     if(changeLog.is_discarded() || !changeLog.is_object())
         return;
 
-    if(!u::contains(changeLog, "text") || !u::contains(changeLog, "images"))
+    if(!changeLog.contains("text") || !changeLog.contains("images"))
         return;
 
     if(!_imagesDirectory.isValid())
@@ -50,7 +49,7 @@ void ChangeLog::refresh()
 
     for(const auto& image : changeLog["images"])
     {
-        if(!u::contains(image, "filename") || !u::contains(image, "content"))
+        if(!image.contains("filename") || !image.contains("content"))
             continue;
 
         auto fileName = QString::fromStdString(image["filename"]);

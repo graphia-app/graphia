@@ -203,7 +203,7 @@ bool TabularDataParser::parse(const QUrl& fileUrl)
         auto extension = QFileInfo(fileUrl.toLocalFile()).suffix();
         bool success = false;
 
-        if(u::contains(parsers, extension))
+        if(parsers.contains(extension))
         {
             const auto& tryParse = parsers.at(extension);
             success = tryParse();

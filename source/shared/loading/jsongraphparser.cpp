@@ -19,7 +19,6 @@
 
 #include "jsongraphparser.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 #include "shared/utils/string.h"
 #include "shared/graph/igraphmodel.h"
@@ -43,9 +42,9 @@ bool JsonGraphParser::parseJson(const json& jsonObject, IGraphModel* graphModel)
 
     const json* graph = nullptr;
 
-    if(u::contains(jsonObject, "graphs") && jsonObject["graphs"].is_array() && !jsonObject["graphs"].empty())
+    if(jsonObject.contains("graphs") && jsonObject["graphs"].is_array() && !jsonObject["graphs"].empty())
         graph = &jsonObject["graphs"].at(0);
-    else if(u::contains(jsonObject, "graph") && jsonObject["graph"].is_object())
+    else if(jsonObject.contains("graph") && jsonObject["graph"].is_object())
         graph = &jsonObject["graph"];
     else
     {
@@ -72,7 +71,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
     IParser& parser, NamedBool<"useElementIdsLiterally"> useElementIdsLiterally,
     IUserNodeData* userNodeData, IUserEdgeData* userEdgeData)
 {
-    if(!u::contains(jsonGraphObject, "nodes"))
+    if(!jsonGraphObject.contains("nodes"))
     {
         parser.setFailureReason(QObject::tr("Graph doesn't contain a nodes array."));
         return false;
@@ -82,7 +81,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
     static const json noEdges = json::array();
 
     const auto& jsonNodes = jsonGraphObject["nodes"];
-    const auto& jsonEdges = u::contains(jsonGraphObject, "edges") ? jsonGraphObject["edges"] : noEdges;
+    const auto& jsonEdges = jsonGraphObject.contains("edges") ? jsonGraphObject["edges"] : noEdges;
 
     uint64_t i = 0;
 
@@ -94,7 +93,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
         const auto& jsonNode = *nodeIt;
         std::string nodeIdString;
 
-        if(auto id = u::contains(jsonNode, "id") ? idString(jsonNode["id"]) : std::nullopt)
+        if(auto id = jsonNode.contains("id") ? idString(jsonNode["id"]) : std::nullopt)
             nodeIdString = *id;
         else if(jsonNodes.is_object())
         {
@@ -120,7 +119,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
 
         stringNodeIdToNodeId[nodeIdString] = nodeId;
 
-        if(u::contains(jsonNode, "label"))
+        if(jsonNode.contains("label"))
         {
             auto nodeName = QString::fromStdString(jsonNode["label"].get<std::string>());
             graphModel->setNodeName(nodeId, nodeName);
@@ -129,7 +128,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
                 userNodeData->setValueBy(nodeId, IParser::nodeNameAttribute(), nodeName);
         }
 
-        if(u::contains(jsonNode, "metadata") && userNodeData != nullptr)
+        if(jsonNode.contains("metadata") && userNodeData != nullptr)
         {
             auto metadata = jsonNode["metadata"];
             for(auto it = metadata.begin(); it != metadata.end(); ++it)
@@ -156,7 +155,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
     parser.setPhase(QObject::tr("Edges"));
     for(const auto& jsonEdge : jsonEdges)
     {
-        if(!u::contains(jsonEdge, "source") || !u::contains(jsonEdge, "target"))
+        if(!jsonEdge.contains("source") || !jsonEdge.contains("target"))
         {
             parser.setFailureReason(QObject::tr("Edge has no source or target."));
             return false;
@@ -174,8 +173,8 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
         const auto& sourceIdString = *source;
         const auto& targetIdString = *target;
 
-        if(!u::contains(stringNodeIdToNodeId, sourceIdString) ||
-            !u::contains(stringNodeIdToNodeId, targetIdString))
+        if(!stringNodeIdToNodeId.contains(sourceIdString) ||
+            !stringNodeIdToNodeId.contains(targetIdString))
         {
             parser.setFailureReason(QObject::tr("An edge from %1 to %2 refers to a node that doesn't exist.")
                 .arg(QString::fromStdString(sourceIdString), QString::fromStdString(targetIdString)));
@@ -186,7 +185,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
         const NodeId sourceId = stringNodeIdToNodeId.at(sourceIdString);
         const NodeId targetId = stringNodeIdToNodeId.at(targetIdString);
 
-        if(useElementIdsLiterally && u::contains(jsonEdge, "id") && jsonEdge["id"].is_string())
+        if(useElementIdsLiterally && jsonEdge.contains("id") && jsonEdge["id"].is_string())
         {
             edgeId = std::stoi(jsonEdge["id"].get<std::string>());
 
@@ -196,7 +195,7 @@ bool JsonGraphParser::parseGraphObject(const json& jsonGraphObject, IGraphModel*
         else
             edgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
 
-        if(u::contains(jsonEdge, "metadata") && userEdgeData != nullptr)
+        if(jsonEdge.contains("metadata") && userEdgeData != nullptr)
         {
             auto metadata = jsonEdge["metadata"];
             for(auto it = metadata.begin(); it != metadata.end(); ++it)

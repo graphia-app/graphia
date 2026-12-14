@@ -21,7 +21,6 @@
 
 #include "app/configgrammar.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/recursivevalue.h"
 
 #include <lexy_utils.h>
@@ -407,7 +406,7 @@ QString GraphTransformConfigParser::parseForDisplay(const QString& text, const G
     if(parser.parse(text))
     {
         const auto& result = parser.result();
-        const auto* factory = u::contains(factories, result._action) ?
+        const auto* factory = factories.contains(result._action) ?
             factories.at(result._action).get() : nullptr;
 
         return result.asString("forDisplay"_yes, factory, attributeDisplayName, attributeDisplayValue);

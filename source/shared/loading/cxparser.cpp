@@ -19,7 +19,6 @@
 
 #include "cxparser.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 
 #include "shared/graph/igraphmodel.h"
@@ -51,14 +50,14 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
 
     for(const auto& j : jsonArray)
     {
-        if(u::contains(j, "nodes"))
+        if(j.contains("nodes"))
         {
             const auto& nodesArray = j["nodes"];
             auto numNodes = static_cast<int>(nodesArray.size());
             int i = 0;
             for(const auto& node : nodesArray)
             {
-                if(!u::contains(node, "@id"))
+                if(!node.contains("@id"))
                 {
                     parser->setFailureReason(QObject::tr("Node is missing ID."));
                     return false;
@@ -75,14 +74,14 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                 auto cxId = node["@id"].get<int>();
                 cxIdToNodeId[cxId] = nodeId;
 
-                if(u::contains(node, "n") && node["n"].is_string())
+                if(node.contains("n") && node["n"].is_string())
                 {
                     auto name = QString::fromStdString(node["n"].get<std::string>());
                     userNodeData->setValueBy(nodeId, IParser::nodeNameAttribute(), name);
                     graphModel->setNodeName(nodeId, name);
                 }
 
-                if(u::contains(node, "r") && node["r"].is_string())
+                if(node.contains("r") && node["r"].is_string())
                 {
                     auto represents = QString::fromStdString(node["r"].get<std::string>());
                     userNodeData->setValueBy(nodeId, CxParser::nodeRepresentsAttribute(), represents);
@@ -100,20 +99,20 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
 
     for(const auto& j : jsonArray)
     {
-        if(u::contains(j, "edges"))
+        if(j.contains("edges"))
         {
             const auto& edgesArray = j["edges"];
             auto numEdges = static_cast<int>(edgesArray.size());
             int i = 0;
             for(const auto& edge : edgesArray)
             {
-                if(!u::contains(edge, "@id"))
+                if(!edge.contains("@id"))
                 {
                     parser->setFailureReason(QObject::tr("Edge is missing ID."));
                     return false;
                 }
 
-                if(!u::contains(edge, "s") || !u::contains(edge, "t"))
+                if(!edge.contains("s") || !edge.contains("t"))
                 {
                     parser->setFailureReason(QObject::tr("Edge is missing source and/or target IDs."));
                     return false;
@@ -122,7 +121,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                 auto sourceCxId = edge["s"].is_number() ? edge["s"].get<int>() : -1;
                 auto targetCxId = edge["t"].is_number() ? edge["t"].get<int>() : -1;
 
-                if(!u::contains(cxIdToNodeId, sourceCxId) || !u::contains(cxIdToNodeId, targetCxId))
+                if(!cxIdToNodeId.contains(sourceCxId) || !cxIdToNodeId.contains(targetCxId))
                 {
                     parser->setFailureReason(QObject::tr("Edge source or target ID is unknown."));
                     return false;
@@ -142,7 +141,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                 auto cxId = edge["@id"].get<int>();
                 cxIdToEdgeId[cxId] = edgeId;
 
-                if(u::contains(edge, "i") && edge["i"].is_string())
+                if(edge.contains("i") && edge["i"].is_string())
                 {
                     auto interaction = QString::fromStdString(edge["i"].get<std::string>());
                     userEdgeData->setValueBy(edgeId, CxParser::edgeInteractionAttribute(), interaction);
@@ -158,13 +157,13 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
 
     auto addAttribute = [parser](const json& attribute, const auto& idMap, auto& userData)
     {
-        if(!u::contains(attribute, "po") || !attribute["po"].is_number())
+        if(!attribute.contains("po") || !attribute["po"].is_number())
         {
             parser->setFailureReason(QObject::tr("Attribute is missing ID."));
             return false;
         }
 
-        if(!u::contains(attribute, "n") || !u::contains(attribute, "v"))
+        if(!attribute.contains("n") || !attribute.contains("v"))
         {
             parser->setFailureReason(QObject::tr("Attribute is missing name or value."));
             return false;
@@ -186,7 +185,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
 
         auto cxId = attribute["po"].get<int>();
 
-        if(!u::contains(idMap, cxId))
+        if(!idMap.contains(cxId))
         {
             parser->setFailureReason(QObject::tr("Attribute '%1' ID not in graph.").arg(attributeName));
             return false;
@@ -206,7 +205,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
 
     for(const auto& j : jsonArray)
     {
-        if(u::contains(j, "nodeAttributes"))
+        if(j.contains("nodeAttributes"))
         {
             const auto& nodeAttributesArray = j["nodeAttributes"];
             auto numNodeAttributes = static_cast<int>(nodeAttributesArray.size());
@@ -222,7 +221,7 @@ static bool parseCx1(const json& jsonArray, IGraphModel* graphModel,
                     return false;
             }
         }
-        else if(u::contains(j, "edgeAttributes"))
+        else if(j.contains("edgeAttributes"))
         {
             const auto& edgeAttributesArray = j["edgeAttributes"];
             auto numEdgeAttributes = static_cast<int>(edgeAttributesArray.size());
@@ -258,7 +257,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
         {
             const auto& longName = attribute.key();
             const auto& members = attribute.value();
-            if(u::contains(members, "a"))
+            if(members.contains("a"))
             {
                 const auto& shortName = members["a"].get<std::string>();
                 map[shortName] = longName;
@@ -270,16 +269,16 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
 
     for(const auto& j : jsonArray)
     {
-        if(u::contains(j, "attributeDeclarations"))
+        if(j.contains("attributeDeclarations"))
         {
             const auto& attributeDeclarations = j["attributeDeclarations"];
 
             for(const auto& attributeDeclaration : attributeDeclarations)
             {
-                if(u::contains(attributeDeclaration, "nodes"))
+                if(attributeDeclaration.contains("nodes"))
                     findAttributeAliases(attributeDeclaration["nodes"], nodeAttributeAliases);
 
-                if(u::contains(attributeDeclaration, "edges"))
+                if(attributeDeclaration.contains("edges"))
                     findAttributeAliases(attributeDeclaration["edges"], edgeAttributeAliases);
             }
         }
@@ -305,7 +304,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                 }
             }
 
-            if(u::contains(aliases, name))
+            if(aliases.contains(name))
                 name = aliases.at(name);
 
             auto attributeName = userData.undeclaredVectorName(QString::fromStdString(name));
@@ -317,14 +316,14 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
 
     for(const auto& j : jsonArray)
     {
-        if(u::contains(j, "nodes"))
+        if(j.contains("nodes"))
         {
             auto nodesArray = j["nodes"];
             auto numNodes = static_cast<int>(nodesArray.size());
             int i = 0;
             for(const auto& node : nodesArray)
             {
-                if(!u::contains(node, "id"))
+                if(!node.contains("id"))
                 {
                     parser->setFailureReason(QObject::tr("Node is missing ID."));
                     return false;
@@ -341,7 +340,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                 auto cxId = node["id"].get<int>();
                 cxIdToNodeId[cxId] = nodeId;
 
-                if(u::contains(node, "v") && node["v"].is_object())
+                if(node.contains("v") && node["v"].is_object())
                     addAttribute(nodeId, node["v"], nodeAttributeAliases, *userNodeData);
 
                 parser->setProgress((i++ * 100) / numNodes);
@@ -356,20 +355,20 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
 
     for(const auto& j : jsonArray)
     {
-        if(u::contains(j, "edges"))
+        if(j.contains("edges"))
         {
             auto edgesArray = j["edges"];
             auto numEdges = static_cast<int>(edgesArray.size());
             int i = 0;
             for(const auto& edge : edgesArray)
             {
-                if(!u::contains(edge, "id"))
+                if(!edge.contains("id"))
                 {
                     parser->setFailureReason(QObject::tr("Edge is missing ID."));
                     return false;
                 }
 
-                if(!u::contains(edge, "s") || !u::contains(edge, "t"))
+                if(!edge.contains("s") || !edge.contains("t"))
                 {
                     parser->setFailureReason(QObject::tr("Edge is missing source and/or target IDs."));
                     return false;
@@ -378,7 +377,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
                 auto sourceCxId = edge["s"].is_number() ? edge["s"].get<int>() : -1;
                 auto targetCxId = edge["t"].is_number() ? edge["t"].get<int>() : -1;
 
-                if(!u::contains(cxIdToNodeId, sourceCxId) || !u::contains(cxIdToNodeId, targetCxId))
+                if(!cxIdToNodeId.contains(sourceCxId) || !cxIdToNodeId.contains(targetCxId))
                 {
                     parser->setFailureReason(QObject::tr("Edge source or target ID is unknown."));
                     return false;
@@ -389,7 +388,7 @@ static bool parseCx2(const json& jsonArray, IGraphModel* graphModel,
 
                 auto edgeId = graphModel->mutableGraph().addEdge(sourceId, targetId);
 
-                if(u::contains(edge, "v") && edge["v"].is_object())
+                if(edge.contains("v") && edge["v"].is_object())
                     addAttribute(edgeId, edge["v"], edgeAttributeAliases, *userEdgeData);
 
                 parser->setProgress((i++ * 100) / numEdges);
@@ -422,11 +421,11 @@ bool CxParser::parseJson(const json& jsonArray, IGraphModel* graphModel)
         return false;
     }
 
-    const bool version1 = u::contains(jsonArray.at(0), "numberVerification");
+    const bool version1 = jsonArray.at(0).contains("numberVerification");
     if(version1)
         return parseCx1(jsonArray, graphModel, this, _userNodeData, _userEdgeData);
 
-    const bool version2 = u::contains(jsonArray.at(0), "CXVersion") &&
+    const bool version2 = jsonArray.at(0).contains("CXVersion") &&
         jsonArray.at(0).at("CXVersion").is_string() &&
         jsonArray.at(0).at("CXVersion").get<std::string>().starts_with('2');
     if(version2)

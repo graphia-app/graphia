@@ -24,7 +24,6 @@
 #include "app/limitconstants.h"
 #include "app/preferences.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/json.h"
 #include "shared/utils/utils.h"
 
@@ -102,10 +101,10 @@ void upgradeLegacyPreferences(const Application* application)
             if(!jsonTemplate.is_object())
                 continue;
 
-            if(u::contains(jsonTemplate, "transforms"))
+            if(jsonTemplate.contains("transforms"))
                 renameEachIn(jsonTemplate["transforms"], [&legacyNames](const QString& transform) { return legacyNames.transform(transform); });
 
-            if(u::contains(jsonTemplate, "visualisations"))
+            if(jsonTemplate.contains("visualisations"))
                 renameEachIn(jsonTemplate["visualisations"], [&legacyNames](const QString& visualisation) { return legacyNames.visualisation(visualisation); });
         }
     });

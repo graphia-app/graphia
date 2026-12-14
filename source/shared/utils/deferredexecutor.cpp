@@ -20,7 +20,6 @@
 #include "deferredexecutor.h"
 
 #include "shared/utils/thread.h"
-#include "shared/utils/container.h"
 
 #include <QDebug>
 #include <QtGlobal>
@@ -160,7 +159,7 @@ void DeferredExecutor::waitFor(size_t numTasks)
     _waitCondition.wait(lock,
     [this, threadId]
     {
-        return !u::contains(_waitCount, threadId);
+        return !_waitCount.contains(threadId);
     });
 
     if(_debug > 1)

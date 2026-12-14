@@ -26,7 +26,6 @@
 #include "app/application.h"
 #include "preferences.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/checksum.h"
 #include "shared/utils/doasyncthen.h"
 #include "shared/utils/json.h"
@@ -178,7 +177,7 @@ void Updater::downloadUpdate(QNetworkReply* reply)
         }
 
         bool urlIsValid = false;
-        if(u::contains(update, "url"))
+        if(update.contains("url"))
         {
             const QUrl url = update["url"];
             urlIsValid = url.isValid();
@@ -203,7 +202,7 @@ void Updater::downloadUpdate(QNetworkReply* reply)
         QString status;
         auto oldUpdate = latestUpdateJson(&status);
 
-        const bool alreadyHaveUpdate = oldUpdate.is_object() && u::contains(oldUpdate, "version") &&
+        const bool alreadyHaveUpdate = oldUpdate.is_object() && oldUpdate.contains("version") &&
             oldUpdate["version"] == update["version"];
 
         // We've got an update marked as installed, but it doesn't match the running version
@@ -226,7 +225,7 @@ void Updater::downloadUpdate(QNetworkReply* reply)
     })
     .then([this, reply](const json& update)
     {
-        if(u::contains(update, "version") && update["version"] == VERSION)
+        if(update.contains("version") && update["version"] == VERSION)
         {
             // If the update matches the running version, store
             // the changeLog so the user can view it later
@@ -239,7 +238,7 @@ void Updater::downloadUpdate(QNetworkReply* reply)
             emit changeLogStored();
         }
 
-        if(u::contains(update, "error"))
+        if(update.contains("error"))
         {
             const QString error = update["error"];
             emit noNewUpdateAvailable(error ==
@@ -251,7 +250,7 @@ void Updater::downloadUpdate(QNetworkReply* reply)
         const QUrl url = update["url"];
         QNetworkRequest request(url);
 
-        if(u::contains(update, "httpUserName") && u::contains(update, "httpPassword"))
+        if(update.contains("httpUserName") && update.contains("httpPassword"))
         {
             const QString concatenatedCredentials = u"%1:%2"_s
                 .arg(QString::fromStdString(update["httpUserName"]),

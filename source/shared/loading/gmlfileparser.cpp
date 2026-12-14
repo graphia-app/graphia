@@ -23,7 +23,6 @@
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
 
-#include "shared/utils/container.h"
 #include "shared/utils/recursivevalue.h"
 
 #include <lexy_utils.h>
@@ -224,7 +223,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
             return false;
         }
 
-        if(u::contains(gmlIdToNodeId, *id))
+        if(gmlIdToNodeId.contains(*id))
         {
             parser.setFailureReason(QObject::tr("More than one node has the id %1.").arg(*id));
             return false;
@@ -275,7 +274,7 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
             return false;
         }
 
-        if(!u::contains(gmlIdToNodeId, *sourceId) || !u::contains(gmlIdToNodeId, *targetId))
+        if(!gmlIdToNodeId.contains(*sourceId) || !gmlIdToNodeId.contains(*targetId))
         {
             parser.setFailureReason(QObject::tr("An edge from %1 to %2 refers to a node that doesn't exist.")
                 .arg(*sourceId).arg(*targetId));

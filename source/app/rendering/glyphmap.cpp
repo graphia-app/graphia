@@ -19,7 +19,6 @@
 
 #include "glyphmap.h"
 
-#include "shared/utils/container.h"
 #include "app/preferences.h"
 
 #include <QBrush>
@@ -49,7 +48,7 @@ void GlyphMap::addText(const QString& text)
 {
     const std::unique_lock<std::recursive_mutex> lock(_mutex);
 
-    if(!text.isEmpty() && !u::contains(_results._layouts, text))
+    if(!text.isEmpty() && !_results._layouts.contains(text))
     {
         _results._layouts[text]._initialised = false;
 
@@ -165,7 +164,7 @@ void GlyphMap::layoutStrings(const QFont& font)
 
             for(auto glyph : textLayoutPair.second._glyphs)
             {
-                if(!u::contains(_results._glyphs, glyph._index))
+                if(!_results._glyphs.contains(glyph._index))
                 {
                     _results._glyphs[glyph._index] = {};
 

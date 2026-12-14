@@ -20,7 +20,6 @@
 #include "installer.h"
 
 #include "shared/updates/updates.h"
-#include "shared/utils/container.h"
 #include "shared/utils/checksum.h"
 #include "shared/utils/doasyncthen.h"
 
@@ -101,9 +100,9 @@ void Installer::start()
 
     u::doAsync([this]
     {
-        if(!u::contains(_details, "installerFileName") ||
-            !u::contains(_details, "installerChecksum") ||
-            !u::contains(_details, "command"))
+        if(!_details.contains("installerFileName") ||
+            !_details.contains("installerChecksum") ||
+            !_details.contains("command"))
         {
             _error = tr("Corrupt update details.");
             emit errorChanged();

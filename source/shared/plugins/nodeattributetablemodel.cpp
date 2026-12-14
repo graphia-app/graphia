@@ -76,7 +76,7 @@ QStringList NodeAttributeTableModel::columnNames() const
         if(attribute->userDefined() || attribute->hasParameter())
             continue;
 
-        Q_ASSERT(!u::contains(list, attributeName));
+        Q_ASSERT(!list.contains(attributeName));
         list.append(attributeName);
     }
 
@@ -140,7 +140,7 @@ void NodeAttributeTableModel::updateColumn(int role, NodeAttributeTableModel::Co
             column.at(row) = {};
         }
         else if(role == Roles::NodeSelectedRole)
-            column.at(row) = u::contains(selectedNodeIds, nodeId);
+            column.at(row) = selectedNodeIds.contains(nodeId);
         else
             column.at(row) = dataValue(row, columnName);
     }
