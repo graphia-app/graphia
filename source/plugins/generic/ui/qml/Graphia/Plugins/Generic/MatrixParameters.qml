@@ -70,6 +70,13 @@ BaseParameterDialog
             if(estimate.keys === undefined)
                 return estimate;
 
+            if(ignoreLoopEdgesCheckbox.checked)
+            {
+                estimate.numNodes = estimate.numNodesWithoutLoops;
+                estimate.numEdges = estimate.numEdgesWithoutLoops;
+                estimate.numUniqueEdges = estimate.numUniqueEdgesWithoutLoops;
+            }
+
             let skip = estimate.keys.reduce((n, x) =>
                 n + (x < minimumThresholdSpinBox.value), 0);
 

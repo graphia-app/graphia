@@ -272,6 +272,25 @@ private slots:
         QCOMPARE(nodesAndUniqueEdges(parser), std::make_pair(numNodes, numUniqueEdges));
     }
 
+    // The diagonal's cells are loops, which the estimate also leaves out
+    void matrixWithoutLoops()
+    {
+        AdjacencyMatrixTabularDataParser parser;
+        QVERIFY(parse(parser, write(u"matrix.csv"_s,
+            ",a,b,c\n"
+            "a,1,0.5,0\n"
+            "b,0.5,1,0\n"
+            "c,0,0,1\n")));
+
+        QCOMPARE(nodesAndUniqueEdges(parser), std::make_pair(3.0, 4.0));
+
+        const auto estimate = parser.property("graphSizeEstimate").toMap();
+        const auto numNodesWithoutLoops = estimate.value(u"numNodesWithoutLoops"_s).value<QVector<double>>();
+        const auto numUniqueEdgesWithoutLoops = estimate.value(u"numUniqueEdgesWithoutLoops"_s).value<QVector<double>>();
+        QCOMPARE(numNodesWithoutLoops.front(), 2.0);
+        QCOMPARE(numUniqueEdgesWithoutLoops.front(), 1.0);
+    }
+
     // What QML reads of the estimate is a copy, which it can change freely
     void estimateCopiedToQml()
     {

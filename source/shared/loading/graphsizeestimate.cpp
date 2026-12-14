@@ -68,31 +68,53 @@ QVariantMap graphSizeEstimateThreshold(EdgeList edgeList,
     QVector<double> estimatedNumNodes;
     QVector<double> estimatedNumEdges;
     QVector<double> estimatedNumUniqueEdges;
+    QVector<double> estimatedNumNodesWithoutLoops;
+    QVector<double> estimatedNumEdgesWithoutLoops;
+    QVector<double> estimatedNumUniqueEdgesWithoutLoops;
 
     keys.reserve(static_cast<qsizetype>(numEstimateSamples));
     estimatedNumNodes.reserve(static_cast<qsizetype>(numEstimateSamples));
     estimatedNumEdges.reserve(static_cast<qsizetype>(numEstimateSamples));
     estimatedNumUniqueEdges.reserve(static_cast<qsizetype>(numEstimateSamples));
+    estimatedNumNodesWithoutLoops.reserve(static_cast<qsizetype>(numEstimateSamples));
+    estimatedNumEdgesWithoutLoops.reserve(static_cast<qsizetype>(numEstimateSamples));
+    estimatedNumUniqueEdgesWithoutLoops.reserve(static_cast<qsizetype>(numEstimateSamples));
 
     size_t numEdges = 0;
     size_t numUniqueEdges = 0;
+    size_t numLoops = 0;
+    size_t numUniqueLoops = 0;
     NodeIdSet nonSingletonNodes;
+    NodeIdSet nonSingletonNodesWithoutLoops;
     std::set<UndirectedEdge> uniqueEdges;
     auto weight = largestWeight;
 
-    const auto append = [&](double w, size_t n, size_t e, size_t ue)
+    auto scaledNodes = [&](size_t n)
+    {
+        return std::ceil(std::min(static_cast<double>(n) * nodesScale, static_cast<double>(maxNodes)));
+    };
+
+    auto scaledEdges = [&](size_t e)
+    {
+        return std::ceil(std::min(static_cast<double>(e) * edgesScale, static_cast<double>(maxEdges)));
+    };
+
+    const auto append = [&](double w)
     {
         keys.append(w);
-        estimatedNumNodes.append(std::ceil(std::min(static_cast<double>(n) * nodesScale, static_cast<double>(maxNodes))));
-        estimatedNumEdges.append(std::ceil(std::min(static_cast<double>(e) * edgesScale, static_cast<double>(maxEdges))));
-        estimatedNumUniqueEdges.append(std::ceil(std::min(static_cast<double>(ue) * edgesScale, static_cast<double>(maxEdges))));
+        estimatedNumNodes.append(scaledNodes(nonSingletonNodes.size()));
+        estimatedNumEdges.append(scaledEdges(numEdges));
+        estimatedNumUniqueEdges.append(scaledEdges(numUniqueEdges));
+        estimatedNumNodesWithoutLoops.append(scaledNodes(nonSingletonNodesWithoutLoops.size()));
+        estimatedNumEdgesWithoutLoops.append(scaledEdges(numEdges - numLoops));
+        estimatedNumUniqueEdgesWithoutLoops.append(scaledEdges(numUniqueEdges - numUniqueLoops));
     };
 
     for(const auto& edge : edgeList)
     {
         if(std::abs(edge._weight) < sampleCutoff)
         {
-            append(weight, nonSingletonNodes.size(), numEdges, numUniqueEdges);
+            append(weight);
             sampleCutoff -= sampleQuantum;
             weight = std::abs(edge._weight);
         }
@@ -101,27 +123,50 @@ QVariantMap graphSizeEstimateThreshold(EdgeList edgeList,
         nonSingletonNodes.insert(edge._target);
         numEdges++;
 
-        if(uniqueEdges.emplace(edge._source, edge._target).second)
+        const bool unique = uniqueEdges.emplace(edge._source, edge._target).second;
+        if(unique)
             numUniqueEdges++;
+
+        if(edge._source == edge._target)
+        {
+            numLoops++;
+
+            if(unique)
+                numUniqueLoops++;
+        }
+        else
+        {
+            nonSingletonNodesWithoutLoops.insert(edge._source);
+            nonSingletonNodesWithoutLoops.insert(edge._target);
+        }
     }
 
-    append(std::min(weight, smallestWeight), nonSingletonNodes.size(), numEdges, numUniqueEdges);
+    append(std::min(weight, smallestWeight));
 
     std::ranges::reverse(keys);
     std::ranges::reverse(estimatedNumNodes);
     std::ranges::reverse(estimatedNumEdges);
     std::ranges::reverse(estimatedNumUniqueEdges);
+    std::ranges::reverse(estimatedNumNodesWithoutLoops);
+    std::ranges::reverse(estimatedNumEdgesWithoutLoops);
+    std::ranges::reverse(estimatedNumUniqueEdgesWithoutLoops);
 
     keys.shrink_to_fit();
     estimatedNumNodes.shrink_to_fit();
     estimatedNumEdges.shrink_to_fit();
     estimatedNumUniqueEdges.shrink_to_fit();
+    estimatedNumNodesWithoutLoops.shrink_to_fit();
+    estimatedNumEdgesWithoutLoops.shrink_to_fit();
+    estimatedNumUniqueEdgesWithoutLoops.shrink_to_fit();
 
     QVariantMap map;
     map.insert(u"keys"_s, QVariant::fromValue(keys));
     map.insert(u"numNodes"_s, QVariant::fromValue(estimatedNumNodes));
     map.insert(u"numEdges"_s, QVariant::fromValue(estimatedNumEdges));
     map.insert(u"numUniqueEdges"_s, QVariant::fromValue(estimatedNumUniqueEdges));
+    map.insert(u"numNodesWithoutLoops"_s, QVariant::fromValue(estimatedNumNodesWithoutLoops));
+    map.insert(u"numEdgesWithoutLoops"_s, QVariant::fromValue(estimatedNumEdgesWithoutLoops));
+    map.insert(u"numUniqueEdgesWithoutLoops"_s, QVariant::fromValue(estimatedNumUniqueEdgesWithoutLoops));
     return map;
 }
 

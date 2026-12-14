@@ -90,6 +90,25 @@ private slots:
         QCOMPARE(valuesOf(estimate, u"numUniqueEdges"_s).at(0), 4.0);
     }
 
+    // Without loops, a node whose only edge is a loop is left out too
+    void thresholdLoops()
+    {
+        auto edgeList = cycle();
+        edgeList.push_back({._source = NodeId(4), ._target = NodeId(4), ._weight = 1.0});
+        edgeList.push_back({._source = NodeId(1), ._target = NodeId(1), ._weight = 0.7});
+        edgeList.push_back({._source = NodeId(1), ._target = NodeId(1), ._weight = 0.3});
+
+        const auto estimate = graphSizeEstimateThreshold(edgeList);
+
+        QCOMPARE(valuesOf(estimate, u"keys"_s), (QVector<double>{0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 1.0}));
+        QCOMPARE(valuesOf(estimate, u"numNodes"_s), (QVector<double>{5.0, 5.0, 5.0, 4.0, 4.0, 3.0, 1.0}));
+        QCOMPARE(valuesOf(estimate, u"numEdges"_s), (QVector<double>{7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0}));
+        QCOMPARE(valuesOf(estimate, u"numUniqueEdges"_s), (QVector<double>{6.0, 5.0, 5.0, 4.0, 3.0, 2.0, 1.0}));
+        QCOMPARE(valuesOf(estimate, u"numNodesWithoutLoops"_s), (QVector<double>{4.0, 4.0, 4.0, 3.0, 3.0, 2.0, 0.0}));
+        QCOMPARE(valuesOf(estimate, u"numEdgesWithoutLoops"_s), (QVector<double>{4.0, 3.0, 3.0, 2.0, 2.0, 1.0, 0.0}));
+        QCOMPARE(valuesOf(estimate, u"numUniqueEdgesWithoutLoops"_s), (QVector<double>{4.0, 3.0, 3.0, 2.0, 2.0, 1.0, 0.0}));
+    }
+
     // Each key is a value of k, with the size of the graph keeping each node's k best edges
     void knn()
     {
