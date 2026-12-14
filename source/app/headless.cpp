@@ -130,7 +130,7 @@ void Headless::processNext()
 
         const auto columns = consoleWidth();
         auto verb = _->_document->commandVerb().toStdString();
-        if(!verb.empty()) verb += " ";
+        if(!verb.empty()) verb += ' ';
 
         auto progressBarWidth = std::max(static_cast<size_t>(3), columns - (verb.size()));
 
