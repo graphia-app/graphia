@@ -125,7 +125,7 @@ static QString anonymousIdentity()
     }
 
     if(hostInfo.error() != QHostInfo::NoError || hostName.isEmpty())
-        hostName = ipAddress;
+        hostName = std::move(ipAddress);
 
     auto homePath = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
     if(!homePath.isEmpty())

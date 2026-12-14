@@ -628,7 +628,7 @@ void CorrelationPluginInstance::rebuildColumnAnnotations()
     auto changed = columnAnnotations != _columnAnnotations;
 
     auto before = columnAnnotationNames();
-    _columnAnnotations = columnAnnotations;
+    _columnAnnotations = std::move(columnAnnotations);
     auto after = columnAnnotationNames();
 
     const QStringList addedNames = u::toQStringList(u::setDifference(after, before));

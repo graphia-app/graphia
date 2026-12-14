@@ -527,7 +527,7 @@ void CommandManager::timerEvent(QTimerEvent*)
 
     if(newCommandPhase != _commandPhase)
     {
-        _commandPhase = newCommandPhase;
+        _commandPhase = std::move(newCommandPhase);
         emit commandPhaseChanged();
     }
 }

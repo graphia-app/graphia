@@ -404,7 +404,7 @@ int main(int argc, char *argv[])
     }
     else
     {
-        report._email = emailAddress;
+        report._email = std::move(emailAddress);
         report._text = p.value(u"description"_s);
     }
 

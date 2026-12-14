@@ -67,7 +67,7 @@ Installer::Installer(const json& details, const QString& version,
 
         if(error != _error)
         {
-            _error = error;
+            _error = std::move(error);
             emit errorChanged();
         }
 

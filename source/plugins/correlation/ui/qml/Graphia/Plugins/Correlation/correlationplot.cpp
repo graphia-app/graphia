@@ -1781,7 +1781,7 @@ void CorrelationPlot::configureAxisRects()
             if(!xAxisLabel.isEmpty())
                 xAxisLabel = tr("%1 (%2)").arg(xAxisLabel, warning);
             else
-                xAxisLabel = warning;
+                xAxisLabel = std::move(warning);
         }
     }
 

@@ -376,7 +376,7 @@ void CorrelationTabularDataParser::autoDetectDataRectangle()
             _dataRect = dataRect;
             _hasDiscreteValues = hasDiscreteValues;
             _appearsToBeContinuous = appearsToBeContinuous;
-            _numericalMinMax = numericalMinMax;
+            _numericalMinMax = std::move(numericalMinMax);
             _hasMissingValues = hasMissingValues;
         }
 
@@ -421,7 +421,7 @@ void CorrelationTabularDataParser::setDataRectangle(size_t column, size_t row)
             _dataRect = dataRect;
             _hasDiscreteValues = hasDiscreteValues;
             _appearsToBeContinuous = appearsToBeContinuous;
-            _numericalMinMax = numericalMinMax;
+            _numericalMinMax = std::move(numericalMinMax);
             _hasMissingValues = hasMissingValues;
         }
 

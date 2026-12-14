@@ -79,12 +79,12 @@ void ModelCompleter::update()
     if(!_term.isEmpty())
         forEach(forEach);
 
-    _candidates = candidates;
+    _candidates = std::move(candidates);
     emit candidatesChanged();
 
     if(commonPrefix != _commonPrefix)
     {
-        _commonPrefix = commonPrefix;
+        _commonPrefix = std::move(commonPrefix);
         emit commonPrefixChanged();
     }
 
