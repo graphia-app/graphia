@@ -66,30 +66,19 @@ namespace u
         return it != container.end() ? static_cast<int>(std::distance(container.begin(), it)) : -1;
     }
 
-    template<typename C, typename T>
-    auto contains(const C& container, const T& value, int)
-    -> decltype(container.find(value), bool())
-    {
-        return container.find(value) != container.end();
-    }
-
-    template<typename C, typename T>
-    auto contains(const C& container, const T& value, char)
-    -> decltype(std::find(container.begin(), container.end(), value), bool())
-    {
-        return std::find(container.begin(), container.end(), value) != container.end();
-    }
-
     template<typename C, typename T> bool contains(const C& container, const T& value)
     {
-        return contains(container, value, 0);
+        if constexpr(requires { container.contains(value); })
+            return container.contains(value);
+        else
+            return std::ranges::contains(container, value);
     }
 
     template<typename C, typename T> bool containsAnyOf(const C& container, const std::initializer_list<T>& values)
     {
         return std::any_of(values.begin(), values.end(), [&container](const auto& value)
         {
-           return contains(container, value, 0);
+           return contains(container, value);
         });
     }
 
@@ -97,7 +86,7 @@ namespace u
     {
         return std::all_of(values.begin(), values.end(), [&container](const auto& value)
         {
-           return contains(container, value, 0);
+           return contains(container, value);
         });
     }
 

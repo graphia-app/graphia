@@ -18,6 +18,7 @@
  */
 
 #include "shared/utils/container.h"
+#include "shared/utils/json.h"
 
 #include <QTest>
 
@@ -55,6 +56,7 @@ private slots:
         const std::vector<int> v{1, 2, 3};
         const std::set<int> s{1, 2, 3};
         const std::map<int, char> m{{1, 'a'}, {2, 'b'}};
+        const json j{{"type", "x"}, {"plugin", "type"}};
 
         QVERIFY(u::contains(v, 2));
         QVERIFY(!u::contains(v, 4));
@@ -62,11 +64,15 @@ private slots:
         QVERIFY(!u::contains(s, 4));
         QVERIFY(u::contains(m, 2));
         QVERIFY(!u::contains(m, 3));
+        QVERIFY(u::contains(j, "plugin"));
+        QVERIFY(!u::contains(j, "x"));
 
         QVERIFY(u::containsAnyOf(v, {4, 3}));
         QVERIFY(!u::containsAnyOf(v, {4, 5}));
         QVERIFY(u::containsAllOf(v, {1, 3}));
         QVERIFY(!u::containsAllOf(v, {1, 4}));
+        QVERIFY(u::containsAllOf(j, {"type", "plugin"}));
+        QVERIFY(!u::containsAllOf(j, {"type", "x"}));
     }
 
     void setOperations()
