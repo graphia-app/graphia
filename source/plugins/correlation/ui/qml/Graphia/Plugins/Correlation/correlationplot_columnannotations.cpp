@@ -443,7 +443,7 @@ QPoint CorrelationPlot::columnAnnotationPositionForPixel(const QCPAxisRect* axis
     auto* bottomAxis = axisRect->axis(QCPAxis::atBottom);
     const auto& bottomRange = bottomAxis->range();
     auto xf = bottomRange.lower + 0.5 +
-        (static_cast<double>(position.x() * bottomRange.size()) / axisRect->width());
+        (position.x() * bottomRange.size() / axisRect->width());
 
     auto x = static_cast<int>(xf);
     auto y = static_cast<int>((position.y() * static_cast<double>(numVisibleColumnAnnotations())) /
