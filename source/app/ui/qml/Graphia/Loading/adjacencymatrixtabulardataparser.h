@@ -39,18 +39,26 @@ class AdjacencyMatrixTabularDataParser : public TabularDataParser
 
     Q_PROPERTY(QVariantMap graphSizeEstimate READ graphSizeEstimate NOTIFY graphSizeEstimateChanged)
     Q_PROPERTY(bool binaryMatrix MEMBER _binaryMatrix NOTIFY binaryMatrixChanged)
+    Q_PROPERTY(bool allEdgesDuplicated READ allEdgesDuplicated NOTIFY allEdgesDuplicatedChanged)
+    Q_PROPERTY(bool allNodesHaveLoops READ allNodesHaveLoops NOTIFY allNodesHaveLoopsChanged)
 
 private:
     QVariantMap _graphSizeEstimate;
     bool _binaryMatrix = true;
+    bool _allEdgesDuplicated = false;
+    bool _allNodesHaveLoops = false;
 
     QVariantMap graphSizeEstimate() const { return _graphSizeEstimate; }
+    bool allEdgesDuplicated() const { return _allEdgesDuplicated; }
+    bool allNodesHaveLoops() const { return _allNodesHaveLoops; }
 
     MatrixTypeResult onParseComplete() override;
 
 signals:
     void graphSizeEstimateChanged();
     void binaryMatrixChanged();
+    void allEdgesDuplicatedChanged();
+    void allNodesHaveLoopsChanged();
 };
 
 #endif // ADJACENCYMATRIXTABULARDATAPARSER_H

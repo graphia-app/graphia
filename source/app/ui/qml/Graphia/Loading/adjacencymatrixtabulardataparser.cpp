@@ -20,13 +20,19 @@
 #include "adjacencymatrixtabulardataparser.h"
 
 #include "shared/graph/edgelist.h"
+#include "shared/graph/elementid_containers.h"
+#include "shared/graph/undirectededge.h"
 
 #include "shared/loading/graphsizeestimate.h"
 #include "shared/loading/adjacencymatrixutils.h"
 
 #include <QPoint>
 
+#include <algorithm>
 #include <cstddef>
+#include <functional>
+#include <ranges>
+#include <vector>
 
 MatrixTypeResult AdjacencyMatrixTabularDataParser::onParseComplete()
 {
@@ -89,6 +95,31 @@ MatrixTypeResult AdjacencyMatrixTabularDataParser::onParseComplete()
     }
 
     emit binaryMatrixChanged();
+
+    std::vector<UndirectedEdge> nonLoopEdges;
+    NodeIdHashSet nodes;
+    NodeIdHashSet nodesWithLoops;
+
+    for(const auto& edge : edgeList)
+    {
+        nodes.insert(edge._source);
+        nodes.insert(edge._target);
+
+        if(edge._source == edge._target)
+            nodesWithLoops.insert(edge._source);
+        else
+            nonLoopEdges.emplace_back(edge._source, edge._target);
+    }
+
+    std::ranges::sort(nonLoopEdges);
+
+    _allEdgesDuplicated = !nonLoopEdges.empty() &&
+        std::ranges::all_of(nonLoopEdges | std::views::chunk_by(std::equal_to{}),
+            [](const auto& run) { return std::ranges::distance(run) > 1; });
+    _allNodesHaveLoops = !nodes.empty() && nodesWithLoops.size() == nodes.size();
+
+    emit allEdgesDuplicatedChanged();
+    emit allNodesHaveLoopsChanged();
 
     _graphSizeEstimate = graphSizeEstimateThreshold(edgeList);
     emit graphSizeEstimateChanged();

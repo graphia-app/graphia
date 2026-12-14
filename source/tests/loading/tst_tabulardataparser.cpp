@@ -291,6 +291,39 @@ private slots:
         QCOMPARE(numUniqueEdgesWithoutLoops.front(), 1.0);
     }
 
+    void duplicatesAndLoops_data()
+    {
+        QTest::addColumn<QByteArray>("content");
+        QTest::addColumn<bool>("allEdgesDuplicated");
+        QTest::addColumn<bool>("allNodesHaveLoops");
+
+        QTest::newRow("Symmetric") << QByteArray("0,1\n1,0\n") << true << false;
+        QTest::newRow("Asymmetric") << QByteArray("0,1\n0,0\n") << false << false;
+        QTest::newRow("Every node has a loop") << QByteArray("1,1\n1,1\n") << true << true;
+        QTest::newRow("Some nodes have loops") << QByteArray("1,1\n1,0\n") << true << false;
+        QTest::newRow("Only loops") << QByteArray("1,0\n0,1\n") << false << true;
+        QTest::newRow("No edges") << QByteArray("0,0\n0,0\n") << false << false;
+
+        // Duplicates are of either direction
+        QTest::newRow("Edge list same direction twice") << QByteArray("0,1,1\n0,1,1\n") << true << false;
+        QTest::newRow("Edge list partly duplicated") << QByteArray("0,1,1\n1,2,1\n2,1,1\n") << false << false;
+    }
+
+    // Loops are left out when looking for duplicates
+    void duplicatesAndLoops()
+    {
+        QFETCH(const QByteArray, content);
+        QFETCH(const bool, allEdgesDuplicated);
+        QFETCH(const bool, allNodesHaveLoops);
+
+        AdjacencyMatrixTabularDataParser parser;
+        QVERIFY(parse(parser, write(u"matrix.csv"_s, content)));
+        QVERIFY(!parser.property("failed").toBool());
+
+        QCOMPARE(parser.property("allEdgesDuplicated").toBool(), allEdgesDuplicated);
+        QCOMPARE(parser.property("allNodesHaveLoops").toBool(), allNodesHaveLoops);
+    }
+
     // What QML reads of the estimate is a copy, which it can change freely
     void estimateCopiedToQml()
     {
