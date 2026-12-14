@@ -1,5 +1,6 @@
 # Qt orders these hand-offs with its own locks, which TSan can't see
 race:queued_activate
+race:QMetaType::construct
 race:QMetaObject::invokeMethod
 race:QObjectPrivate::ConnectionData
 race:QSGThreadedRenderLoop::polishAndSync
