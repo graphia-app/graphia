@@ -101,16 +101,6 @@ namespace u
         });
     }
 
-    template<typename C, typename T> bool containsKey(const C& container, const T& key)
-    {
-        return contains(make_key_wrapper(container), key, 0);
-    }
-
-    template<typename C, typename T> bool containsValue(const C& container, const T& value)
-    {
-        return contains(make_value_wrapper(container), value, 0);
-    }
-
     template<Container C1, Container C2>
         requires(std::is_same_v<typename C1::value_type, typename C2::value_type>)
     std::vector<typename C1::value_type> setDifference(const C1& a, const C2& b)

@@ -67,11 +67,6 @@ private slots:
         QVERIFY(!u::containsAnyOf(v, {4, 5}));
         QVERIFY(u::containsAllOf(v, {1, 3}));
         QVERIFY(!u::containsAllOf(v, {1, 4}));
-
-        QVERIFY(u::containsKey(m, 1));
-        QVERIFY(!u::containsKey(m, 3));
-        QVERIFY(u::containsValue(m, 'b'));
-        QVERIFY(!u::containsValue(m, 'c'));
     }
 
     void setOperations()
