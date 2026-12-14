@@ -731,7 +731,7 @@ void Application::crash(int crashType)
     case CrashType::CppException:
     {
         struct TestException {};
-        throw TestException();
+        throw TestException(); // NOLINT(bugprone-std-exception-baseclass)
     }
 
     case CrashType::StdException:
