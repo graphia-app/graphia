@@ -114,7 +114,8 @@ Checks: >
     -readability-simplify-boolean-expr,
     -readability-trailing-comma,
     -readability-uppercase-literal-suffix,
-    -readability-use-concise-preprocessor-directives
+    -readability-use-concise-preprocessor-directives,
+    -zircon-*
 
 CheckOptions:
   - key:    performance-enum-size.EnumIgnoreList
