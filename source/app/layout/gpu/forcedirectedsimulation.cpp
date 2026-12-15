@@ -25,10 +25,14 @@
 #include "app/layout/layoutsettings.h"
 #include "app/layout/nodepositions.h"
 
+#include "shared/utils/cancellable.h"
+
 #include <QOpenGLShaderProgram>
 #include <QtGlobal>
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <numeric>
 
@@ -131,6 +135,40 @@ void ForceDirectedSimulation::setPositions(const std::vector<NodeId>& nodeIds, c
 
     _lastDrawIndex = 0;
     _readback.discardPending();
+    _pendingReadIterations = 0;
+}
+
+size_t ForceDirectedSimulation::execute(const Cancellable& cancellable,
+    const LayoutSettings& layoutSettings,
+    const std::vector<NodeId>& nodeIds, NodeLayoutPositions& positions)
+{
+    const auto start = std::chrono::steady_clock::now();
+    size_t iterations = 0;
+
+    for(; iterations < _iterationsPerExecute && !cancellable.cancelled(); iterations++)
+        iterate(layoutSettings);
+
+    if(iterations == 0)
+        return 0;
+
+    if(!readPositions(nodeIds, positions))
+    {
+        // The next read collects what this one asked for
+        _pendingReadIterations = iterations;
+        return 0;
+    }
+
+    const auto seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+
+#ifdef Q_OS_WASM
+    // On the web build, the read is synchronous, so no read is pending
+    measure(iterations, seconds);
+#else
+    measure(_pendingReadIterations != 0 ? _pendingReadIterations : iterations, seconds);
+    _pendingReadIterations = iterations;
+#endif
+
+    return iterations;
 }
 
 bool ForceDirectedSimulation::readPositions(const std::vector<NodeId>& nodeIds, NodeLayoutPositions& positions)
@@ -199,4 +237,35 @@ void ForceDirectedSimulation::integrate()
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     _lastDrawIndex = drawIndex;
+}
+
+void ForceDirectedSimulation::measure(size_t iterations, double seconds)
+{
+    // Bounds how far the layout can run past settling
+    const size_t MaximumIterations = 64;
+
+    const double TargetSecondsPerExecute = 0.025;
+
+    // The weight a new measurement gets in the running average
+    const double NewMeasurementWeight = 0.25;
+
+    // Smaller changes are ignored so the count doesn't jitter
+    const double MinimumRelativeChange = 0.25;
+
+    if(seconds <= 0.0)
+        return;
+
+    const auto secondsPerIteration = seconds / static_cast<double>(iterations);
+
+    _secondsPerIteration = _secondsPerIteration > 0.0 ?
+        ((1.0 - NewMeasurementWeight) * _secondsPerIteration) + (NewMeasurementWeight * secondsPerIteration) :
+        secondsPerIteration;
+
+    const auto wanted = std::clamp(TargetSecondsPerExecute / _secondsPerIteration,
+        1.0, static_cast<double>(MaximumIterations));
+
+    const auto current = static_cast<double>(_iterationsPerExecute);
+
+    if(std::abs(wanted - current) > (MinimumRelativeChange * current))
+        _iterationsPerExecute = static_cast<size_t>(wanted);
 }

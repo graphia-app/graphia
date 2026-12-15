@@ -36,6 +36,7 @@
 #include <optional>
 #include <vector>
 
+class Cancellable;
 class CSRAdjacency;
 struct ForceDirectedPrograms;
 class LayoutSettings;
@@ -58,9 +59,9 @@ public:
     size_t numNodes() const { return _numNodes; }
 
     void setPositions(const std::vector<NodeId>& nodeIds, const NodeLayoutPositions& positions);
-    bool readPositions(const std::vector<NodeId>& nodeIds, NodeLayoutPositions& positions);
 
-    void iterate(const LayoutSettings& layoutSettings);
+    size_t execute(const Cancellable& cancellable, const LayoutSettings& layoutSettings,
+        const std::vector<NodeId>& nodeIds, NodeLayoutPositions& positions);
 
 private:
     ForceDirectedPrograms* _programs = nullptr;
@@ -82,7 +83,15 @@ private:
 
     std::vector<QVector4D> _contiguousPositions;
 
+    size_t _iterationsPerExecute = 1;
+    double _secondsPerIteration = 0.0;
+
+    size_t _pendingReadIterations = 0;
+
+    bool readPositions(const std::vector<NodeId>& nodeIds, NodeLayoutPositions& positions);
+    void iterate(const LayoutSettings& layoutSettings);
     void integrate();
+    void measure(size_t iterations, double seconds);
 };
 
 #endif // FORCEDIRECTEDSIMULATION_H
