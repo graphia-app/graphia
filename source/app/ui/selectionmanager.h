@@ -78,7 +78,7 @@ public:
 
         for(const auto nodeId : _selectedNodeIds)
         {
-            if(!fn(nodeId))
+            if(!fn(nodeId)) // cppcheck-suppress useStlAlgorithm
                 return;
         }
     }

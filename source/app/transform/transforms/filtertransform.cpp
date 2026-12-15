@@ -27,7 +27,9 @@
 
 #include "shared/utils/utils.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <vector>
 
 void FilterTransform::apply(TransformedGraph& target)
@@ -83,11 +85,8 @@ void FilterTransform::apply(TransformedGraph& target)
 
         std::vector<EdgeId> removees;
 
-        for(const auto edgeId : target.edgeIds())
-        {
-            if(u::exclusiveOr(conditionFn(edgeId), _invert))
-                removees.push_back(edgeId);
-        }
+        std::ranges::copy_if(target.edgeIds(), std::back_inserter(removees),
+            [&](EdgeId edgeId) { return u::exclusiveOr(conditionFn(edgeId), _invert); });
 
         const auto numRemovees = static_cast<uint64_t>(removees.size());
         uint64_t progress = 0;

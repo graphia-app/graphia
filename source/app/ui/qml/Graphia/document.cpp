@@ -1291,11 +1291,7 @@ void Document::selectBySharedAttributeValue(const QString& attributeName, QmlNod
 
     std::vector<NodeId> nodeIds;
 
-    for(const auto nodeId : _graphModel->graph().nodeIds())
-    {
-        if(conditionFn(nodeId))
-            nodeIds.emplace_back(nodeId);
-    }
+    std::ranges::copy_if(_graphModel->graph().nodeIds(), std::back_inserter(nodeIds), conditionFn);
 
     if(!nodeIds.empty())
     {

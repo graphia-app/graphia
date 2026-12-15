@@ -32,6 +32,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <iterator>
 #include <type_traits>
 #include <utility>
 
@@ -45,11 +46,8 @@ static auto rowToElementIds(int row, const IAttribute* attribute,
     using E = std::remove_reference_t<decltype(elementIds)>::value_type;
     std::vector<E> matches;
 
-    for(const auto elementId : elementIds)
-    {
-        if(attribute->stringValueOf(elementId) == sharedValue)
-            matches.emplace_back(elementId);
-    }
+    std::ranges::copy_if(elementIds, std::back_inserter(matches),
+        [&](E elementId) { return attribute->stringValueOf(elementId) == sharedValue; });
 
     return matches;
 }
@@ -210,12 +208,12 @@ void EditAttributeTableModel::resetRowValue(int row)
         if(_attribute->elementType() == ElementType::Node)
         {
             for(const auto nodeId : _nodeIdsMap.at(sortedRow))
-                n += _edits._nodeValues.erase(nodeId);
+                n += _edits._nodeValues.erase(nodeId); // cppcheck-suppress useStlAlgorithm
         }
         else if(_attribute->elementType() == ElementType::Edge)
         {
             for(const auto edgeId : _edgeIdsMap.at(sortedRow))
-                n += _edits._edgeValues.erase(edgeId);
+                n += _edits._edgeValues.erase(edgeId); // cppcheck-suppress useStlAlgorithm
         }
     }
     else
