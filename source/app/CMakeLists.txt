@@ -53,6 +53,11 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/gpucomputecontext.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarray.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayframebuffer.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayreadback.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelreduction.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutfactory.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutthread.h
@@ -202,6 +207,11 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/gpucomputecontext.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarray.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayframebuffer.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayreadback.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelreduction.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutthread.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutsettings.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/nodepositions.cpp
@@ -306,10 +316,15 @@ list(APPEND APP_SOURCES
 list(APPEND RESOURCES
     ${CMAKE_CURRENT_LIST_DIR}/icon/mainicon.qrc
     ${CMAKE_CURRENT_LIST_DIR}/icon-themes/icons.qrc
-    ${CMAKE_CURRENT_LIST_DIR}/rendering/shaders.qrc
     ${CMAKE_CURRENT_LIST_DIR}/transform/transforms/images.qrc
     ${CMAKE_CURRENT_LIST_DIR}/ui/imagery.qrc
     ${CMAKE_CURRENT_LIST_DIR}/ui/licensing.qrc
+)
+
+# In app_core so that the unit tests can access them
+list(APPEND SOURCES
+    ${CMAKE_CURRENT_LIST_DIR}/layout/shaders.qrc
+    ${CMAKE_CURRENT_LIST_DIR}/rendering/shaders.qrc
 )
 
 if(NOT EMSCRIPTEN)

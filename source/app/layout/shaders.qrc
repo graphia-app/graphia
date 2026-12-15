@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/layout">
+        <file>shaders/texelarray.glsl</file>
+    </qresource>
+</RCC>
