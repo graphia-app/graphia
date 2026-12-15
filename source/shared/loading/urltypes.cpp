@@ -40,7 +40,9 @@ QStringList UrlTypes::identifyByExtension(const QUrl& url) const
 
         for(const auto& urlType : _urlTypes)
         {
-            for(const auto& loadableExtension : urlType.second.extensions())
+            const auto extensions = urlType.second.extensions();
+
+            for(const auto& loadableExtension : extensions)
             {
                 if(loadableExtension.compare(extension, Qt::CaseInsensitive) == 0)
                     urlTypeNames.append(urlType.first);
