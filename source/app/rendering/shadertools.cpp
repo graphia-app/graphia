@@ -20,8 +20,6 @@
 #include "shadertools.h"
 #include "openglfunctions.h"
 
-#include "shared/utils/scope_exit.h"
-
 #include <QOpenGLShaderProgram>
 #include <QOpenGLContext>
 #include <QSurfaceFormat>
@@ -30,9 +28,6 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QtGlobal>
-
-#include <iostream>
-#include <string>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -89,26 +84,12 @@ void ShaderTools::loadShaderProgram(QOpenGLShaderProgram& program,
     const QString& vertexShader, const QString& fragmentShader,
     const QStringList& defines)
 {
-    // Temporary message handler that prepends the shader name to any error output
-    // that the Qt shader compilation code produces
-    static QString shaderName;
-    auto* previousHandler = qInstallMessageHandler([](QtMsgType, const QMessageLogContext&, const QString& msg)
-    {
-        const std::string lineEnding = !msg.endsWith('\n') ? "\n" : "";
-        std::cerr << shaderName.toStdString() << ": " << msg.toStdString() << lineEnding;
-    });
-
-    const auto atExit = std::experimental::make_scope_exit([previousHandler] { qInstallMessageHandler(previousHandler); });
-
-    shaderName = vertexShader;
     if(!program.addShaderFromSourceCode(QOpenGLShader::Vertex, shaderStringFromFile(vertexShader, defines)))
-        qFatal("Vertex shader compilation failure");
+        qFatal("%s: vertex shader compilation failure", qPrintable(vertexShader));
 
-    shaderName = fragmentShader;
     if(!program.addShaderFromSourceCode(QOpenGLShader::Fragment, shaderStringFromFile(fragmentShader, defines)))
-        qFatal("Fragment shader compilation failure");
+        qFatal("%s: fragment shader compilation failure", qPrintable(fragmentShader));
 
-    shaderName = u"%1, %2"_s.arg(vertexShader, fragmentShader);
     if(!program.link())
-        qFatal("Shader link failure");
+        qFatal("%s, %s: shader link failure", qPrintable(vertexShader), qPrintable(fragmentShader));
 }
