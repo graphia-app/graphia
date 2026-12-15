@@ -37,9 +37,11 @@ ForceDirectedPrograms::ForceDirectedPrograms(Layout::Dimensionality dimensionali
     {
         u"DIMENSIONS %1"_s.arg(_numDimensions),
         u"REDUCTION_CHUNK %1"_s.arg(TexelReduction::ChunkSize),
+        u"MAXIMUM_LEVELS %1"_s.arg(BarnesHutPyramid::MaximumLevels),
         u"NODES_WIDTH %1"_s.arg(ForceDirectedSimulation::NodesTexWidth),
         u"NEIGHBOURS_WIDTH %1"_s.arg(ForceDirectedSimulation::NeighboursTexWidth),
-        u"PYRAMID_WIDTH %1"_s.arg(BarnesHutPyramid::TexWidth)
+        u"PYRAMID_WIDTH %1"_s.arg(BarnesHutPyramid::TexWidth),
+        u"MAXIMUM_CELLS %1"_s.arg(BarnesHutPyramid::maximumCells(_numDimensions))
     };
 
     const QStringList firstStageDefines = defines + QStringList{u"FIRST_STAGE"_s};
@@ -54,5 +56,6 @@ ForceDirectedPrograms::ForceDirectedPrograms(Layout::Dimensionality dimensionali
     ShaderTools::loadShaderProgram(_occupancy, fullscreen, u":/layout/shaders/occupancy.frag"_s, firstStageDefines);
     ShaderTools::loadShaderProgram(_occupancyReduce, fullscreen, u":/layout/shaders/occupancy.frag"_s, defines);
     ShaderTools::loadShaderProgram(_allPairs, fullscreen, u":/layout/shaders/allpairs.frag"_s, defines);
+    ShaderTools::loadShaderProgram(_barnesHut, fullscreen, u":/layout/shaders/barneshut.frag"_s, defines);
     ShaderTools::loadShaderProgram(_integrate, fullscreen, u":/layout/shaders/integrate.frag"_s, defines);
 }

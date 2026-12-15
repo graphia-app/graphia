@@ -50,21 +50,28 @@ static size_t totalNodeDegreeIn(const std::vector<const CSRAdjacency*>& componen
 }
 
 ForceDirectedSimulation::ForceDirectedSimulation(ForceDirectedPrograms& programs,
-    const std::vector<const CSRAdjacency*>& components) :
+    const std::vector<const CSRAdjacency*>& components, RepulsionMethod repulsionMethod) :
     _programs(&programs), _numNodes(numNodesIn(components)),
     _positionsTex{TexelArray(_numNodes, NodesTexWidth, GL_RGBA32F), TexelArray(_numNodes, NodesTexWidth, GL_RGBA32F)},
     _displacementsTex{TexelArray(_numNodes, NodesTexWidth, GL_RGBA32F), TexelArray(_numNodes, NodesTexWidth, GL_RGBA32F)},
     _forcesTex(_numNodes, NodesTexWidth, GL_RGBA32F),
     _neighbourStartsTex(_numNodes + 1, NeighboursTexWidth, GL_R32UI),
-    _neighboursTex(std::max<size_t>(totalNodeDegreeIn(components), 1), NeighboursTexWidth, GL_R32UI),
-    _componentRangesTex(_numNodes, NodesTexWidth, GL_RG32UI)
+    _neighboursTex(std::max<size_t>(totalNodeDegreeIn(components), 1), NeighboursTexWidth, GL_R32UI)
 {
     resolveOpenGLFunctions();
+
+    const auto usePyramid = repulsionMethod == RepulsionMethod::BarnesHut;
+
+    // Under Barnes-Hut, using the pyramid, we can only deal with one component at a time
+    Q_ASSERT(!usePyramid || components.size() == 1);
 
     std::vector<uint32_t> neighbourStarts(_neighbourStartsTex.capacity(), 0);
     std::vector<uint32_t> neighbours(_neighboursTex.capacity(), 0);
 
-    std::vector<uint32_t> componentRanges(_componentRangesTex.capacity() * 2, 0);
+    if(!usePyramid)
+        _componentRangesTex.emplace(_numNodes, NodesTexWidth, GL_RG32UI);
+
+    std::vector<uint32_t> componentRanges(_componentRangesTex ? _componentRangesTex->capacity() * 2 : 0, 0);
 
     uint32_t firstNode = 0;
     uint32_t firstNeighbour = 0;
@@ -81,10 +88,13 @@ ForceDirectedSimulation::ForceDirectedSimulation(ForceDirectedPrograms& programs
         for(size_t i = 0; i < componentNeighbours.size(); i++)
             neighbours.at(firstNeighbour + i) = componentNeighbours.at(i) + firstNode;
 
-        for(size_t node = firstNode; node < firstNode + componentSize; node++)
+        if(!usePyramid)
         {
-            componentRanges.at(node * 2) = firstNode;
-            componentRanges.at((node * 2) + 1) = firstNode + componentSize;
+            for(size_t node = firstNode; node < firstNode + componentSize; node++)
+            {
+                componentRanges.at(node * 2) = firstNode;
+                componentRanges.at((node * 2) + 1) = firstNode + componentSize;
+            }
         }
 
         firstNode += componentSize;
@@ -95,7 +105,11 @@ ForceDirectedSimulation::ForceDirectedSimulation(ForceDirectedPrograms& programs
 
     _neighbourStartsTex.upload(neighbourStarts.data());
     _neighboursTex.upload(neighbours.data());
-    _componentRangesTex.upload(componentRanges.data());
+
+    if(usePyramid)
+        _pyramid.emplace(programs, _numNodes);
+    else
+        _componentRangesTex->upload(componentRanges.data());
 }
 
 void ForceDirectedSimulation::setPositions(const std::vector<NodeId>& nodeIds, const NodeLayoutPositions& positions)
@@ -138,14 +152,22 @@ void ForceDirectedSimulation::iterate(const LayoutSettings& layoutSettings)
 {
     auto& positions = _positionsTex.at(_lastDrawIndex);
 
-    auto& program = _programs->_allPairs;
+    if(_pyramid)
+        _pyramid->build(positions, _framebuffer);
+
+    auto& program = _pyramid ? _programs->_barnesHut : _programs->_allPairs;
     program.bind();
     _framebuffer.drawInto({&_forcesTex});
 
     positions.bind(program, "positions", 0);
     _neighbourStartsTex.bind(program, "neighbourStarts", 1);
     _neighboursTex.bind(program, "neighbours", 2);
-    _componentRangesTex.bind(program, "componentRanges", 3);
+
+    if(_pyramid)
+        _pyramid->bind(program, 3);
+
+    if(_componentRangesTex)
+        _componentRangesTex->bind(program, "componentRanges", 3);
 
     const auto shortRange = layoutSettings.value(u"ShortRangeRepulseTerm"_s);
     const auto longRange = 0.01f + layoutSettings.value(u"LongRangeRepulseTerm"_s);

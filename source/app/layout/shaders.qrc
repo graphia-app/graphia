@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/layout">
         <file>shaders/allpairs.frag</file>
+        <file>shaders/barneshut.frag</file>
         <file>shaders/bounds.frag</file>
         <file>shaders/cube.frag</file>
         <file>shaders/forces.glsl</file>

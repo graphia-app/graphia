@@ -40,6 +40,7 @@ struct ForceDirectedPrograms
     QOpenGLShaderProgram _occupancy;
     QOpenGLShaderProgram _occupancyReduce;
     QOpenGLShaderProgram _allPairs;
+    QOpenGLShaderProgram _barnesHut;
     QOpenGLShaderProgram _integrate;
 };
 

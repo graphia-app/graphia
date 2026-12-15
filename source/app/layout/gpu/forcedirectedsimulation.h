@@ -20,6 +20,7 @@
 #ifndef FORCEDIRECTEDSIMULATION_H
 #define FORCEDIRECTEDSIMULATION_H
 
+#include "barneshutpyramid.h"
 #include "texelarray.h"
 #include "texelarrayframebuffer.h"
 #include "texelarrayreadback.h"
@@ -32,6 +33,7 @@
 
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 class CSRAdjacency;
@@ -45,8 +47,10 @@ public:
     static const int NodesTexWidth;
     static const int NeighboursTexWidth;
 
+    enum class RepulsionMethod : unsigned char { AllPairs, BarnesHut };
+
     ForceDirectedSimulation(ForceDirectedPrograms& programs,
-        const std::vector<const CSRAdjacency*>& components);
+        const std::vector<const CSRAdjacency*>& components, RepulsionMethod repulsionMethod);
 
     ForceDirectedSimulation(const ForceDirectedSimulation&) = delete;
     ForceDirectedSimulation& operator=(const ForceDirectedSimulation&) = delete;
@@ -70,7 +74,8 @@ private:
     TexelArray _neighbourStartsTex;
     TexelArray _neighboursTex;
 
-    TexelArray _componentRangesTex;
+    std::optional<TexelArray> _componentRangesTex;
+    std::optional<BarnesHutPyramid> _pyramid;
 
     TexelArrayFramebuffer _framebuffer;
     TexelArrayReadback _readback;
