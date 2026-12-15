@@ -53,6 +53,8 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedprograms.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedsimulation.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/gpucomputecontext.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarray.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayframebuffer.h
@@ -207,6 +209,8 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedprograms.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedsimulation.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/gpucomputecontext.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarray.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayframebuffer.cpp

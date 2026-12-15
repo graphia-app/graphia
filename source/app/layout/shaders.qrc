@@ -1,5 +1,9 @@
 <RCC>
     <qresource prefix="/layout">
+        <file>shaders/allpairs.frag</file>
+        <file>shaders/forces.glsl</file>
+        <file>shaders/highprecision.glsl</file>
+        <file>shaders/integrate.frag</file>
         <file>shaders/texelarray.glsl</file>
     </qresource>
 </RCC>
