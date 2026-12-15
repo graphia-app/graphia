@@ -1,9 +1,16 @@
 <RCC>
     <qresource prefix="/layout">
         <file>shaders/allpairs.frag</file>
+        <file>shaders/bounds.frag</file>
+        <file>shaders/cube.frag</file>
         <file>shaders/forces.glsl</file>
         <file>shaders/highprecision.glsl</file>
         <file>shaders/integrate.frag</file>
+        <file>shaders/leaf.frag</file>
+        <file>shaders/leaf.vert</file>
+        <file>shaders/morton.glsl</file>
+        <file>shaders/occupancy.frag</file>
+        <file>shaders/pyramidreduce.frag</file>
         <file>shaders/texelarray.glsl</file>
     </qresource>
 </RCC>

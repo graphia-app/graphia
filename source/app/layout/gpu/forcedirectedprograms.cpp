@@ -19,7 +19,9 @@
 
 #include "forcedirectedprograms.h"
 
+#include "barneshutpyramid.h"
 #include "forcedirectedsimulation.h"
+#include "texelreduction.h"
 
 #include "app/rendering/shadertools.h"
 
@@ -34,12 +36,23 @@ ForceDirectedPrograms::ForceDirectedPrograms(Layout::Dimensionality dimensionali
     const QStringList defines =
     {
         u"DIMENSIONS %1"_s.arg(_numDimensions),
+        u"REDUCTION_CHUNK %1"_s.arg(TexelReduction::ChunkSize),
         u"NODES_WIDTH %1"_s.arg(ForceDirectedSimulation::NodesTexWidth),
-        u"NEIGHBOURS_WIDTH %1"_s.arg(ForceDirectedSimulation::NeighboursTexWidth)
+        u"NEIGHBOURS_WIDTH %1"_s.arg(ForceDirectedSimulation::NeighboursTexWidth),
+        u"PYRAMID_WIDTH %1"_s.arg(BarnesHutPyramid::TexWidth)
     };
+
+    const QStringList firstStageDefines = defines + QStringList{u"FIRST_STAGE"_s};
 
     const auto fullscreen = u":/shaders/fullscreen.vert"_s;
 
+    ShaderTools::loadShaderProgram(_bounds, fullscreen, u":/layout/shaders/bounds.frag"_s, firstStageDefines);
+    ShaderTools::loadShaderProgram(_boundsReduce, fullscreen, u":/layout/shaders/bounds.frag"_s, defines);
+    ShaderTools::loadShaderProgram(_cube, fullscreen, u":/layout/shaders/cube.frag"_s, defines);
+    ShaderTools::loadShaderProgram(_leaf, u":/layout/shaders/leaf.vert"_s, u":/layout/shaders/leaf.frag"_s, defines);
+    ShaderTools::loadShaderProgram(_pyramidReduce, fullscreen, u":/layout/shaders/pyramidreduce.frag"_s, defines);
+    ShaderTools::loadShaderProgram(_occupancy, fullscreen, u":/layout/shaders/occupancy.frag"_s, firstStageDefines);
+    ShaderTools::loadShaderProgram(_occupancyReduce, fullscreen, u":/layout/shaders/occupancy.frag"_s, defines);
     ShaderTools::loadShaderProgram(_allPairs, fullscreen, u":/layout/shaders/allpairs.frag"_s, defines);
     ShaderTools::loadShaderProgram(_integrate, fullscreen, u":/layout/shaders/integrate.frag"_s, defines);
 }

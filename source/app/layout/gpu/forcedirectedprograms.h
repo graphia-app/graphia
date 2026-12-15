@@ -32,6 +32,13 @@ struct ForceDirectedPrograms
 
     const size_t _numDimensions;
 
+    QOpenGLShaderProgram _bounds;
+    QOpenGLShaderProgram _boundsReduce;
+    QOpenGLShaderProgram _cube;
+    QOpenGLShaderProgram _leaf;
+    QOpenGLShaderProgram _pyramidReduce;
+    QOpenGLShaderProgram _occupancy;
+    QOpenGLShaderProgram _occupancyReduce;
     QOpenGLShaderProgram _allPairs;
     QOpenGLShaderProgram _integrate;
 };
