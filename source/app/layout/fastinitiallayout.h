@@ -22,23 +22,13 @@
 
 #include "layout.h"
 
-#include "shared/graph/elementid.h"
-#include "shared/graph/grapharray.h"
-
-#include <QMatrix4x4>
-#include <QVector3D>
-
 class FastInitialLayout : public Layout
 {
     Q_OBJECT
 
-private:
-    void positionNode(QVector3D& offsetPosition, const QMatrix4x4& orientationMatrix,
-                      const QVector3D& parentNodePosition, NodeId childNodeId,
-                      NodeArray<QVector3D>& directionNodeVectors);
 public:
-    FastInitialLayout(const IGraphComponent& graphComponent, NodeLayoutPositions& positions)
-        : Layout(graphComponent, positions)
+    FastInitialLayout(const IGraphComponent& graphComponent, NodeLayoutPositions& positions) :
+        Layout(graphComponent, positions)
     {}
 
     bool execute(bool, Dimensionality dimensionality) override;

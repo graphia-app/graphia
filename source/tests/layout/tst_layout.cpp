@@ -47,6 +47,7 @@
 #include <QStringList>
 #include <QVector3D>
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -79,6 +80,29 @@ static QStringList binaryTree(int numNodes)
     edges.reserve(numNodes - 1);
     for(int i = 1; i < numNodes; i++)
         edges.append(u"n%1-n%2"_s.arg((i - 1) / 2).arg(i));
+
+    return edges;
+}
+
+// Each node joined to the next along each axis, in as many dimensions as there are sides
+static QStringList lattice(const std::vector<int>& sides)
+{
+    int numNodes = 1;
+    for(const auto side : sides)
+        numNodes *= side;
+
+    QStringList edges;
+    for(int i = 0; i < numNodes; i++)
+    {
+        int stride = 1;
+        for(const auto side : sides)
+        {
+            if((i / stride) % side < side - 1)
+                edges.append(u"n%1-n%2"_s.arg(i).arg(i + stride));
+
+            stride *= side;
+        }
+    }
 
     return edges;
 }
@@ -131,6 +155,18 @@ class TestLayout : public QObject
         float distance(const QString& a, const QString& b) const
         {
             return position(a).distanceToPoint(position(b));
+        }
+
+        float meanEdgeLength() const
+        {
+            float total = 0.0f;
+            for(const auto edgeId : component().edgeIds())
+            {
+                const auto& edge = graph().edgeById(edgeId);
+                total += _positions->get(edge.sourceId()).distanceToPoint(_positions->get(edge.targetId()));
+            }
+
+            return total / static_cast<float>(component().numEdges());
         }
     };
 
@@ -298,21 +334,20 @@ private slots:
     {
         QTest::addColumn<QStringList>("edges");
 
-        QTest::newRow("Edge") << path(2);
-        QTest::newRow("Path") << path(10);
-        QTest::newRow("Binary tree") << binaryTree(40);
+        QTest::newRow("Path") << path(100);
+        QTest::newRow("Binary tree") << binaryTree(127);
 
         QStringList star;
-        star.reserve(29);
-        for(int i = 1; i < 30; i++)
+        star.reserve(99);
+        for(int i = 1; i < 100; i++)
             star.append(u"n0-n%1"_s.arg(i));
         QTest::newRow("Star") << star;
 
         // Stars hanging off a path, so non-root nodes with many children
-        QStringList stars = path(4);
-        for(int i = 0; i < 4; i++)
+        QStringList stars = path(8);
+        for(int i = 0; i < 8; i++)
         {
-            for(int j = 0; j < 8; j++)
+            for(int j = 0; j < 16; j++)
                 stars.append(u"n%1-s%1_%2"_s.arg(i).arg(j));
         }
         QTest::newRow("Stars") << stars;
@@ -331,26 +366,83 @@ private slots:
             FastInitialLayout layout(component, positions);
             QVERIFY(layout.execute(true, dimensionality));
 
-            // As the graphs are trees, every edge is part of the spanning tree the
-            // layout follows, and so has the same length
-            for(const auto edgeId : component.edgeIds())
+            std::vector<QVector3D> placed;
+            for(const auto nodeId : component.nodeIds())
             {
-                const auto& edge = m.graph().edgeById(edgeId);
-                const auto& source = positions.get(edge.sourceId());
-                const auto& target = positions.get(edge.targetId());
+                const auto& position = positions.get(nodeId);
+                QVERIFY(finite(position));
 
-                QVERIFY(finite(source));
-                QVERIFY(finite(target));
+                if(dimensionality == Layout::Dimensionality::TwoDee)
+                    QCOMPARE(position.z(), 0.0f);
 
-                if(dimensionality == Layout::Dimensionality::ThreeDee)
-                    QVERIFY(std::abs(source.distanceToPoint(target) - 20.0f) < 1e-3f);
-                else
-                {
-                    QCOMPARE(source.z(), 0.0f);
-                    QCOMPARE(target.z(), 0.0f);
-                }
+                placed.push_back(position);
             }
+
+            const auto meanEdgeLength = m.meanEdgeLength();
+            QVERIFY(meanEdgeLength > 0.0f);
+            QVERIFY(positions.centreOfMass(component.nodeIds()).length() < 0.1f * meanEdgeLength);
+
+            // No two nodes are in the same place
+            for(size_t i = 0; i < placed.size(); i++)
+            {
+                for(size_t j = i + 1; j < placed.size(); j++)
+                    QVERIFY(placed.at(i) != placed.at(j));
+            }
+
+            // The same graph is laid out the same way every time
+            QVERIFY(layout.execute(true, dimensionality));
+            size_t i = 0;
+            for(const auto nodeId : component.nodeIds())
+                QCOMPARE(positions.get(nodeId), placed.at(i++));
         }
+    }
+
+    void fastInitialLayoutFlattensSurfaces_data()
+    {
+        QTest::addColumn<QStringList>("edges");
+        QTest::addColumn<bool>("flat");
+
+        QTest::newRow("Path") << path(1000) << true;
+        QTest::newRow("Grid") << lattice({32, 32}) << true;
+        QTest::newRow("Lattice") << lattice({20, 20, 20}) << false;
+        QTest::newRow("Binary tree") << binaryTree(4095) << false;
+    }
+
+    void fastInitialLayoutFlattensSurfaces()
+    {
+        QFETCH(const QStringList, edges);
+        QFETCH(const bool, flat);
+
+        Model m(edges);
+        const auto& component = m.component();
+
+        FastInitialLayout layout(component, *m._positions);
+        QVERIFY(layout.execute(true, Layout::Dimensionality::ThreeDee));
+
+        float depth = 0.0f;
+        for(const auto nodeId : component.nodeIds())
+            depth = std::max(depth, std::abs(m._positions->get(nodeId).z()));
+
+        // A flat layout leaves its plane only by its jitter
+        const auto relativeDepth = depth / m.meanEdgeLength();
+        QVERIFY2((relativeDepth < 0.1f) == flat, qPrintable(QString::number(relativeDepth)));
+    }
+
+    void fastInitialLayoutLeavesSmallComponents()
+    {
+        Model m(path(10));
+        auto& positions = *m._positions;
+        const auto& component = m.component();
+
+        const QVector3D position(1.0f, 2.0f, 3.0f);
+        for(const auto nodeId : component.nodeIds())
+            positions.set(nodeId, position);
+
+        FastInitialLayout layout(component, positions);
+        QVERIFY(!layout.execute(true, Layout::Dimensionality::ThreeDee));
+
+        for(const auto nodeId : component.nodeIds())
+            QCOMPARE(positions.get(nodeId), position);
     }
 
     void forceDirectedLayout_data()
