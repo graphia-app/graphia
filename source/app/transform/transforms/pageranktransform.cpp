@@ -18,10 +18,10 @@
  */
 
 #include "pageranktransform.h"
-#include "neighbourlists.h"
 
 #include "app/transform/transformedgraph.h"
 
+#include "app/graph/csradjacency.h"
 #include "app/graph/graphmodel.h"
 
 #include <QElapsedTimer>
@@ -32,7 +32,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
-#include <iterator>
 #include <limits>
 #include <numeric>
 #include <ranges>
@@ -61,20 +60,46 @@ void PageRankTransform::calculatePageRank(TransformedGraph& target)
 
     setPhase(QObject::tr("PageRank"));
 
-    // A merged node is represented by its head alone
-    std::vector<NodeId> nodeIds;
-    std::ranges::copy_if(target.nodeIds(), std::back_inserter(nodeIds),
-        [&target](NodeId nodeId) { return target.typeOf(nodeId) != MultiElementType::Tail; });
-
-    const NeighbourLists neighbourLists(target, nodeIds);
+    const CSRAdjacency adjacency(target);
+    const auto& nodeIds = target.nodeIds();
 
     std::vector<float> pageRanks(nodeIds.size());
     std::vector<float> newPageRanks(nodeIds.size());
     std::vector<float> sharesPerNeighbour(nodeIds.size());
 
-    int totalIterationCount = 0;
-    for(const auto& component : neighbourLists.components())
+    std::vector<bool> visited(nodeIds.size(), false);
+    std::vector<uint32_t> component;
+
+    const auto findComponent = [&](uint32_t start)
     {
+        component.clear();
+        component.push_back(start);
+        visited.at(start) = true;
+
+        for(size_t i = 0; i < component.size(); i++)
+        {
+            for(const auto neighbour : adjacency.neighboursOf(component.at(i)))
+            {
+                if(!visited.at(neighbour))
+                {
+                    visited.at(neighbour) = true;
+                    component.push_back(neighbour);
+                }
+            }
+        }
+
+        // Ascending order lets each iteration walk memory sequentially
+        std::ranges::sort(component);
+    };
+
+    int totalIterationCount = 0;
+    for(uint32_t start = 0; start < nodeIds.size(); start++)
+    {
+        if(visited.at(start) || target.typeOf(nodeIds.at(start)) == MultiElementType::Tail)
+            continue;
+
+        findComponent(start);
+
         const auto componentNodeCount = component.size();
 
         if(componentNodeCount == 1)
@@ -112,13 +137,13 @@ void PageRankTransform::calculatePageRank(TransformedGraph& target)
             for(const auto index : component)
             {
                 sharesPerNeighbour.at(index) = pageRanks.at(index) /
-                    static_cast<float>(neighbourLists.of(index).size());
+                    static_cast<float>(adjacency.neighboursOf(index).size());
             }
 
             // Calculate pagerank
             for(const auto index : component)
             {
-                const auto neighbours = neighbourLists.of(index);
+                const auto neighbours = adjacency.neighboursOf(index);
                 const float prSum = std::accumulate(neighbours.begin(), neighbours.end(), 0.0f,
                     [&sharesPerNeighbour](float total, uint32_t neighbour)
                     { return total + sharesPerNeighbour.at(neighbour); });
