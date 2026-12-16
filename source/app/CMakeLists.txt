@@ -33,6 +33,7 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/commands/selectnodescommand.h
     ${CMAKE_CURRENT_LIST_DIR}/configgrammar.h
     ${CMAKE_CURRENT_LIST_DIR}/graph/componentmanager.h
+    ${CMAKE_CURRENT_LIST_DIR}/graph/csradjacency.h
     ${CMAKE_CURRENT_LIST_DIR}/graph/elementiddistinctsetcollection_debug.h
     ${CMAKE_CURRENT_LIST_DIR}/graph/elementiddistinctsetcollection.h
     ${CMAKE_CURRENT_LIST_DIR}/graph/graphcomponent.h
@@ -188,6 +189,7 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/commands/importattributescommand.cpp
     ${CMAKE_CURRENT_LIST_DIR}/commands/removeattributescommand.cpp
     ${CMAKE_CURRENT_LIST_DIR}/graph/componentmanager.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/graph/csradjacency.cpp
     ${CMAKE_CURRENT_LIST_DIR}/graph/graphconsistencychecker.cpp
     ${CMAKE_CURRENT_LIST_DIR}/graph/graph.cpp
     ${CMAKE_CURRENT_LIST_DIR}/graph/graphmodel.cpp

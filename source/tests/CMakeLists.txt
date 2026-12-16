@@ -118,6 +118,7 @@ endfunction()
 add_unit_test(tst_scramblingtranslator i18n/tst_scramblingtranslator.cpp)
 
 add_unit_test(tst_mutablegraph NO_SCRAMBLE graph/tst_mutablegraph.cpp)
+add_unit_test(tst_csradjacency NO_SCRAMBLE graph/tst_csradjacency.cpp)
 add_unit_test(tst_graphtransformconfigparser transform/tst_graphtransformconfigparser.cpp)
 add_unit_test(tst_attribute attributes/tst_attribute.cpp)
 add_unit_test(tst_conditionfncreator attributes/tst_conditionfncreator.cpp)
