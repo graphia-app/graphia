@@ -179,8 +179,8 @@ void TransformedGraph::rebuild()
 
             const AttributeChangesTracker tracker(_graphModel, "emitOnDestruct"_no);
 
-            setCurrentTransform(transform.get());
             transform->uncancel();
+            setCurrentTransform(transform.get());
 
             if(transform->applyAndUpdate(*this, *_graphModel))
             {
@@ -259,6 +259,9 @@ void TransformedGraph::setCurrentTransform(GraphTransform* currentTransform)
 {
     const std::unique_lock<std::mutex> lock(_currentTransformMutex);
     _currentTransform = currentTransform;
+
+    if(_currentTransform != nullptr && _cancelled)
+        _currentTransform->cancel();
 }
 
 void TransformedGraph::onTargetGraphChanged(const Graph*)
