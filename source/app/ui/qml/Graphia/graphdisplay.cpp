@@ -52,11 +52,12 @@ void GraphDisplay::initialise(GraphModel* graphModel, CommandManager* commandMan
     connect(this, &GraphDisplay::rendererCreated, this, &GraphDisplay::onRendererCreated);
 
     connect(&_graphModel->graph(), &Graph::graphChanged, this, &GraphDisplay::graphChanged);
-    connect(&_graphModel->graph(), &Graph::graphChanged, [this] { updateVisibleComponentIndex(); });
+    connect(&_graphModel->graph(), &Graph::graphChanged, [this] { updateMetrics(); });
 
     connect(&_graphModel->graph(), &Graph::graphChanged, this, &GraphDisplay::metricsChanged);
     connect(this, &GraphDisplay::focusedComponentIdChanged, this, &GraphDisplay::metricsChanged);
 
+    updateMetrics();
     emit graphChanged();
     emit metricsChanged();
 
@@ -185,7 +186,7 @@ void GraphDisplay::setFocusedComponentId(ComponentId componentId)
     if(_focusedComponentId != componentId)
     {
         _focusedComponentId = componentId;
-        updateVisibleComponentIndex();
+        updateMetrics();
         emit focusedComponentIdChanged();
     }
 }
@@ -406,67 +407,24 @@ const IGraphComponent* GraphDisplay::focusedComponent() const
         _graphModel->graph().componentById(_focusedComponentId) : nullptr;
 }
 
-qsizetype GraphDisplay::numNodes() const
+void GraphDisplay::updateMetrics()
 {
-    if(_graphModel != nullptr)
-        return static_cast<qsizetype>(focusedComponent() != nullptr ? focusedComponent()->numNodes() : _graphModel->graph().numNodes());
-
-    return 0;
-}
-
-qsizetype GraphDisplay::numVisibleNodes() const
-{
-    if(_graphModel != nullptr)
-    {
-        const auto& nodeIds = focusedComponent() != nullptr ? focusedComponent()->nodeIds() : _graphModel->graph().nodeIds();
-
-        return static_cast<qsizetype>(std::count_if(nodeIds.begin(), nodeIds.end(),
-        [this](NodeId nodeId)
-        {
-            return _graphModel->graph().typeOf(nodeId) != MultiElementType::Tail;
-        }));
-    }
-
-    return 0;
-}
-
-qsizetype GraphDisplay::numEdges() const
-{
-    if(_graphModel != nullptr)
-        return static_cast<qsizetype>(focusedComponent() != nullptr ? focusedComponent()->numEdges() : _graphModel->graph().numEdges());
-
-    return 0;
-}
-
-qsizetype GraphDisplay::numVisibleEdges() const
-{
-    if(_graphModel != nullptr)
-    {
-        const auto& edgeIds = focusedComponent() != nullptr ? focusedComponent()->edgeIds() : _graphModel->graph().edgeIds();
-
-        return static_cast<qsizetype>(std::count_if(edgeIds.begin(), edgeIds.end(),
-        [this](EdgeId edgeId)
-        {
-            return _graphModel->graph().typeOf(edgeId) != MultiElementType::Tail;
-        }));
-    }
-
-    return 0;
-}
-
-qsizetype GraphDisplay::numComponents() const
-{
-    if(_graphModel != nullptr)
-        return static_cast<qsizetype>(_graphModel->graph().numComponents());
-
-    return 0;
-}
-
-void GraphDisplay::updateVisibleComponentIndex()
-{
-    const auto& componentIds = _graphModel->graph().componentIds();
+    const auto& graph = _graphModel->graph();
+    const auto& componentIds = graph.componentIds();
+    _numComponents = static_cast<qsizetype>(componentIds.size());
     _visibleComponentIndex = static_cast<int>(std::distance(componentIds.begin(),
         std::ranges::find(componentIds, _focusedComponentId)) + 1);
+
+    const auto* component = focusedComponent();
+    const auto& nodeIds = component != nullptr ? component->nodeIds() : graph.nodeIds();
+    const auto& edgeIds = component != nullptr ? component->edgeIds() : graph.edgeIds();
+
+    _numNodes = static_cast<qsizetype>(nodeIds.size());
+    _numVisibleNodes = static_cast<qsizetype>(std::ranges::count_if(nodeIds,
+        [&graph](NodeId nodeId) { return graph.typeOf(nodeId) != MultiElementType::Tail; }));
+    _numEdges = static_cast<qsizetype>(edgeIds.size());
+    _numVisibleEdges = static_cast<qsizetype>(std::ranges::count_if(edgeIds,
+        [&graph](EdgeId edgeId) { return graph.typeOf(edgeId) != MultiElementType::Tail; }));
 
     emit visibleComponentIndexChanged();
 }
