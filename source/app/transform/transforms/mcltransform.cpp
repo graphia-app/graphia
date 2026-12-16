@@ -19,8 +19,8 @@
 
 #include "mcltransform.h"
 #include "app/transform/transformedgraph.h"
+#include "app/graph/csradjacency.h"
 #include "app/graph/graphmodel.h"
-#include "neighbourlists.h"
 #include "shared/utils/threadpool.h"
 
 #include <QElapsedTimer>
@@ -376,7 +376,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     auto nodeCount = target.numNodes();
 
     const auto& indexToNodeMap = target.nodeIds();
-    const NeighbourLists neighbourLists(target, indexToNodeMap);
+    const CSRAdjacency adjacency(target);
 
     MCLMatrix clusterMatrix(nodeCount);
 
@@ -385,7 +385,7 @@ void MCLTransform::calculateMCL(float inflation, TransformedGraph& target)
     connectedIndexes.reserve(nodeCount);
     for(uint32_t nodeIndex = 0; nodeIndex < nodeCount; nodeIndex++)
     {
-        const auto neighbours = neighbourLists.of(nodeIndex);
+        const auto neighbours = adjacency.neighboursOf(nodeIndex);
         connectedIndexes.assign(neighbours.begin(), neighbours.end());
 
         // Add self loop
