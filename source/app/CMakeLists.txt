@@ -53,6 +53,7 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedmetalayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/barneshutpyramid.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedprograms.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedsimulation.h
@@ -61,6 +62,7 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayframebuffer.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayreadback.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelreduction.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpuforcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutfactory.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutthread.h
@@ -210,6 +212,7 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedmetalayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/barneshutpyramid.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedprograms.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/forcedirectedsimulation.cpp
@@ -218,6 +221,7 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayframebuffer.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelarrayreadback.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/gpu/texelreduction.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/gpuforcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutthread.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutsettings.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/nodepositions.cpp

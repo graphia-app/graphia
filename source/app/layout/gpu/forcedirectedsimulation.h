@@ -56,6 +56,7 @@ public:
     ForceDirectedSimulation(const ForceDirectedSimulation&) = delete;
     ForceDirectedSimulation& operator=(const ForceDirectedSimulation&) = delete;
 
+    const ForceDirectedPrograms& programs() const { return *_programs; }
     size_t numNodes() const { return _numNodes; }
 
     void setPositions(const std::vector<NodeId>& nodeIds, const NodeLayoutPositions& positions);
