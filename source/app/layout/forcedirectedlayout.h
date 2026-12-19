@@ -23,6 +23,8 @@
 #include "layout.h"
 #include "layoutfactory.h"
 
+#include "app/layout/forcedirectedlayoutstability.h"
+
 #include "shared/graph/elementid.h"
 #include "shared/graph/grapharray.h"
 
@@ -31,7 +33,6 @@
 #include <QVector3D>
 
 #include <atomic>
-#include <cstddef>
 #include <memory>
 
 using namespace Qt::Literals::StringLiterals;
@@ -45,9 +46,6 @@ struct ForceDirectedDisplacement
     QVector3D _next;
     float _previousLength = 0.0f;
     float _nextLength = 0.0f;
-
-    QVector3D _stabilityDetectionStartPosition;
-    float _stabilityDetectionPathLength = 0.0f;
 
     void computeAndDamp();
 };
@@ -63,7 +61,7 @@ private:
 
     bool _hasBeenFlattened = false;
 
-    size_t _stabilityDetectionIteration = 0;
+    ForceDirectedLayoutStability _stability;
     std::atomic_bool _startStabilityDetection = true;
     std::atomic_bool _layoutIsStable = false;
 
