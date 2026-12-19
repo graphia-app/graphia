@@ -45,12 +45,10 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/graph/qmlelementid.h
     ${CMAKE_CURRENT_LIST_DIR}/defaultpreferences.h
     ${CMAKE_CURRENT_LIST_DIR}/headless.h
-    ${CMAKE_CURRENT_LIST_DIR}/layout/barneshuttree.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/centreinglayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/circlepackcomponentlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/collision.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/componentlayout.h
-    ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.h
@@ -72,7 +70,6 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/layout/randomlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/scalinglayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/sequencelayout.h
-    ${CMAKE_CURRENT_LIST_DIR}/layout/spatialtree.h
     ${CMAKE_CURRENT_LIST_DIR}/legacynames.h
     ${CMAKE_CURRENT_LIST_DIR}/limitconstants.h
     ${CMAKE_CURRENT_LIST_DIR}/loading/gmlsaver.h
@@ -209,7 +206,6 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/layout/circlepackcomponentlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/collision.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/componentlayout.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.cpp

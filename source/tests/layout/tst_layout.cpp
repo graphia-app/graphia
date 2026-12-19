@@ -20,11 +20,9 @@
 #include "tests/common/testenvironment.h"
 #include "tests/common/testgraphmodel.h"
 
-#include "app/layout/barneshuttree.h"
 #include "app/layout/centreinglayout.h"
 #include "app/layout/circlepackcomponentlayout.h"
 #include "app/layout/collision.h"
-#include "app/layout/cpuforcedirectedlayout.h"
 #include "app/layout/fastinitiallayout.h"
 #include "app/layout/layoutsettings.h"
 #include "app/layout/nodepositions.h"
@@ -107,24 +105,6 @@ static QStringList lattice(const std::vector<int>& sides)
     return edges;
 }
 
-// Positions, all distinct, spread over a few clusters
-static std::vector<QVector3D> testPositions(size_t numPositions, bool twoDee)
-{
-    std::vector<QVector3D> positions;
-
-    for(size_t i = 0; i < numPositions; i++)
-    {
-        const auto f = static_cast<float>(i);
-        const float cluster = static_cast<float>(i % 3) * 50.0f;
-
-        positions.emplace_back(cluster + (std::sin(f * 1.7f) * 10.0f),
-            -cluster + (std::cos(f * 2.3f) * 10.0f),
-            twoDee ? 0.0f : (std::sin(f * 0.9f) * 10.0f));
-    }
-
-    return positions;
-}
-
 namespace
 {
 class TestLayout : public QObject
@@ -169,32 +149,6 @@ class TestLayout : public QObject
             return total / static_cast<float>(component().numEdges());
         }
     };
-
-    static void runUntilFinished(Layout& layout, Layout::Dimensionality dimensionality)
-    {
-        const int MAX_ITERATIONS = 5000;
-        for(int iteration = 0; iteration < MAX_ITERATIONS && !layout.finished(); iteration++)
-            layout.execute(iteration == 0, dimensionality);
-    }
-
-    static std::vector<float> settledPathCoordinates(Layout::Dimensionality dimensionality)
-    {
-        Model m(path(12));
-        auto& positions = *m._positions;
-
-        CpuForceDirectedLayoutFactory factory(&m.graphModel());
-        auto layout = factory.create(m.graph().componentIdOfLargestComponent(), positions, dimensionality);
-        runUntilFinished(*layout, dimensionality);
-
-        std::vector<float> coordinates;
-        for(const auto nodeId : m.component().nodeIds())
-        {
-            const auto position = positions.get(nodeId);
-            coordinates.insert(coordinates.end(), {position.x(), position.y(), position.z()});
-        }
-
-        return coordinates;
-    }
 
 private slots:
     void initTestCase()
@@ -443,191 +397,6 @@ private slots:
 
         for(const auto nodeId : component.nodeIds())
             QCOMPARE(positions.get(nodeId), position);
-    }
-
-    void cpuForceDirectedLayout_data()
-    {
-        QTest::addColumn<Layout::Dimensionality>("dimensionality");
-
-        QTest::newRow("3D") << Layout::Dimensionality::ThreeDee;
-        QTest::newRow("2D") << Layout::Dimensionality::TwoDee;
-    }
-
-    void cpuForceDirectedLayout()
-    {
-        QFETCH(const Layout::Dimensionality, dimensionality);
-
-        Model m(path(12));
-        auto& positions = *m._positions;
-
-        CpuForceDirectedLayoutFactory factory(&m.graphModel());
-        QCOMPARE(factory.name(), u"ForceDirected"_s);
-        QVERIFY(factory.setting(u"ShortRangeRepulseTerm"_s) != nullptr);
-        QVERIFY(factory.setting(u"LongRangeRepulseTerm"_s) != nullptr);
-
-        auto layout = factory.create(m.graph().componentIdOfLargestComponent(), positions, dimensionality);
-        QVERIFY(layout->iterative());
-
-        runUntilFinished(*layout, dimensionality);
-        QVERIFY2(layout->finished(), "Layout didn't settle");
-
-        for(const auto nodeId : m.component().nodeIds())
-        {
-            QVERIFY(finite(positions.get(nodeId)));
-
-            if(dimensionality == Layout::Dimensionality::TwoDee)
-                QCOMPARE(positions.get(nodeId).z(), 0.0f);
-        }
-
-        // A path should be laid out more or less straight, with its ends far apart
-        float maxEdgeLength = 0.0f;
-        for(int i = 0; i < 11; i++)
-            maxEdgeLength = std::max(maxEdgeLength, m.distance(u"n%1"_s.arg(i), u"n%1"_s.arg(i + 1)));
-
-        QVERIFY(maxEdgeLength > 0.0f);
-        QVERIFY2(m.distance(u"n0"_s, u"n11"_s) > 5.0f * maxEdgeLength,
-            qPrintable(u"Ends %1 apart, edges up to %2"_s.arg(m.distance(u"n0"_s, u"n11"_s)).arg(maxEdgeLength)));
-
-        // Once settled, it stays settled
-        layout->execute(false, dimensionality);
-        QVERIFY(layout->finished());
-
-        // Until told otherwise
-        layout->unfinish();
-        QVERIFY(!layout->finished());
-    }
-
-    void cpuForceDirectedLayoutIsRepeatable_data() { cpuForceDirectedLayout_data(); }
-
-    void cpuForceDirectedLayoutIsRepeatable()
-    {
-        QFETCH(const Layout::Dimensionality, dimensionality);
-
-        const auto coordinates = settledPathCoordinates(dimensionality);
-
-        // A race can leave some runs identical by chance, so compare several
-        const int NUM_REPEATS = 5;
-        for(int i = 0; i < NUM_REPEATS; i++)
-            QVERIFY(settledPathCoordinates(dimensionality) == coordinates);
-    }
-
-    void barnesHutTree_data()
-    {
-        QTest::addColumn<bool>("twoDee");
-        QTest::addColumn<float>("theta");
-        QTest::addColumn<float>("tolerance");
-
-        // With a theta of 0, every sub volume is opened, so the result is exact
-        QTest::newRow("3D exact") << false << 0.0f << 1e-4f;
-        QTest::newRow("2D exact") << true << 0.0f << 1e-4f;
-        // Theta is compared with the square of the ratio of a sub volume's size
-        // to its distance, so 0.8 opens those whose ratio is more than about 0.9
-        QTest::newRow("3D") << false << 0.8f << 0.2f;
-        QTest::newRow("2D") << true << 0.8f << 0.2f;
-        QTest::newRow("3D small theta") << false << 0.05f << 0.02f;
-        QTest::newRow("2D small theta") << true << 0.05f << 0.02f;
-    }
-
-    void barnesHutTree()
-    {
-        QFETCH(const bool, twoDee);
-        QFETCH(const float, theta);
-        QFETCH(const float, tolerance);
-
-        const int numNodes = 60;
-        QStringList nodes;
-        nodes.reserve(numNodes);
-        for(int i = 0; i < numNodes; i++)
-            nodes.append(u"n%1"_s.arg(i));
-
-        // The positions must all be in one component
-        Model m(path(numNodes));
-        auto& positions = *m._positions;
-        const auto& component = m.component();
-        QCOMPARE(component.numNodes(), static_cast<size_t>(numNodes));
-
-        auto testPosition = testPositions(numNodes, twoDee);
-        for(int i = 0; i < numNodes; i++)
-            positions.set(m.nodeId(nodes.at(i)), testPosition.at(static_cast<size_t>(i)));
-
-        std::unique_ptr<AbstractBarnesHutTree> tree;
-        if(twoDee)
-        {
-            auto tree2D = std::make_unique<BarnesHutTree2D>();
-            tree2D->setTheta(theta);
-            tree = std::move(tree2D);
-        }
-        else
-        {
-            auto tree3D = std::make_unique<BarnesHutTree3D>();
-            tree3D->setTheta(theta);
-            tree = std::move(tree3D);
-        }
-
-        tree->build(component, positions);
-
-        // An inverse square repulsion, with the mass in w
-        const auto kernel = [](int mass, const QVector3D& difference, float distanceSq)
-        {
-            return -difference * (static_cast<float>(mass) / (distanceSq * std::sqrt(distanceSq)));
-        };
-
-        for(const auto nodeId : component.nodeIds())
-        {
-            // The forces from the other nodes largely cancel, so the error is
-            // relative to their total magnitude rather than to their sum
-            QVector3D expected;
-            float magnitude = 0.0f;
-            for(const auto otherNodeId : component.nodeIds())
-            {
-                if(otherNodeId == nodeId)
-                    continue;
-
-                const auto difference = positions.get(otherNodeId) - positions.get(nodeId);
-                const auto force = kernel(1, difference, difference.lengthSquared());
-                expected += force;
-                magnitude += force.length();
-            }
-
-            const auto actual = tree->evaluateKernel(positions, nodeId, kernel);
-            QVERIFY2((actual - expected).length() <= tolerance * magnitude,
-                qPrintable(u"(%1, %2, %3) != (%4, %5, %6)"_s
-                    .arg(actual.x()).arg(actual.y()).arg(actual.z())
-                    .arg(expected.x()).arg(expected.y()).arg(expected.z())));
-
-            // The total mass is the number of other nodes
-            const auto mass = tree->evaluateKernel(positions, nodeId,
-                [](int count, const QVector3D&, float) { return QVector3D(static_cast<float>(count), 0.0f, 0.0f); });
-
-            if(theta == 0.0f)
-                QCOMPARE(mass.x(), static_cast<float>(numNodes - 1));
-        }
-    }
-
-    void barnesHutTreeCoincidentNodes()
-    {
-        Model m(path(6));
-        auto& positions = *m._positions;
-        const auto& component = m.component();
-
-        // Three nodes in the same place, which can't be separated into leaves of their own
-        positions.set(m.nodeId(u"n0"_s), {0.0f, 0.0f, 0.0f});
-        positions.set(m.nodeId(u"n1"_s), {10.0f, 10.0f, 10.0f});
-        positions.set(m.nodeId(u"n2"_s), {10.0f, 10.0f, 10.0f});
-        positions.set(m.nodeId(u"n3"_s), {10.0f, 10.0f, 10.0f});
-        positions.set(m.nodeId(u"n4"_s), {-5.0f, 3.0f, 1.0f});
-        positions.set(m.nodeId(u"n5"_s), {2.0f, -7.0f, 4.0f});
-
-        BarnesHutTree3D tree;
-        tree.setTheta(0.0f);
-        tree.build(component, positions);
-
-        for(const auto nodeId : component.nodeIds())
-        {
-            const auto mass = tree.evaluateKernel(positions, nodeId,
-                [](int count, const QVector3D&, float) { return QVector3D(static_cast<float>(count), 0.0f, 0.0f); });
-            QCOMPARE(mass.x(), 5.0f);
-        }
     }
 
     void componentLayouts_data()
