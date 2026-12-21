@@ -27,6 +27,9 @@ else()
     set(APP_CORE_FOR_TESTS app_core_shared thirdparty
         Qt6::Concurrent Qt6::Core Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::OpenGL
         Qt6::Svg Qt6::Widgets Qt6::Xml Qt6::Network)
+
+    # The tests load the shared library when they run, so a change to it alone needn't relink them
+    set(CMAKE_LINK_DEPENDS_NO_SHARED ON)
 endif()
 
 # An object library, so that its startup function is linked in without anything referring to it
