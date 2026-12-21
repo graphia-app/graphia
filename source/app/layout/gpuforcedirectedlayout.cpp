@@ -38,6 +38,12 @@ GpuForceDirectedLayout::GpuForceDirectedLayout(const IGraphComponent& graphCompo
     _flattened(dimensionalityMode == Layout::Dimensionality::TwoDee)
 {}
 
+GpuForceDirectedLayout::~GpuForceDirectedLayout()
+{
+    if(_isBatched)
+        forceDirectedMetaLayout().removeFromBatch(this);
+}
+
 ForceDirectedMetaLayout& GpuForceDirectedLayout::forceDirectedMetaLayout()
 {
     return dynamic_cast<ForceDirectedMetaLayout&>(*metaLayout());
@@ -53,14 +59,23 @@ void GpuForceDirectedLayout::rebuild(Dimensionality dimensionality)
     // Below this size, comparing every pair costs less than building a pyramid
     const size_t MinimumPyramidNodes = 4096;
 
-    const auto repulsionMethod = graphComponent().numNodes() < MinimumPyramidNodes ?
-        ForceDirectedSimulation::RepulsionMethod::AllPairs :
-        ForceDirectedSimulation::RepulsionMethod::BarnesHut;
+    const auto wasBatched = std::exchange(_isBatched, graphComponent().numNodes() < MinimumPyramidNodes);
+
+    if(_isBatched)
+    {
+        _simulation.reset();
+        meta.addToBatch(this);
+
+        return;
+    }
+
+    if(wasBatched)
+        meta.removeFromBatch(this);
 
     _simulation.reset();
     _simulation = std::make_unique<ForceDirectedSimulation>(meta.programs(dimensionality),
         std::vector<const CSRAdjacency*>{&_adjacency},
-        repulsionMethod);
+        ForceDirectedSimulation::RepulsionMethod::BarnesHut);
 
     _simulation->setPositions(graphComponent().nodeIds(), positions());
 
@@ -109,6 +124,10 @@ bool GpuForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensi
     if(rebuildRequired)
         rebuild(dimensionality);
 
+    // If it's batched, the simulation is performed in the meta layout
+    if(_isBatched)
+        return executed;
+
     if(_simulation == nullptr)
     {
         _finished = true;
@@ -138,6 +157,9 @@ void GpuForceDirectedLayout::unfinish()
 {
     _finished = false;
     _stability = {};
+
+    if(_isBatched)
+        forceDirectedMetaLayout().invalidateBatch();
 }
 
 GpuForceDirectedLayoutFactory::GpuForceDirectedLayoutFactory(GraphModel* graphModel) :
@@ -165,5 +187,5 @@ std::unique_ptr<Layout> GpuForceDirectedLayoutFactory::create(ComponentId compon
 
 std::unique_ptr<MetaLayout> GpuForceDirectedLayoutFactory::createMeta()
 {
-    return std::make_unique<ForceDirectedMetaLayout>(_surface);
+    return std::make_unique<ForceDirectedMetaLayout>(_surface, _layoutSettings);
 }

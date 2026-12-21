@@ -24,30 +24,52 @@
 
 #include "app/layout/gpu/gpucomputecontext.h"
 #include "app/layout/gpu/forcedirectedprograms.h"
+#include "app/layout/gpu/forcedirectedsimulation.h"
+
+#include "shared/graph/elementid.h"
 
 #include <memory>
+#include <vector>
 
+class GpuForceDirectedLayout;
+class LayoutSettings;
 class QOffscreenSurface;
 
 class ForceDirectedMetaLayout : public MetaLayout
 {
 public:
-    explicit ForceDirectedMetaLayout(QOffscreenSurface& surface);
+    ForceDirectedMetaLayout(QOffscreenSurface& surface, const LayoutSettings& settings);
 
     GpuComputeContext* context();
 
     ForceDirectedPrograms& programs(Layout::Dimensionality dimensionality);
 
-    void execute(Layout::Dimensionality) override {}
+    void addToBatch(GpuForceDirectedLayout* layout);
+    void removeFromBatch(GpuForceDirectedLayout* layout);
+    void invalidateBatch() { _rebuildRequired = true; }
+
+    void execute(Layout::Dimensionality dimensionality) override;
 
 private:
     QOffscreenSurface* _surface = nullptr;
+    const LayoutSettings* _settings = nullptr;
     bool _contextCreationAttempted = false;
 
     std::unique_ptr<GpuComputeContext> _context;
 
     std::unique_ptr<ForceDirectedPrograms> _twoDeePrograms;
     std::unique_ptr<ForceDirectedPrograms> _threeDeePrograms;
+
+    std::vector<GpuForceDirectedLayout*> _batchedLayouts;
+
+    std::unique_ptr<ForceDirectedSimulation> _batchSimulation;
+    ForceDirectedPrograms* _batchPrograms = nullptr;
+
+    std::vector<NodeId> _batchNodeIds;
+
+    bool _rebuildRequired = true;
+
+    void buildBatch(ForceDirectedPrograms& programs);
 };
 
 #endif // FORCEDIRECTEDMETALAYOUT_H

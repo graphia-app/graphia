@@ -301,7 +301,7 @@ private slots:
         QTest::addColumn<int>("numNodes");
         QTest::addColumn<Layout::Dimensionality>("dimensionality");
 
-        // A component this small is laid out with every pair of nodes
+        // A component this small is laid out with every pair of nodes, in the batch
         QTest::newRow("All pairs, 3D") << 12 << Layout::Dimensionality::ThreeDee;
         QTest::newRow("All pairs, 2D") << 12 << Layout::Dimensionality::TwoDee;
 
@@ -357,6 +357,7 @@ private slots:
         if(!gpuCanLayOut())
             QSKIP("The GPU can't run the force directed layout");
 
+        // Large enough for a simulation of its own, outside the batch
         create(path(u"n"_s, 5000));
         _layoutThread->start(false);
 

@@ -19,12 +19,19 @@
 
 #include "forcedirectedmetalayout.h"
 
+#include "gpuforcedirectedlayout.h"
+
+#include "shared/utils/container.h"
+#include "shared/utils/scopetimer.h"
+
 #include <QDebug>
 
+#include <algorithm>
 #include <utility>
 
-ForceDirectedMetaLayout::ForceDirectedMetaLayout(QOffscreenSurface& surface) :
-    _surface(&surface)
+ForceDirectedMetaLayout::ForceDirectedMetaLayout(QOffscreenSurface& surface,
+    const LayoutSettings& settings) :
+    _surface(&surface), _settings(&settings)
 {}
 
 GpuComputeContext* ForceDirectedMetaLayout::context()
@@ -51,4 +58,74 @@ ForceDirectedPrograms& ForceDirectedMetaLayout::programs(Layout::Dimensionality 
         programs = std::make_unique<ForceDirectedPrograms>(dimensionality);
 
     return *programs;
+}
+
+void ForceDirectedMetaLayout::addToBatch(GpuForceDirectedLayout* layout)
+{
+    if(!u::contains(_batchedLayouts, layout))
+        _batchedLayouts.emplace_back(layout);
+
+    _rebuildRequired = true;
+}
+
+void ForceDirectedMetaLayout::removeFromBatch(GpuForceDirectedLayout* layout)
+{
+    std::erase(_batchedLayouts, layout);
+    _rebuildRequired = true;
+}
+
+void ForceDirectedMetaLayout::buildBatch(ForceDirectedPrograms& programs)
+{
+    _batchNodeIds.clear();
+
+    std::vector<const CSRAdjacency*> components;
+
+    for(auto* layout : _batchedLayouts)
+    {
+        if(layout->finished())
+            continue;
+
+        components.emplace_back(&layout->_adjacency);
+        _batchNodeIds.insert(_batchNodeIds.end(),
+            layout->nodeIds().begin(), layout->nodeIds().end());
+    }
+
+    _batchSimulation.reset();
+    _batchSimulation = std::make_unique<ForceDirectedSimulation>(programs, components,
+        ForceDirectedSimulation::RepulsionMethod::AllPairs);
+    _batchSimulation->setPositions(_batchNodeIds, _batchedLayouts.front()->positions());
+    _batchPrograms = &programs;
+}
+
+void ForceDirectedMetaLayout::execute(Layout::Dimensionality dimensionality)
+{
+    SCOPE_TIMER_MULTISAMPLES(50)
+
+    if(_context == nullptr)
+        return;
+
+    if(std::ranges::all_of(_batchedLayouts, [](const auto* layout) { return layout->finished(); }))
+        return;
+
+    auto& currentPrograms = programs(dimensionality);
+
+    if(std::exchange(_rebuildRequired, false) || &currentPrograms != _batchPrograms)
+        buildBatch(currentPrograms);
+
+    const auto iterations = _batchSimulation->execute(*this, *_settings,
+        _batchNodeIds, _batchedLayouts.front()->positions());
+
+    if(iterations == 0)
+        return;
+
+    for(auto* layout : _batchedLayouts)
+    {
+        if(layout->finished())
+            continue;
+
+        layout->checkStability(iterations);
+
+        if(layout->finished())
+            _rebuildRequired = true;
+    }
 }

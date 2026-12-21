@@ -44,13 +44,17 @@ class GpuForceDirectedLayout : public Layout
 {
     Q_OBJECT
 
+    friend class ForceDirectedMetaLayout;
+
 public:
     GpuForceDirectedLayout(const IGraphComponent& graphComponent,
         NodeLayoutPositions& positions,
         Layout::Dimensionality dimensionalityMode,
         const LayoutSettings* settings);
 
-    bool finished() const override { return _finished; }
+    ~GpuForceDirectedLayout() override;
+
+    bool finished() const override { return _finished || graphComponent().numNodes() == 1; }
     void unfinish() override;
 
     void invalidate() override { _rebuildRequired = true; }
@@ -65,6 +69,7 @@ private:
 
     bool _rebuildRequired = true;
     bool _flattened = false;
+    bool _isBatched = false;
 
     std::atomic_bool _finished = false;
 
