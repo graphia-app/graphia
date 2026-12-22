@@ -50,8 +50,8 @@ list(APPEND HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/layout/circlepackcomponentlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/collision.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/componentlayout.h
+    ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.h
-    ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layout.h
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutfactory.h
@@ -199,8 +199,8 @@ list(APPEND APP_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/layout/circlepackcomponentlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/collision.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/componentlayout.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/layout/cpuforcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/fastinitiallayout.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayout.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/forcedirectedlayoutstability.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutthread.cpp
     ${CMAKE_CURRENT_LIST_DIR}/layout/layoutsettings.cpp

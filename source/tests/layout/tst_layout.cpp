@@ -24,8 +24,8 @@
 #include "app/layout/centreinglayout.h"
 #include "app/layout/circlepackcomponentlayout.h"
 #include "app/layout/collision.h"
+#include "app/layout/cpuforcedirectedlayout.h"
 #include "app/layout/fastinitiallayout.h"
-#include "app/layout/forcedirectedlayout.h"
 #include "app/layout/layoutsettings.h"
 #include "app/layout/nodepositions.h"
 #include "app/layout/powerof2gridcomponentlayout.h"
@@ -182,7 +182,7 @@ class TestLayout : public QObject
         Model m(path(12));
         auto& positions = *m._positions;
 
-        ForceDirectedLayoutFactory factory(&m.graphModel());
+        CpuForceDirectedLayoutFactory factory(&m.graphModel());
         auto layout = factory.create(m.graph().componentIdOfLargestComponent(), positions, dimensionality);
         runUntilFinished(*layout, dimensionality);
 
@@ -445,7 +445,7 @@ private slots:
             QCOMPARE(positions.get(nodeId), position);
     }
 
-    void forceDirectedLayout_data()
+    void cpuForceDirectedLayout_data()
     {
         QTest::addColumn<Layout::Dimensionality>("dimensionality");
 
@@ -453,14 +453,14 @@ private slots:
         QTest::newRow("2D") << Layout::Dimensionality::TwoDee;
     }
 
-    void forceDirectedLayout()
+    void cpuForceDirectedLayout()
     {
         QFETCH(const Layout::Dimensionality, dimensionality);
 
         Model m(path(12));
         auto& positions = *m._positions;
 
-        ForceDirectedLayoutFactory factory(&m.graphModel());
+        CpuForceDirectedLayoutFactory factory(&m.graphModel());
         QCOMPARE(factory.name(), u"ForceDirected"_s);
         QVERIFY(factory.setting(u"ShortRangeRepulseTerm"_s) != nullptr);
         QVERIFY(factory.setting(u"LongRangeRepulseTerm"_s) != nullptr);
@@ -497,9 +497,9 @@ private slots:
         QVERIFY(!layout->finished());
     }
 
-    void forceDirectedLayoutIsRepeatable_data() { forceDirectedLayout_data(); }
+    void cpuForceDirectedLayoutIsRepeatable_data() { cpuForceDirectedLayout_data(); }
 
-    void forceDirectedLayoutIsRepeatable()
+    void cpuForceDirectedLayoutIsRepeatable()
     {
         QFETCH(const Layout::Dimensionality, dimensionality);
 

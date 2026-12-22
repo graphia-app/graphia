@@ -17,8 +17,8 @@
  * along with Graphia.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef FORCEDIRECTEDLAYOUT_H
-#define FORCEDIRECTEDLAYOUT_H
+#ifndef CPUFORCEDIRECTEDLAYOUT_H
+#define CPUFORCEDIRECTEDLAYOUT_H
 
 #include "layout.h"
 #include "layoutfactory.h"
@@ -52,7 +52,7 @@ struct ForceDirectedDisplacement
 
 using ForceDirectedDisplacements = NodeArray<ForceDirectedDisplacement>;
 
-class ForceDirectedLayout : public Layout
+class CpuForceDirectedLayout : public Layout
 {
     Q_OBJECT
 private:
@@ -68,12 +68,12 @@ private:
     void checkForStability();
 
 public:
-    ForceDirectedLayout(const IGraphComponent& graphComponent,
-                        ForceDirectedDisplacements& displacements,
-                        EdgeArray<QVector3D>& attractiveForces,
-                        NodeLayoutPositions& positions,
-                        Layout::Dimensionality dimensionalityMode,
-                        const LayoutSettings* settings) :
+    CpuForceDirectedLayout(const IGraphComponent& graphComponent,
+                           ForceDirectedDisplacements& displacements,
+                           EdgeArray<QVector3D>& attractiveForces,
+                           NodeLayoutPositions& positions,
+                           Layout::Dimensionality dimensionalityMode,
+                           const LayoutSettings* settings) :
         Layout(graphComponent, positions, settings, Iterative::Yes,
             Dimensionality::TwoOrThreeDee, 0.4f, 4),
         _displacements(&displacements), _attractiveForces(&attractiveForces),
@@ -86,14 +86,14 @@ public:
     bool execute(bool firstIteration, Dimensionality dimensionality) override;
 };
 
-class ForceDirectedLayoutFactory : public LayoutFactory
+class CpuForceDirectedLayoutFactory : public LayoutFactory
 {
 private:
     ForceDirectedDisplacements _displacements;
     EdgeArray<QVector3D> _attractiveForces;
 
 public:
-    explicit ForceDirectedLayoutFactory(GraphModel* graphModel);
+    explicit CpuForceDirectedLayoutFactory(GraphModel* graphModel);
 
     QString name() const override { return u"ForceDirected"_s; }
     QString displayName() const override { return QObject::tr("Force Directed"); }
@@ -101,4 +101,4 @@ public:
         NodeLayoutPositions& nodePositions, Layout::Dimensionality dimensionalityMode) override;
 };
 
-#endif // FORCEDIRECTEDLAYOUT_H
+#endif // CPUFORCEDIRECTEDLAYOUT_H

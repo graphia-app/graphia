@@ -17,7 +17,7 @@
  * along with Graphia.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "forcedirectedlayout.h"
+#include "cpuforcedirectedlayout.h"
 #include "fastinitiallayout.h"
 #include "barneshuttree.h"
 
@@ -94,7 +94,7 @@ static float repulse(float distanceSq, float shortRange, float longRange)
         ((distanceSq * distanceSq * distanceSq) + 0.0001f);
 }
 
-bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensionality)
+bool CpuForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensionality)
 {
     SCOPE_TIMER_MULTISAMPLES(50)
 
@@ -208,20 +208,20 @@ bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensiona
     return true;
 }
 
-void ForceDirectedLayout::checkForStability()
+void CpuForceDirectedLayout::checkForStability()
 {
     _stability.check(nodeIds(), positions(), 1);
 
     _layoutIsStable = _stability.stable();
 }
 
-void ForceDirectedLayout::unfinish()
+void CpuForceDirectedLayout::unfinish()
 {
     _layoutIsStable = false;
     _startStabilityDetection = true;
 }
 
-ForceDirectedLayoutFactory::ForceDirectedLayoutFactory(GraphModel* graphModel) :
+CpuForceDirectedLayoutFactory::CpuForceDirectedLayoutFactory(GraphModel* graphModel) :
     LayoutFactory(graphModel), _displacements(graphModel->graph()), _attractiveForces(graphModel->graph())
 {
     _layoutSettings.registerSetting("ShortRangeRepulseTerm", QObject::tr("Local"),
@@ -233,11 +233,11 @@ ForceDirectedLayoutFactory::ForceDirectedLayoutFactory(GraphModel* graphModel) :
         0.0f, 20.0f, 10.0f);
 }
 
-std::unique_ptr<Layout> ForceDirectedLayoutFactory::create(ComponentId componentId,
+std::unique_ptr<Layout> CpuForceDirectedLayoutFactory::create(ComponentId componentId,
     NodeLayoutPositions& nodePositions, Layout::Dimensionality dimensionalityMode)
 {
     const auto* component = _graphModel->graph().componentById(componentId);
-    return std::make_unique<ForceDirectedLayout>(*component,
+    return std::make_unique<CpuForceDirectedLayout>(*component,
         _displacements, _attractiveForces,
         nodePositions, dimensionalityMode, &_layoutSettings);
 }

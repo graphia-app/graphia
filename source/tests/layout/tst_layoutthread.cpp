@@ -20,7 +20,7 @@
 #include "tests/common/testenvironment.h"
 #include "tests/common/testgraphmodel.h"
 
-#include "app/layout/forcedirectedlayout.h"
+#include "app/layout/cpuforcedirectedlayout.h"
 #include "app/layout/layoutthread.h"
 #include "app/layout/nodepositions.h"
 #include "app/graph/graph.h"
@@ -74,7 +74,7 @@ class TestLayoutThread : public QObject
         _model->applyTransforms({});
 
         _layoutThread = std::make_unique<LayoutThread>(_model->graphModel(),
-            std::make_unique<ForceDirectedLayoutFactory>(&_model->graphModel()));
+            std::make_unique<CpuForceDirectedLayoutFactory>(&_model->graphModel()));
     }
 
     QVector3D position(const QString& name) const
