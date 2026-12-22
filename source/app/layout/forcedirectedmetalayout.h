@@ -31,7 +31,7 @@
 #include <memory>
 #include <vector>
 
-class GpuForceDirectedLayout;
+class ForceDirectedLayout;
 class LayoutSettings;
 class QOffscreenSurface;
 
@@ -44,8 +44,8 @@ public:
 
     ForceDirectedPrograms& programs(Layout::Dimensionality dimensionality);
 
-    void addToBatch(GpuForceDirectedLayout* layout);
-    void removeFromBatch(GpuForceDirectedLayout* layout);
+    void addToBatch(ForceDirectedLayout* layout);
+    void removeFromBatch(ForceDirectedLayout* layout);
     void invalidateBatch() { _rebuildRequired = true; }
 
     void execute(Layout::Dimensionality dimensionality) override;
@@ -60,7 +60,7 @@ private:
     std::unique_ptr<ForceDirectedPrograms> _twoDeePrograms;
     std::unique_ptr<ForceDirectedPrograms> _threeDeePrograms;
 
-    std::vector<GpuForceDirectedLayout*> _batchedLayouts;
+    std::vector<ForceDirectedLayout*> _batchedLayouts;
 
     std::unique_ptr<ForceDirectedSimulation> _batchSimulation;
     ForceDirectedPrograms* _batchPrograms = nullptr;

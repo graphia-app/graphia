@@ -17,8 +17,8 @@
  * along with Graphia.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef GPUFORCEDIRECTEDLAYOUT_H
-#define GPUFORCEDIRECTEDLAYOUT_H
+#ifndef FORCEDIRECTEDLAYOUT_H
+#define FORCEDIRECTEDLAYOUT_H
 
 #include "layout.h"
 #include "layoutfactory.h"
@@ -40,19 +40,19 @@ using namespace Qt::Literals::StringLiterals;
 
 class ForceDirectedMetaLayout;
 
-class GpuForceDirectedLayout : public Layout
+class ForceDirectedLayout : public Layout
 {
     Q_OBJECT
 
     friend class ForceDirectedMetaLayout;
 
 public:
-    GpuForceDirectedLayout(const IGraphComponent& graphComponent,
+    ForceDirectedLayout(const IGraphComponent& graphComponent,
         NodeLayoutPositions& positions,
         Layout::Dimensionality dimensionalityMode,
         const LayoutSettings* settings);
 
-    ~GpuForceDirectedLayout() override;
+    ~ForceDirectedLayout() override;
 
     bool finished() const override { return _finished || graphComponent().numNodes() == 1; }
     void unfinish() override;
@@ -78,10 +78,10 @@ private:
     void checkStability(size_t iterations);
 };
 
-class GpuForceDirectedLayoutFactory : public LayoutFactory
+class ForceDirectedLayoutFactory : public LayoutFactory
 {
 public:
-    explicit GpuForceDirectedLayoutFactory(GraphModel* graphModel);
+    explicit ForceDirectedLayoutFactory(GraphModel* graphModel);
 
     QString name() const override { return u"ForceDirected"_s; }
     QString displayName() const override { return QObject::tr("Force Directed"); }
@@ -93,4 +93,4 @@ private:
     QOffscreenSurface _surface;
 };
 
-#endif // GPUFORCEDIRECTEDLAYOUT_H
+#endif // FORCEDIRECTEDLAYOUT_H

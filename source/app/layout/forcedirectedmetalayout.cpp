@@ -19,7 +19,7 @@
 
 #include "forcedirectedmetalayout.h"
 
-#include "gpuforcedirectedlayout.h"
+#include "forcedirectedlayout.h"
 
 #include "shared/utils/container.h"
 #include "shared/utils/scopetimer.h"
@@ -60,7 +60,7 @@ ForceDirectedPrograms& ForceDirectedMetaLayout::programs(Layout::Dimensionality 
     return *programs;
 }
 
-void ForceDirectedMetaLayout::addToBatch(GpuForceDirectedLayout* layout)
+void ForceDirectedMetaLayout::addToBatch(ForceDirectedLayout* layout)
 {
     if(!u::contains(_batchedLayouts, layout))
         _batchedLayouts.emplace_back(layout);
@@ -68,7 +68,7 @@ void ForceDirectedMetaLayout::addToBatch(GpuForceDirectedLayout* layout)
     _rebuildRequired = true;
 }
 
-void ForceDirectedMetaLayout::removeFromBatch(GpuForceDirectedLayout* layout)
+void ForceDirectedMetaLayout::removeFromBatch(ForceDirectedLayout* layout)
 {
     std::erase(_batchedLayouts, layout);
     _rebuildRequired = true;

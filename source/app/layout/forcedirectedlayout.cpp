@@ -17,7 +17,7 @@
  * along with Graphia.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "gpuforcedirectedlayout.h"
+#include "forcedirectedlayout.h"
 #include "fastinitiallayout.h"
 #include "forcedirectedmetalayout.h"
 
@@ -30,7 +30,7 @@
 #include <utility>
 #include <vector>
 
-GpuForceDirectedLayout::GpuForceDirectedLayout(const IGraphComponent& graphComponent,
+ForceDirectedLayout::ForceDirectedLayout(const IGraphComponent& graphComponent,
     NodeLayoutPositions& positions,
     Layout::Dimensionality dimensionalityMode, const LayoutSettings* settings) :
     Layout(graphComponent, positions, settings, Iterative::Yes,
@@ -38,18 +38,18 @@ GpuForceDirectedLayout::GpuForceDirectedLayout(const IGraphComponent& graphCompo
     _flattened(dimensionalityMode == Layout::Dimensionality::TwoDee)
 {}
 
-GpuForceDirectedLayout::~GpuForceDirectedLayout()
+ForceDirectedLayout::~ForceDirectedLayout()
 {
     if(_isBatched)
         forceDirectedMetaLayout().removeFromBatch(this);
 }
 
-ForceDirectedMetaLayout& GpuForceDirectedLayout::forceDirectedMetaLayout()
+ForceDirectedMetaLayout& ForceDirectedLayout::forceDirectedMetaLayout()
 {
     return dynamic_cast<ForceDirectedMetaLayout&>(*metaLayout());
 }
 
-void GpuForceDirectedLayout::rebuild(Dimensionality dimensionality)
+void ForceDirectedLayout::rebuild(Dimensionality dimensionality)
 {
     auto& meta = forceDirectedMetaLayout();
 
@@ -82,7 +82,7 @@ void GpuForceDirectedLayout::rebuild(Dimensionality dimensionality)
     unfinish();
 }
 
-bool GpuForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensionality)
+bool ForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensionality)
 {
     bool executed = false;
     bool rebuildRequired = _simulation != nullptr &&
@@ -147,13 +147,13 @@ bool GpuForceDirectedLayout::execute(bool firstIteration, Dimensionality dimensi
     return true;
 }
 
-void GpuForceDirectedLayout::checkStability(size_t iterations)
+void ForceDirectedLayout::checkStability(size_t iterations)
 {
     _stability.check(graphComponent().nodeIds(), positions(), iterations);
     _finished = _stability.stable();
 }
 
-void GpuForceDirectedLayout::unfinish()
+void ForceDirectedLayout::unfinish()
 {
     _finished = false;
     _stability = {};
@@ -162,7 +162,7 @@ void GpuForceDirectedLayout::unfinish()
         forceDirectedMetaLayout().invalidateBatch();
 }
 
-GpuForceDirectedLayoutFactory::GpuForceDirectedLayoutFactory(GraphModel* graphModel) :
+ForceDirectedLayoutFactory::ForceDirectedLayoutFactory(GraphModel* graphModel) :
     LayoutFactory(graphModel)
 {
     _layoutSettings.registerSetting("ShortRangeRepulseTerm", QObject::tr("Local"),
@@ -177,15 +177,15 @@ GpuForceDirectedLayoutFactory::GpuForceDirectedLayoutFactory(GraphModel* graphMo
     _surface.create();
 }
 
-std::unique_ptr<Layout> GpuForceDirectedLayoutFactory::create(ComponentId componentId,
+std::unique_ptr<Layout> ForceDirectedLayoutFactory::create(ComponentId componentId,
     NodeLayoutPositions& nodePositions, Layout::Dimensionality dimensionalityMode)
 {
     const auto* component = _graphModel->graph().componentById(componentId);
-    return std::make_unique<GpuForceDirectedLayout>(*component, nodePositions,
+    return std::make_unique<ForceDirectedLayout>(*component, nodePositions,
         dimensionalityMode, &_layoutSettings);
 }
 
-std::unique_ptr<MetaLayout> GpuForceDirectedLayoutFactory::createMeta()
+std::unique_ptr<MetaLayout> ForceDirectedLayoutFactory::createMeta()
 {
     return std::make_unique<ForceDirectedMetaLayout>(_surface, _layoutSettings);
 }

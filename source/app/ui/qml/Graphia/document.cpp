@@ -39,7 +39,7 @@
 #include "app/loading/nativesaver.h"
 #include "app/loading/isaver.h"
 
-#include "app/layout/gpuforcedirectedlayout.h"
+#include "app/layout/forcedirectedlayout.h"
 #include "app/layout/collision.h"
 
 #include "app/commands/applytransformscommand.h"
@@ -900,7 +900,7 @@ void Document::onLoadComplete(const QUrl&, bool success)
     if(!_bookmarks.empty())
         emit bookmarksChanged();
 
-    _layoutThread = std::make_unique<LayoutThread>(*_graphModel, std::make_unique<GpuForceDirectedLayoutFactory>(_graphModel.get()));
+    _layoutThread = std::make_unique<LayoutThread>(*_graphModel, std::make_unique<ForceDirectedLayoutFactory>(_graphModel.get()));
 
     for(const auto& layoutSetting : _loadedLayoutSettings)
         _layoutThread->setSettingValue(layoutSetting._name, layoutSetting._value);
