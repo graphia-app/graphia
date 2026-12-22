@@ -20,19 +20,23 @@
 #include "tests/common/testenvironment.h"
 #include "tests/common/testgraphmodel.h"
 
-#include "app/layout/cpuforcedirectedlayout.h"
+#include "app/layout/gpu/gpucomputecontext.h"
+#include "app/layout/gpuforcedirectedlayout.h"
 #include "app/layout/layoutthread.h"
 #include "app/layout/nodepositions.h"
 #include "app/graph/graph.h"
 #include "app/graph/graphmodel.h"
+#include "app/rendering/openglfunctions.h"
 
 #include <QElapsedTimer>
+#include <QOffscreenSurface>
 #include <QTest>
 #include <QSignalSpy>
 #include <QString>
 #include <QStringList>
 #include <QVector3D>
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -63,7 +67,7 @@ class TestLayoutThread : public QObject
 {
     Q_OBJECT
 
-    static constexpr int Timeout = 60000;
+    static constexpr int Timeout = 180000;
 
     std::unique_ptr<TestGraphModel> _model;
     std::unique_ptr<LayoutThread> _layoutThread;
@@ -74,7 +78,7 @@ class TestLayoutThread : public QObject
         _model->applyTransforms({});
 
         _layoutThread = std::make_unique<LayoutThread>(_model->graphModel(),
-            std::make_unique<CpuForceDirectedLayoutFactory>(&_model->graphModel()));
+            std::make_unique<GpuForceDirectedLayoutFactory>(&_model->graphModel()));
     }
 
     QVector3D position(const QString& name) const
@@ -85,6 +89,16 @@ class TestLayoutThread : public QObject
     bool waitUntilFinished()
     {
         return QTest::qWaitFor([this] { return _layoutThread->paused() && _layoutThread->finished(); }, Timeout);
+    }
+
+    static bool gpuCanLayOut()
+    {
+        QOffscreenSurface surface;
+        surface.setFormat(OpenGLFunctions::minimumFormat());
+        surface.create();
+
+        const GpuComputeContext context(surface);
+        return context.valid();
     }
 
     // Each node of the transformed graph has a position other than where it started
@@ -280,6 +294,84 @@ private slots:
 
         _layoutThread->resume();
         QVERIFY(waitUntilFinished());
+    }
+
+    void forceDirectedOnGpu_data()
+    {
+        QTest::addColumn<int>("numNodes");
+        QTest::addColumn<Layout::Dimensionality>("dimensionality");
+
+        // A component this small is laid out with every pair of nodes
+        QTest::newRow("All pairs, 3D") << 12 << Layout::Dimensionality::ThreeDee;
+        QTest::newRow("All pairs, 2D") << 12 << Layout::Dimensionality::TwoDee;
+
+        // One this large has a Barnes-Hut pyramid
+        QTest::newRow("Barnes-Hut, 3D") << 5000 << Layout::Dimensionality::ThreeDee;
+        QTest::newRow("Barnes-Hut, 2D") << 5000 << Layout::Dimensionality::TwoDee;
+    }
+
+    void forceDirectedOnGpu()
+    {
+        if(!gpuCanLayOut())
+            QSKIP("The GPU can't run the force directed layout");
+
+        QFETCH(const int, numNodes);
+        QFETCH(const Layout::Dimensionality, dimensionality);
+
+        create(path(u"n"_s, numNodes));
+        _layoutThread->setDimensionalityMode(dimensionality);
+        _layoutThread->start(false);
+        QVERIFY(waitUntilFinished());
+        QVERIFY(allPositioned());
+
+        if(dimensionality == Layout::Dimensionality::TwoDee)
+        {
+            for(const auto nodeId : _model->graph().nodeIds())
+                QCOMPARE(_model->graphModel().nodePositions().get(nodeId).z(), 0.0f);
+        }
+
+        // A path is laid out more or less straight
+        float maximumEdgeLength = 0.0f;
+        for(int i = 0; i < numNodes - 1; i++)
+        {
+            maximumEdgeLength = std::max(maximumEdgeLength,
+                position(u"n%1"_s.arg(i)).distanceToPoint(position(u"n%1"_s.arg(i + 1))));
+        }
+
+        const auto last = u"n%1"_s.arg(numNodes - 1);
+        const auto endToEnd = position(u"n0"_s).distanceToPoint(position(last));
+        QVERIFY2(endToEnd > maximumEdgeLength * static_cast<float>(numNodes) * 0.4f,
+            qPrintable(u"Ends %1 apart, edges up to %2"_s.arg(endToEnd).arg(maximumEdgeLength)));
+
+        // Changed, a setting sets it going again
+        const auto settledEnd = position(last);
+        _layoutThread->setSettingValue(u"LongRangeRepulseTerm"_s, 2.0f);
+        QVERIFY(!_layoutThread->finished());
+
+        _layoutThread->resume();
+        QVERIFY(QTest::qWaitFor([&] { return position(last) != settledEnd; }, Timeout));
+    }
+
+    void forceDirectedOnGpuSwitchedToTwoDee()
+    {
+        if(!gpuCanLayOut())
+            QSKIP("The GPU can't run the force directed layout");
+
+        create(path(u"n"_s, 5000));
+        _layoutThread->start(false);
+
+        // Positions are first published once the 3D simulation has run
+        QVERIFY(QTest::qWaitFor([this] { return allPositioned(); }, Timeout));
+        _layoutThread->pauseAndWait();
+
+        const auto positionBeforeSwitch = position(u"n0"_s);
+        _layoutThread->setDimensionalityMode(Layout::Dimensionality::TwoDee);
+        _layoutThread->resume();
+        QVERIFY(QTest::qWaitFor([&] { return position(u"n0"_s) != positionBeforeSwitch; }, Timeout));
+        _layoutThread->pauseAndWait();
+
+        for(const auto nodeId : _model->graph().nodeIds())
+            QCOMPARE(_model->graphModel().nodePositions().get(nodeId).z(), 0.0f);
     }
 
     // As when a command starts just after the previous one finished: the layout is resumed, then
