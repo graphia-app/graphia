@@ -44,6 +44,7 @@ TransformCache& TransformCache::operator=(TransformCache&& other) noexcept
 {
     _graphModel = other._graphModel;
     _cache = std::move(other._cache);
+    _loadedResults = std::move(other._loadedResults);
     return *this;
 }
 
@@ -118,10 +119,8 @@ TransformCache::Result TransformCache::apply(int index, const GraphTransformConf
     TransformCache::Result result;
     result._config = config;
 
-    if(_cache.empty())
-        return result;
-
-    auto& resultSet = _cache.front();
+    const bool useLoaded = _cache.empty();
+    auto& resultSet = useLoaded ? _loadedResults : _cache.front();
 
     const auto it = std::ranges::find_if(resultSet,
     [this, index, &config](const auto& cachedResult)
@@ -131,7 +130,7 @@ TransformCache::Result TransformCache::apply(int index, const GraphTransformConf
             { return _graphModel->attributeExists(attributeName); });
     });
 
-    if(it != resultSet.end())
+    if(it != resultSet.end() && (!useLoaded || it->_precursorHash == precursorHash(config, graph)))
     {
         auto& cachedResult = *it;
 
@@ -156,7 +155,7 @@ TransformCache::Result TransformCache::apply(int index, const GraphTransformConf
             resultSet.erase(it);
 
             // If that was the last result, remove the set as well
-            if(resultSet.empty())
+            if(!useLoaded && resultSet.empty())
                 _cache.erase(_cache.begin());
         }
     }

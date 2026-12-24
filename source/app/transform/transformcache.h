@@ -97,6 +97,7 @@ private:
 
     GraphModel* _graphModel;
     std::vector<ResultSet> _cache;
+    std::vector<Result> _loadedResults;
 
 public:
     explicit TransformCache(GraphModel& graphModel);
@@ -107,9 +108,11 @@ public:
     bool empty() const { return _cache.empty(); }
     void clear() { _cache.clear(); }
     void add(Result&& result);
+    void addLoaded(Result&& result) { _loadedResults.emplace_back(std::move(result)); }
     void attributeAddedOrChanged(const QString& attributeName);
     Result apply(int index, const GraphTransformConfig& config, TransformedGraph& graph);
 
+    const std::vector<ResultSet>& resultSets() const { return _cache; }
     const MutableGraph* graph() const;
     std::map<QString, Attribute> attributes() const;
 

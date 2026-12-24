@@ -30,7 +30,11 @@
 #include <QStringList>
 #include <QTest>
 
+#include <chrono>
 #include <memory>
+#include <mutex>
+#include <thread>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -43,6 +47,66 @@ class TestTransformCache : public QObject
     Q_OBJECT
 
     std::unique_ptr<TestGraphModel> _model;
+
+    const QString _loadedCluster = u"Cluster 7"_s;
+
+    // A filter that changes the graph, followed by a transform that only adds attributes
+    const QStringList _clusterTransforms
+    {
+        u"RemoveNodes where $NodeDegree < 1"_s,
+        u"WeightedLouvainCluster using $Weight"_s
+    };
+
+    // Two joined triangles and an unconnected node; reading the first weight takes readTime
+    static std::unique_ptr<TestGraphModel> createWeightedModel(double weight = 1.0,
+        std::chrono::milliseconds readTime = {})
+    {
+        auto model = std::make_unique<TestGraphModel>(QStringList{u"a-b"_s, u"b-c"_s, u"c-a"_s,
+            u"d-e"_s, u"e-f"_s, u"f-d"_s, u"c-d"_s, u"g"_s});
+
+        model->graphModel().createAttribute(u"Weight"_s)
+            .setFloatValueFn([weight, readTime, once = std::make_shared<std::once_flag>()](EdgeId)
+            {
+                std::call_once(*once, [readTime] { std::this_thread::sleep_for(readTime); });
+                return weight;
+            });
+
+        return model;
+    }
+
+    // The hashes of the results in the model's cache, which are empty for those that aren't to be saved
+    static QStringList precursorHashes(TestGraphModel& model)
+    {
+        QStringList hashes;
+        for(const auto& resultSet : model.graphModel().transformCache().resultSets())
+        {
+            for(const auto& result : resultSet)
+                hashes.append(result._precursorHash);
+        }
+
+        return hashes;
+    }
+
+    // The model has a loaded result for the last of _clusterTransforms, with every node in _loadedCluster
+    void addLoadedResult(TestGraphModel& model) const
+    {
+        auto applied = createWeightedModel();
+        applied->applyTransforms(_clusterTransforms);
+
+        const auto& graphModel = applied->graphModel();
+        const auto& appliedCache = graphModel.transformCache();
+
+        auto result = appliedCache.resultSets().back().back();
+        result._precursorHash = appliedCache.precursorHash(result._config, graphModel.graph());
+
+        Attribute attribute;
+        attribute.setStringValueFn([cluster = _loadedCluster](NodeId) { return cluster; });
+        result._addedOrChangedAttributes = {{u"WeightedLouvainCluster"_s, attribute}};
+
+        TransformCache cache(model.graphModel());
+        cache.addLoaded(std::move(result));
+        model.graphModel().setTransformCache(std::move(cache));
+    }
 
     // A transform's result, which refers to an attribute, and adds one
     static TransformCache::Result result(int index, const QString& referencedAttributeName,
@@ -123,6 +187,63 @@ private slots:
         auto cache = createCache();
         cache.attributeAddedOrChanged(u"W"_s);
         QVERIFY(cache.empty());
+    }
+
+    void onlySlowResultsAreToBeSaved()
+    {
+        auto quickModel = createWeightedModel();
+        quickModel->applyTransforms(_clusterTransforms);
+        QCOMPARE(precursorHashes(*quickModel), (QStringList{{}, {}}));
+
+        using namespace std::chrono_literals;
+        auto slowModel = createWeightedModel(1.0, 1100ms);
+        slowModel->applyTransforms(_clusterTransforms);
+
+        const auto& graphModel = slowModel->graphModel();
+        const auto& cache = graphModel.transformCache();
+        const auto& config = cache.resultSets().back().back()._config;
+
+        // The filter changes the graph, so isn't saved
+        QCOMPARE(precursorHashes(*slowModel), (QStringList{{}, cache.precursorHash(config, graphModel.graph())}));
+        QVERIFY(!precursorHashes(*slowModel).constLast().isEmpty());
+    }
+
+    void loadedResult()
+    {
+        auto model = createWeightedModel();
+        addLoadedResult(*model);
+        QCOMPARE(model->applyTransforms(_clusterTransforms), QStringList{});
+
+        QVERIFY(!model->nodeNames().contains(u"g"_s));
+        QCOMPARE(model->nodeValue(u"WeightedLouvainCluster"_s, u"a"_s), _loadedCluster);
+
+        // It's to be saved again, though it was quick this time
+        QVERIFY(!precursorHashes(*model).constLast().isEmpty());
+    }
+
+    void loadedResultWithDifferentInput_data()
+    {
+        QTest::addColumn<double>("weight");
+        QTest::addColumn<QStringList>("transforms");
+
+        QTest::newRow("attribute values") << 2.0 << _clusterTransforms;
+        QTest::newRow("graph") << 1.0 << QStringList{u"RemoveNodes where $NodeDegree > 2"_s, _clusterTransforms.at(1)};
+        QTest::newRow("parameters") << 1.0
+            << QStringList{_clusterTransforms.at(0), _clusterTransforms.at(1) + u" with Granularity = 0.9"_s};
+    }
+
+    void loadedResultWithDifferentInput()
+    {
+        QFETCH(const double, weight);
+        QFETCH(const QStringList, transforms);
+
+        auto model = createWeightedModel(weight);
+        addLoadedResult(*model);
+        QCOMPARE(model->applyTransforms(transforms), QStringList{});
+
+        const auto cluster = model->nodeValue(u"WeightedLouvainCluster"_s, u"a"_s);
+        QVERIFY(cluster.startsWith(u"Cluster "_s));
+        QVERIFY(cluster != _loadedCluster);
     }
 };
 } // namespace
