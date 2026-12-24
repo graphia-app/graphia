@@ -24,6 +24,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -180,6 +181,31 @@ private slots:
         auto model = createShapesGraph();
         QCOMPARE(model->applyTransforms({u"Eccentricity"_s}), QStringList{});
         QCOMPARE(model->nodeValue(u"NodeEccentricity"_s, node), QString::number(expected));
+    }
+
+    // More nodes than are searched from at once, in components of different sizes
+    void eccentricityOfLongPaths()
+    {
+        const std::map<QString, int> pathLengths{{u"a"_s, 150}, {u"b"_s, 7}, {u"c"_s, 70}};
+
+        QStringList edges;
+        for(const auto& [prefix, length] : pathLengths)
+        {
+            for(int i = 0; i < length; i++)
+                edges.append(u"%1%2-%1%3"_s.arg(prefix).arg(i).arg(i + 1));
+        }
+
+        TestGraphModel model(edges);
+        QCOMPARE(model.applyTransforms({u"Eccentricity"_s}), QStringList{});
+
+        for(const auto& [prefix, length] : pathLengths)
+        {
+            for(int i = 0; i <= length; i++)
+            {
+                QCOMPARE(model.nodeValue(u"NodeEccentricity"_s, u"%1%2"_s.arg(prefix).arg(i)),
+                    QString::number(std::max(i, length - i)));
+            }
+        }
     }
 
     void nodeBetweenness_data()

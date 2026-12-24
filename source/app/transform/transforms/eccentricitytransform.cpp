@@ -26,11 +26,15 @@
 #include "shared/graph/grapharray.h"
 #include "shared/utils/threadpool.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <ranges>
+#include <span>
 #include <thread>
+#include <utility>
 #include <vector>
 
 using namespace Qt::Literals::StringLiterals;
@@ -50,50 +54,119 @@ void EccentricityTransform::calculateDistances(TransformedGraph& target)
 
     NodeArray<int> maxDistances(target);
 
-    std::atomic<uint32_t> nextSource(0);
-    std::atomic_int progress(0);
+    // Each search has many sources, with a bit for each in these sets
+    using SourceSet = uint64_t;
+    constexpr size_t MaxSourcesPerSearch = std::numeric_limits<SourceSet>::digits;
 
-    const auto threadIndices = std::views::iota(0U, std::thread::hardware_concurrency());
-
-    // Sources vary in cost, so each thread takes another whenever it finishes one
-    parallel_for(threadIndices.begin(), threadIndices.end(),
-    [&](unsigned int)
+    const auto breadthFirstOrder = [&adjacency, numNodes]
     {
-        // These are reset after each source node
-        std::vector<int> distance(numNodes, -1);
-        std::vector<uint32_t> visitOrder;
+        std::vector<uint32_t> order;
+        order.reserve(numNodes);
+        std::vector<bool> visited(numNodes, false);
 
-        for(auto source = nextSource++; source < numNodes && !cancelled(); source = nextSource++)
+        for(uint32_t root = 0; root < numNodes; root++)
         {
-            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-            distance[source] = 0;
-            visitOrder.push_back(source);
+            if(visited.at(root))
+                continue;
 
-            for(size_t head = 0; head < visitOrder.size(); head++)
+            visited.at(root) = true;
+            order.push_back(root);
+
+            for(auto head = order.size() - 1; head < order.size(); head++)
             {
-                const auto node = visitOrder[head];
-
-                for(const auto neighbour : adjacency.neighboursOf(node))
+                for(const auto neighbour : adjacency.neighboursOf(order.at(head)))
                 {
-                    if(distance[neighbour] < 0)
+                    if(!visited.at(neighbour))
                     {
-                        visitOrder.push_back(neighbour);
-                        distance[neighbour] = distance[node] + 1;
+                        visited.at(neighbour) = true;
+                        order.push_back(neighbour);
                     }
                 }
             }
+        }
 
-            // The BFS visits nodes in order of distance, so the last is the furthest
-            maxDistances[target.nodeIds().at(source)] = distance[visitOrder.back()];
+        return order;
+    };
 
-            for(const auto node : visitOrder)
-                distance[node] = -1;
+    // Nearby sources reach most nodes at similar distances, so searching from them together is cheaper
+    const auto sources = breadthFirstOrder();
 
-            visitOrder.clear();
+    std::atomic<size_t> nextSourceIndex(0);
+    std::atomic<size_t> progress(0);
+
+    const auto threadIndices = std::views::iota(0U, std::thread::hardware_concurrency());
+
+    // Searches vary in cost, so each thread takes another whenever it finishes one
+    parallel_for(threadIndices.begin(), threadIndices.end(),
+    [&](unsigned int)
+    {
+        // The sources that have reached each node
+        std::vector<SourceSet> reached(numNodes, 0);
+
+        // The sources that first reach each node at the current distance, and at the next
+        std::vector<SourceSet> current(numNodes, 0);
+        std::vector<SourceSet> next(numNodes, 0);
+
+        // The nodes whose current and next sets aren't empty
+        std::vector<uint32_t> currentNodes;
+        std::vector<uint32_t> nextNodes;
+
+        for(auto first = nextSourceIndex.fetch_add(MaxSourcesPerSearch); first < numNodes && !cancelled();
+            first = nextSourceIndex.fetch_add(MaxSourcesPerSearch))
+        {
+            const auto searchSources = std::span(sources).subspan(first,
+                std::min(MaxSourcesPerSearch, numNodes - first));
+
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+            std::ranges::fill(reached, 0);
+
+            for(size_t i = 0; i < searchSources.size(); i++)
+            {
+                const auto source = searchSources[i];
+                reached[source] = current[source] = SourceSet{1} << i;
+                currentNodes.push_back(source);
+            }
+
+            for(int distance = 1; !currentNodes.empty() && !cancelled(); distance++)
+            {
+                for(const auto node : currentNodes)
+                {
+                    const auto nodeSources = std::exchange(current[node], 0);
+
+                    for(const auto neighbour : adjacency.neighboursOf(node))
+                    {
+                        const auto newSources = nodeSources & ~reached[neighbour];
+                        if(newSources == 0)
+                            continue;
+
+                        if(next[neighbour] == 0)
+                            nextNodes.push_back(neighbour);
+
+                        next[neighbour] |= newSources;
+                    }
+                }
+
+                SourceSet advancedSources = 0;
+                for(const auto node : nextNodes)
+                {
+                    reached[node] |= next[node];
+                    advancedSources |= next[node];
+                }
+
+                for(size_t i = 0; i < searchSources.size(); i++)
+                {
+                    if((advancedSources & (SourceSet{1} << i)) != 0)
+                        maxDistances[target.nodeIds().at(searchSources[i])] = distance;
+                }
+
+                std::swap(current, next);
+                std::swap(currentNodes, nextNodes);
+                nextNodes.clear();
+            }
             // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
-            progress++;
-            setProgress(progress.load() * 100 / static_cast<int>(numNodes));
+            progress += searchSources.size();
+            setProgress(static_cast<int>(progress.load() * 100 / numNodes));
         }
     });
 
