@@ -18,14 +18,19 @@
  */
 
 #include "eccentricitytransform.h"
+
 #include "app/transform/transformedgraph.h"
+#include "app/graph/csradjacency.h"
 #include "app/graph/graphmodel.h"
+
+#include "shared/graph/grapharray.h"
 #include "shared/utils/threadpool.h"
 
-#include <queue>
-#include <algorithm>
 #include <atomic>
-#include <limits>
+#include <cstddef>
+#include <cstdint>
+#include <ranges>
+#include <thread>
 #include <vector>
 
 using namespace Qt::Literals::StringLiterals;
@@ -38,74 +43,58 @@ void EccentricityTransform::apply(TransformedGraph& target)
 
 void EccentricityTransform::calculateDistances(TransformedGraph& target)
 {
-    // Setup the contiguous ids
-    NodeIdMap<int> nodeIdToMatrixIndex;
-    for(const auto nodeId : target.nodeIds())
-    {
-        const auto size = static_cast<int>(nodeIdToMatrixIndex.size());
-        nodeIdToMatrixIndex[nodeId] = size;
-    }
+    setProgress(0);
+
+    const CSRAdjacency adjacency(target);
+    const auto numNodes = adjacency.numNodes();
 
     NodeArray<int> maxDistances(target);
 
-    setProgress(0);
-
-    const auto& nodeIds = target.nodeIds();
+    std::atomic<uint32_t> nextSource(0);
     std::atomic_int progress(0);
-    parallel_for(nodeIds.begin(), nodeIds.end(),
-    [this, &maxDistances, &progress, &target](NodeId source)
+
+    const auto threadIndices = std::views::iota(0U, std::thread::hardware_concurrency());
+
+    // Sources vary in cost, so each thread takes another whenever it finishes one
+    parallel_for(threadIndices.begin(), threadIndices.end(),
+    [&](unsigned int)
     {
-        if(cancelled())
-            return;
+        // These are reset after each source node
+        std::vector<int> distance(numNodes, -1);
+        std::vector<uint32_t> visitOrder;
 
-        NodeArray<int> distance(target);
-        NodeArray<bool> visited(target);
-
-        const auto comparator = [&distance](NodeId a, NodeId b){ return distance[a] > distance[b]; };
-        std::priority_queue<NodeId, std::vector<NodeId>, decltype(comparator)> queue(comparator);
-
-        for(const auto nodeId : target.nodeIds())
-            distance[nodeId] = std::numeric_limits<int>::max();
-
-        queue.push(source);
-        distance[source] = 0;
-
-        while(!queue.empty())
+        for(auto source = nextSource++; source < numNodes && !cancelled(); source = nextSource++)
         {
-            if(cancelled())
-                return;
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+            distance[source] = 0;
+            visitOrder.push_back(source);
 
-            const auto nodeId = queue.top();
-            queue.pop();
-
-            if(visited.get(nodeId))
-                continue;
-
-            visited.set(nodeId, true);
-
-            const auto nodeWeight = distance[nodeId];
-            for(const EdgeId edgeId : target.edgeIdsForNodeId(nodeId))
+            for(size_t head = 0; head < visitOrder.size(); head++)
             {
-                const NodeId adjacentNodeId = target.edgeById(edgeId).oppositeId(nodeId);
-                const int adjacentNodeWeight = 1;
-                if(!visited.get(adjacentNodeId) && (nodeWeight + adjacentNodeWeight < distance[adjacentNodeId]))
+                const auto node = visitOrder[head];
+
+                for(const auto neighbour : adjacency.neighboursOf(node))
                 {
-                    distance[adjacentNodeId] = nodeWeight + adjacentNodeWeight;
-                    queue.push(adjacentNodeId);
+                    if(distance[neighbour] < 0)
+                    {
+                        visitOrder.push_back(neighbour);
+                        distance[neighbour] = distance[node] + 1;
+                    }
                 }
             }
-        }
 
-        int maxDistance = 0;
-        for(const auto nodeId : target.nodeIds())
-        {
-            if(distance[nodeId] != std::numeric_limits<int>::max())
-                maxDistance = std::max(distance[nodeId], maxDistance);
-        }
+            // The BFS visits nodes in order of distance, so the last is the furthest
+            maxDistances[target.nodeIds().at(source)] = distance[visitOrder.back()];
 
-        maxDistances[source] = maxDistance;
-        progress++;
-        setProgress(progress.load() * 100 / static_cast<int>(target.numNodes()));
+            for(const auto node : visitOrder)
+                distance[node] = -1;
+
+            visitOrder.clear();
+            // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+            progress++;
+            setProgress(progress.load() * 100 / static_cast<int>(numNodes));
+        }
     });
 
     setProgress(-1);
