@@ -24,6 +24,8 @@
 #include "shared/utils/container.h"
 #include "shared/utils/string.h"
 
+#include <chrono>
+
 TransformedGraph::TransformedGraph(GraphModel& graphModel, const MutableGraph& source) :
     _graphModel(&graphModel),
     _source(&source),
@@ -182,7 +184,11 @@ void TransformedGraph::rebuild()
             transform->uncancel();
             setCurrentTransform(transform.get());
 
-            if(transform->applyAndUpdate(*this, *_graphModel))
+            const auto startTime = std::chrono::steady_clock::now();
+            const bool graphChanged = transform->applyAndUpdate(*this, *_graphModel);
+            const auto duration = std::chrono::steady_clock::now() - startTime;
+
+            if(graphChanged)
             {
                 result._graph = std::make_unique<MutableGraph>(_target);
 
@@ -203,6 +209,11 @@ void TransformedGraph::rebuild()
                 result._addedOrChangedAttributes.emplace(attributeName, _graphModel->attributeValueByName(attributeName));
                 _cache.attributeAddedOrChanged(attributeName);
             }
+
+            const auto MinimumDurationToSave = std::chrono::seconds(1);
+
+            if(!result.changesGraph() && duration >= MinimumDurationToSave)
+                result._precursorHash = newCache.precursorHash(result._config, *this);
 
             result._index = transform->index();
             result._assignedAttributeNames = tracker.assignedNames();

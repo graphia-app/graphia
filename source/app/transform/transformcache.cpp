@@ -22,8 +22,16 @@
 #include "app/graph/graphmodel.h"
 #include "app/transform/transformedgraph.h"
 
+#include "shared/attributes/iattribute.h"
+#include "shared/graph/igraph.h"
+
 #include "shared/utils/iterator_range.h"
 #include "shared/utils/container.h"
+
+#include <QByteArray>
+#include <QCryptographicHash>
+#include <QDataStream>
+#include <QIODevice>
 
 #include <algorithm>
 #include <iterator>
@@ -189,4 +197,51 @@ std::map<QString, Attribute> TransformCache::attributes() const
     }
 
     return map;
+}
+
+QString TransformCache::precursorHash(const GraphTransformConfig& config, const IGraph& graph) const
+{
+    QByteArray input;
+    QDataStream stream(&input, QIODevice::WriteOnly);
+
+    stream << static_cast<int>(graph.numNodes()) << static_cast<int>(graph.numEdges());
+
+    for(const auto nodeId : graph.nodeIds())
+        stream << static_cast<int>(nodeId);
+
+    for(const auto edgeId : graph.edgeIds())
+    {
+        const auto& edge = graph.edgeById(edgeId);
+        stream << static_cast<int>(edgeId) << static_cast<int>(edge.sourceId()) << static_cast<int>(edge.targetId());
+    }
+
+    for(const auto& attributeName : config.referencedAttributeNames())
+    {
+        const auto attribute = _graphModel->attributeValueByName(attributeName);
+
+        if(!attribute.isValid() || attribute.hasParameter())
+            return {};
+
+        const auto addValues = [&](const auto& elementIds)
+        {
+            for(const auto elementId : elementIds)
+            {
+                stream << attribute.valueMissingOf(elementId);
+
+                if(attribute.valueType() == ValueType::String)
+                    stream << attribute.stringValueOf(elementId);
+                else
+                    stream << attribute.numericValueOf(elementId);
+            }
+        };
+
+        switch(attribute.elementType())
+        {
+        case ElementType::Node: addValues(graph.nodeIds()); break;
+        case ElementType::Edge: addValues(graph.edgeIds()); break;
+        default: return {};
+        }
+    }
+
+    return QString::fromLatin1(QCryptographicHash::hash(input, QCryptographicHash::Sha1).toHex());
 }

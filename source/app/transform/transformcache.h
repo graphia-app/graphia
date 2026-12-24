@@ -33,6 +33,7 @@
 
 class TransformedGraph;
 class GraphModel;
+class IGraph;
 
 class TransformCache
 {
@@ -46,7 +47,8 @@ public:
             _config(other._config),
             _graph(other._graph ? std::make_unique<MutableGraph>(*other._graph) : nullptr),
             _addedOrChangedAttributes(other._addedOrChangedAttributes),
-            _assignedAttributeNames(other._assignedAttributeNames)
+            _assignedAttributeNames(other._assignedAttributeNames),
+            _precursorHash(other._precursorHash)
         {}
 
         Result(Result&& other) noexcept :
@@ -54,7 +56,8 @@ public:
             _config(std::move(other._config)),
             _graph(std::move(other._graph)),
             _addedOrChangedAttributes(std::move(other._addedOrChangedAttributes)),
-            _assignedAttributeNames(std::move(other._assignedAttributeNames))
+            _assignedAttributeNames(std::move(other._assignedAttributeNames)),
+            _precursorHash(std::move(other._precursorHash))
         {}
 
         Result& operator=(Result&& other) noexcept
@@ -64,6 +67,7 @@ public:
             _graph = std::move(other._graph);
             _addedOrChangedAttributes = std::move(other._addedOrChangedAttributes);
             _assignedAttributeNames = std::move(other._assignedAttributeNames);
+            _precursorHash = std::move(other._precursorHash);
 
             return *this;
         }
@@ -81,6 +85,7 @@ public:
         std::unique_ptr<MutableGraph> _graph;
         std::map<QString, Attribute> _addedOrChangedAttributes;
         std::map<QString, QString> _assignedAttributeNames;
+        QString _precursorHash;
     };
 
     using ResultSet = std::vector<Result>;
@@ -107,6 +112,8 @@ public:
 
     const MutableGraph* graph() const;
     std::map<QString, Attribute> attributes() const;
+
+    QString precursorHash(const GraphTransformConfig& config, const IGraph& graph) const;
 };
 
 #endif // TRANSFORMCACHE_H
