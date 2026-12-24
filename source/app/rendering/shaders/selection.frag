@@ -18,6 +18,7 @@
  */
 
 #include "outline.glsl"
+#include "selection.glsl"
 
 layout (location = 0) out vec4 fragColor;
 
@@ -25,11 +26,6 @@ uniform sampler2D selectionTexture;
 
 uniform vec4 highlightColor;
 uniform float alpha;
-
-// Whole pixels, so that the outline is hard in each accumulated sample, wherever
-// between pixels the selection ends
-const float OUTSIDE = 2.0;
-const float INSIDE = 1.0;
 
 float selectedAt(vec2 offset)
 {
@@ -78,7 +74,7 @@ void main()
     // The interior shows only through what the outline leaves, as it does where
     // each of the accumulated samples is clamped
     float selected = texelFetch(selectionTexture, ivec2(gl_FragCoord.xy), 0).r;
-    float interiorAlpha = selected * 0.2 * (1.0 - outlineAlpha);
+    float interiorAlpha = selected * INTERIOR_ALPHA * (1.0 - outlineAlpha);
 
     fragColor = vec4(highlightColor.rgb, 1.0) * ((interiorAlpha + outlineAlpha) * alpha);
 }

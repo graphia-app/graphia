@@ -117,7 +117,7 @@ public:
     GraphModel* graphModel() const { return _graphModel; }
 
     QRect selectionRect() { return _selectionRect; }
-    void setSelectionRect(const QRect& selectionRect);
+    void setSelectionRect(const QRect& selectionRect) { _selectionRect = selectionRect; }
     void clearSelectionRect() { setSelectionRect({}); }
 
     void resetView();

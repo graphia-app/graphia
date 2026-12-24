@@ -120,6 +120,11 @@ class TestRendering : public RenderTest
         return [centre, radius](QPointF position) { return QLineF(position, centre).length() > radius; };
     }
 
+    static Compared outsideRect(const QRectF& rect)
+    {
+        return [rect](QPointF position) { return !rect.contains(position); };
+    }
+
     // The most that any channel differs by between two grabs
     static int largestDifference(const QImage& from, const QImage& to, const Compared& compared)
     {
@@ -388,6 +393,68 @@ private slots:
         QVERIFY2(onceDeselected <= 1, qPrintable(QString::number(onceDeselected)));
 
         QCOMPARE(grab(), unselected);
+    }
+
+    void selectionRectangleLeavesTheRestAccumulated()
+    {
+        setPref(u"visuals/showNodeText"_s, static_cast<int>(TextState::Off));
+        setPref(u"visuals/showEdgeText"_s, static_cast<int>(TextState::Off));
+
+        QVERIFY(openTriangle());
+        QVERIFY(colourTriangle());
+
+        const auto interim = grab();
+        const auto b = find(interim, Qt::green);
+
+        setPref(u"visuals/improveStaticImages"_s, true);
+        const auto unselected = grabAccumulated();
+
+        const auto reach = QPointF(b._radius, b._radius) * 1.5;
+        const auto from = (b._centre - reach).toPoint();
+        const auto around = (b._centre + reach).toPoint();
+        const auto part = b._centre.toPoint();
+
+        const auto dragTo = [&](QPoint to)
+        {
+            QTest::mouseEvent(QTest::MouseMove, _window.get(), Qt::NoButton, Qt::ShiftModifier, to);
+            _window->grabWindow();
+        };
+
+        const auto largestDifferenceOutsideRectTo = [&](QPoint to)
+        {
+            const qreal outline = 3.0;
+            return largestDifferenceWithin(300, unselected,
+                outsideRect(QRectF(from, to).adjusted(-outline, -outline, outline, outline)));
+        };
+
+        QTest::mousePress(_window.get(), Qt::LeftButton, Qt::ShiftModifier, from);
+
+        dragTo(around);
+        QVERIFY(pixelAt(_window->grabWindow(), b._centre) != pixelAt(unselected, b._centre));
+        auto largest = largestDifferenceOutsideRectTo(around);
+        QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
+
+        // This redraws the graph but its edges have no text so it looks the same
+        setPref(u"visuals/showEdgeText"_s, static_cast<int>(TextState::All));
+        largest = largestDifferenceOutsideRectTo(around);
+        QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
+
+        // What the rectangle no longer covers must be as it was
+        dragTo(part);
+        largest = largestDifferenceOutsideRectTo(part);
+        QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
+
+        dragTo(around);
+        QVERIFY(changeVisuals([&]
+        {
+            QTest::mouseRelease(_window.get(), Qt::LeftButton, Qt::ShiftModifier, around);
+        }));
+
+        // Nothing of the rectangle may stay behind around the node that it selected
+        largest = largestDifferenceWithin(AccumulateAndHandOverMs, unselected,
+            outsideCircle(b._centre, b._radius * 1.3));
+        QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
+        QVERIFY(differences(unselected, grab(), b._centre, b._radius * 1.3) > 20);
     }
 
     void filteredNodesAreNotDrawn()

@@ -580,15 +580,6 @@ void GraphRenderer::updateComponentGPUData()
     uploadGPUComponentData();
 }
 
-void GraphRenderer::setSelectionRect(const QRect& selectionRect)
-{
-    if(selectionRect == _selectionRect)
-        return;
-
-    _selectionRect = selectionRect;
-    _frameAccumulator.restart();
-}
-
 void GraphRenderer::setScene(Scene* scene)
 {
     if(_scene != nullptr)
@@ -1367,12 +1358,19 @@ void GraphRenderer::render()
         return;
     }
 
+    if(!_selectionRect.isNull())
+    {
+        // Erase the last selection rectangle so that it isn't kept as part of the picture
+        QQuickOpenGLUtils::resetOpenGLState();
+        _frameAccumulator.draw(framebufferObject()->handle());
+    }
+
     // Read each frame, so that changing them takes effect at once
     const bool antialiasing = u::pref(u"visuals/enableAntialiasing"_s).toBool();
     setAntialiasing(antialiasing);
 
     _frameAccumulator.setEnabled(antialiasing && u::pref(u"visuals/improveStaticImages"_s).toBool() &&
-        _selectionRect.isNull() && !_userInteracting);
+        (!_userInteracting || !_selectionRect.isNull()));
 
     setAmbientOcclusionMode(normaliseQmlEnum<AmbientOcclusionMode>(u::pref(u"visuals/ambientOcclusion"_s).toInt()));
 
@@ -1385,7 +1383,6 @@ void GraphRenderer::render()
     const auto renderFrame = [this]
     {
         renderGraph();
-        render2D(_selectionRect);
         compositeInto(framebufferObject()->handle());
     };
 
@@ -1425,6 +1422,9 @@ void GraphRenderer::render()
         renderFrame();
         _timeSincePreviousAccumulatingFrame.invalidate();
     }
+
+    if(!_selectionRect.isNull())
+        drawSelectionRect(framebufferObject()->handle(), _selectionRect);
 
     setupSync();
 

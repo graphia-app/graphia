@@ -294,6 +294,7 @@ private:
     QOpenGLShaderProgram _screenShader;
     QOpenGLShaderProgram _outlineShader;
     QOpenGLShaderProgram _selectionShader;
+    QOpenGLShaderProgram _selectionRectShader;
 
     QOpenGLShaderProgram _compositeElementShader;
     ScreenPass _screenPass;
@@ -336,14 +337,9 @@ private:
     float _outlineScale = 1.0f;
     float _viewportFraction = 1.0f;
 
-    QOpenGLShaderProgram _selectionMarkerShader;
-    QOpenGLBuffer _selectionMarkerDataBuffer;
-    QOpenGLVertexArrayObject _selectionMarkerDataVAO;
-
     QOpenGLVertexArrayObject _screenQuadVAO;
     QOpenGLBuffer _screenQuadDataBuffer;
 
-    void prepareSelectionMarkerVAO();
     void prepareScreenQuad();
 
     std::vector<size_t> gpuGraphDataRenderOrder() const;
@@ -441,7 +437,7 @@ protected:
 
     void renderText(GPUGraphData& gpuGraphData, const PixelScaleRange& pixelScale);
     void renderGraph();
-    void render2D(QRect selectionRect = {});
+    void drawSelectionRect(GLuint framebuffer, const QRect& selectionRect);
 
     enum class Type : unsigned char
     {

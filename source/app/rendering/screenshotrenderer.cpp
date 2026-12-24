@@ -162,7 +162,6 @@ void ScreenshotRenderer::render()
     do
     {
         renderGraph();
-        render2D();
         compositeInto(_screenshotFBO, GraphRendererCore::Type::Color);
     }
     while(_frameAccumulator.accumulating());

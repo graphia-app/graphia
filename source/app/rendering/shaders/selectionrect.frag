@@ -17,12 +17,29 @@
  * along with Graphia.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-in vec2 vPosition;
-in vec3 vColor;
+// The rectangle dragged out to select nodes, in the style of a selected element
 
-layout (location = 3) out vec4 fragColor;
+#ifdef GL_ES
+// Positions across the whole image need more than medium precision
+precision highp float;
+#endif
+
+#include "outline.glsl"
+#include "selection.glsl"
+
+layout (location = 0) out vec4 fragColor;
+
+uniform vec4 highlightColor;
+uniform vec4 rectangle; // Left, bottom, right and top, in pixels
 
 void main()
 {
-    fragColor = vec4(vColor, 1.0);
+    vec2 beyondSides = max(rectangle.xy - gl_FragCoord.xy, gl_FragCoord.xy - rectangle.zw);
+    float outside = length(max(beyondSides, 0.0)) + min(max(beyondSides.x, beyondSides.y), 0.0);
+
+    if(outside > OUTSIDE * outlinePixel())
+        discard;
+
+    float alpha = outside > -INSIDE * outlinePixel() ? 1.0 : INTERIOR_ALPHA;
+    fragColor = vec4(highlightColor.rgb, 1.0) * alpha;
 }

@@ -650,13 +650,13 @@ GraphRendererCore::GraphRendererCore() :
     _outlineShader.setUniformValue("blendWeights", 1);
     _outlineShader.release();
     ShaderTools::loadShaderProgram(_selectionShader, u":/shaders/fullscreen.vert"_s, u":/shaders/selection.frag"_s);
+    ShaderTools::loadShaderProgram(_selectionRectShader, u":/shaders/fullscreen.vert"_s,
+        u":/shaders/selectionrect.frag"_s);
     ShaderTools::loadShaderProgram(_compositeElementShader, u":/shaders/fullscreen.vert"_s,
         u":/shaders/compositeelement.frag"_s);
     _compositeElementShader.bind();
     _compositeElementShader.setUniformValue("subElementTexture", 1);
     _compositeElementShader.release();
-
-    ShaderTools::loadShaderProgram(_selectionMarkerShader, u":/shaders/2d.vert"_s, u":/shaders/selectionMarker.frag"_s);
 
     ShaderTools::loadShaderProgram(_sdfShader, u":/shaders/screen.vert"_s, u":/shaders/sdf.frag"_s);
     ShaderTools::loadShaderProgram(_sdfBlocksShader, u":/shaders/screen.vert"_s, u":/shaders/sdfblocks.frag"_s);
@@ -666,7 +666,6 @@ GraphRendererCore::GraphRendererCore() :
         gpuGraphData.initialise(_elementShaders._nodes, _elementShaders._tracedEdges, _elementShaders._tracedLoops,
             _textShader);
 
-    prepareSelectionMarkerVAO();
     prepareScreenQuad();
 }
 
@@ -1337,28 +1336,6 @@ bool GraphRendererCore::resize(int width, int height)
     return FBOcomplete;
 }
 
-void GraphRendererCore::prepareSelectionMarkerVAO()
-{
-    _selectionMarkerDataVAO.create();
-
-    _selectionMarkerDataVAO.bind();
-    _selectionMarkerShader.bind();
-
-    _selectionMarkerDataBuffer.create();
-    _selectionMarkerDataBuffer.setUsagePattern(QOpenGLBuffer::DynamicDraw);
-    _selectionMarkerDataBuffer.bind();
-
-    _selectionMarkerShader.enableAttributeArray("position");
-    _selectionMarkerShader.enableAttributeArray("color");
-    _selectionMarkerShader.disableAttributeArray("texCoord");
-    _selectionMarkerShader.setAttributeBuffer("position", GL_FLOAT, 0, 2, 5 * sizeof(GLfloat));
-    _selectionMarkerShader.setAttributeBuffer("color", GL_FLOAT, 2 * sizeof(GLfloat), 3, 5 * sizeof(GLfloat));
-
-    _selectionMarkerDataBuffer.release();
-    _selectionMarkerDataVAO.release();
-    _selectionMarkerShader.release();
-}
-
 void GraphRendererCore::prepareScreenQuad()
 {
     if(!_screenQuadVAO.isCreated())
@@ -1521,78 +1498,25 @@ void GraphRendererCore::renderGraph()
     }
 }
 
-void GraphRendererCore::render2D(QRect selectionRect)
+void GraphRendererCore::drawSelectionRect(GLuint framebuffer, const QRect& selectionRect)
 {
-    if(_frameAccumulator.complete())
-        return;
-
-    const auto& renderOrder = gpuGraphDataRenderOrder();
-    const auto index = !renderOrder.empty() ? renderOrder.front() : 0;
-    auto& gpuGraphData = _gpuGraphData.at(index);
-
-    if(gpuGraphData.unused())
-        return;
-
-    glBindFramebuffer(GL_FRAMEBUFFER, gpuGraphData._fbo);
-
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_BACK);
-    glFrontFace(GL_CCW);
-
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     glViewport(0, 0, _width, _height);
 
-    QMatrix4x4 m;
-    m.ortho(0, static_cast<float>(_width), 0, static_cast<float>(_height), -1.0f, 1.0f);
+    glDisable(GL_DEPTH_TEST);
+    glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+    glEnable(GL_BLEND);
 
-    if(!selectionRect.isNull())
-    {
-        const QColor color(Qt::white);
+    _selectionRectShader.bind();
+    _selectionRectShader.setUniformValue("rectangle", QVector4D(
+        static_cast<float>(selectionRect.left()), static_cast<float>(_height - selectionRect.bottom()),
+        static_cast<float>(selectionRect.right()), static_cast<float>(_height - selectionRect.top())));
+    _selectionRectShader.setUniformValue("highlightColor",
+        u::pref(u"visuals/highlightColor"_s).value<QColor>());
+    _selectionRectShader.setUniformValue("outlineScale", _outlineScale);
+    _screenPass.draw(_selectionRectShader, {});
 
-        QRect r;
-        r.setLeft(selectionRect.left());
-        r.setRight(selectionRect.right());
-        r.setTop(_height - selectionRect.top());
-        r.setBottom(_height - selectionRect.bottom());
-
-        std::vector<GLfloat> quadData =
-        {
-            static_cast<GLfloat>(r.left()), static_cast<GLfloat>(r.bottom()),
-            static_cast<GLfloat>(color.redF()), static_cast<GLfloat>(color.blueF()), static_cast<GLfloat>(color.greenF()),
-            static_cast<GLfloat>(r.right()), static_cast<GLfloat>(r.bottom()),
-            static_cast<GLfloat>(color.redF()), static_cast<GLfloat>(color.blueF()), static_cast<GLfloat>(color.greenF()),
-            static_cast<GLfloat>(r.right()), static_cast<GLfloat>(r.top()),
-            static_cast<GLfloat>(color.redF()), static_cast<GLfloat>(color.blueF()), static_cast<GLfloat>(color.greenF()),
-
-            static_cast<GLfloat>(r.right()), static_cast<GLfloat>(r.top()),
-            static_cast<GLfloat>(color.redF()), static_cast<GLfloat>(color.blueF()), static_cast<GLfloat>(color.greenF()),
-            static_cast<GLfloat>(r.left()),  static_cast<GLfloat>(r.top()),
-            static_cast<GLfloat>(color.redF()), static_cast<GLfloat>(color.blueF()), static_cast<GLfloat>(color.greenF()),
-            static_cast<GLfloat>(r.left()),  static_cast<GLfloat>(r.bottom()),
-            static_cast<GLfloat>(color.redF()), static_cast<GLfloat>(color.blueF()), static_cast<GLfloat>(color.greenF()),
-        };
-
-        GLenum drawBuffers[] = {GL_NONE, GL_NONE, GL_NONE, GL_COLOR_ATTACHMENT3};
-        glDrawBuffers(4, static_cast<GLenum*>(drawBuffers));
-
-        _selectionMarkerDataBuffer.bind();
-        _selectionMarkerDataBuffer.allocate(quadData.data(), static_cast<int>(quadData.size() * sizeof(GLfloat)));
-
-        _selectionMarkerShader.bind();
-        _selectionMarkerShader.setUniformValue("projectionMatrix", m);
-
-        _selectionMarkerDataVAO.bind();
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-        _selectionMarkerDataVAO.release();
-
-        _selectionMarkerShader.release();
-        _selectionMarkerDataBuffer.release();
-
-        // Force rendering of the selection layer
-        gpuGraphData._elementsSelected = true;
-    }
-
-    glEnable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
 }
 
 void GraphRendererCore::compositeLayer(QOpenGLShaderProgram& shader, float alpha,

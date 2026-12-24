@@ -14,6 +14,7 @@
         <file>shaders/outline.glsl</file>
         <file>shaders/pixelbox.glsl</file>
         <file>shaders/projection.glsl</file>
+        <file>shaders/selection.glsl</file>
         <file>shaders/smaablending.glsl</file>
         <file>shaders/splatcompositor.glsl</file>
         <file>shaders/subelement.glsl</file>
@@ -41,8 +42,7 @@
         <file>shaders/screen.frag</file>
         <file>shaders/screen.vert</file>
         <file>shaders/selection.frag</file>
-        <file>shaders/selectionMarker.frag</file>
-        <file>shaders/2d.vert</file>
+        <file>shaders/selectionrect.frag</file>
         <file>shaders/textrender.frag</file>
         <file>shaders/textrender.vert</file>
         <file>shaders/sdf.frag</file>
