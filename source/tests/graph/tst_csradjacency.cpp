@@ -90,6 +90,40 @@ private slots:
             QCOMPARE(neighbourNames, expectedNames);
         }
     }
+
+    void edgeIds()
+    {
+        // Two edges between the same nodes, in opposite directions, and a loop
+        MutableGraph graph;
+        const auto a = graph.addNode();
+        const auto b = graph.addNode();
+        graph.addEdge(a, b);
+        graph.addEdge(b, a);
+        graph.addEdge(b, b);
+
+        const CSRAdjacency adjacency(graph);
+        const auto& nodeIds = graph.nodeIds();
+        const auto& starts = adjacency.neighbourStarts();
+        std::map<EdgeId, int> appearances;
+
+        QCOMPARE(adjacency.neighbourEdgeIds().size(), adjacency.neighbours().size());
+
+        for(size_t node = 0; node < adjacency.numNodes(); node++)
+        {
+            for(size_t i = starts.at(node); i < starts.at(node + 1); i++)
+            {
+                const auto edgeId = adjacency.neighbourEdgeIds().at(i);
+                const auto neighbour = adjacency.neighbours().at(i);
+
+                QCOMPARE(graph.edgeById(edgeId).oppositeId(nodeIds.at(node)), nodeIds.at(neighbour));
+                appearances[edgeId]++;
+            }
+        }
+
+        QCOMPARE(appearances.size(), graph.edgeIds().size());
+        for(const auto& [edgeId, count] : appearances)
+            QCOMPARE(count, 2);
+    }
 };
 } // namespace
 

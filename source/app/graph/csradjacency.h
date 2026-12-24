@@ -47,11 +47,15 @@ public:
     const std::vector<uint32_t>& neighbourStarts() const { return _neighbourStarts; }
     const std::vector<uint32_t>& neighbours() const { return _neighbours; }
 
+    // The edge that leads to each neighbour, in the same order as neighbours()
+    const std::vector<EdgeId>& neighbourEdgeIds() const { return _edgeIds; }
+
     std::span<const uint32_t> neighboursOf(size_t index) const;
 
 private:
     std::vector<uint32_t> _neighbourStarts;
     std::vector<uint32_t> _neighbours;
+    std::vector<EdgeId> _edgeIds;
 };
 
 #endif // CSRADJACENCY_H

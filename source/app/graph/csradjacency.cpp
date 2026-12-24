@@ -45,7 +45,15 @@ CSRAdjacency::CSRAdjacency(const IGraph& graph, const std::vector<NodeId>& nodeI
     std::partial_sum(_neighbourStarts.begin(), _neighbourStarts.end(), _neighbourStarts.begin());
 
     _neighbours.resize(_neighbourStarts.back());
+    _edgeIds.resize(_neighbourStarts.back());
     auto nextNeighbour = _neighbourStarts;
+
+    const auto addNeighbour = [&](uint32_t node, uint32_t neighbour, EdgeId edgeId)
+    {
+        const auto i = nextNeighbour.at(node)++;
+        _neighbours.at(i) = neighbour;
+        _edgeIds.at(i) = edgeId;
+    };
 
     for(const auto edgeId : edgeIds)
     {
@@ -53,8 +61,8 @@ CSRAdjacency::CSRAdjacency(const IGraph& graph, const std::vector<NodeId>& nodeI
         const auto source = nodeIndices.get(edge.sourceId());
         const auto target = nodeIndices.get(edge.targetId());
 
-        _neighbours.at(nextNeighbour.at(source)++) = target;
-        _neighbours.at(nextNeighbour.at(target)++) = source;
+        addNeighbour(source, target, edgeId);
+        addNeighbour(target, source, edgeId);
     }
 }
 
