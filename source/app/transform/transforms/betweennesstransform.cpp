@@ -20,6 +20,7 @@
 #include "betweennesstransform.h"
 
 #include "app/transform/transformedgraph.h"
+#include "app/graph/csradjacency.h"
 #include "app/graph/graphmodel.h"
 
 #include "shared/graph/grapharray.h"
@@ -29,6 +30,7 @@
 #include <thread>
 #include <atomic>
 #include <cstddef>
+#include <ranges>
 #include <vector>
 
 using namespace Qt::Literals::StringLiterals;
@@ -38,91 +40,104 @@ void BetweennessTransform::apply(TransformedGraph& target)
     setPhase(QObject::tr("Betweenness"));
     setProgress(0);
 
-    const auto& nodeIds = target.nodeIds();
-    const auto& edgeIds = target.edgeIds();
-    std::atomic_int progress(0);
+    const CSRAdjacency adjacency(target);
+    const auto numNodes = adjacency.numNodes();
+    const auto& neighbourStarts = adjacency.neighbourStarts();
+    const auto& neighbours = adjacency.neighbours();
 
     struct BetweennessArrays
     {
-        explicit BetweennessArrays(TransformedGraph& graph) :
-            nodeBetweenness(graph, 0.0),
-            edgeBetweenness(graph, 0.0)
+        BetweennessArrays(const TransformedGraph& graph, size_t size) :
+            nodeBetweenness(size, 0.0),
+            edgeBetweenness(graph, 0.0),
+            sigma(size, 0.0),
+            distance(size, -1),
+            delta(size, 0.0)
         {}
 
-        NodeArray<double> nodeBetweenness;
+        std::vector<double> nodeBetweenness;
         EdgeArray<double> edgeBetweenness;
+
+        // These are reset after each source node
+        std::vector<double> sigma;
+        std::vector<int> distance;
+        std::vector<double> delta;
+        std::vector<uint32_t> visitOrder;
     };
 
     std::vector<BetweennessArrays> betweennessArrays(
         std::thread::hardware_concurrency(),
-        BetweennessArrays{target});
+        BetweennessArrays{target, numNodes});
 
-    parallel_for(nodeIds.begin(), nodeIds.end(),
-    [&](NodeId nodeId, size_t threadIndex)
+    std::atomic<uint32_t> nextSource(0);
+    std::atomic_int progress(0);
+
+    // Sources vary in cost, so each thread takes another whenever it finishes one
+    parallel_for(betweennessArrays.begin(), betweennessArrays.end(),
+    [&](BetweennessArrays& arrays)
     {
-        if(cancelled())
-            return;
+        auto& [nodeBetweenness, edgeBetweenness, sigma, distance, delta, visitOrder] = arrays;
 
-        auto& arrays = betweennessArrays.at(threadIndex);
-        auto& _nodeBetweenness = arrays.nodeBetweenness;
-        auto& _edgeBetweenness = arrays.edgeBetweenness;
-
-        // Brandes algorithm
-        NodeArray<std::vector<NodeId>> predecessors(target);
-        NodeArray<double> sigma(target, 0.0);
-        NodeArray<int64_t> distance(target, -1);
-        NodeArray<double> delta(target, 0.0);
-
-        // The BFS visits nodes in order of distance, so reversing it gives Brandes' stack
-        std::vector<NodeId> visitOrder;
-
-        sigma[nodeId] = 1.0;
-        distance[nodeId] = 0;
-        visitOrder.push_back(nodeId);
-
-        for(size_t head = 0; head < visitOrder.size() && !cancelled(); head++)
+        for(auto source = nextSource++; source < numNodes && !cancelled(); source = nextSource++)
         {
-            const auto other = visitOrder.at(head);
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+            // Brandes algorithm
+            sigma[source] = 1.0;
+            distance[source] = 0;
+            visitOrder.push_back(source);
 
-            for(const auto neighbour : target.neighboursOf(other))
+            for(size_t head = 0; head < visitOrder.size(); head++)
             {
-                if(distance[neighbour] < 0)
-                {
-                    visitOrder.push_back(neighbour);
-                    distance[neighbour] = distance[other] + 1;
-                }
+                const auto node = visitOrder[head];
+                const auto nextDistance = distance[node] + 1;
 
-                if(distance[neighbour] == distance[other] + 1)
+                for(const auto neighbour : adjacency.neighboursOf(node))
                 {
-                    sigma[neighbour] += sigma[other];
-                    predecessors[neighbour].push_back(other);
+                    if(distance[neighbour] < 0)
+                    {
+                        visitOrder.push_back(neighbour);
+                        distance[neighbour] = nextDistance;
+                    }
+
+                    if(distance[neighbour] == nextDistance)
+                        sigma[neighbour] += sigma[node];
                 }
             }
-        }
 
-        for(auto it = visitOrder.rbegin(); it != visitOrder.rend() && !cancelled(); ++it)
-        {
-            const auto other = *it;
-
-            for(const auto predecessor : predecessors[other])
+            // The BFS visits nodes in order of distance, so reversing it gives Brandes' stack
+            for(const auto node : visitOrder | std::views::reverse)
             {
-                const auto d = (sigma[predecessor] / sigma[other]) * (1.0 + delta[other]);
+                const auto predecessorDistance = distance[node] - 1;
+                const auto dependencyPerPath = (1.0 + delta[node]) / sigma[node];
 
-                // When there are multiple edges between the nodes, the predecessor appears
-                // once for each of them, so share each appearance across the edges
-                const auto edgeIdsBetween = target.edgeIdsBetween(predecessor, other);
-                for(const auto edgeId : edgeIdsBetween)
-                    _edgeBetweenness[edgeId] += d / static_cast<double>(edgeIdsBetween.size());
+                for(auto i = neighbourStarts[node]; i < neighbourStarts[node + 1]; i++)
+                {
+                    const auto neighbour = neighbours[i];
+                    if(distance[neighbour] != predecessorDistance)
+                        continue;
 
-                delta[predecessor] += d;
+                    const auto d = sigma[neighbour] * dependencyPerPath;
+                    edgeBetweenness[adjacency.neighbourEdgeIds()[i]] += d;
+                    delta[neighbour] += d;
+                }
+
+                if(node != source)
+                    nodeBetweenness[node] += delta[node];
             }
 
-            if(other != nodeId)
-                _nodeBetweenness[other] += delta[other];
-        }
+            for(const auto node : visitOrder)
+            {
+                sigma[node] = 0.0;
+                distance[node] = -1;
+                delta[node] = 0.0;
+            }
 
-        progress++;
-        setProgress(progress.load() * 100 / static_cast<int>(target.numNodes()));
+            visitOrder.clear();
+            // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+            progress++;
+            setProgress(progress.load() * 100 / static_cast<int>(numNodes));
+        }
     });
 
     setProgress(-1);
@@ -136,10 +151,10 @@ void BetweennessTransform::apply(TransformedGraph& target)
     // Each shortest path is found twice from each of its ends, so the totals are halved
     for(const auto& arrays : betweennessArrays)
     {
-        for(const auto nodeId : nodeIds)
-            nodeBetweenness[nodeId] += arrays.nodeBetweenness[nodeId] * 0.5;
+        for(size_t i = 0; i < numNodes; i++)
+            nodeBetweenness[target.nodeIds().at(i)] += arrays.nodeBetweenness.at(i) * 0.5;
 
-        for(const auto edgeId : edgeIds)
+        for(const auto edgeId : target.edgeIds())
             edgeBetweenness[edgeId] += arrays.edgeBetweenness[edgeId] * 0.5;
     }
 
