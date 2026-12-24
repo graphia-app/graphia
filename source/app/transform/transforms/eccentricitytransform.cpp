@@ -42,11 +42,6 @@ using namespace Qt::Literals::StringLiterals;
 void EccentricityTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Eccentricity"));
-    calculateDistances(target);
-}
-
-void EccentricityTransform::calculateDistances(TransformedGraph& target)
-{
     setProgress(0);
 
     const CSRAdjacency adjacency(target);

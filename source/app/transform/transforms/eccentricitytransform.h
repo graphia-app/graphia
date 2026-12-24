@@ -37,7 +37,6 @@ public:
 
 private:
     GraphModel* _graphModel = nullptr;
-    void calculateDistances(TransformedGraph& target);
 };
 
 class EccentricityTransformFactory : public GraphTransformFactory
