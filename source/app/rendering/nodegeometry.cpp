@@ -23,7 +23,9 @@
 
 void NodeGeometry::setPositions(const std::vector<NodeId>& nodeIds, const NodePositions& nodePositions)
 {
-    _geometry.resize(nodePositions.size() * 4);
+    const auto numValues = nodePositions.size() * 4;
+    _changed = _changed || numValues != _geometry.size();
+    _geometry.resize(numValues);
 
     if(!nodeIds.empty())
     {
@@ -36,9 +38,9 @@ void NodeGeometry::setPositions(const std::vector<NodeId>& nodeIds, const NodePo
         const auto position = nodePositions.get(nodeId);
         auto* texel = texelFor(nodeId);
 
-        texel[0] = position.x();
-        texel[1] = position.y();
-        texel[2] = position.z();
+        set(texel[0], position.x());
+        set(texel[1], position.y());
+        set(texel[2], position.z());
 
         _bounds.expandToInclude(position);
     }
@@ -46,7 +48,7 @@ void NodeGeometry::setPositions(const std::vector<NodeId>& nodeIds, const NodePo
 
 void NodeGeometry::setSize(NodeId nodeId, float size)
 {
-    texelFor(nodeId)[3] = size;
+    set(texelFor(nodeId)[3], size);
 }
 
 QVector3D NodeGeometry::position(NodeId nodeId) const
@@ -59,14 +61,22 @@ void NodeGeometry::copyFrom(const NodeGeometry& other)
 {
     _geometry = other._geometry;
     _bounds = other._bounds;
+    _changed = true;
 }
 
 void NodeGeometry::upload()
 {
     _texels.upload(_geometry);
+    _changed = false;
 }
 
 GLfloat* NodeGeometry::texelFor(NodeId nodeId)
 {
     return &_geometry.at(static_cast<size_t>(nodeId) * 4);
+}
+
+void NodeGeometry::set(GLfloat& value, float newValue)
+{
+    _changed = _changed || newValue != value;
+    value = newValue;
 }

@@ -25,6 +25,7 @@
 #include "app/ui/qml/Graphia/Utils/preferences.h"
 
 #include <QDesktopServices>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QLineF>
 #include <QObject>
@@ -36,7 +37,9 @@
 #include <QUrl>
 #include <QVariantMap>
 
+#include <algorithm>
 #include <cmath>
+#include <functional>
 #include <map>
 
 using namespace Qt::Literals::StringLiterals;
@@ -107,6 +110,63 @@ class TestRendering : public RenderTest
         }
 
         return count;
+    }
+
+    // Whether a position, in device independent units, is in the part of a grab to compare
+    using Compared = std::function<bool(QPointF)>;
+
+    static Compared outsideCircle(QPointF centre, qreal radius)
+    {
+        return [centre, radius](QPointF position) { return QLineF(position, centre).length() > radius; };
+    }
+
+    // The most that any channel differs by between two grabs
+    static int largestDifference(const QImage& from, const QImage& to, const Compared& compared)
+    {
+        int largest = 0;
+        const auto dpr = from.devicePixelRatio();
+
+        for(int y = 0; y < from.height(); y++)
+        {
+            for(int x = 0; x < from.width(); x++)
+            {
+                if(!compared(QPointF(x / dpr, y / dpr)))
+                    continue;
+
+                const auto a = from.pixel(x, y);
+                const auto b = to.pixel(x, y);
+                largest = std::max({largest, std::abs(qRed(a) - qRed(b)),
+                    std::abs(qGreen(a) - qGreen(b)), std::abs(qBlue(a) - qBlue(b))});
+            }
+        }
+
+        return largest;
+    }
+
+    static constexpr int AccumulateAndHandOverMs = 2500;
+
+    // The window once its interim frame has given way to the accumulated one
+    QImage grabAccumulated()
+    {
+        QTest::qWait(AccumulateAndHandOverMs);
+        return grab();
+    }
+
+    // The most that any channel differs by at any time while frames are drawn
+    // Fading to the accumulated frame can round a channel by one level
+    int largestDifferenceWithin(int milliseconds, const QImage& from, const Compared& compared)
+    {
+        int largest = 0;
+
+        QElapsedTimer timer;
+        timer.start();
+        while(timer.elapsed() < milliseconds)
+        {
+            largest = std::max(largest, largestDifference(from, _window->grabWindow(), compared));
+            QTest::qWait(1);
+        }
+
+        return largest;
     }
 
     // The labels are drawn in a dark colour against the light background
@@ -288,6 +348,46 @@ private slots:
 
         QCOMPARE(differences(unselected, selected, a._centre, a._radius * 1.5), 0);
         QVERIFY(differences(unselected, selected, b._centre, b._radius * 1.5) > 20);
+    }
+
+    void selectionLeavesTheRestAccumulated_data()
+    {
+        QTest::addColumn<int>("showNodeText");
+
+        QTest::newRow("unlabelled") << static_cast<int>(TextState::Off);
+        QTest::newRow("labelled") << static_cast<int>(TextState::Selected);
+    }
+
+    void selectionLeavesTheRestAccumulated()
+    {
+        QFETCH(const int, showNodeText);
+        setPref(u"visuals/showNodeText"_s, showNodeText);
+
+        QVERIFY(openTriangle());
+        QVERIFY(colourTriangle());
+
+        const auto interim = grab();
+        const auto b = find(interim, Qt::green);
+        const auto aroundNode = b._radius * 1.5;
+        const auto aroundLabel = b._radius * 4.0;
+
+        setPref(u"visuals/improveStaticImages"_s, true);
+        const auto unselected = grabAccumulated();
+        QVERIFY(largestDifference(interim, unselected, outsideCircle(b._centre, aroundLabel)) > 10);
+
+        QVERIFY(changeVisuals([this] { _document->selectNodes({nodeId(u"b"_s)}); }));
+        const auto whileSelected = largestDifferenceWithin(AccumulateAndHandOverMs, unselected,
+            outsideCircle(b._centre, aroundLabel));
+        QVERIFY2(whileSelected <= 1, qPrintable(QString::number(whileSelected)));
+        QVERIFY(largestDifference(unselected, grab(), [](QPointF) { return true; }) > 10);
+
+        // The label must go at once
+        QVERIFY(changeVisuals([this] { _document->selectNone(); }));
+        const auto onceDeselected = largestDifferenceWithin(AccumulateAndHandOverMs, unselected,
+            outsideCircle(b._centre, aroundNode));
+        QVERIFY2(onceDeselected <= 1, qPrintable(QString::number(onceDeselected)));
+
+        QCOMPARE(grab(), unselected);
     }
 
     void filteredNodesAreNotDrawn()

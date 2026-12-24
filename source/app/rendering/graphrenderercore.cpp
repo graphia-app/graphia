@@ -1177,7 +1177,7 @@ size_t GraphRendererCore::numElementsDrawn() const
 
 void GraphRendererCore::uploadGPUGraphData()
 {
-    _frameAccumulator.restart();
+    _frameAccumulator.restartWhereNecessary();
 
     for(auto& gpuGraphData : _gpuGraphData)
     {
@@ -1242,7 +1242,9 @@ void GraphRendererCore::uploadComponentDataWithOffset(QVector2D sampleOffset)
 
 void GraphRendererCore::uploadNodeGeometry()
 {
-    _frameAccumulator.restart();
+    if(_nodeGeometry.changed())
+        _frameAccumulator.restart();
+
     _nodeGeometry.upload();
     _loopOrientations.upload();
 }

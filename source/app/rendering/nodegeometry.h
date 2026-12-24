@@ -44,6 +44,8 @@ public:
     const BoundingBox3D& bounds() const { return _bounds; }
 
     void copyFrom(const NodeGeometry& other);
+
+    bool changed() const { return _changed; }
     void upload();
 
     void bind(GLenum textureUnit) { _texels.bind(textureUnit); }
@@ -52,9 +54,11 @@ public:
 private:
     std::vector<GLfloat> _geometry;
     BoundingBox3D _bounds;
+    bool _changed = true;
     TexelBuffer _texels;
 
     GLfloat* texelFor(NodeId nodeId);
+    void set(GLfloat& value, float newValue);
 };
 
 #endif // NODEGEOMETRY_H
