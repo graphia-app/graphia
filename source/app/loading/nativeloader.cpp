@@ -25,6 +25,7 @@
 #include "app/application.h"
 #include "app/graph/graphmodel.h"
 #include "app/graph/mutablegraph.h"
+#include "app/transform/graphtransformconfigparser.h"
 
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/grapharray_json.h"
@@ -279,6 +280,60 @@ static bool parseHeader(const QUrl& url, Header* header = nullptr)
     return true;
 }
 
+static std::unique_ptr<TransformCache> transformCacheFrom(const json& jsonResults, GraphModel& graphModel)
+{
+    auto transformCache = std::make_unique<TransformCache>(graphModel);
+
+    for(const auto& jsonResult : jsonResults)
+    {
+        try
+        {
+            TransformCache::Result result;
+            result._index = jsonResult.at("index").get<int>();
+            result._precursorHash = jsonResult.at("precursorHash").get<QString>();
+
+            GraphTransformConfigParser parser;
+            if(!parser.parse(jsonResult.at("config").get<QString>()))
+                continue;
+
+            result._config = parser.result();
+
+            for(const auto& [requestedName, assignedName] : jsonResult.at("assignedAttributeNames").items())
+                result._assignedAttributeNames.emplace(QString::fromStdString(requestedName), assignedName.get<QString>());
+
+            bool success = true;
+            for(const auto& [name, jsonAttribute] : jsonResult.at("attributes").items())
+            {
+                const auto attributeName = QString::fromStdString(name);
+
+                Attribute attribute;
+                success = attribute.load(jsonAttribute);
+                if(!success)
+                    break;
+
+                const auto* declaration = graphModel.attributeDeclaration(result.requestedAttributeName(attributeName));
+                if(declaration != nullptr)
+                {
+                    attribute.setDisplayName(declaration->_displayName)
+                        .setDisplayValueFns(declaration->_displayValueFns);
+                }
+
+                result._addedOrChangedAttributes.emplace(attributeName, attribute);
+            }
+
+            if(success)
+                transformCache->addLoaded(std::move(result));
+        }
+        catch(const json::exception& e)
+        {
+            // The transform will be applied instead
+            qDebug() << "Failed to load transform result" << e.what();
+        }
+    }
+
+    return transformCache;
+}
+
 bool Loader::parse(const QUrl& url, IGraphModel* igraphModel)
 {
     try
@@ -416,6 +471,11 @@ bool Loader::parseNativeFile(const QUrl& url, IGraphModel* igraphModel)
         for(const auto& transform : jsonBody["transforms"])
             _transforms.append(QString::fromStdString(transform));
     }
+
+    // Only loading transform results when the file version matches the application
+    // version prevents us from restoring potentially stale ones
+    if(version == NativeSaver::Version && jsonBody.contains("transformResults"))
+        _transformCache = transformCacheFrom(jsonBody["transformResults"], *graphModel);
 
     if(jsonBody.contains("visualisations"))
     {

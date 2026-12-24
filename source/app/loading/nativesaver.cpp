@@ -31,6 +31,7 @@
 #include "app/attributes/enrichmenttablemodel.h"
 #include "app/graph/graphmodel.h"
 #include "app/graph/mutablegraph.h"
+#include "app/transform/transformcache.h"
 #include "app/ui/document.h"
 
 #include <zlib.h>
@@ -165,6 +166,60 @@ static json enrichmentTableModelAsJson(const EnrichmentTableModel& table)
     return jsonObject;
 }
 
+static json transformResultsAsJson(const GraphModel& graphModel)
+{
+    json jsonResults = json::array();
+
+    const IGraph* graph = &graphModel.mutableGraph();
+
+    const auto resultAsJson = [&graphModel, &graph](const TransformCache::Result& result) -> json
+    {
+        json jsonAttributes = json::object();
+
+        for(const auto& [attributeName, attribute] : result._addedOrChangedAttributes)
+        {
+            if(attribute.hasDisplayValues() && !graphModel.attributeIsDeclared(result.requestedAttributeName(attributeName)))
+                return {};
+
+            auto jsonAttribute = attribute.save(*graph);
+            if(jsonAttribute.is_null())
+                return {};
+
+            jsonAttributes[attributeName.toStdString()] = std::move(jsonAttribute);
+        }
+
+        json jsonAssignedNames = json::object();
+        for(const auto& [requestedName, assignedName] : result._assignedAttributeNames)
+            jsonAssignedNames[requestedName.toStdString()] = assignedName;
+
+        return
+        {
+            {"index", result._index},
+            {"config", result._config.asString()},
+            {"precursorHash", result._precursorHash},
+            {"attributes", std::move(jsonAttributes)},
+            {"assignedAttributeNames", std::move(jsonAssignedNames)}
+        };
+    };
+
+    for(const auto& resultSet : graphModel.transformCache().resultSets())
+    {
+        for(const auto& result : resultSet)
+        {
+            if(result.changesGraph())
+                graph = result._graph.get();
+            else if(!result._precursorHash.isEmpty())
+            {
+                auto jsonResult = resultAsJson(result);
+                if(!jsonResult.is_null())
+                    jsonResults.push_back(std::move(jsonResult));
+            }
+        }
+    }
+
+    return jsonResults;
+}
+
 bool NativeSaver::save()
 {
     json jsonArray;
@@ -219,6 +274,7 @@ bool NativeSaver::save()
     content["3dshading"] = _content._shading3D;
 
     content["transforms"] = u::toQStringVector(_content._transforms);
+    content["transformResults"] = transformResultsAsJson(*graphModel);
     content["visualisations"] = u::toQStringVector(_content._visualisations);
 
     content["bookmarks"] = bookmarksAsJson(_content._bookmarks);

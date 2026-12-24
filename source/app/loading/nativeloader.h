@@ -28,6 +28,7 @@
 #include "app/layout/nodepositions.h"
 #include "app/rendering/graphrenderertypes.h"
 #include "app/attributes/enrichmenttablemodel.h"
+#include "app/transform/transformcache.h"
 
 #include <QString>
 #include <QStringList>
@@ -45,6 +46,7 @@ class Loader : public IParser
 private:
     IPluginInstance *_pluginInstance = nullptr;
     QStringList _transforms;
+    std::unique_ptr<TransformCache> _transformCache;
     QStringList _visualisations;
 
     std::map<QString, NodeIdSet> _bookmarks;
@@ -81,6 +83,7 @@ public:
 
     // cppcheck-suppress returnByReference
     QStringList transforms() const { return _transforms; }
+    TransformCache* transformCache() const { return _transformCache.get(); }
     // cppcheck-suppress returnByReference
     QStringList visualisations() const { return _visualisations; }
     const auto& bookmarks() const { return _bookmarks; }

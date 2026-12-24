@@ -27,6 +27,7 @@
 #include "app/layout/nodepositions.h"
 #include "app/loading/nativeloader.h"
 #include "app/loading/nativesaver.h"
+#include "app/transform/transformcache.h"
 
 #include "shared/utils/json.h"
 
@@ -218,6 +219,43 @@ json body(int version)
     return body;
 }
 
+// A file with a saved result for the second of its transforms, which puts every node in Cluster 7
+json bodyWithTransformResults()
+{
+    const auto attribute = [](int valueType, int flags, const json& values)
+    {
+        return json
+        {
+            {"elementType", 2}, {"valueType", valueType}, {"flags", flags}, {"values", values},
+            {"intMin", 0}, {"intMax", 0}, {"floatMin", 0.0}, {"floatMax", 0.0},
+            {"userDefined", false}, {"displayName", ""}, {"description", ""}
+        };
+    };
+
+    const json result =
+    {
+        {"index", 1},
+        {"config", "WeightedLouvainCluster using $Weight with Granularity = 0.5"},
+        {"precursorHash", "d1bf5ac77d6640e89033a089e932e5e90f98f374"},
+        {"attributes",
+        {
+            {"WeightedLouvainCluster", attribute(8, 44, {"Cluster 7", "Cluster 7", "Cluster 7"})},
+            {"WeightedLouvainClusterSize", attribute(2, 5, {nullptr, 2, 2})}
+        }},
+        {"assignedAttributeNames",
+        {
+            {"WeightedLouvainCluster", "WeightedLouvainCluster"},
+            {"WeightedLouvainClusterSize", "WeightedLouvainClusterSize"}
+        }}
+    };
+
+    auto content = body(NativeSaver::Version);
+    content["transforms"] = {R"(RemoveNodes where $Type == "x")", "WeightedLouvainCluster using $Weight"};
+    content["transformResults"] = json::array({result});
+
+    return content;
+}
+
 QByteArray readFile(const QString& fileName)
 {
     QFile file(fileName);
@@ -314,6 +352,22 @@ private:
         QCOMPARE(pluginInstance.loadedDataVersion(), 1);
     }
 
+    // Loads content then applies its transforms, as Document does
+    static std::unique_ptr<TestGraphModel> loadAndApplyTransforms(const QByteArray& content,
+        TestPluginInstance& pluginInstance)
+    {
+        auto model = load(content, pluginInstance);
+        if(model == nullptr)
+            return nullptr;
+
+        const auto* loader = model->parser<Loader>();
+        if(auto* transformCache = loader->transformCache(); transformCache != nullptr)
+            model->graphModel().setTransformCache(std::move(*transformCache));
+
+        const auto alerts = model->applyTransforms(loader->transforms());
+        return alerts.isEmpty() ? std::move(model) : nullptr;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -389,6 +443,106 @@ private slots:
         QVERIFY2(reloaded != nullptr, qPrintable(failureReason));
 
         verify(*reloaded, reloadedPluginInstance, version);
+    }
+
+    // Using a saved result is as if the transform had been applied, and it's saved again
+    void transformResults()
+    {
+        const auto version = NativeSaver::Version;
+        const auto content = bodyWithTransformResults();
+
+        auto withoutResults = content;
+        withoutResults.erase("transformResults");
+
+        TestPluginInstance appliedPluginInstance(&_plugin);
+        auto applied = loadAndApplyTransforms(nativeFile(header(version), withoutResults), appliedPluginInstance);
+        QVERIFY(applied != nullptr);
+
+        const auto cluster = u"Cluster 7"_s;
+        const auto verifyResults = [&applied, &cluster](TestGraphModel& model)
+        {
+            QCOMPARE(model.nodeNames(), (QStringList{u"b"_s, u"c"_s}));
+            QCOMPARE(model.nodeValue(u"WeightedLouvainCluster"_s, u"b"_s), cluster);
+            QCOMPARE(model.nodeValue(u"WeightedLouvainClusterSize"_s, u"b"_s), u"2"_s);
+
+            const auto& graphModel = model.graphModel();
+            const auto& appliedGraphModel = applied->graphModel();
+            QCOMPARE(graphModel.attributeNames(), appliedGraphModel.attributeNames());
+            QCOMPARE(graphModel.assignedAttributeNamesAtTransformIndex(1),
+                appliedGraphModel.assignedAttributeNamesAtTransformIndex(1));
+
+            const auto attribute = graphModel.attributeValueByName(u"WeightedLouvainCluster"_s);
+            const auto appliedAttribute = appliedGraphModel.attributeValueByName(u"WeightedLouvainCluster"_s);
+            QVERIFY(attribute.hasDisplayValues());
+            QCOMPARE(attribute.displayValue(cluster), appliedAttribute.displayValue(cluster));
+            QCOMPARE(attribute.displayName(), appliedAttribute.displayName());
+            QCOMPARE(attribute.flags(), appliedAttribute.flags());
+        };
+
+        TestPluginInstance pluginInstance(&_plugin);
+        auto model = loadAndApplyTransforms(nativeFile(header(version), content), pluginInstance);
+        QVERIFY(model != nullptr);
+        verifyResults(*model);
+        if(QTest::currentTestFailed())
+            return;
+
+        NativeSaver::Content savedContent;
+        savedContent._transforms = model->parser<Loader>()->transforms();
+
+        const QTemporaryDir dir;
+        const auto fileName = dir.filePath(u"saved"_s);
+
+        NativeSaver saver(QUrl::fromLocalFile(fileName), &model->graphModel(), savedContent, &pluginInstance, {}, {});
+        QVERIFY(saver.save());
+
+        TestPluginInstance reloadedPluginInstance(&_plugin);
+        auto reloaded = loadAndApplyTransforms(readFile(fileName), reloadedPluginInstance);
+        QVERIFY(reloaded != nullptr);
+        verifyResults(*reloaded);
+
+        // The first transform removes a, so the second has no value for it to save
+        QVERIFY(reloaded->nodeValue(u"WeightedLouvainCluster"_s, u"a"_s).isEmpty());
+    }
+
+    // The transform is applied when its saved result can't be used
+    void unusableTransformResults_data()
+    {
+        QTest::addColumn<int>("version");
+        QTest::addColumn<QByteArray>("results");
+
+        const auto version = NativeSaver::Version;
+        const auto results = bodyWithTransformResults().at("transformResults");
+
+        auto noAttributes = results;
+        noAttributes.at(0).erase("attributes");
+
+        auto valueOfWrongType = results;
+        valueOfWrongType.at(0).at("attributes").at("WeightedLouvainCluster").at("values").at(1) = 1;
+
+        auto unknownValueType = results;
+        unknownValueType.at(0).at("attributes").at("WeightedLouvainClusterSize").at("valueType") = 0;
+
+        QTest::newRow("older version") << version - 1 << QByteArray::fromStdString(results.dump());
+        QTest::newRow("no attributes") << version << QByteArray::fromStdString(noAttributes.dump());
+        QTest::newRow("value of wrong type") << version << QByteArray::fromStdString(valueOfWrongType.dump());
+        QTest::newRow("unknown value type") << version << QByteArray::fromStdString(unknownValueType.dump());
+        QTest::newRow("array of numbers") << version << QByteArray("[1]");
+        QTest::newRow("object") << version << QByteArray("{}");
+        QTest::newRow("string") << version << QByteArray(R"("x")");
+    }
+
+    void unusableTransformResults()
+    {
+        QFETCH(const int, version);
+        QFETCH(const QByteArray, results);
+
+        auto content = bodyWithTransformResults();
+        content["transformResults"] = json::parse(results.toStdString());
+
+        TestPluginInstance pluginInstance(&_plugin);
+        auto model = loadAndApplyTransforms(nativeFile(header(version), content), pluginInstance);
+        QVERIFY(model != nullptr);
+        QCOMPARE(model->nodeValue(u"WeightedLouvainCluster"_s, u"b"_s), u"Cluster 1"_s);
     }
 
     // A file saved by a release of the application, with gzip compression

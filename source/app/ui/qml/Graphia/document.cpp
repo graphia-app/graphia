@@ -55,6 +55,7 @@
 
 #include "app/transform/graphtransform.h"
 #include "app/transform/graphtransformconfigparser.h"
+#include "app/transform/transformcache.h"
 #include "app/transform/transformdisplaytext.h"
 #include "app/ui/visualisations/visualisationchannel.h"
 #include "app/ui/visualisations/visualisationinfo.h"
@@ -689,6 +690,9 @@ bool Document::openUrl(const QUrl& url, const QString& type, QString pluginName,
             // Don't waste time building transforms if we're not displaying the graph
             if(_graphDisplay != nullptr)
             {
+                if(auto* transformCache = completedLoader->transformCache(); transformCache != nullptr)
+                    _graphModel->setTransformCache(std::move(*transformCache));
+
                 _graphModel->buildTransforms(_graphTransforms, completedLoader);
 
                 if(completedParser->cancelled())

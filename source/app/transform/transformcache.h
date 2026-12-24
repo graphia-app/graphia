@@ -26,6 +26,7 @@
 
 #include <QString>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <utility>
@@ -78,6 +79,14 @@ public:
         std::vector<QString> referencedAttributeNames() const
         {
             return _config.referencedAttributeNames();
+        }
+
+        QString requestedAttributeName(const QString& assignedName) const
+        {
+            const auto it = std::ranges::find_if(_assignedAttributeNames,
+                [&assignedName](const auto& names) { return names.second == assignedName; });
+
+            return it != _assignedAttributeNames.end() ? it->first : QString{};
         }
 
         int _index = -1;
