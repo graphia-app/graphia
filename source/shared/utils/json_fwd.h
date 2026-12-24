@@ -48,8 +48,10 @@ void from_json(const json& j, QUrl& url);
 void from_json(const json& j, QVariant& v);
 
 json jsonArrayFrom(const std::vector<QString>& container, Progressable* progressable = nullptr);
+json jsonFrom(double value);
 
 json parseJsonFrom(const QByteArray& byteArray, IParser* parser = nullptr);
 json parseJsonFrom(const QString& filename);
+double parseJsonFrom(const json& jsonValue);
 
 #endif // JSON_FWD_H

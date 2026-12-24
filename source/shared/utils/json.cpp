@@ -32,6 +32,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -130,6 +132,18 @@ json jsonArrayFrom(const std::vector<QString> &container, Progressable *progress
     return array;
 }
 
+// JSON has no representation for non-finite numbers
+json jsonFrom(double value)
+{
+    if(std::isnan(value))
+        return "nan";
+
+    if(std::isinf(value))
+        return value > 0.0 ? "inf" : "-inf";
+
+    return value;
+}
+
 namespace
 {
 // This exists to avoid having to use exceptions for error handling
@@ -197,4 +211,17 @@ json parseJsonFrom(const QString &filename)
         return {};
 
     return parseJsonFrom(file.readAll());
+}
+
+double parseJsonFrom(const json &jsonValue)
+{
+    if(!jsonValue.is_string())
+        return jsonValue.get<double>();
+
+    const auto s = jsonValue.get<std::string>();
+
+    if(s == "nan")
+        return std::numeric_limits<double>::quiet_NaN();
+
+    return s == "inf" ? std::numeric_limits<double>::infinity() : -std::numeric_limits<double>::infinity();
 }
