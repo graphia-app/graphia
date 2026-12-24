@@ -27,6 +27,7 @@
 #include "shared/utils/namedbool.h"
 #include "shared/utils/statistics.h"
 #include "shared/utils/string.h"
+#include "shared/utils/json_fwd.h"
 
 #include "shared/attributes/attributeflag.h"
 #include "shared/attributes/valuetype.h"
@@ -607,6 +608,9 @@ public:
     // display name, where displayNameOf operates on the attribute name itself
     static QString fullyQualifiedDisplayName(const QString& name,
         const std::function<QString(const QString&)>& displayNameOf);
+
+    json save(const IGraph& graph) const;
+    bool load(const json& jsonObject);
 };
 
 #endif // ATTRIBUTE_H

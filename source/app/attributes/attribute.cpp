@@ -23,12 +23,20 @@
 
 #include "shared/graph/igraph.h"
 #include "shared/utils/container.h"
+#include "shared/utils/json.h"
 
 #include <QObject>
 #include <QRegularExpression>
 #include <QDebug>
 
+#include <cstddef>
+#include <limits>
+#include <memory>
 #include <optional>
+#include <type_traits>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -625,4 +633,133 @@ QString Attribute::fullyQualifiedDisplayName(const QString& name,
     }
 
     return displayName;
+}
+
+json Attribute::save(const IGraph& graph) const
+{
+    if(editable())
+        return {};
+
+    Q_ASSERT(!hasParameter() && metaData().isEmpty());
+
+    json jsonObject;
+
+    const auto saveValues = [&](const auto& elementIds)
+    {
+        json values = json::array();
+        std::vector<int> missing;
+
+        for(auto elementId : elementIds)
+        {
+            const auto index = static_cast<size_t>(elementId);
+
+            switch(valueType())
+            {
+            case ValueType::Int:    values[index] = valueOf<int>(elementId); break;
+            case ValueType::Float:  values[index] = jsonFrom(valueOf<double>(elementId)); break;
+            case ValueType::String: values[index] = valueOf<QString>(elementId); break;
+            default: break;
+            }
+
+            if(valueMissingOf(elementId))
+                missing.push_back(static_cast<int>(elementId));
+        }
+
+        jsonObject["values"] = std::move(values);
+
+        if(hasMissingValues())
+            jsonObject["missing"] = missing;
+    };
+
+    switch(elementType())
+    {
+    case ElementType::Node: saveValues(graph.nodeIds()); break;
+    case ElementType::Edge: saveValues(graph.edgeIds()); break;
+    default: return {};
+    }
+
+    jsonObject["valueType"] = static_cast<int>(valueType());
+    jsonObject["elementType"] = static_cast<int>(elementType());
+    jsonObject["flags"] = static_cast<int>(flags());
+    jsonObject["intMin"] = _.intMin;
+    jsonObject["intMax"] = _.intMax;
+    jsonObject["floatMin"] = jsonFrom(_.floatMin);
+    jsonObject["floatMax"] = jsonFrom(_.floatMax);
+    jsonObject["userDefined"] = _.userDefined;
+    jsonObject["displayName"] = _.displayName;
+    jsonObject["description"] = _.description;
+
+    return jsonObject;
+}
+
+bool Attribute::load(const json& jsonObject)
+{
+    const auto valueFnFromJson = []<typename T, typename E>(const json& jsonValues)
+    {
+        std::vector<T> values;
+        values.reserve(jsonValues.size());
+
+        for(const auto& jsonValue : jsonValues)
+        {
+            if(jsonValue.is_null())
+                values.emplace_back();
+            else if constexpr(std::is_same_v<T, double>)
+                values.push_back(parseJsonFrom(jsonValue));
+            else
+                values.push_back(jsonValue.get<T>());
+        }
+
+        // Shared, as attributes are copied frequently
+        return [values = std::make_shared<const std::vector<T>>(std::move(values))](E elementId)
+        {
+            const auto index = static_cast<size_t>(elementId);
+            return index < values->size() ? values->at(index) : T{};
+        };
+    };
+
+    const auto loadValues = [&]<typename E>
+    {
+        const auto& values = jsonObject.at("values");
+
+        switch(static_cast<ValueType>(jsonObject.at("valueType").get<int>()))
+        {
+        case ValueType::Int:    setIntValueFn(valueFnFromJson.operator()<int, E>(values)); break;
+        case ValueType::Float:  setFloatValueFn(valueFnFromJson.operator()<double, E>(values)); break;
+        case ValueType::String: setStringValueFn(valueFnFromJson.operator()<QString, E>(values)); break;
+        default: return false;
+        }
+
+        if(jsonObject.contains("missing"))
+        {
+            const auto missing = std::make_shared<const std::unordered_set<int>>(
+                jsonObject.at("missing").get<std::unordered_set<int>>());
+
+            setValueMissingFn([missing](E elementId) { return missing->contains(static_cast<int>(elementId)); });
+        }
+
+        return true;
+    };
+
+    bool success = false;
+
+    switch(static_cast<ElementType>(jsonObject.at("elementType").get<int>()))
+    {
+    case ElementType::Node: success = loadValues.operator()<NodeId>(); break;
+    case ElementType::Edge: success = loadValues.operator()<EdgeId>(); break;
+    default: break;
+    }
+
+    if(!success)
+        return false;
+
+    _.flags = static_cast<AttributeFlag>(jsonObject.at("flags").get<int>());
+    _.intMin = jsonObject.at("intMin").get<int>();
+    _.intMax = jsonObject.at("intMax").get<int>();
+    _.floatMin = parseJsonFrom(jsonObject.at("floatMin"));
+    _.floatMax = parseJsonFrom(jsonObject.at("floatMax"));
+    _.userDefined = jsonObject.at("userDefined").get<bool>();
+    _.displayName = jsonObject.at("displayName").get<QString>();
+    _.description = jsonObject.at("description").get<QString>();
+
+    return true;
 }

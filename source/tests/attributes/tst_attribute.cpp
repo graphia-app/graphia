@@ -26,6 +26,7 @@
 
 #include "shared/graph/elementid.h"
 #include "shared/graph/igraphcomponent.h"
+#include "shared/utils/json.h"
 
 #include <QString>
 #include <QStringList>
@@ -544,6 +545,62 @@ private slots:
         QCOMPARE(model.graphModel().attributeStoredValue(u"Shown"_s, u"Sant"_s), u"True"_s);
         QCOMPARE(model.graphModel().attributeDisplayValue(u"Missing"_s, u"True"_s), u"True"_s);
         QCOMPARE(model.graphModel().attributeStoredValue(u"Missing"_s, u"Sant"_s), u"Sant"_s);
+    }
+
+    void saveAndLoad()
+    {
+        // Via text, as in a file
+        const auto reloaded = [this](const Attribute& attribute)
+        {
+            Attribute loaded;
+            if(!loaded.load(json::parse(attribute.save(_model->graph()).dump())))
+                return Attribute{};
+
+            return loaded;
+        };
+
+        const auto ids = nodeIds();
+        const std::map<NodeId, double> doubles{{ids.at(0), 0.1}, {ids.at(1), std::nan("")},
+            {ids.at(2), std::numeric_limits<double>::infinity()}, {ids.at(3), -std::numeric_limits<double>::infinity()}};
+
+        Attribute original;
+        original.setFloatValueFn([doubles](NodeId nodeId) { return doubles.at(nodeId); })
+            .setValueMissingFn([missing = ids.at(3)](NodeId nodeId) { return nodeId == missing; })
+            .setDisplayName(u"Name"_s)
+            .setDescription(u"Description"_s)
+            .setFlag(AttributeFlag::AutoRange);
+
+        const auto floats = reloaded(original);
+        QCOMPARE(floats.valueType(), ValueType::Float);
+        QCOMPARE(floats.elementType(), ElementType::Node);
+        QCOMPARE(floats.floatValueOf(ids.at(0)), 0.1);
+        QVERIFY(std::isnan(floats.floatValueOf(ids.at(1))));
+        QCOMPARE(floats.floatValueOf(ids.at(2)), std::numeric_limits<double>::infinity());
+        QCOMPARE(floats.floatValueOf(ids.at(3)), -std::numeric_limits<double>::infinity());
+        QVERIFY(!floats.valueMissingOf(ids.at(0)));
+        QVERIFY(floats.valueMissingOf(ids.at(3)));
+        QCOMPARE(floats.displayName(), u"Name"_s);
+        QCOMPARE(floats.description(), u"Description"_s);
+        QVERIFY(floats.testFlag(AttributeFlag::AutoRange));
+
+        const auto strings = reloaded(stringAttribute({u"é"_s, u""_s, u"\"q\""_s, u"d"_s}));
+        QCOMPARE(strings.stringValueOf(ids.at(0)), u"é"_s);
+        QCOMPARE(strings.stringValueOf(ids.at(1)), u""_s);
+        QCOMPARE(strings.stringValueOf(ids.at(2)), u"\"q\""_s);
+        QVERIFY(!strings.hasMissingValues());
+
+        Attribute edgeAttribute;
+        edgeAttribute.setIntValueFn([](EdgeId edgeId) { return static_cast<int>(edgeId) - 5; });
+
+        const auto ints = reloaded(edgeAttribute);
+        QCOMPARE(ints.valueType(), ValueType::Int);
+        QCOMPARE(ints.elementType(), ElementType::Edge);
+        for(const auto edgeId : _model->graph().edgeIds())
+            QCOMPARE(ints.intValueOf(edgeId), static_cast<int>(edgeId) - 5);
+
+        // An editable attribute is more than its values
+        edgeAttribute.setSetValueFn([](EdgeId, const QString&) {});
+        QVERIFY(edgeAttribute.save(_model->graph()).is_null());
     }
 };
 } // namespace
