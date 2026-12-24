@@ -201,6 +201,7 @@ public:
     QString attributeDisplayName(const QString& name) const override;
     QString attributeDisplayValue(const QString& name, const QString& value) const override;
     QString attributeStoredValue(const QString& name, const QString& displayValue) const;
+    const AttributeDeclaration* attributeDeclaration(const QString& name) const;
     bool attributeIsDeclared(const QString& name) const override;
     bool attributeIsValid(const QString& name) const;
     Attribute attributeValueByName(const QString& name) const;

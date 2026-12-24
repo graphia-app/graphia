@@ -1119,9 +1119,14 @@ QString GraphModel::attributeStoredValue(const QString& name, const QString& dis
     return attribute != nullptr ? attribute->storedValue(displayValue) : displayValue;
 }
 
+const AttributeDeclaration* GraphModel::attributeDeclaration(const QString& name) const
+{
+    return _->_application->attributeDeclaration(name, _plugin);
+}
+
 bool GraphModel::attributeIsDeclared(const QString& name) const
 {
-    return _->_application->attributeDeclaration(name, _plugin) != nullptr;
+    return attributeDeclaration(name) != nullptr;
 }
 
 QString GraphModel::attributeDisplayName(const QString& name) const
@@ -1137,7 +1142,7 @@ QString GraphModel::attributeDisplayName(const QString& name) const
         if(attribute != nullptr && !attribute->displayName().isEmpty())
             return attribute->displayName();
 
-        const auto* declaredAttribute = _->_application->attributeDeclaration(attributeName, _plugin);
+        const auto* declaredAttribute = attributeDeclaration(attributeName);
         if(declaredAttribute != nullptr && !declaredAttribute->_displayName.isEmpty())
             return declaredAttribute->_displayName;
 
