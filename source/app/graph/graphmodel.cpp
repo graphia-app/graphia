@@ -641,6 +641,16 @@ void GraphModel::cancelTransformBuild()
     _->_transformedGraph.cancelRebuild();
 }
 
+const TransformCache& GraphModel::transformCache() const
+{
+    return _->_transformedGraph.cache();
+}
+
+void GraphModel::setTransformCache(TransformCache&& transformCache)
+{
+    _->_transformedGraph.setCache(std::move(transformCache));
+}
+
 QStringList GraphModel::availableTransformNames() const
 {
     QStringList stringList;

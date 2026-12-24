@@ -56,6 +56,9 @@ public:
     void clearTransforms() { _transforms.clear(); }
     size_t numTransforms() const { return _transforms.size(); }
 
+    const TransformCache& cache() const { return _cache; }
+    void setCache(TransformCache&& cache) { _cache = std::move(cache); }
+
     bool onAttributeValuesChangedExternally(const QStringList& changedAttributeNames);
 
     const std::vector<NodeId>& nodeIds() const override { return _target.nodeIds(); }

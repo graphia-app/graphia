@@ -55,6 +55,7 @@ class Application;
 class ICommand;
 class IPlugin;
 class Progressable;
+class TransformCache;
 
 struct ElementVisual;
 struct TextVisual;
@@ -150,6 +151,9 @@ public:
     QStringList transformsWithMissingParametersSetToDefault(const QStringList& transforms) const;
     void buildTransforms(const QStringList& transforms, Progressable* progressable);
     void cancelTransformBuild();
+
+    const TransformCache& transformCache() const;
+    void setTransformCache(TransformCache&& transformCache);
 
     QStringList availableTransformNames() const;
     const GraphTransformFactory* transformFactory(const QString& transformName) const;
