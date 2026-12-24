@@ -170,6 +170,7 @@ struct AttributeDeclaration
 {
     QString _name;
     QString _displayName;
+    IAttribute::DisplayValueFns _displayValueFns = {};
 };
 
 using AttributeDeclarations = std::vector<AttributeDeclaration>;

@@ -1027,7 +1027,9 @@ std::vector<QString> GraphModel::attributeNames(ElementType elementType) const
 
 Attribute& GraphModel::createAttribute(const AttributeDeclaration& declaration)
 {
-    return GraphModel::createAttribute(declaration._name).setDisplayName(declaration._displayName);
+    return GraphModel::createAttribute(declaration._name)
+        .setDisplayName(declaration._displayName)
+        .setDisplayValueFns(declaration._displayValueFns);
 }
 
 Attribute& GraphModel::createAttribute(QString name, QString* assignedName, QString clashHint)
