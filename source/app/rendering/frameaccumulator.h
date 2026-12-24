@@ -44,6 +44,10 @@ public:
     void setHandoverMilliseconds(int handoverMilliseconds) { _handoverMilliseconds = handoverMilliseconds; }
 
     void restart();
+
+    // Unchanged pixels stay on screen while the image accumulates again
+    void restartWhereNecessary();
+
     int msSinceRestart() const;
     bool complete() const;
     bool accumulating() const { return _enabled && !complete(); }
@@ -55,6 +59,7 @@ public:
     void add(GLuint image);
 
     GLuint beginInterimFrame();
+    void drawInterimFrame(GLuint framebuffer);
     void draw(GLuint framebuffer);
 
 private:
@@ -69,12 +74,19 @@ private:
     ScreenTexture _interimFrame{GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST};
     bool _interimFrameDrawn = false;
 
+    ScreenTexture _lastInterimFrame{GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST};
+    bool _keepUnchangedPixels = false;
+
+    // What the mean fades in over
+    ScreenTexture _publishedFrame{GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST};
+
     QElapsedTimer _restarted;
     QElapsedTimer _handover;
     int _handoverMilliseconds = 500;
     float _accumulatedAlpha = 0.0f;
 
     QOpenGLShaderProgram _copyShader;
+    QOpenGLShaderProgram _copyChangesShader;
     ScreenPass _screenPass;
 
     void drawMean(GLuint framebuffer, float alpha);

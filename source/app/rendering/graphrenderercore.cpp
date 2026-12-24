@@ -1708,11 +1708,14 @@ void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
         return;
     }
 
-    if(_frameAccumulator.nextFrameIsSample())
-        _frameAccumulator.add(_composite.texture());
-    else
+    if(!_frameAccumulator.nextFrameIsSample())
+    {
         _smaaAntialiasing.blend(_composite.texture(), _frameAccumulator.beginInterimFrame());
+        _frameAccumulator.drawInterimFrame(framebuffer);
+        return;
+    }
 
+    _frameAccumulator.add(_composite.texture());
     _frameAccumulator.draw(framebuffer);
 }
 

@@ -50,6 +50,7 @@
         <file>shaders/outline.frag</file>
         <file>shaders/compositeelement.frag</file>
         <file>shaders/copy.frag</file>
+        <file>shaders/copychanges.frag</file>
         <file>shaders/coverage.frag</file>
         <file>shaders/smaaedges.frag</file>
         <file>shaders/smaaweights.frag</file>

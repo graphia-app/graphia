@@ -41,6 +41,7 @@ public:
 
     // Leaves framebuffer bound
     void copyTo(GLuint framebuffer);
+    void copyFrom(GLuint framebuffer);
 
 private:
     GLint _internalFormat = 0;
