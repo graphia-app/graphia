@@ -245,6 +245,30 @@ private slots:
         QCOMPARE(model.edgeNumericValue(u"EdgeBetweenness"_s, u"b"_s, u"c"_s), 3.0);
     }
 
+    // Each diamond in the chain doubles the number of shortest paths along it, giving 2^70 in all
+    void manyShortestPathsBetweenness()
+    {
+        const int numDiamonds = 70;
+
+        QStringList edges;
+        for(int i = 0; i < numDiamonds; i++)
+        {
+            for(const auto& side : {u"top"_s, u"bottom"_s})
+            {
+                edges.append(u"joint%2-%1%2"_s.arg(side).arg(i));
+                edges.append(u"%1%2-joint%3"_s.arg(side).arg(i).arg(i + 1));
+            }
+        }
+
+        TestGraphModel model(edges);
+        QCOMPARE(model.applyTransforms({u"Betweenness"_s}), QStringList{});
+
+        // The middle joint is between the 105 nodes to its left and the 105 to its right, and
+        // is on one of the two paths between the top and bottom of each diamond it's part of
+        QCOMPARE(model.nodeNumericValue(u"NodeBetweenness"_s, u"joint35"_s), (105.0 * 105.0) + 1.0);
+        QCOMPARE(model.nodeNumericValue(u"NodeBetweenness"_s, u"joint0"_s), 0.5);
+    }
+
     void clustering_data()
     {
         QTest::addColumn<QString>("transform");

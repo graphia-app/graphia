@@ -69,7 +69,7 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
         // Brandes algorithm
         NodeArray<std::vector<NodeId>> predecessors(target);
-        NodeArray<int64_t> sigma(target, 0);
+        NodeArray<double> sigma(target, 0.0);
         NodeArray<int64_t> distance(target, -1);
         NodeArray<double> delta(target, 0.0);
 
@@ -106,8 +106,7 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
             for(const auto predecessor : predecessors[other])
             {
-                const auto d = (static_cast<double>(sigma[predecessor]) /
-                    static_cast<double>(sigma[other])) * (1.0 + delta[other]);
+                const auto d = (sigma[predecessor] / sigma[other]) * (1.0 + delta[other]);
 
                 // When there are multiple edges between the nodes, the predecessor appears
                 // once for each of them, so share each appearance across the edges
