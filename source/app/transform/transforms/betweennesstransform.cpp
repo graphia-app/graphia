@@ -47,16 +47,18 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
     struct BetweennessArrays
     {
-        BetweennessArrays(const TransformedGraph& graph, size_t size) :
-            nodeBetweenness(size, 0.0),
-            edgeBetweenness(graph, 0.0),
-            sigma(size, 0.0),
-            distance(size, -1),
-            delta(size, 0.0)
+        BetweennessArrays(size_t numNodes, size_t numNeighbours) :
+            nodeBetweenness(numNodes, 0.0),
+            neighbourBetweenness(numNeighbours, 0.0),
+            sigma(numNodes, 0.0),
+            distance(numNodes, -1),
+            delta(numNodes, 0.0)
         {}
 
         std::vector<double> nodeBetweenness;
-        EdgeArray<double> edgeBetweenness;
+
+        // Indexed like the neighbours, which the backward pass visits in order
+        std::vector<double> neighbourBetweenness;
 
         // These are reset after each source node
         std::vector<double> sigma;
@@ -67,7 +69,7 @@ void BetweennessTransform::apply(TransformedGraph& target)
 
     std::vector<BetweennessArrays> betweennessArrays(
         std::thread::hardware_concurrency(),
-        BetweennessArrays{target, numNodes});
+        BetweennessArrays{numNodes, neighbours.size()});
 
     std::atomic<uint32_t> nextSource(0);
     std::atomic_int progress(0);
@@ -76,7 +78,7 @@ void BetweennessTransform::apply(TransformedGraph& target)
     parallel_for(betweennessArrays.begin(), betweennessArrays.end(),
     [&](BetweennessArrays& arrays)
     {
-        auto& [nodeBetweenness, edgeBetweenness, sigma, distance, delta, visitOrder] = arrays;
+        auto& [nodeBetweenness, neighbourBetweenness, sigma, distance, delta, visitOrder] = arrays;
 
         for(auto source = nextSource++; source < numNodes && !cancelled(); source = nextSource++)
         {
@@ -117,7 +119,7 @@ void BetweennessTransform::apply(TransformedGraph& target)
                         continue;
 
                     const auto d = sigma[neighbour] * dependencyPerPath;
-                    edgeBetweenness[adjacency.neighbourEdgeIds()[i]] += d;
+                    neighbourBetweenness[i] += d;
                     delta[neighbour] += d;
                 }
 
@@ -154,8 +156,8 @@ void BetweennessTransform::apply(TransformedGraph& target)
         for(size_t i = 0; i < numNodes; i++)
             nodeBetweenness[target.nodeIds().at(i)] += arrays.nodeBetweenness.at(i) * 0.5;
 
-        for(const auto edgeId : target.edgeIds())
-            edgeBetweenness[edgeId] += arrays.edgeBetweenness[edgeId] * 0.5;
+        for(size_t i = 0; i < neighbours.size(); i++)
+            edgeBetweenness[adjacency.neighbourEdgeIds().at(i)] += arrays.neighbourBetweenness.at(i) * 0.5;
     }
 
     _graphModel->createAttribute(BetweennessTransformFactory::nodeBetweennessAttribute())
