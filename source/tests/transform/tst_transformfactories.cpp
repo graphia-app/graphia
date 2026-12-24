@@ -22,17 +22,26 @@
 
 #include "app/application.h"
 #include "app/graph/graphmodel.h"
+#include "app/loading/nativesaver.h"
 #include "app/transform/graphtransform.h"
 #include "app/ui/visualisations/visualisationchannel.h"
 
 #include "shared/loading/gmlfileparser.h"
+#include "shared/utils/container.h"
+#include "shared/utils/json.h"
 
+#include <QByteArray>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QString>
 #include <QStringList>
 #include <QTest>
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
+#include <utility>
 #include <vector>
 
 using namespace Qt::Literals::StringLiterals;
@@ -82,8 +91,9 @@ const GraphTransformFactory* factoryFor(const QString& name)
 }
 
 // A config for the transform, with the first of the user's attributes that fits each attribute
-// parameter, a condition that's true for some elements if it needs one, and default parameters
-QString configFor(const QString& name, const GraphTransformFactory& factory)
+// parameter, a condition that's true for some elements if it needs one, and default parameters,
+// other than the name of the attribute it creates, if one is given
+QString configFor(const QString& name, const GraphTransformFactory& factory, const QString& attributeName = {})
 {
     auto config = u"\"%1\""_s.arg(name);
 
@@ -105,6 +115,10 @@ QString configFor(const QString& name, const GraphTransformFactory& factory)
         }
     }
 
+    const auto nameParameter = u"Name"_s;
+    if(!attributeName.isEmpty() && factory.parameter(nameParameter).name() == nameParameter)
+        config += uR"( with "%1" = "%2")"_s.arg(nameParameter, attributeName);
+
     if(factory.requiresCondition())
     {
         switch(factory.elementType())
@@ -117,6 +131,65 @@ QString configFor(const QString& name, const GraphTransformFactory& factory)
 
     return config;
 }
+
+std::unique_ptr<TestGraphModel> createModel(const QByteArray& gml)
+{
+    return TestGraphModel::parse(gml, [](auto* userNodeData, auto* userEdgeData)
+        { return std::make_unique<GmlFileParser>(userNodeData, userEdgeData); });
+}
+
+// Three rings with edges across them and the same attributes as Gml. Some edges are loops and some
+// are parallel. The weights are mostly small, which makes the clusters sensitive to rounding errors
+QByteArray ringsGml()
+{
+    QString nodes;
+    QString edges;
+    int numNodes = 0;
+    int numEdges = 0;
+
+    for(const int ringSize : {60, 30, 10})
+    {
+        const int first = numNodes;
+
+        for(int i = 0; i < ringSize; i++)
+        {
+            nodes += uR"(node [ id %1 label "%1" score %2 count %3 kind "%4" ])"_s
+                .arg(numNodes).arg(0.5 + ((numNodes * 7) % 11)).arg(numNodes % 5).arg(numNodes % 3);
+            numNodes++;
+
+            for(const int target : {i + 1, i + 2, i * i})
+            {
+                edges += uR"(edge [ source %1 target %2 weight %3 rank %4 link "%5" ])"_s
+                    .arg(first + i).arg(first + (target % ringSize)).arg(1.5 / (1 + ((numEdges * 5) % 24)))
+                    .arg(numEdges % 4).arg(numEdges % 3);
+                numEdges++;
+            }
+        }
+    }
+
+    return u"graph [ directed 1 %1 %2 ]"_s.arg(nodes, edges).toUtf8();
+}
+
+// Floats needn't be identical, as the last digits depend on the compiler and the order of threads
+bool equivalent(const json& a, const json& b)
+{
+    const auto flatA = a.flatten();
+    const auto flatB = b.flatten();
+
+    return flatA.size() == flatB.size() && std::ranges::all_of(flatA.items(), [&flatB](const auto& item)
+    {
+        const auto it = flatB.find(item.key());
+        if(it == flatB.end())
+            return false;
+
+        if(!item.value().is_number_float() || !it->is_number_float())
+            return item.value() == *it;
+
+        const auto x = item.value().template get<double>();
+        const auto y = it->template get<double>();
+        return std::abs(x - y) <= 1e-6 * std::max(std::abs(x), std::abs(y));
+    });
+}
 } // namespace
 
 namespace
@@ -126,6 +199,41 @@ namespace
 class TestTransformFactories : public QObject
 {
     Q_OBJECT
+
+    // The attributes that each transform would save in a file, without their translated text.
+    // Transforms that change the graph have no results, as they're always applied again
+    static void calculateResults(json& results)
+    {
+        for(const auto& [name, factory] : TestGraphModel::application()->transformFactories())
+        {
+            auto model = createModel(ringsGml());
+            QVERIFY(model != nullptr);
+
+            const auto& graphModel = model->graphModel();
+            const auto originalAttributeNames = graphModel.attributeNames();
+
+            // The name given by default is translated
+            const auto config = configFor(name, *factory, u"Test"_s);
+            const auto transforms = graphModel.transformsWithMissingParametersSetToDefault({config});
+            QVERIFY2(transforms.size() == 1 && graphModel.graphTransformIsValid(transforms.front()), qPrintable(config));
+            model->applyTransforms(transforms);
+
+            const auto& graph = model->graph();
+            const auto& originalGraph = model->graphModel().mutableGraph();
+            if(graph.numNodes() != originalGraph.numNodes() || graph.numEdges() != originalGraph.numEdges())
+                continue;
+
+            for(const auto& attributeName : u::setDifference(graphModel.attributeNames(), originalAttributeNames))
+            {
+                auto attribute = graphModel.attributeValueByName(attributeName).save(graph);
+                QVERIFY2(attribute.is_object(), qPrintable(attributeName));
+
+                attribute.erase("displayName");
+                attribute.erase("description");
+                results[name.toStdString()][attributeName.toStdString()] = std::move(attribute);
+            }
+        }
+    }
 
 private slots:
     void initTestCase()
@@ -260,8 +368,7 @@ private slots:
         if(factory == nullptr)
             QFAIL(qPrintable(u"There's no %1 transform"_s.arg(name)));
 
-        auto model = TestGraphModel::parse(Gml, [](auto* userNodeData, auto* userEdgeData)
-            { return std::make_unique<GmlFileParser>(userNodeData, userEdgeData); });
+        auto model = createModel(Gml);
         QVERIFY(model != nullptr);
 
         const auto config = configFor(name, *factory);
@@ -290,6 +397,58 @@ private slots:
             QCOMPARE(attribute->elementType(), defaultVisualisation._elementType);
             QCOMPARE(attribute->valueType(), defaultVisualisation._attributeValueType);
         }
+    }
+
+    // Results saved in a file are used by any application with the same NativeSaver::Version,
+    // so transforms must give the same results until that changes
+    void resultsChangeOnlyWithVersion()
+    {
+        const auto fileName = QFileInfo(QFINDTESTDATA("tst_transformfactories.cpp"))
+            .dir().filePath(u"transformresults.json"_s);
+
+        json recorded = {{"version", 0}, {"results", json::object()}};
+        QFile file(fileName);
+        if(file.open(QIODevice::ReadOnly))
+            recorded = json::parse(file.readAll().toStdString());
+        file.close();
+
+        json results = json::object();
+        calculateResults(results);
+        if(QTest::currentTestFailed())
+            return;
+
+        const bool sameVersion = recorded.at("version") == NativeSaver::Version;
+
+        if(sameVersion)
+        {
+            QStringList changed;
+            for(const auto& [name, recordedResult] : recorded.at("results").items())
+            {
+                if(!results.contains(name) || !equivalent(results.at(name), recordedResult))
+                    changed.append(QString::fromStdString(name));
+            }
+
+            QVERIFY2(changed.isEmpty(), qPrintable(u"The results of %1 have changed, so NativeSaver::Version "
+                "needs incrementing"_s.arg(changed.join(u", "_s))));
+        }
+
+        if(qEnvironmentVariableIsSet("GRAPHIA_RECORD_TRANSFORM_RESULTS"))
+        {
+            // One line for each transform
+            QStringList lines;
+            lines.reserve(static_cast<qsizetype>(results.size()));
+            for(const auto& [name, result] : results.items())
+                lines.append(uR"("%1": %2)"_s.arg(QString::fromStdString(name), QString::fromStdString(result.dump())));
+
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(u"{\"version\": %1, \"results\": {\n%2\n}}\n"_s
+                .arg(NativeSaver::Version).arg(lines.join(u",\n"_s)).toUtf8());
+            return;
+        }
+
+        QVERIFY2(sameVersion && results.size() == recorded.at("results").size(),
+            qPrintable(u"Set GRAPHIA_RECORD_TRANSFORM_RESULTS and run this test again to record "
+                "the results of version %1 in %2"_s.arg(NativeSaver::Version).arg(fileName)));
     }
 };
 } // namespace
