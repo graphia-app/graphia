@@ -20,6 +20,7 @@
 #ifndef MCLTRANSFORM_H
 #define MCLTRANSFORM_H
 
+#include "app/attributes/attribute.h"
 #include "app/transform/graphtransform.h"
 
 #include "shared/utils/redirects.h"
@@ -52,8 +53,13 @@ public:
     QString name() const override { return u"MCLCluster"_s; }
     QString displayName() const override { return QObject::tr("MCL Cluster"); }
 
-    static AttributeDeclaration clusterAttribute()      { return {._name = u"MCLCluster"_s,     ._displayName = QObject::tr("MCL Cluster")}; }
-    static AttributeDeclaration clusterSizeAttribute()  { return {._name = u"MCLClusterSize"_s, ._displayName = QObject::tr("MCL Cluster Size")}; }
+    static AttributeDeclaration clusterAttribute()
+    {
+        return {._name = u"MCLCluster"_s, ._displayName = QObject::tr("MCL Cluster"),
+            ._displayValueFns = Attribute::numberedDisplayValueFns(u"Cluster "_s, QObject::tr("Cluster %1"))};
+    }
+
+    static AttributeDeclaration clusterSizeAttribute() { return {._name = u"MCLClusterSize"_s, ._displayName = QObject::tr("MCL Cluster Size")}; }
     AttributeDeclarations attributeDeclarations() const override { return {clusterAttribute(), clusterSizeAttribute()}; }
 
     QString description() const override

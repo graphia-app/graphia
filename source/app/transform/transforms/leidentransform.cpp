@@ -606,7 +606,6 @@ void LeidenTransform::apply(TransformedGraph& target)
     _graphModel->createAttribute(LeidenTransformFactory::clusterAttribute(_weighted))
         .setDescription(QObject::tr("The Leiden cluster in which the node resides."))
         .setStringValueFn([clusterNames](NodeId nodeId) { return clusterNames[nodeId]; })
-        .setDisplayValueFns(Attribute::numberedDisplayValueFns(u"Cluster "_s, QObject::tr("Cluster %1")))
         .setValueMissingFn([clusterNames](NodeId nodeId) { return clusterNames[nodeId].isEmpty(); })
         .setFlag(AttributeFlag::FindShared)
         .setFlag(AttributeFlag::Searchable);

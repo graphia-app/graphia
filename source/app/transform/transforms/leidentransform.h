@@ -19,6 +19,7 @@
 #ifndef LEIDENTRANSFORM_H
 #define LEIDENTRANSFORM_H
 
+#include "app/attributes/attribute.h"
 #include "app/transform/graphtransform.h"
 
 #include "shared/utils/namedbool.h"
@@ -51,9 +52,12 @@ public:
 
     static AttributeDeclaration clusterAttribute(NamedBool<"weighted"> weighted)
     {
-        return weighted ?
-            AttributeDeclaration{._name = u"WeightedLeidenCluster"_s,      ._displayName = QObject::tr("Weighted Leiden Cluster")} :
-            AttributeDeclaration{._name = u"LeidenCluster"_s,              ._displayName = QObject::tr("Leiden Cluster")};
+        return
+        {
+            ._name = weighted ? u"WeightedLeidenCluster"_s : u"LeidenCluster"_s,
+            ._displayName = weighted ? QObject::tr("Weighted Leiden Cluster") : QObject::tr("Leiden Cluster"),
+            ._displayValueFns = Attribute::numberedDisplayValueFns(u"Cluster "_s, QObject::tr("Cluster %1"))
+        };
     }
 
     static AttributeDeclaration clusterSizeAttribute(NamedBool<"weighted"> weighted)

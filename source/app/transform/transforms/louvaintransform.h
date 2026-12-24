@@ -20,6 +20,7 @@
 #ifndef LOUVAINTRANSFORM_H
 #define LOUVAINTRANSFORM_H
 
+#include "app/attributes/attribute.h"
 #include "app/transform/graphtransform.h"
 
 #include "shared/utils/namedbool.h"
@@ -52,9 +53,12 @@ public:
 
     static AttributeDeclaration clusterAttribute(NamedBool<"weighted"> weighted)
     {
-        return weighted ?
-            AttributeDeclaration{._name = u"WeightedLouvainCluster"_s,      ._displayName = QObject::tr("Weighted Louvain Cluster")} :
-            AttributeDeclaration{._name = u"LouvainCluster"_s,              ._displayName = QObject::tr("Louvain Cluster")};
+        return
+        {
+            ._name = weighted ? u"WeightedLouvainCluster"_s : u"LouvainCluster"_s,
+            ._displayName = weighted ? QObject::tr("Weighted Louvain Cluster") : QObject::tr("Louvain Cluster"),
+            ._displayValueFns = Attribute::numberedDisplayValueFns(u"Cluster "_s, QObject::tr("Cluster %1"))
+        };
     }
 
     static AttributeDeclaration clusterSizeAttribute(NamedBool<"weighted"> weighted)
