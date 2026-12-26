@@ -1493,8 +1493,10 @@ void CorrelationPluginInstance::importAnnotationsFromTable(
         this, &(*data), keyRowIndex, importRowIndices, replace));
 }
 
-CorrelationPlugin::CorrelationPlugin()
+void CorrelationPlugin::initialise(const IApplication* application)
 {
+    BasePlugin::initialise(application);
+
     registerUrlType(u"CorrelationCSV"_s, QObject::tr("Correlation CSV File"), QObject::tr("Correlation CSV Files"), {"csv"});
     registerUrlType(u"CorrelationTSV"_s, QObject::tr("Correlation TSV File"), QObject::tr("Correlation TSV Files"), {"tsv"});
     registerUrlType(u"CorrelationSSV"_s, QObject::tr("Correlation SSV File"), QObject::tr("Correlation SSV Files"), {"ssv"});

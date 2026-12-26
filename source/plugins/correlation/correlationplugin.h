@@ -240,7 +240,7 @@ class CorrelationPlugin : public BasePlugin, public PluginInstanceProvider<Corre
     Q_PLUGIN_METADATA(IID IPluginIID(Correlation) FILE "CorrelationPlugin.json")
 
 public:
-    CorrelationPlugin();
+    void initialise(const IApplication* application) override;
 
     QString name() const override { return u"Correlation"_s; }
     QString displayName() const override { return tr("Correlation"); }
