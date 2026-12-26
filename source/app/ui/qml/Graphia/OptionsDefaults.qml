@@ -143,8 +143,12 @@ Item
             root.application.ambiguousUrlTypes.rowCount() > 0;
     }
 
+    implicitWidth: layout.implicitWidth + (Constants.margin * 2)
+
     RowLayout
     {
+        id: layout
+
         anchors.fill: parent
         anchors.margins: Constants.margin
         spacing: Constants.spacing
@@ -187,6 +191,7 @@ Item
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.ambiguityInExtensionsOrPlugins
+            implicitWidth: defaultsLayout.implicitWidth + scrollView.ScrollBar.vertical.width
             color: ControlColors.background
 
             ScrollView
@@ -212,14 +217,14 @@ Item
                 {
                     id: defaultsLayout
 
-                    width: scrollView.width
+                    width: scrollView.width - scrollView.scrollBarWidth
 
                     ColumnLayout
                     {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.leftMargin: Constants.margin
-                        Layout.rightMargin: Constants.margin + scrollView.scrollBarWidth
+                        Layout.rightMargin: Constants.margin
                         Layout.topMargin: Constants.margin
                         Layout.bottomMargin: Constants.margin
                         spacing: Constants.spacing

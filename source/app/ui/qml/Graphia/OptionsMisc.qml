@@ -61,8 +61,12 @@ Item
         property alias findByAttributeSortLexically: fbavSortStyleCombobox.lexical
     }
 
+    implicitWidth: layout.implicitWidth + (Constants.margin * 2)
+
     RowLayout
     {
+        id: layout
+
         anchors.fill: parent
         anchors.margins: Constants.margin
         spacing: Constants.spacing
@@ -201,7 +205,8 @@ Item
             Text
             {
                 id: macOsOldHardwareText
-                Layout.preferredWidth: parent.width
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
 
                 visible: Qt.platform.os === "osx"
 

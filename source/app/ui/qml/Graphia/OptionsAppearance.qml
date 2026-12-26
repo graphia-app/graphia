@@ -103,8 +103,12 @@ Item
         }
     }
 
+    implicitWidth: layout.implicitWidth + (Constants.margin * 2)
+
     RowLayout
     {
+        id: layout
+
         anchors.fill: parent
         anchors.margins: Constants.margin
         spacing: Constants.spacing * 4

@@ -43,6 +43,12 @@ Window
 
     property bool enabled: true
 
+    Component.onCompleted:
+    {
+        // The width of the contents depends on which page is showing
+        minimumWidth = Math.max(minimumWidth, column.implicitWidth + (Constants.margin * 2));
+    }
+
     ColumnLayout
     {
         id: column
@@ -70,9 +76,12 @@ Window
             {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                implicitWidth: pages.implicitWidth
 
                 StackLayout
                 {
+                    id: pages
+
                     anchors.fill: parent
                     currentIndex: tabBar.currentIndex
 
