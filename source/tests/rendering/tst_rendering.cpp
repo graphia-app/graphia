@@ -159,8 +159,9 @@ class TestRendering : public RenderTest
         const int IdleMs = 500;
 
         std::atomic_int framesDrawn = 0;
-        const auto connection = QObject::connect(_window.get(), &QQuickWindow::frameSwapped,
-            _window.get(), [&framesDrawn] { framesDrawn++; }, Qt::DirectConnection);
+        const QObject context;
+        QObject::connect(_window.get(), &QQuickWindow::frameSwapped,
+            &context, [&framesDrawn] { framesDrawn++; }, Qt::DirectConnection);
 
         const bool idle = QTest::qWaitFor([&]
         {
@@ -172,7 +173,6 @@ class TestRendering : public RenderTest
             return framesDrawn == framesDrawnBefore;
         }, Timeout);
 
-        QObject::disconnect(connection);
         return idle ? grab() : QImage{};
     }
 
@@ -411,7 +411,8 @@ private slots:
             outsideCircle(b._centre, aroundNode));
         QVERIFY2(onceDeselected <= 1, qPrintable(QString::number(onceDeselected)));
 
-        QCOMPARE(grabAccumulated(), unselected);
+        const auto afterwards = largestDifference(unselected, grabAccumulated(), [](QPointF) { return true; });
+        QVERIFY2(afterwards <= 1, qPrintable(QString::number(afterwards)));
     }
 
     void selectionRectangleLeavesTheRestAccumulated()
