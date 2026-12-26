@@ -46,7 +46,7 @@ void installAppTranslator(const QLocale& locale)
 
 namespace
 {
-// The test catalogues are graphia_fr_FR, graphia_es_ES, and testplugin_ in fr_FR, de_DE and en_GB
+// The test catalogues are graphia_ in fr_FR, es_ES and ja_JP, and testplugin_ in fr_FR, de_DE, en_GB and ja_JP
 class TestTranslator : public QObject
 {
     Q_OBJECT
@@ -111,6 +111,17 @@ private slots:
         const QObject plugin;
         u::installPluginTranslator(u"TestPlugin"_s, &plugin);
         QCOMPARE(translated("Plugin Only"), u"Extension seulement"_s);
+    }
+
+    // The language recorded in graphia_ja_JP is ja, as it is when Qt's catalogues are merged into the app's
+    void pluginInAppsLanguageUnderQtsName()
+    {
+        installAppTranslator(QLocale(QLocale::Japanese, QLocale::Japan));
+        QCOMPARE(translated("Shared"), u"共有 (アプリ)"_s);
+
+        const QObject plugin;
+        u::installPluginTranslator(u"TestPlugin"_s, &plugin);
+        QCOMPARE(translated("Plugin Only"), u"プラグインのみ"_s);
     }
 
     void noPluginCatalogueInAppsLanguage()

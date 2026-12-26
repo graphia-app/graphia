@@ -210,9 +210,11 @@ qt_add_lrelease(
     TS_FILES
         i18n/catalogues/graphia_fr_FR.ts
         i18n/catalogues/graphia_es_ES.ts
+        i18n/catalogues/graphia_ja_JP.ts
         i18n/catalogues/testplugin_fr_FR.ts
         i18n/catalogues/testplugin_de_DE.ts
         i18n/catalogues/testplugin_en_GB.ts
+        i18n/catalogues/testplugin_ja_JP.ts
     LRELEASE_TARGET tst_translator_lrelease
     QM_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/test_catalogues
     QM_FILES_OUTPUT_VARIABLE TEST_CATALOGUES)

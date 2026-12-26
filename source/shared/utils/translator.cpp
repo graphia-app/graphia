@@ -56,7 +56,10 @@ void Translator::addPluginCatalogue(const QString& pluginName, const QObject* pl
 {
     auto translator = std::make_unique<QTranslator>();
 
-    if(!translator->load(u":/i18n/%1_%2"_s.arg(pluginName.toLower(), language())))
+    // Merging Qt's catalogues into the app's can leave its language without a territory
+    const auto localeName = QLocale(language()).name();
+
+    if(!translator->load(u":/i18n/%1_%2"_s.arg(pluginName.toLower(), localeName)))
         return;
 
     // The catalogue is in the plugin's resources, so it mustn't outlive the plugin
