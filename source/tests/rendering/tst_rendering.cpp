@@ -29,6 +29,7 @@
 #include <QImage>
 #include <QLineF>
 #include <QObject>
+#include <QQuickWindow>
 #include <QRectF>
 #include <QScopeGuard>
 #include <QSignalSpy>
@@ -38,6 +39,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <functional>
 #include <map>
@@ -150,11 +152,28 @@ class TestRendering : public RenderTest
 
     static constexpr int AccumulateAndHandOverMs = 2500;
 
-    // The window once its interim frame has given way to the accumulated one
+    // The window once its interim frame has given way to the accumulated one, when it stops drawing frames
     QImage grabAccumulated()
     {
-        QTest::qWait(AccumulateAndHandOverMs);
-        return grab();
+        // Accumulation starts after a pause, which is shorter than this
+        const int IdleMs = 500;
+
+        std::atomic_int framesDrawn = 0;
+        const auto connection = QObject::connect(_window.get(), &QQuickWindow::frameSwapped,
+            _window.get(), [&framesDrawn] { framesDrawn++; }, Qt::DirectConnection);
+
+        const bool idle = QTest::qWaitFor([&]
+        {
+            const int framesDrawnBefore = framesDrawn;
+            QTest::qWait(IdleMs);
+
+            // A grab waits for the render thread to finish any frame it is drawing
+            _window->grabWindow();
+            return framesDrawn == framesDrawnBefore;
+        }, Timeout);
+
+        QObject::disconnect(connection);
+        return idle ? grab() : QImage{};
     }
 
     // The most that any channel differs by at any time while frames are drawn
@@ -392,7 +411,7 @@ private slots:
             outsideCircle(b._centre, aroundNode));
         QVERIFY2(onceDeselected <= 1, qPrintable(QString::number(onceDeselected)));
 
-        QCOMPARE(grab(), unselected);
+        QCOMPARE(grabAccumulated(), unselected);
     }
 
     void selectionRectangleLeavesTheRestAccumulated()
@@ -408,6 +427,7 @@ private slots:
 
         setPref(u"visuals/improveStaticImages"_s, true);
         const auto unselected = grabAccumulated();
+        QVERIFY(largestDifference(interim, unselected, outsideCircle(b._centre, b._radius * 1.3)) > 10);
 
         const auto reach = QPointF(b._radius, b._radius) * 1.5;
         const auto from = (b._centre - reach).toPoint();
@@ -416,8 +436,13 @@ private slots:
 
         const auto dragTo = [&](QPoint to)
         {
+            const auto before = _window->grabWindow();
             QTest::mouseEvent(QTest::MouseMove, _window.get(), Qt::NoButton, Qt::ShiftModifier, to);
-            _window->grabWindow();
+
+            return QTest::qWaitFor([&]
+            {
+                return largestDifference(before, _window->grabWindow(), [](QPointF) { return true; }) > 10;
+            }, Timeout);
         };
 
         const auto largestDifferenceOutsideRectTo = [&](QPoint to)
@@ -429,7 +454,7 @@ private slots:
 
         QTest::mousePress(_window.get(), Qt::LeftButton, Qt::ShiftModifier, from);
 
-        dragTo(around);
+        QVERIFY(dragTo(around));
         QVERIFY(pixelAt(_window->grabWindow(), b._centre) != pixelAt(unselected, b._centre));
         auto largest = largestDifferenceOutsideRectTo(around);
         QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
@@ -440,11 +465,11 @@ private slots:
         QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
 
         // What the rectangle no longer covers must be as it was
-        dragTo(part);
+        QVERIFY(dragTo(part));
         largest = largestDifferenceOutsideRectTo(part);
         QVERIFY2(largest <= 1, qPrintable(QString::number(largest)));
 
-        dragTo(around);
+        QVERIFY(dragTo(around));
         QVERIFY(changeVisuals([&]
         {
             QTest::mouseRelease(_window.get(), Qt::LeftButton, Qt::ShiftModifier, around);
