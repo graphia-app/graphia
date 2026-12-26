@@ -227,6 +227,8 @@ Item
                 {
                     id: textAlignmentCombobox
 
+                    implicitContentWidthPolicy: ComboBox.WidestText
+
                     model:
                     [
                         // Must stay synced with TextAlignment in graphrenderer.h
@@ -304,6 +306,7 @@ Item
                 ComboBox
                 {
                     id: userInterfaceComboBox
+                    implicitContentWidthPolicy: ComboBox.WidestText
                     model: [{text: qsTr("Default"), value: "Default"}, {text: "Fusion", value: "Fusion"}]
                     textRole: "text"
                     valueRole: "value"

@@ -109,6 +109,8 @@ Item
                 {
                     id: fbavSortStyleCombobox
 
+                    implicitContentWidthPolicy: ComboBox.WidestText
+
                     model: [qsTr("By Quantity"), qsTr("By Value")]
 
                     property bool lexical
@@ -178,6 +180,8 @@ Item
                 ComboBox
                 {
                     id: ambientOcclusionCombobox
+
+                    implicitContentWidthPolicy: ComboBox.WidestText
 
                     model:
                     [

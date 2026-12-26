@@ -233,6 +233,8 @@ Item
             {
                 id: proxyTypeComboBox
 
+                implicitContentWidthPolicy: ComboBox.WidestText
+
                 model:
                 [
                     {text: qsTr("Disabled"), value: "disabled"},

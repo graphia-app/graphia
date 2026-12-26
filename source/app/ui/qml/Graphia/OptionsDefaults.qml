@@ -38,11 +38,13 @@ Item
 
     component ExtensionComboBox: ComboBox
     {
+        implicitContentWidthPolicy: ComboBox.WidestText
         property string extension
     }
 
     component UrlTypeComboBox: ComboBox
     {
+        implicitContentWidthPolicy: ComboBox.WidestText
         property string urlType
     }
 
