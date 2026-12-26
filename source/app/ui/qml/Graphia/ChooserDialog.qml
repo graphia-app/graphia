@@ -37,9 +37,8 @@ Window
     flags: Constants.defaultWindowFlags
     color: palette.window
 
-    width: 420
-    minimumWidth: width
-    maximumWidth: width
+    minimumWidth: Math.max(420, layout.implicitWidth + (Constants.margin * 2))
+    maximumWidth: minimumWidth
 
     height: 220
     minimumHeight: height
@@ -62,6 +61,7 @@ Window
         Text
         {
             Layout.fillWidth: true
+            Layout.preferredWidth: 0
             Layout.alignment: Qt.AlignTop
 
             text: root.explanationText
@@ -82,7 +82,8 @@ Window
             ComboBox
             {
                 id: comboBox
-                Layout.preferredWidth: 200
+                Layout.minimumWidth: 200
+                implicitContentWidthPolicy: ComboBox.WidestText
 
                 model: root.model
 
