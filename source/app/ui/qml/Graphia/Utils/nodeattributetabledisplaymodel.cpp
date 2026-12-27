@@ -21,6 +21,8 @@
 
 #include "shared/plugins/nodeattributetablemodel.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include "shared/utils/container.h"
 #include "shared/utils/string.h"
 
@@ -398,10 +400,10 @@ static bool variantLessThan(const QVariant& a, const QVariant& b)
     if(!b.isValid())
         return true;
 
-    switch(static_cast<QMetaType::Type>(a.typeId()))
+    switch(a.typeId())
     {
-    case QMetaType::Int:    return a.toInt() < b.toInt();
-    case QMetaType::Double: return a.toDouble() < b.toDouble();
+    case qMetaTypeId<IntType>():    return a.toLongLong() < b.toLongLong();
+    case QMetaType::Double:         return a.toDouble() < b.toDouble();
     default: break;
     }
 

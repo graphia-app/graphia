@@ -141,7 +141,7 @@ bool GraphMLSaver::save()
         QString valueTypeToString;
         switch(attribute->valueType())
         {
-        case ValueType::Int: valueTypeToString = u"int"_s; break;
+        case ValueType::Int: valueTypeToString = u"long"_s; break;
         case ValueType::Float: valueTypeToString = u"float"_s; break;
         case ValueType::String: valueTypeToString = u"string"_s; break;
         case ValueType::Numerical: valueTypeToString = u"float"_s; break;

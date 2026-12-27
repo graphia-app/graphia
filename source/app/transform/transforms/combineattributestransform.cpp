@@ -106,9 +106,9 @@ void CombineAttributesTransform::apply(TransformedGraph& target)
 
         case TypeIdentity::Type::Int:
         {
-            ElementIdArray<E, int> newIntValues(target);
+            ElementIdArray<E, IntType> newIntValues(target);
             for(const auto elementId : elementIds)
-                newIntValues[elementId] = newValues[elementId].toInt();
+                newIntValues[elementId] = newValues[elementId].toLongLong();
 
             attribute.setIntValueFn([newIntValues](E elementId) { return newIntValues[elementId]; })
                 .setFlag(AttributeFlag::AutoRange);

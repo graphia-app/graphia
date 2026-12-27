@@ -24,6 +24,7 @@
 #include "app/graph/graph.h"
 #include "app/graph/graphmodel.h"
 
+#include "shared/attributes/valuetype.h"
 #include "shared/graph/elementid.h"
 #include "shared/graph/igraphcomponent.h"
 #include "shared/utils/json.h"
@@ -141,7 +142,7 @@ private slots:
 
         Attribute componentInt;
         componentInt.setIntValueFn([](const IGraphComponent& component) { return static_cast<int>(component.numNodes()); });
-        QCOMPARE(componentInt.valueOf<int>(c), 3);
+        QCOMPARE(componentInt.valueOf<IntType>(c), 3);
         QCOMPARE(componentInt.floatValueOf(d), 1.0);
         QCOMPARE(componentInt.numericValueOf(c), 3.0);
         QCOMPARE(componentInt.stringValueOf(c), u"3"_s);
@@ -164,9 +165,9 @@ private slots:
         auto a = _model->nodeId(u"a"_s);
         Attribute self;
         self.setIntValueFn([](NodeId, const IAttribute& attribute) { return attribute.userDefined() ? 1 : 0; });
-        QCOMPARE(self.valueOf<int>(a), 0);
+        QCOMPARE(self.valueOf<IntType>(a), 0);
         self.setUserDefined(true);
-        QCOMPARE(self.valueOf<int>(a), 1);
+        QCOMPARE(self.valueOf<IntType>(a), 1);
     }
 
     void missingValues()
@@ -232,8 +233,8 @@ private slots:
         QVERIFY(!intRange.hasMin());
         QVERIFY(!intRange.hasMax());
         QVERIFY(!intRange.hasRange());
-        QCOMPARE(intRange.min(), std::numeric_limits<int>::lowest());
-        QCOMPARE(intRange.max(), std::numeric_limits<int>::max());
+        QCOMPARE(intRange.min(), std::numeric_limits<IntType>::lowest());
+        QCOMPARE(intRange.max(), std::numeric_limits<IntType>::max());
 
         intRange.setMin(-2);
         QVERIFY(intRange.hasMin());
@@ -309,6 +310,15 @@ private slots:
         const auto [min, max] = intAttribute.findRangeforElements(nodeIds());
         QCOMPARE(min, 0.0);
         QCOMPARE(max, 6.0);
+
+        const auto largest = std::numeric_limits<IntType>::max() - 1;
+        const auto smallest = std::numeric_limits<IntType>::lowest() + 1;
+
+        Attribute largeInts;
+        largeInts.setIntValueFn([=](NodeId nodeId) { return static_cast<int>(nodeId) % 2 == 0 ? smallest : largest; });
+        largeInts.autoSetRangeForElements(nodeIds());
+        QCOMPARE(largeInts.intRange().min(), smallest);
+        QCOMPARE(largeInts.intRange().max(), largest);
 
         // With no elements, there's no range
         Attribute empty;
@@ -478,9 +488,9 @@ private slots:
         QCOMPARE(source.elementType(), ElementType::Edge);
         QCOMPARE(source.valueType(), ValueType::Int);
         QCOMPARE(source.description(), u"Ten times the id"_s);
-        QCOMPARE(source.valueOf<int>(ab), static_cast<int>(_model->nodeId(u"a"_s)) * 10);
-        QCOMPARE(target.valueOf<int>(ab), static_cast<int>(_model->nodeId(u"b"_s)) * 10);
-        QCOMPARE(source.valueOf<int>(bc), static_cast<int>(_model->nodeId(u"b"_s)) * 10);
+        QCOMPARE(source.valueOf<IntType>(ab), static_cast<int>(_model->nodeId(u"a"_s)) * 10);
+        QCOMPARE(target.valueOf<IntType>(ab), static_cast<int>(_model->nodeId(u"b"_s)) * 10);
+        QCOMPARE(source.valueOf<IntType>(bc), static_cast<int>(_model->nodeId(u"b"_s)) * 10);
 
         Attribute floatAttribute;
         floatAttribute.setFloatValueFn([](NodeId nodeId) { return static_cast<int>(nodeId) / 2.0; });
@@ -597,6 +607,19 @@ private slots:
         QCOMPARE(ints.elementType(), ElementType::Edge);
         for(const auto edgeId : _model->graph().edgeIds())
             QCOMPARE(ints.intValueOf(edgeId), static_cast<int>(edgeId) - 5);
+        QVERIFY(!ints.numericRange().hasMin());
+        QVERIFY(!ints.numericRange().hasMax());
+
+        const IntType large = 720575940606330726;
+        Attribute largeAttribute;
+        largeAttribute.setIntValueFn([](NodeId nodeId) { return large + static_cast<int>(nodeId); });
+        largeAttribute.autoSetRangeForElements(ids);
+
+        auto largeInts = reloaded(largeAttribute);
+        for(const auto nodeId : ids)
+            QCOMPARE(largeInts.intValueOf(nodeId), large + static_cast<int>(nodeId));
+        QCOMPARE(largeInts.intRange().min(), large);
+        QCOMPARE(largeInts.intRange().max(), large + 3);
 
         // An editable attribute is more than its values
         edgeAttribute.setSetValueFn([](EdgeId, const QString&) {});

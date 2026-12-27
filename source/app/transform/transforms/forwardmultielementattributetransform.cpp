@@ -94,7 +94,7 @@ void ForwardMultiElementAttributeTransform::apply(TransformedGraph& target)
 
         switch(proxiedAttribute.valueType())
         {
-        case ValueType::Int:    attribute.setIntValueFn(AttributeProxyFunctor<E, int>{proxiedAttribute, headMap});        break;
+        case ValueType::Int:    attribute.setIntValueFn(AttributeProxyFunctor<E, IntType>{proxiedAttribute, headMap});    break;
         case ValueType::Float:  attribute.setFloatValueFn(AttributeProxyFunctor<E, double>{proxiedAttribute, headMap});   break;
         case ValueType::String: attribute.setStringValueFn(AttributeProxyFunctor<E, QString>{proxiedAttribute, headMap}); break;
         default: qFatal("Unhandled ValueType"); break;

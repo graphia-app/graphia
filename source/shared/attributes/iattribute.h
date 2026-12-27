@@ -55,9 +55,9 @@ public:
 
     using MetaDataFn = std::function<QVariantMap()>;
 
-    virtual int intValueOf(NodeId nodeId) const = 0;
-    virtual int intValueOf(EdgeId edgeId) const = 0;
-    virtual int intValueOf(const IGraphComponent& graphComponent) const = 0;
+    virtual IntType intValueOf(NodeId nodeId) const = 0;
+    virtual IntType intValueOf(EdgeId edgeId) const = 0;
+    virtual IntType intValueOf(const IGraphComponent& graphComponent) const = 0;
 
     virtual double floatValueOf(NodeId nodeId) const = 0;
     virtual double floatValueOf(EdgeId edgeId) const = 0;
@@ -91,9 +91,9 @@ public:
     virtual void setValueOf(EdgeId edgeId, const QString& value) const = 0;
     virtual void setValueOf(const IGraphComponent& graphComponent, const QString& value) const = 0;
 
-    virtual IAttribute& setIntValueFn(ValueFn<int, NodeId> valueFn) = 0;
-    virtual IAttribute& setIntValueFn(ValueFn<int, EdgeId> valueFn) = 0;
-    virtual IAttribute& setIntValueFn(ValueFn<int, const IGraphComponent&> valueFn) = 0;
+    virtual IAttribute& setIntValueFn(ValueFn<IntType, NodeId> valueFn) = 0;
+    virtual IAttribute& setIntValueFn(ValueFn<IntType, EdgeId> valueFn) = 0;
+    virtual IAttribute& setIntValueFn(ValueFn<IntType, const IGraphComponent&> valueFn) = 0;
 
     virtual IAttribute& setFloatValueFn(ValueFn<double, NodeId> valueFn) = 0;
     virtual IAttribute& setFloatValueFn(ValueFn<double, EdgeId> valueFn) = 0;
@@ -114,7 +114,7 @@ public:
     virtual ValueType valueType() const = 0;
     virtual ElementType elementType() const = 0;
 
-    virtual IAttributeRange<int>& intRange() = 0;
+    virtual IAttributeRange<IntType>& intRange() = 0;
     virtual IAttributeRange<double>& floatRange() = 0;
     virtual const IAttributeRange<double>& numericRange() const = 0;
 

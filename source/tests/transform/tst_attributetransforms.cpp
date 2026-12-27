@@ -260,6 +260,9 @@ private slots:
         QTest::newRow("string to integer")
             << uR"(TypeCast using $Group with Type = Integer Name = "Cast")"_s
             << QStringList{u"0"_s, u"0"_s, u"0"_s, u"0"_s};
+        QTest::newRow("string to integer beyond 32 bits")
+            << uR"(TypeCast using $LongId with Type = Integer Name = "Cast")"_s
+            << QStringList{u"720575940606330726"_s, u"-3000000000"_s, u"0"_s, u"7"_s};
     }
 
     void typeCast()
@@ -268,6 +271,8 @@ private slots:
         QFETCH(const QStringList, expected);
 
         auto model = createPathGraph();
+        model->addNodeAttribute<QString>(u"LongId"_s, {{u"a"_s, u"720575940606330726"_s},
+            {u"b"_s, u"-3000000000"_s}, {u"c"_s, u""_s}, {u"d"_s, u"7"_s}});
         QCOMPARE(model->applyTransforms({transform}), QStringList{});
 
         QStringList actual;

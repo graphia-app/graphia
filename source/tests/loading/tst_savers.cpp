@@ -202,7 +202,10 @@ private slots:
     void graphML()
     {
         auto model = createModel();
-        auto reloaded = reload<GraphMLParser>(save<GraphMLSaver>(*model));
+        const auto content = save<GraphMLSaver>(*model);
+        QVERIFY(content.contains("attr.name=\"Count\" attr.type=\"long\""));
+
+        auto reloaded = reload<GraphMLParser>(content);
         QVERIFY(reloaded != nullptr);
 
         // Nodes are named by their GraphML ids, with the original names as descriptions

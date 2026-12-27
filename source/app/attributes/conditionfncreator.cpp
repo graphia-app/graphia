@@ -136,7 +136,7 @@ struct AttributesOpVistor
             switch(_lhs.valueType())
             {
             case ValueType::Float:  return comparisonFn(_lhs, &Attribute::valueOf<double, E>,  _rhs);
-            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<int, E>,     _rhs);
+            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, _rhs);
             case ValueType::String: return comparisonFn(_lhs, &Attribute::valueOf<QString, E>, _rhs);
             default: return nullptr;
             }
@@ -176,13 +176,13 @@ struct AttributesOpVistor
             return comparisonFn(_lhs, &Attribute::valueOf<double, E>, _rhs, &Attribute::valueOf<double, E>);
 
         if(_lhs.valueType() == ValueType::Float && _rhs.valueType() == ValueType::Int)
-            return comparisonFn(_lhs, &Attribute::valueOf<double, E>, _rhs, &Attribute::valueOf<int, E>);
+            return comparisonFn(_lhs, &Attribute::valueOf<double, E>, _rhs, &Attribute::floatValueOf<E>);
 
         if(_lhs.valueType() == ValueType::Int && _rhs.valueType() == ValueType::Float)
-            return comparisonFn(_lhs, &Attribute::valueOf<int, E>, _rhs, &Attribute::valueOf<double, E>);
+            return comparisonFn(_lhs, &Attribute::floatValueOf<E>, _rhs, &Attribute::valueOf<double, E>);
 
         if(_lhs.valueType() == ValueType::Int && _rhs.valueType() == ValueType::Int)
-            return comparisonFn(_lhs, &Attribute::valueOf<int, E>, _rhs, &Attribute::valueOf<int, E>);
+            return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, _rhs, &Attribute::valueOf<IntType, E>);
 
         qFatal("Shouldn't get here");
         return nullptr;
@@ -264,7 +264,7 @@ struct AttributeValueOpVistor
             switch(_lhs.valueType())
             {
             case ValueType::Float:  return comparisonFn(_lhs, &Attribute::valueOf<double, E>,  std::get<double>(*_rhs));
-            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<int, E>,     std::get<int>(*_rhs));
+            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, std::get<int>(*_rhs));
             case ValueType::String: return comparisonFn(_lhs, &Attribute::valueOf<QString, E>, std::get<QString>(*_rhs));
             default: return nullptr;
             }
@@ -326,7 +326,7 @@ struct AttributeValueOpVistor
             switch(_lhs.valueType())
             {
             case ValueType::Float:  return comparisonFn(_lhs, &Attribute::valueOf<double, E>, std::get<double>(*_rhs));
-            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<int, E>, std::get<int>(*_rhs));
+            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, std::get<int>(*_rhs));
             default: return nullptr;
             }
         }

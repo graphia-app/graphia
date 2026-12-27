@@ -22,15 +22,20 @@
 
 #include "shared/utils/qmlenum.h"
 
+#include <QtTypes>
+
 DEFINE_QML_ENUM(ValueType,
     Unknown     = 0x1,
     Int         = 0x2,
     Float       = 0x4,
     String      = 0x8,
     StringList  = 0x10,
-    Numerical = Int|Float,
-    Identifier = Int|String,
-    All = Int|Float|String|StringList,
+    Numerical   = Int|Float,
+    Identifier  = Int|String,
+    All         = Int|Float|String|StringList,
     Attribute   = 0x20 /* Used to indicate transform attribute parameters */);
+
+// The type of the values of a ValueType::Int attribute
+using IntType = qint64;
 
 #endif // VALUETYPE_H

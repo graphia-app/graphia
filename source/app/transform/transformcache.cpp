@@ -227,10 +227,12 @@ QString TransformCache::precursorHash(const GraphTransformConfig& config, const 
             {
                 stream << attribute.valueMissingOf(elementId);
 
-                if(attribute.valueType() == ValueType::String)
-                    stream << attribute.stringValueOf(elementId);
-                else
-                    stream << attribute.numericValueOf(elementId);
+                switch(attribute.valueType())
+                {
+                case ValueType::Int:    stream << attribute.intValueOf(elementId); break;
+                case ValueType::String: stream << attribute.stringValueOf(elementId); break;
+                default:                stream << attribute.numericValueOf(elementId); break;
+                }
             }
         };
 

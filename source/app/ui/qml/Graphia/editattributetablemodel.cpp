@@ -22,6 +22,7 @@
 #include "app/ui/document.h"
 #include "app/ui/selectionmanager.h"
 
+#include "shared/attributes/valuetype.h"
 #include "shared/graph/igraphmodel.h"
 
 #include "shared/utils/container.h"
@@ -148,7 +149,13 @@ QVariant EditAttributeTableModel::data(const QModelIndex& index, int role) const
     default: break;
     }
 
-    return valueAt(column, _sortMap.at(static_cast<size_t>(row)));
+    const auto value = valueAt(column, _sortMap.at(static_cast<size_t>(row)));
+
+    // QML holds numbers as doubles, which aren't exact for every IntType
+    if(value.typeId() == qMetaTypeId<IntType>())
+        return value.toString();
+
+    return value;
 }
 
 void EditAttributeTableModel::editValue(int row, const QString& value)

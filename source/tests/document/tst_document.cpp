@@ -45,6 +45,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMetaType>
 #include <QTemporaryDir>
 #include <QSignalSpy>
 #include <QStandardItem>
@@ -938,6 +939,10 @@ private slots:
         model.editValue(1, u"9"_s);
         model.editValue(1, u"2"_s);
         QVERIFY(!model.rowIsEdited(1));
+
+        // Integers are given as text
+        QCOMPARE(value(1, 1).typeId(), static_cast<int>(QMetaType::QString));
+        QCOMPARE(value(1, 1).toString(), u"2"_s);
         model.setProperty("attributeName", u"kind"_s);
 
         // Only the selected nodes, if any

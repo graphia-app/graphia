@@ -197,7 +197,7 @@ public:
         auto valueFn = [valuesById](NodeId nodeId) { return valuesById.at(nodeId); };
         auto& attribute = _graphModel.createAttribute(name);
 
-        if constexpr(std::is_same_v<T, int>)
+        if constexpr(std::is_integral_v<T>)
             attribute.setIntValueFn(valueFn);
         else if constexpr(std::is_same_v<T, double>)
             attribute.setFloatValueFn(valueFn);
@@ -217,7 +217,7 @@ public:
         auto valueFn = [valuesById](EdgeId edgeId) { return valuesById.at(edgeId); };
         auto& attribute = _graphModel.createAttribute(name);
 
-        if constexpr(std::is_same_v<T, int>)
+        if constexpr(std::is_integral_v<T>)
             attribute.setIntValueFn(valueFn);
         else if constexpr(std::is_same_v<T, double>)
             attribute.setFloatValueFn(valueFn);

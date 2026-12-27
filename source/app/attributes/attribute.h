@@ -64,8 +64,8 @@ public:
 };
 
 template<>
-class AttributeRange<int> :
-        public IAttributeRange<int>,
+class AttributeRange<IntType> :
+        public IAttributeRange<IntType>,
         public _AttributeRange
 {
 public:
@@ -75,10 +75,10 @@ public:
     bool hasMax() const override;
     bool hasRange() const override;
 
-    int min() const override;
-    int max() const override;
-    IAttribute& setMin(int min) override;
-    IAttribute& setMax(int max) override;
+    IntType min() const override;
+    IntType max() const override;
+    IAttribute& setMin(IntType min) override;
+    IAttribute& setMax(IntType max) override;
 };
 
 template<>
@@ -119,7 +119,7 @@ public:
 
 class Attribute : public IAttribute
 {
-    friend class AttributeRange<int>;
+    friend class AttributeRange<IntType>;
     friend class AttributeRange<double>;
     friend class AttributeNumericRange;
 
@@ -128,9 +128,9 @@ private:
     // write/maintain a copy constructor
     struct
     {
-        ValueFn<int, NodeId> intNodeIdFn;
-        ValueFn<int, EdgeId> intEdgeIdFn;
-        ValueFn<int, const IGraphComponent&> intComponentFn;
+        ValueFn<IntType, NodeId> intNodeIdFn;
+        ValueFn<IntType, EdgeId> intEdgeIdFn;
+        ValueFn<IntType, const IGraphComponent&> intComponentFn;
 
         ValueFn<double, NodeId> floatNodeIdFn;
         ValueFn<double, EdgeId> floatEdgeIdFn;
@@ -148,8 +148,8 @@ private:
         SetValueFn<EdgeId> setValueEdgeIdFn;
         SetValueFn<const IGraphComponent&> setValueComponentFn;
 
-        int intMin = std::numeric_limits<int>::max();
-        int intMax = std::numeric_limits<int>::lowest();
+        IntType intMin = std::numeric_limits<IntType>::max();
+        IntType intMax = std::numeric_limits<IntType>::lowest();
         double floatMin = std::numeric_limits<double>::max();
         double floatMax = std::numeric_limits<double>::lowest();
 
@@ -169,7 +169,7 @@ private:
         DisplayValueFns displayValueFns;
     } _;
 
-    AttributeRange<int> _intRange;
+    AttributeRange<IntType> _intRange;
     AttributeRange<double> _floatRange;
     AttributeNumericRange _numericRange;
 
@@ -212,9 +212,9 @@ private:
 
     template<typename T> struct Helper {};
 
-    int valueOf(Helper<int>, NodeId nodeId) const;
-    int valueOf(Helper<int>, EdgeId edgeId) const;
-    int valueOf(Helper<int>, const IGraphComponent& component) const;
+    IntType valueOf(Helper<IntType>, NodeId nodeId) const;
+    IntType valueOf(Helper<IntType>, EdgeId edgeId) const;
+    IntType valueOf(Helper<IntType>, const IGraphComponent& component) const;
 
     double valueOf(Helper<double>, NodeId nodeId) const;
     double valueOf(Helper<double>, EdgeId edgeId) const;
@@ -284,13 +284,13 @@ public:
     }
 
     // cppcheck-suppress constParameterReference
-    template<typename E> int intValueOf(E& elementId) const
+    template<typename E> IntType intValueOf(E& elementId) const
     {
         switch(valueType())
         {
-        case ValueType::Int:    return valueOf<int>(elementId);
-        case ValueType::Float:  return static_cast<int>(valueOf<double>(elementId));
-        case ValueType::String: return valueOf<QString>(elementId).toInt();
+        case ValueType::Int:    return valueOf<IntType>(elementId);
+        case ValueType::Float:  return static_cast<IntType>(valueOf<double>(elementId));
+        case ValueType::String: return valueOf<QString>(elementId).toLongLong();
         default: break;
         }
 
@@ -302,7 +302,7 @@ public:
     {
         switch(valueType())
         {
-        case ValueType::Int:    return static_cast<double>(valueOf<int>(elementId));
+        case ValueType::Int:    return static_cast<double>(valueOf<IntType>(elementId));
         case ValueType::Float:  return valueOf<double>(elementId);
         case ValueType::String: return valueOf<QString>(elementId).toDouble();
         default: break;
@@ -316,7 +316,7 @@ public:
     {
         switch(valueType())
         {
-        case ValueType::Int:    return QString::number(valueOf<int>(elementId));
+        case ValueType::Int:    return QString::number(valueOf<IntType>(elementId));
         case ValueType::Float:  return QString::number(valueOf<double>(elementId));
         case ValueType::String: return valueOf<QString>(elementId);
         default: break;
@@ -330,7 +330,7 @@ public:
     {
         switch(valueType())
         {
-        case ValueType::Int:    return static_cast<double>(valueOf<int>(elementId));
+        case ValueType::Int:    return static_cast<double>(valueOf<IntType>(elementId));
         case ValueType::Float:  return valueOf<double>(elementId);
         default: break;
         }
@@ -349,9 +349,9 @@ public:
 
     bool hasMissingValues() const;
 
-    int intValueOf(NodeId nodeId) const override { return intValueOf<NodeId>(nodeId); }
-    int intValueOf(EdgeId edgeId) const override { return intValueOf<EdgeId>(edgeId); }
-    int intValueOf(const IGraphComponent& graphComponent) const override
+    IntType intValueOf(NodeId nodeId) const override { return intValueOf<NodeId>(nodeId); }
+    IntType intValueOf(EdgeId edgeId) const override { return intValueOf<EdgeId>(edgeId); }
+    IntType intValueOf(const IGraphComponent& graphComponent) const override
     {
         return intValueOf<const IGraphComponent&>(graphComponent);
     }
@@ -381,9 +381,9 @@ public:
     void setValueOf(EdgeId edgeId, const QString& value) const override;
     void setValueOf(const IGraphComponent& graphComponent, const QString& value) const override;
 
-    Attribute& setIntValueFn(ValueFn<int, NodeId> valueFn) override;
-    Attribute& setIntValueFn(ValueFn<int, EdgeId> valueFn) override;
-    Attribute& setIntValueFn(ValueFn<int, const IGraphComponent&> valueFn) override;
+    Attribute& setIntValueFn(ValueFn<IntType, NodeId> valueFn) override;
+    Attribute& setIntValueFn(ValueFn<IntType, EdgeId> valueFn) override;
+    Attribute& setIntValueFn(ValueFn<IntType, const IGraphComponent&> valueFn) override;
 
     Attribute& setFloatValueFn(ValueFn<double, NodeId> valueFn) override;
     Attribute& setFloatValueFn(ValueFn<double, EdgeId> valueFn) override;
@@ -426,7 +426,7 @@ public:
         return r;
     }
 
-    IAttributeRange<int>& intRange() override { return _intRange; }
+    IAttributeRange<IntType>& intRange() override { return _intRange; }
     IAttributeRange<double>& floatRange() override { return _floatRange; }
     const IAttributeRange<double>& numericRange() const override { return _numericRange; }
 
@@ -508,7 +508,7 @@ public:
             minMax = findRangeforElements<double>(elementIds);
         else if(valueType() == ValueType::Int)
         {
-            auto intMinMax = findRangeforElements<int>(elementIds);
+            auto intMinMax = findRangeforElements<IntType>(elementIds);
             std::get<0>(minMax) = static_cast<double>(std::get<0>(intMinMax));
             std::get<1>(minMax) = static_cast<double>(std::get<1>(intMinMax));
         }
@@ -534,7 +534,7 @@ public:
         if(valueType() == ValueType::Float)
             autoSetRangeForElements<double>(elementIds);
         else if(valueType() == ValueType::Int)
-            autoSetRangeForElements<int>(elementIds);
+            autoSetRangeForElements<IntType>(elementIds);
     }
 
     template<typename E>

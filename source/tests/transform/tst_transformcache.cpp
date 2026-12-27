@@ -24,6 +24,7 @@
 #include "app/transform/graphtransformconfigparser.h"
 #include "app/transform/transformcache.h"
 
+#include "shared/attributes/valuetype.h"
 #include "shared/utils/container.h"
 
 #include <QString>
@@ -244,6 +245,25 @@ private slots:
         const auto cluster = model->nodeValue(u"WeightedLouvainCluster"_s, u"a"_s);
         QVERIFY(cluster.startsWith(u"Cluster "_s));
         QVERIFY(cluster != _loadedCluster);
+    }
+
+    // Integers that are the same when converted to double are different values
+    void precursorHashOfLargeIntegers()
+    {
+        const auto hashFor = [](IntType id)
+        {
+            TestGraphModel model({u"a-b"_s});
+            model.addNodeAttribute<IntType>(u"Id"_s, {{u"a"_s, id}, {u"b"_s, 0}});
+            model.applyTransforms({});
+
+            const auto config = result(0, u"Id"_s, u"A"_s)._config;
+            return model.graphModel().transformCache().precursorHash(config, model.graph());
+        };
+
+        const IntType id = 720575940606330726;
+        QVERIFY(!hashFor(id).isEmpty());
+        QCOMPARE(hashFor(id), hashFor(id));
+        QVERIFY(hashFor(id) != hashFor(id + 1));
     }
 };
 } // namespace

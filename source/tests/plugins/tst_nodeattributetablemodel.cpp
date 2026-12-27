@@ -51,9 +51,9 @@ namespace
 // a -> b -> c, with a -> c, where b has no score
 const QByteArray Gml = R"(graph
 [
-    node [ id 0 label "a" score 0.5 count 1 kind "x" ]
-    node [ id 1 label "b" count 2 kind "y" ]
-    node [ id 2 label "c" score 2.5 count 3 kind "z" ]
+    node [ id 0 label "a" score 0.5 count 9 kind "x" ]
+    node [ id 1 label "b" count 10 kind "y" ]
+    node [ id 2 label "c" score 2.5 count 1234567 kind "z" ]
     edge [ source 0 target 1 ]
     edge [ source 1 target 2 ]
     edge [ source 0 target 2 ]
@@ -198,7 +198,7 @@ private slots:
         QCOMPARE(value(u"a"_s, u"score"_s).toDouble(), 0.5);
         QVERIFY(!value(u"b"_s, u"score"_s).isValid());
         QCOMPARE(value(u"c"_s, u"kind"_s).toString(), u"z"_s);
-        QCOMPARE(value(u"b"_s, u"count"_s).toInt(), 2);
+        QCOMPARE(value(u"b"_s, u"count"_s).toInt(), 10);
         QCOMPARE(value(u"a"_s, u"NodeDegree"_s).toInt(), 2);
         QCOMPARE(value(u"c"_s, u"NodeInDegree"_s).toInt(), 2);
 
@@ -350,7 +350,7 @@ private slots:
 
         removeCommand.undo();
         QVERIFY(QTest::qWaitFor([&] { return columnNamesChanged.count() == 4; }));
-        QCOMPARE(value(u"b"_s, u"count"_s).toInt(), 2);
+        QCOMPARE(value(u"b"_s, u"count"_s).toInt(), 10);
         QCOMPARE(value(u"c"_s, u"kind"_s).toString(), u"z"_s);
     }
 
@@ -421,7 +421,7 @@ private slots:
         QCOMPARE(names(display), (QStringList{u"a"_s, u"c"_s}));
         QCOMPARE(display.property("numRows").toInt(), 2);
         QCOMPARE(display.columnCount(), _tableModel->columnCount());
-        QCOMPARE(display.data(display.index(1, columnFor(u"count"_s)), Qt::DisplayRole).toInt(), 3);
+        QCOMPARE(display.data(display.index(1, columnFor(u"count"_s)), Qt::DisplayRole).toInt(), 1234567);
         QVERIFY(display.roleNames().values().contains("subSelected"));
 
         // Out of range
@@ -586,7 +586,7 @@ private slots:
         QCOMPARE(dataChanged.count(), 0);
 
         // The column sorted on sorts again
-        QVERIFY(edit(u"count"_s, u"a"_s, u"9"_s));
+        QVERIFY(edit(u"count"_s, u"a"_s, u"2000000"_s));
         QCOMPARE(modelReset.count(), 1);
         QCOMPARE(names(display), (QStringList{u"b"_s, u"c"_s, u"a"_s}));
         QCOMPARE(display.property("sourceRows").toList().size(), 3);

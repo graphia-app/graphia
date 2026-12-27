@@ -69,10 +69,10 @@ void Attribute::clearSetValueFunctions()
     _.setValueComponentFn = nullptr;
 }
 
-int Attribute::valueOf(Helper<int>, NodeId nodeId) const { return callValueFn(_.intNodeIdFn, nodeId); }
-int Attribute::valueOf(Helper<int>, EdgeId edgeId) const { return callValueFn(_.intEdgeIdFn, edgeId); }
-int Attribute::valueOf(Helper<int>, const IGraphComponent& component) const
-{ return callValueFn<int, const IGraphComponent&>(_.intComponentFn, component); }
+IntType Attribute::valueOf(Helper<IntType>, NodeId nodeId) const { return callValueFn(_.intNodeIdFn, nodeId); }
+IntType Attribute::valueOf(Helper<IntType>, EdgeId edgeId) const { return callValueFn(_.intEdgeIdFn, edgeId); }
+IntType Attribute::valueOf(Helper<IntType>, const IGraphComponent& component) const
+{ return callValueFn<IntType, const IGraphComponent&>(_.intComponentFn, component); }
 
 double Attribute::valueOf(Helper<double>, NodeId nodeId) const { return callValueFn(_.floatNodeIdFn, nodeId); }
 double Attribute::valueOf(Helper<double>, EdgeId edgeId) const { return callValueFn(_.floatEdgeIdFn, edgeId); }
@@ -108,9 +108,9 @@ bool Attribute::valueMissingOf(const IGraphComponent& component) const
     return false;
 }
 
-Attribute& Attribute::setIntValueFn(ValueFn<int, NodeId> valueFn) { clearValueFunctions(); _.intNodeIdFn = valueFn; return *this; }
-Attribute& Attribute::setIntValueFn(ValueFn<int, EdgeId> valueFn) { clearValueFunctions(); _.intEdgeIdFn = valueFn; return *this; }
-Attribute& Attribute::setIntValueFn(ValueFn<int, const IGraphComponent&> valueFn) { clearValueFunctions(); _.intComponentFn = valueFn; return *this; }
+Attribute& Attribute::setIntValueFn(ValueFn<IntType, NodeId> valueFn) { clearValueFunctions(); _.intNodeIdFn = valueFn; return *this; }
+Attribute& Attribute::setIntValueFn(ValueFn<IntType, EdgeId> valueFn) { clearValueFunctions(); _.intEdgeIdFn = valueFn; return *this; }
+Attribute& Attribute::setIntValueFn(ValueFn<IntType, const IGraphComponent&> valueFn) { clearValueFunctions(); _.intComponentFn = valueFn; return *this; }
 
 Attribute& Attribute::setFloatValueFn(ValueFn<double, NodeId> valueFn) { clearValueFunctions(); _.floatNodeIdFn = valueFn; return *this; }
 Attribute& Attribute::setFloatValueFn(ValueFn<double, EdgeId> valueFn) { clearValueFunctions(); _.floatEdgeIdFn = valueFn; return *this; }
@@ -328,14 +328,14 @@ IAttribute& Attribute::setValidParameterValues(const QStringList& values)
     return *this;
 }
 
-bool AttributeRange<int>::hasMin() const { return _attribute->_.intMin != std::numeric_limits<int>::max(); }
-bool AttributeRange<int>::hasMax() const { return _attribute->_.intMax != std::numeric_limits<int>::lowest(); }
-bool AttributeRange<int>::hasRange() const { return hasMin() && hasMax(); }
+bool AttributeRange<IntType>::hasMin() const { return _attribute->_.intMin != std::numeric_limits<IntType>::max(); }
+bool AttributeRange<IntType>::hasMax() const { return _attribute->_.intMax != std::numeric_limits<IntType>::lowest(); }
+bool AttributeRange<IntType>::hasRange() const { return hasMin() && hasMax(); }
 
-int AttributeRange<int>::min() const { return hasMin() ? _attribute->_.intMin : std::numeric_limits<int>::lowest(); }
-int AttributeRange<int>::max() const { return hasMax() ? _attribute->_.intMax : std::numeric_limits<int>::max(); }
-IAttribute& AttributeRange<int>::setMin(int min) { _attribute->_.intMin = min; _attribute->disableAutoRange(); return *_attribute; }
-IAttribute& AttributeRange<int>::setMax(int max) { _attribute->_.intMax = max; _attribute->disableAutoRange(); return *_attribute; }
+IntType AttributeRange<IntType>::min() const { return hasMin() ? _attribute->_.intMin : std::numeric_limits<IntType>::lowest(); }
+IntType AttributeRange<IntType>::max() const { return hasMax() ? _attribute->_.intMax : std::numeric_limits<IntType>::max(); }
+IAttribute& AttributeRange<IntType>::setMin(IntType min) { _attribute->_.intMin = min; _attribute->disableAutoRange(); return *_attribute; }
+IAttribute& AttributeRange<IntType>::setMax(IntType max) { _attribute->_.intMax = max; _attribute->disableAutoRange(); return *_attribute; }
 
 bool AttributeRange<double>::hasMin() const { return _attribute->_.floatMin != std::numeric_limits<double>::max(); }
 bool AttributeRange<double>::hasMax() const { return _attribute->_.floatMax != std::numeric_limits<double>::lowest(); }
@@ -400,7 +400,7 @@ IAttribute& AttributeNumericRange::setMin(double min)
 {
     switch(_attribute->valueType())
     {
-    case ValueType::Int: _attribute->_intRange.setMin(static_cast<int>(min)); break;
+    case ValueType::Int: _attribute->_intRange.setMin(static_cast<IntType>(min)); break;
     case ValueType::Float: _attribute->_floatRange.setMin(min); break;
     default: break;
     }
@@ -412,7 +412,7 @@ IAttribute& AttributeNumericRange::setMax(double max)
 {
     switch(_attribute->valueType())
     {
-    case ValueType::Int: _attribute->_intRange.setMax(static_cast<int>(max)); break;
+    case ValueType::Int: _attribute->_intRange.setMax(static_cast<IntType>(max)); break;
     case ValueType::Float: _attribute->_floatRange.setMax(max); break;
     default: break;
     }
@@ -515,7 +515,7 @@ Attribute Attribute::edgeNodesAttribute(const IGraph& graph, const Attribute& no
         attribute.setIntValueFn([nodeAttribute, pFn, &graph](EdgeId edgeId)
         {
             auto nodeId = (graph.edgeById(edgeId).*pFn)();
-            return nodeAttribute.valueOf<int>(nodeId);
+            return nodeAttribute.valueOf<IntType>(nodeId);
         });
         break;
 
@@ -655,7 +655,7 @@ json Attribute::save(const IGraph& graph) const
 
             switch(valueType())
             {
-            case ValueType::Int:    values[index] = valueOf<int>(elementId); break;
+            case ValueType::Int:    values[index] = valueOf<IntType>(elementId); break;
             case ValueType::Float:  values[index] = jsonFrom(valueOf<double>(elementId)); break;
             case ValueType::String: values[index] = valueOf<QString>(elementId); break;
             default: break;
@@ -723,7 +723,7 @@ bool Attribute::load(const json& jsonObject)
 
         switch(static_cast<ValueType>(jsonObject.at("valueType").get<int>()))
         {
-        case ValueType::Int:    setIntValueFn(valueFnFromJson.operator()<int, E>(values)); break;
+        case ValueType::Int:    setIntValueFn(valueFnFromJson.operator()<IntType, E>(values)); break;
         case ValueType::Float:  setFloatValueFn(valueFnFromJson.operator()<double, E>(values)); break;
         case ValueType::String: setStringValueFn(valueFnFromJson.operator()<QString, E>(values)); break;
         default: return false;
@@ -753,8 +753,8 @@ bool Attribute::load(const json& jsonObject)
         return false;
 
     _.flags = static_cast<AttributeFlag>(jsonObject.at("flags").get<int>());
-    _.intMin = jsonObject.at("intMin").get<int>();
-    _.intMax = jsonObject.at("intMax").get<int>();
+    _.intMin = jsonObject.at("intMin").get<IntType>();
+    _.intMax = jsonObject.at("intMax").get<IntType>();
     _.floatMin = parseJsonFrom(jsonObject.at("floatMin"));
     _.floatMax = parseJsonFrom(jsonObject.at("floatMax"));
     _.userDefined = jsonObject.at("userDefined").get<bool>();
