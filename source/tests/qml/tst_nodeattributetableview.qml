@@ -376,6 +376,39 @@ TestCase
         view.resizeColumnsToContents();
     }
 
+    function test_arrowKeysKeepRowInViewAfterReselecting()
+    {
+        view.height = 150;
+        testHelper.selectAllTableNodes(model);
+        tryVerify(() => view.rowCount > 0);
+        waitForLayout();
+
+        tableView.contentY = tableView.contentHeight - tableView.height;
+        waitForLayout();
+        compare(tableView.bottomRow, tableView.rows - 1);
+
+        // Selecting in the graph replaces the rows and scrolls back to the first
+        testHelper.selectAllTableNodes(model);
+        tryCompare(tableView, "topRow", 0);
+        verify(tableView.bottomRow < tableView.rows - 1);
+
+        window.requestActivate();
+        mouseClick(tableView, 10, tableView.rowHeight * 0.5);
+        compare(view.selectedRows.slice(), [0]);
+        tryVerify(() => window.activeFocusItem?.activeFocus ?? false);
+
+        for(let row = 1; row < tableView.rows; row++)
+        {
+            keyClick(Qt.Key_Down);
+            waitForLayout();
+            compare(view.selectedRows.slice(), [row]);
+
+            let y = row * tableView.rowHeight;
+            verify(y >= tableView.contentY && y + tableView.rowHeight <= tableView.contentY + tableView.height,
+                "Row " + row + " isn't in view");
+        }
+    }
+
     function test_calculatedColumnCommandsKeepOtherHiddenColumns()
     {
         let calculatedColumns = model.columnNames.filter(name => model.columnIsCalculated(name));

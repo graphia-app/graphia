@@ -231,11 +231,14 @@ public slots:
             attributes.append(u"longerName%1%2 %3"_s.arg(i).arg(QString(static_cast<qsizetype>(i) * 4, u'x')).arg(i));
 
         const auto attributeGml = attributes.join(u" "_s);
-        const auto gml = uR"(graph
-[
-    node [ id 0 label "a" %1 ]
-    node [ id 1 label "b" %1 ]
-])"_s.arg(attributeGml).toUtf8();
+
+        // Enough nodes that their rows can be scrolled
+        QStringList nodes;
+        nodes.reserve(26u);
+        for(int i = 0; i < 26; i++)
+            nodes.append(uR"(node [ id %1 label "%2" %3 ])"_s.arg(i).arg(QChar{u'a' + i}).arg(attributeGml));
+
+        const auto gml = u"graph [ %1 ]"_s.arg(nodes.join(u" "_s)).toUtf8();
 
         _tableGraphModel = TestGraphModel::parse(gml, [](auto* userNodeData, auto* userEdgeData)
             { return std::make_unique<GmlFileParser>(userNodeData, userEdgeData); });
