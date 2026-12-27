@@ -142,6 +142,9 @@ struct AttributesOpVistor
             }
         }
 
+        if((_lhs.valueType() & ValueType::Numerical) && (_rhs.valueType() & ValueType::Numerical))
+            return comparisonFn(_lhs, &Attribute::floatValueOf<E>, _rhs);
+
         return comparisonFn(_lhs, &Attribute::stringValueOf<E>, _rhs);
     }
 
@@ -266,6 +269,9 @@ struct AttributeValueOpVistor
             default: return nullptr;
             }
         }
+
+        if((_lhs.valueType() & ValueType::Numerical) && (_rhs.type() & ValueType::Numerical))
+            return comparisonFn(_lhs, &Attribute::floatValueOf<E>, _rhs.toDouble());
 
         return comparisonFn(_lhs, &Attribute::stringValueOf<E>, _rhs.toString());
     }

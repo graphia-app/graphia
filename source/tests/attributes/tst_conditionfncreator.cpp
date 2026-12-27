@@ -42,7 +42,9 @@ constexpr size_t NumNodes = 5;
 
 const std::array<int, NumNodes>         intValues     = {0, 1, 2, 3, 4};
 const std::array<int, NumNodes>         int2Values    = {4, 1, 0, 3, 5};
+const std::array<int, NumNodes>         int3Values    = {1234567, 1234567, 1234567, 3, 4};
 const std::array<double, NumNodes>      floatValues   = {-1.5, 0.0, 2.5, 3.0, 10.25};
+const std::array<double, NumNodes>      largeFloatValues = {1234567.0, 1234567.5, 1234568.0, 3e9, -3e9};
 const std::array<QString, NumNodes>     stringValues  = {u"apple"_s, u"Banana"_s, u"cherry"_s, u""_s, u"apple pie"_s};
 const std::array<QString, NumNodes>     string2Values = {u"app"_s, u"an"_s, u"x"_s, u""_s, u"pie"_s};
 const std::array<QString, NumNodes>     regexValues   = {u"^app"_s, u"[a"_s, u"^c"_s, u""_s, u"pie$"_s};
@@ -93,7 +95,9 @@ private slots:
 
         _graphModel->createAttribute(u"Int"_s).setIntValueFn(valueFnFor(intValues));
         _graphModel->createAttribute(u"Int2"_s).setIntValueFn(valueFnFor(int2Values));
+        _graphModel->createAttribute(u"Int3"_s).setIntValueFn(valueFnFor(int3Values));
         _graphModel->createAttribute(u"Float"_s).setFloatValueFn(valueFnFor(floatValues));
+        _graphModel->createAttribute(u"LargeFloat"_s).setFloatValueFn(valueFnFor(largeFloatValues));
         _graphModel->createAttribute(u"String"_s).setStringValueFn(valueFnFor(stringValues));
         _graphModel->createAttribute(u"String2"_s).setStringValueFn(valueFnFor(string2Values));
         _graphModel->createAttribute(u"Regex"_s).setStringValueFn(valueFnFor(regexValues));
@@ -135,6 +139,12 @@ private slots:
         QTest::newRow("int >= float")               << uR"($"Int" >= 2.5)"_s                    << u"00011"_s;
         QTest::newRow("int > float")                << uR"($"Int" > 1.5)"_s                     << u"00111"_s;
         QTest::newRow("int <= float")               << uR"($"Int" <= 1.5)"_s                    << u"11000"_s;
+        QTest::newRow("int == float")               << uR"($"Int3" == 1234567.0)"_s             << u"11100"_s;
+        QTest::newRow("int != float")               << uR"($"Int3" != 1234567.0)"_s             << u"00011"_s;
+        QTest::newRow("float == int")               << uR"($"Float" == 3)"_s                    << u"00010"_s;
+        QTest::newRow("large float == int")         << uR"($"LargeFloat" == 1234567)"_s         << u"10000"_s;
+        QTest::newRow("large float != int")         << uR"($"LargeFloat" != 1234567)"_s         << u"01111"_s;
+        QTest::newRow("float == int beyond 32 bits") << uR"($"LargeFloat" == 3000000000)"_s     << u"00010"_s;
         QTest::newRow("float > int")                << uR"($"Float" > 2)"_s                     << u"00111"_s;
 
         // Numerical, value on the left hand side
@@ -178,8 +188,11 @@ private slots:
         QTest::newRow("float == float")             << uR"($"Float" == $"Float")"_s             << u"11111"_s;
         QTest::newRow("float < float")              << uR"($"Float" < $"Float")"_s              << u"00000"_s;
         QTest::newRow("string == string")           << uR"($"String" == $"String2")"_s          << u"00010"_s;
-        // Compared as strings, as their types differ
         QTest::newRow("int == float attributes")    << uR"($"Int" == $"Float")"_s               << u"00010"_s;
+        QTest::newRow("large int == float attributes") << uR"($"Int3" == $"LargeFloat")"_s      << u"10000"_s;
+        QTest::newRow("large float != int attributes") << uR"($"LargeFloat" != $"Int3")"_s      << u"01111"_s;
+        // Compared as strings, as their types differ
+        QTest::newRow("int != string")              << uR"($"Int" != $"String")"_s              << u"11111"_s;
         QTest::newRow("string includes string")     << uR"($"String" includes $"String2")"_s    << u"11011"_s;
         QTest::newRow("string excludes string")     << uR"($"String" excludes $"String2")"_s    << u"00100"_s;
         QTest::newRow("string starts string")       << uR"($"String" starts $"String2")"_s      << u"10010"_s;
