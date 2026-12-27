@@ -523,7 +523,7 @@ Item
                 id: headerView
                 model: displayModel.headerModel
                 width: parent.width
-                height: parent.height
+                height: parent.height + headerUnderline.height
                 interactive: false
                 clip: true
                 rowHeightProvider: function(row)
@@ -657,7 +657,7 @@ Item
                     }
 
                     implicitWidth: tableView.columnWidthProvider(model.column);
-                    implicitHeight: headerLabel.height
+                    implicitHeight: headerLabel.height + headerUnderline.height
                     modelColumn: model.column
                     sourceColumn: displayModel.sourceColumnFor(model.column);
 
@@ -740,6 +740,7 @@ Item
                             anchors.fill: parent
                             anchors.rightMargin: 5
                             anchors.leftMargin: 5
+                            anchors.bottomMargin: headerUnderline.height
 
                             clip: true
                             CheckBox
@@ -790,7 +791,7 @@ Item
                         Shape
                         {
                             id: sortIndicator
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenter: headerLabel.verticalCenter
                             anchors.right: parent.right
                             anchors.rightMargin: headerView.sortIndicatorMargin
                             antialiasing: false
