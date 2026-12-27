@@ -191,12 +191,13 @@ void GraphDisplay::setFocusedComponentId(ComponentId componentId)
     }
 }
 
-void GraphDisplay::captureScreenshot(int width, int height, const QString& path, int dpi, bool fillSize)
+void GraphDisplay::captureScreenshot(int width, int height, const QString& path, int dpi,
+    bool fillSize, bool transparentBackground)
 {
     if(width <= 0 || height <= 0)
         return;
 
-    emit screenshotRequested(width, height, path, dpi, fillSize);
+    emit screenshotRequested(width, height, path, dpi, fillSize, transparentBackground);
     update();
 }
 

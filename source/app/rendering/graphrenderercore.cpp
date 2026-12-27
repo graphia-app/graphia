@@ -1552,7 +1552,7 @@ void GraphRendererCore::compositeElements()
     }
 }
 
-void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
+void GraphRendererCore::compositeInto(GLuint framebuffer, const QColor& backgroundColor, Flags<Type> type)
 {
     if(_frameAccumulator.complete())
     {
@@ -1572,16 +1572,15 @@ void GraphRendererCore::compositeInto(GLuint framebuffer, Flags<Type> type)
 
     _composite.bindForDrawing();
 
-    const auto backgroundColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
-
     glClearColor(static_cast<GLfloat>(backgroundColor.redF()),
         static_cast<GLfloat>(backgroundColor.greenF()),
-        static_cast<GLfloat>(backgroundColor.blueF()), 1.0f);
+        static_cast<GLfloat>(backgroundColor.blueF()),
+        static_cast<GLfloat>(backgroundColor.alphaF()));
 
     glClear(GL_COLOR_BUFFER_BIT);
 
     // Layers hold premultiplied colour, since what covers part of a pixel is blended into them
-    glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND);
 
     _selectionShader.bind();

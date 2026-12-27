@@ -33,6 +33,7 @@
 
 class GraphModel;
 class GraphRenderer;
+class QColor;
 class QPixmap;
 
 class ScreenshotRenderer : public QObject, public GraphRendererCore
@@ -47,7 +48,7 @@ public:
 
     void requestPreview(const GraphRenderer& renderer, int imageWidth, int imageHeight, bool fillSize);
     void requestScreenshot(const GraphRenderer& renderer, int imageWidth, int imageHeight,
-        const QString& path, int dpi, bool fillSize);
+        const QString& path, int dpi, bool fillSize, bool transparentBackground);
 
 private:
     GraphModel* _graphModel = nullptr;
@@ -66,7 +67,7 @@ private:
 
     GLuint sdfTexture() const override;
 
-    void render();
+    void render(const QColor& backgroundColor);
     QString fetchPreview(QSize screenshotSize);
     void fetchAndDrawTile(QPixmap& fullScreenshot, int tileX, int tileY, QPoint offset);
     bool copyState(const GraphRenderer& renderer);

@@ -65,6 +65,7 @@
 
 class ScreenshotRenderer;
 class GlyphMap;
+class QColor;
 class QOpenGLContext;
 
 struct GPUGraphData : OpenGLFunctions
@@ -447,7 +448,7 @@ protected:
         All = Color | Selection
     };
 
-    void compositeInto(GLuint framebuffer, Flags<Type> type = Type::All);
+    void compositeInto(GLuint framebuffer, const QColor& backgroundColor, Flags<Type> type = Type::All);
 
     QSize renderSdfTexture(const GlyphMap& glyphMap, GLuint texture);
     virtual GLuint sdfTexture() const = 0;

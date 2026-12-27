@@ -543,10 +543,11 @@ void GraphRenderer::onPreviewRequested(int width, int height, bool fillSize)
     _screenshotRenderer->requestPreview(*this, width, height, fillSize);
 }
 
-void GraphRenderer::onScreenshotRequested(int width, int height, const QString& path, int dpi, bool fillSize)
+void GraphRenderer::onScreenshotRequested(int width, int height, const QString& path, int dpi,
+    bool fillSize, bool transparentBackground)
 {
     makeContextCurrent();
-    _screenshotRenderer->requestScreenshot(*this, width, height, path, dpi, fillSize);
+    _screenshotRenderer->requestScreenshot(*this, width, height, path, dpi, fillSize, transparentBackground);
 }
 
 void GraphRenderer::updateComponentGPUData()
@@ -1383,7 +1384,7 @@ void GraphRenderer::render()
     const auto renderFrame = [this]
     {
         renderGraph();
-        compositeInto(framebufferObject()->handle());
+        compositeInto(framebufferObject()->handle(), u::pref(u"visuals/backgroundColor"_s).value<QColor>());
     };
 
     if(_frameAccumulator.nextFrameIsSample())

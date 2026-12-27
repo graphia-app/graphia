@@ -275,6 +275,10 @@
         <translation>Fit Size</translation>
     </message>
     <message>
+        <source>Transparent Background</source>
+        <translation>Transparent Background</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>

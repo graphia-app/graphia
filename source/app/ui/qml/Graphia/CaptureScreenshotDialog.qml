@@ -177,9 +177,31 @@ Window
                 border.color: ControlColors.outline
                 border.width: 1
 
+                Canvas
+                {
+                    anchors.fill: previewImage
+
+                    onPaint: (rect) =>
+                    {
+                        const squareSize = 8;
+                        let ctx = getContext("2d");
+
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, width, height);
+
+                        ctx.fillStyle = "#cccccc";
+                        for(let row = 0; row * squareSize < height; row++)
+                        {
+                            for(let column = row % 2; column * squareSize < width; column += 2)
+                                ctx.fillRect(column * squareSize, row * squareSize, squareSize, squareSize);
+                        }
+                    }
+                }
+
                 Rectangle
                 {
                     anchors.fill: previewImage
+                    visible: !transparentBackground.checked
                     color: visuals.backgroundColor
                 }
 
@@ -366,6 +388,15 @@ Window
                         Layout.column: 1
                         Layout.columnSpan: 2
                     }
+
+                    CheckBox
+                    {
+                        id: transparentBackground
+                        text: qsTr("Transparent Background")
+                        Layout.row: 8
+                        Layout.column: 1
+                        Layout.columnSpan: 2
+                    }
                 }
             }
         }
@@ -460,14 +491,17 @@ Window
         id: fileDialog
 
         title: qsTr("Save As Image")
-        nameFilters: [qsTr("PNG Image (*.png)"), qsTr("JPEG Image (*.jpg)"), qsTr("Bitmap Image (*.bmp)")]
+
+        // Of these formats, only PNG has transparency
+        nameFilters: transparentBackground.checked ? [qsTr("PNG Image (*.png)")] :
+            [qsTr("PNG Image (*.png)"), qsTr("JPEG Image (*.jpg)"), qsTr("Bitmap Image (*.bmp)")]
 
         onAccepted:
         {
             root.close();
             screenshot.path = fileDialog.currentFolder.toString();
             root.graphView.captureScreenshot(pixelWidthSpin.value, pixelHeightSpin.value,
-                fileDialog.selectedFile, dpiSpin.value, fillSize.checked);
+                fileDialog.selectedFile, dpiSpin.value, fillSize.checked, transparentBackground.checked);
         }
     }
 

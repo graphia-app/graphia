@@ -153,7 +153,8 @@ private slots:
     void onComponentWillBeRemoved(const Graph*, ComponentId componentId, bool);
 
 public slots:
-    void onScreenshotRequested(int width, int height, const QString& path, int dpi, bool fillSize);
+    void onScreenshotRequested(int width, int height, const QString& path, int dpi,
+        bool fillSize, bool transparentBackground);
     void onCommandsStarted();
     void onCommandsFinished();
     void onLayoutInitialised();

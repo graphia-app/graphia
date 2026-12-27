@@ -58,7 +58,7 @@ QString ScreenshotRenderer::fetchPreview(QSize screenshotSize)
     std::vector<GLubyte> pixels(static_cast<size_t>(pixelCount));
     glReadPixels(0, 0, screenshotSize.width(), screenshotSize.height(), GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
 
-    const QImage screenTile(pixels.data(), screenshotSize.width(), screenshotSize.height(), QImage::Format_RGBA8888);
+    const QImage screenTile(pixels.data(), screenshotSize.width(), screenshotSize.height(), QImage::Format_RGBA8888_Premultiplied);
     QByteArray byteArray;
     QBuffer buffer(&byteArray);
     screenTile.flipped().save(&buffer, "PNG");
@@ -72,7 +72,7 @@ void ScreenshotRenderer::fetchAndDrawTile(QPixmap& fullScreenshot, int tileX, in
     std::vector<GLubyte> pixelBytes(static_cast<size_t>(TILE_SIZE * TILE_SIZE) * 4ul);
     glReadPixels(TILE_EXTRA, TILE_EXTRA, TILE_SIZE, TILE_SIZE, GL_RGBA, GL_UNSIGNED_BYTE, pixelBytes.data());
 
-    const QImage screenTile(pixelBytes.data(), TILE_SIZE, TILE_SIZE, QImage::Format_RGBA8888);
+    const QImage screenTile(pixelBytes.data(), TILE_SIZE, TILE_SIZE, QImage::Format_RGBA8888_Premultiplied);
 
     QPainter painter(&fullScreenshot);
     painter.drawImage((tileX * TILE_SIZE) + offset.x(), (tileY * TILE_SIZE) + offset.y(), screenTile.flipped());
@@ -136,13 +136,13 @@ void ScreenshotRenderer::requestPreview(const GraphRenderer& renderer, int image
 
     // Update Scene
     updateComponentGPUData(ScreenshotType::Preview, screenshotSize, renderOffset, scale);
-    render();
+    render(Qt::transparent);
 
     const QString& base64Image = fetchPreview(screenshotSize);
     emit previewComplete(base64Image);
 }
 
-void ScreenshotRenderer::render()
+void ScreenshotRenderer::render(const QColor& backgroundColor)
 {
     QQuickOpenGLUtils::resetOpenGLState();
 
@@ -162,13 +162,13 @@ void ScreenshotRenderer::render()
     do
     {
         renderGraph();
-        compositeInto(_screenshotFBO, GraphRendererCore::Type::Color);
+        compositeInto(_screenshotFBO, backgroundColor, GraphRendererCore::Type::Color);
     }
     while(_frameAccumulator.accumulating());
 }
 
 void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int imageWidth, int imageHeight,
-                                           const QString& path, int dpi, bool fillSize)
+                                           const QString& path, int dpi, bool fillSize, bool transparentBackground)
 {
     copyState(renderer);
 
@@ -203,7 +203,8 @@ void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int im
 
     // Need a pixmap to construct the full image
     auto pixmap = QPixmap(imageWidth, imageHeight);
-    const auto backgroundColor = u::pref(u"visuals/backgroundColor"_s).value<QColor>();
+    const auto backgroundColor = transparentBackground ? QColor(Qt::transparent) :
+        u::pref(u"visuals/backgroundColor"_s).value<QColor>();
     pixmap.fill(backgroundColor);
 
     const auto tileXCount = static_cast<int>(std::ceil(static_cast<float>(screenshotSize.width()) / static_cast<float>(TILE_SIZE)));
@@ -215,7 +216,7 @@ void ScreenshotRenderer::requestScreenshot(const GraphRenderer& renderer, int im
             updateComponentGPUData(ScreenshotType::Tile, screenshotSize,
                 renderOffset, scale, tileX, tileY);
 
-            render();
+            render(backgroundColor);
             fetchAndDrawTile(pixmap, tileX, tileY, tileOffset);
         }
     }

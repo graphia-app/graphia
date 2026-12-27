@@ -29,6 +29,7 @@
 #include <QImage>
 #include <QLineF>
 #include <QObject>
+#include <QPainter>
 #include <QQuickWindow>
 #include <QRectF>
 #include <QScopeGuard>
@@ -280,6 +281,31 @@ class TestRendering : public RenderTest
     bool undo()
     {
         return execute([this] { _document->undo(); });
+    }
+
+    QImage capture(QSize size, int dpi, bool fillSize, bool transparentBackground)
+    {
+        OpenedUrls openedUrls;
+        QDesktopServices::setUrlHandler(u"file"_s, &openedUrls, "open");
+        const auto unsetUrlHandler = qScopeGuard([] { QDesktopServices::unsetUrlHandler(u"file"_s); });
+
+        // Nothing is opened on the desktop
+        const auto check = QUrl::fromLocalFile(_dir.filePath(u"check.png"_s));
+        QDesktopServices::openUrl(check);
+        if(openedUrls._urls != QList{check})
+            return {};
+
+        const auto path = QUrl::fromLocalFile(_dir.filePath(u"screenshot.png"_s));
+        const bool captured = execute([&]
+        {
+            _graphDisplay->captureScreenshot(size.width(), size.height(), path.toString(), dpi,
+                fillSize, transparentBackground);
+        });
+
+        if(!captured || openedUrls._urls != QList{check, path})
+            return {};
+
+        return QImage(path.toLocalFile());
     }
 
 private slots:
@@ -598,28 +624,11 @@ private slots:
         QFETCH(const int, dpi);
         QFETCH(const bool, fillSize);
 
-        OpenedUrls openedUrls;
-        QDesktopServices::setUrlHandler(u"file"_s, &openedUrls, "open");
-        const auto unsetUrlHandler = qScopeGuard([] { QDesktopServices::unsetUrlHandler(u"file"_s); });
-
-        // Nothing is opened on the desktop
-        QDesktopServices::openUrl(QUrl::fromLocalFile(_dir.filePath(u"check.png"_s)));
-        QCOMPARE(openedUrls._urls.size(), 1);
-
         QVERIFY(openTriangle());
         QVERIFY(colourTriangle());
         grab();
 
-        const auto path = QUrl::fromLocalFile(_dir.filePath(u"screenshot.png"_s));
-        QVERIFY(execute([&]
-        {
-            _graphDisplay->captureScreenshot(size.width(), size.height(), path.toString(), dpi, fillSize);
-        }));
-
-        QCOMPARE(openedUrls._urls.size(), 2);
-        QCOMPARE(openedUrls._urls.last(), path);
-
-        const QImage image(path.toLocalFile());
+        const auto image = capture(size, dpi, fillSize, false);
         QCOMPARE(image.size(), size);
         QCOMPARE(image.dotsPerMeterX(), static_cast<int>(dpi * 39.3700787));
 
@@ -638,6 +647,48 @@ private slots:
                 QVERIFY(isBackground(image.pixelColor(x, bandHeight - 1)));
             }
         }
+    }
+
+    void transparentScreenshot_data()
+    {
+        QTest::addColumn<Shading>("shading");
+
+        QTest::newRow("smooth") << Shading::Smooth;
+        QTest::newRow("flat") << Shading::Flat;
+    }
+
+    void transparentScreenshot()
+    {
+        QFETCH(const Shading, shading);
+
+        QVERIFY(openTriangle());
+        QVERIFY(colourTriangle());
+        _graphDisplay->setShading3D(shading);
+        grab();
+
+        // Taller than the window, so there are bands above and below
+        const QSize size(800, 800);
+        const auto opaque = capture(size, 72, false, false);
+        const auto transparent = capture(size, 72, false, true);
+        QCOMPARE(opaque.size(), size);
+        QCOMPARE(transparent.size(), size);
+
+        const auto a = find(opaque, Qt::red);
+        const auto c = find(opaque, Qt::yellow);
+        QVERIFY(a._pixels > 100);
+        QVERIFY(c._pixels > 100);
+
+        QCOMPARE(pixelAt(transparent, a._centre).alpha(), 255);
+        QCOMPARE(pixelAt(transparent, (a._centre + c._centre) / 2.0).alpha(), 0);
+        QCOMPARE(transparent.pixelColor(0, 0).alpha(), 0);
+
+        auto overBackground = QImage(size, QImage::Format_RGB32);
+        overBackground.fill(background());
+        QPainter(&overBackground).drawImage(0, 0, transparent);
+
+        // Averaging the accumulated samples rounds each of them
+        const auto largest = largestDifference(opaque, overBackground, [](QPointF) { return true; });
+        QVERIFY2(largest <= 4, qPrintable(QString::number(largest)));
     }
 
     void labels()

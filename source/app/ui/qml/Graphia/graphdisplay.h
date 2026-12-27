@@ -119,7 +119,8 @@ public:
     void setFocusedComponentId(ComponentId componentId);
 
 public:
-    Q_INVOKABLE void captureScreenshot(int width, int height, const QString& path, int dpi, bool fillSize);
+    Q_INVOKABLE void captureScreenshot(int width, int height, const QString& path, int dpi,
+        bool fillSize, bool transparentBackground);
     Q_INVOKABLE void requestPreview(int width, int height, bool fillSize);
 
 private:
@@ -211,7 +212,7 @@ signals:
     void layoutInitialised();
     void layoutChanged();
 
-    void screenshotRequested(int width, int height, QString path, int dpi, bool fillSize);
+    void screenshotRequested(int width, int height, QString path, int dpi, bool fillSize, bool transparentBackground);
     void previewRequested(int width, int height, bool fillSize);
     void previewComplete(QString previewBase64);
 
