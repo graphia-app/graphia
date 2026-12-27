@@ -81,10 +81,17 @@ TestCase
 
     function headerItem(column) { return headerView.itemAtCell(Qt.point(column, 0)); }
 
-    function dragDivider(column, distance)
+    function findDivider(column)
     {
         let divider = find(headerItem(column), item => item instanceof MouseArea && item.cursorShape === Qt.SizeHorCursor);
         verify(divider !== null);
+
+        return divider;
+    }
+
+    function dragDivider(column, distance)
+    {
+        let divider = findDivider(column);
         let position = divider.mapToItem(table, divider.width * 0.5, divider.height * 0.5);
 
         mousePress(table, position.x, position.y);
@@ -106,5 +113,17 @@ TestCase
         let width = headerItem(0).width;
         dragDivider(0, 5);
         compare(headerItem(0).width, width);
+    }
+    function test_doubleClickingDividerFitsHeaderWithoutRows()
+    {
+        compare(model.rowCount(), 1);
+
+        let width = headerItem(0).width;
+        dragDivider(0, 50);
+        verify(headerItem(0).width > width);
+
+        let divider = findDivider(0);
+        mouseDoubleClickSequence(divider, divider.width * 0.5, divider.height * 0.5);
+        tryVerify(() => headerItem(0).width === width);
     }
 }

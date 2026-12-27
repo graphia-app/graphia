@@ -660,14 +660,8 @@ Rectangle
         let maxCellWidth = 0;
         for(let row = root.topRow; row <= root.bottomRow; row++)
         {
-            let cellWidth = root._cellWidths.get(column + "," + row);
+            let cellWidth = root._cellWidths.get(column + "," + row) ?? 0;
             maxCellWidth = Math.max(maxCellWidth, cellWidth);
-        }
-
-        if(isNaN(maxCellWidth))
-        {
-            console.log("DataTable.resizeColumnToContents: maxWidth calculated as NaN");
-            return;
         }
 
         let headerWidth = root._headerWidth(column);
