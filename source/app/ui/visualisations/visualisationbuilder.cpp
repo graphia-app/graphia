@@ -30,6 +30,7 @@
 
 #include "shared/utils/container.h"
 #include "shared/utils/statistics.h"
+#include "shared/utils/string.h"
 
 #include <QObject>
 #include <QString>
@@ -167,6 +168,12 @@ void VisualisationsBuilder<ElementId>::build(const Attribute& attribute,
 
             for(const auto elementId : elementIds(graph))
             {
+                if(channelFactory.showsValuesAsText() && attribute.valueType() == ValueType::Int)
+                {
+                    apply(u::formatNumber(attribute.intValueOf(elementId)), channel, elementId, _numAppliedVisualisations);
+                    continue;
+                }
+
                 double value = attribute.numericValueOf(elementId);
 
                 if(channelFactory.allowsMapping())

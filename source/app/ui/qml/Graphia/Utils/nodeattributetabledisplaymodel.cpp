@@ -98,7 +98,18 @@ QVariant NodeAttributeTableDisplayModel::data(const QModelIndex& index, int role
     if(row >= _sourceRows.size() || column >= _sourceColumns.size())
         return {};
 
-    return _sourceModel->data(_sourceModel->index(_sourceRows.at(row), _sourceColumns.at(column)), role);
+    const auto sourceIndex = _sourceModel->index(_sourceRows.at(row), _sourceColumns.at(column));
+
+    if(role == FormattedNumberDisplayRole)
+    {
+        const auto value = _sourceModel->data(sourceIndex, Qt::DisplayRole);
+
+        return value.typeId() == qMetaTypeId<IntType>() ?
+            u::formatNumber(value.toLongLong()) :
+            u::formatNumberScientific(value.toDouble());
+    }
+
+    return _sourceModel->data(sourceIndex, role);
 }
 
 QHash<int, QByteArray> NodeAttributeTableDisplayModel::roleNames() const
@@ -109,6 +120,7 @@ QHash<int, QByteArray> NodeAttributeTableDisplayModel::roleNames() const
         roleNames = _sourceModel->roleNames();
 
     roleNames.insert(Roles::SubSelectedRole, "subSelected");
+    roleNames.insert(Roles::FormattedNumberDisplayRole, "formattedNumberDisplay");
     return roleNames;
 }
 
@@ -599,11 +611,15 @@ void NodeAttributeTableDisplayModel::onSourceDataChanged(const QModelIndex& topL
     if(rowCount() == 0)
         return;
 
+    auto changedRoles = roles;
+    if(roles.contains(Qt::DisplayRole))
+        changedRoles.append(Roles::FormattedNumberDisplayRole);
+
     for(int column = 0; column < columnCount(); column++)
     {
         const auto sourceColumn = sourceColumnFor(column);
         if(sourceColumn >= firstSourceColumn && sourceColumn <= lastSourceColumn)
-            emit dataChanged(index(0, column), index(rowCount() - 1, column), roles);
+            emit dataChanged(index(0, column), index(rowCount() - 1, column), changedRoles);
     }
 }
 

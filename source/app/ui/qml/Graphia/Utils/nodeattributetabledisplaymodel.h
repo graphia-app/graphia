@@ -81,7 +81,8 @@ private:
 
     enum Roles
     {
-        SubSelectedRole = Qt::UserRole + 999
+        SubSelectedRole = Qt::UserRole + 999,
+        FormattedNumberDisplayRole
     };
 
     QAbstractItemModel* sourceModel() const;

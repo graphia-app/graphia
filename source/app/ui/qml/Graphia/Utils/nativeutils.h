@@ -67,6 +67,7 @@ public:
     Q_INVOKABLE QString formatNumber(double value) const;
     Q_INVOKABLE QString formatNumberScientific(double value) const;
     Q_INVOKABLE QString formatNumberSIPostfix(double value) const;
+    Q_INVOKABLE QString formatInteger(const QString& value) const;
 
     Q_INVOKABLE QColor contrastingColor(const QColor& color) const;
     Q_INVOKABLE QColor colorForString(const QString& string) const;

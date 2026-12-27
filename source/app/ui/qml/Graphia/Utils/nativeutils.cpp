@@ -159,6 +159,14 @@ QString NativeUtils::formatNumberSIPostfix(double value) const
     return u::formatNumberSIPostfix(value);
 }
 
+QString NativeUtils::formatInteger(const QString& value) const
+{
+    bool isIntValue = false;
+    const auto intValue = value.toLongLong(&isIntValue);
+
+    return isIntValue ? u::formatNumber(intValue) : u::formatNumberScientific(value.toDouble());
+}
+
 QColor NativeUtils::contrastingColor(const QColor& color) const
 {
     return u::contrastingColor(color);

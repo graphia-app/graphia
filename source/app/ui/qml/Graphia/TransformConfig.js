@@ -290,6 +290,7 @@ class Create
                     index >= 0 && index < displayValues.length ? displayValues[index] : value;
             }
             case GraphiaSharedTypes.ValueType.Int:
+                return GraphiaUtils.NativeUtils.formatInteger(value);
             case GraphiaSharedTypes.ValueType.Float:
                 return GraphiaUtils.NativeUtils.formatNumberScientific(value);
             }

@@ -30,6 +30,7 @@
 
 #include "shared/loading/gmlfileparser.h"
 #include "shared/plugins/nodeattributetablemodel.h"
+#include "shared/utils/string.h"
 
 #include <QAbstractItemModel>
 #include <QList>
@@ -422,6 +423,13 @@ private slots:
         QCOMPARE(display.property("numRows").toInt(), 2);
         QCOMPARE(display.columnCount(), _tableModel->columnCount());
         QCOMPARE(display.data(display.index(1, columnFor(u"count"_s)), Qt::DisplayRole).toInt(), 1234567);
+
+        // Integers are shown in full, and other numbers in scientific form when large
+        const auto formattedNumberDisplayRole = display.roleNames().key("formattedNumberDisplay");
+        QCOMPARE(display.data(display.index(1, columnFor(u"count"_s)), formattedNumberDisplayRole).toString(),
+            u::formatNumber(1234567LL));
+        QCOMPARE(display.data(display.index(1, columnFor(u"score"_s)), formattedNumberDisplayRole).toString(),
+            u::formatNumberScientific(2.5));
         QVERIFY(display.roleNames().values().contains("subSelected"));
 
         // Out of range
@@ -578,6 +586,7 @@ private slots:
         QCOMPARE(display.sourceColumnFor(dataChanged.at(0).at(0).toModelIndex().column()), columnFor(u"kind"_s));
         QCOMPARE(display.data(display.index(1, dataChanged.at(0).at(0).toModelIndex().column()),
             Qt::DisplayRole).toString(), u"w"_s);
+        QVERIFY(dataChanged.at(0).at(2).value<QList<int>>().contains(display.roleNames().key("formattedNumberDisplay")));
 
         // ...and one that's hidden doesn't change what's shown
         dataChanged.clear();

@@ -188,6 +188,13 @@ private slots:
         QCOMPARE(u::formatNumberSIPostfix(3e9), u"3.0B"_s);
     }
 
+    void formatNumberInteger()
+    {
+        QCOMPARE(u::formatNumber(0LL), localised(u"0"_s));
+        QCOMPARE(u::formatNumber(-12345LL), localised(u"-12,345"_s));
+        QCOMPARE(u::formatNumber(720575940606330726LL), localised(u"720,575,940,606,330,726"_s));
+    }
+
     void hex()
     {
         QVERIFY(u::isHex(u"00ff7A"_s));

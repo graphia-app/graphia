@@ -1221,7 +1221,7 @@ Item
 
                                 let columnName = root.model.columnNameFor(sourceColumn);
                                 if(root.model.columnIsNumerical(columnName))
-                                    return NativeUtils.formatNumberScientific(cellItem.model.display);
+                                    return cellItem.model.formattedNumberDisplay;
 
                                 if(typeof(cellItem.model.display) === "string")
                                 {

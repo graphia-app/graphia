@@ -28,6 +28,7 @@
 #include "app/ui/visualisations/textcolorvisualisationchannel.h"
 #include "app/ui/visualisations/textvisual.h"
 
+#include "shared/attributes/valuetype.h"
 #include "shared/utils/string.h"
 
 #include <QTest>
@@ -219,6 +220,15 @@ private slots:
 
         visualise(*model, {uR"("score" "Text")"_s});
         QCOMPARE(visualOf(*model, u"e"_s)._text, u"5"_s);
+
+        // Integers are shown in full
+        const auto names = model->nodeNames();
+        std::map<QString, IntType> ids;
+        for(const auto& name : names)
+            ids.emplace(name, 720575940606330726);
+        model->addNodeAttribute<IntType>(u"id"_s, ids);
+        visualise(*model, {uR"("id" "Text")"_s});
+        QCOMPARE(visualOf(*model, u"e"_s)._text, u::formatNumber(720575940606330726LL));
 
         // Without a visualisation, a node's text is its name
         visualise(*model, {});

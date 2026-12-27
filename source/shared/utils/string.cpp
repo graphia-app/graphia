@@ -229,6 +229,11 @@ QString u::formatNumber(double value)
     return formattedString;
 }
 
+QString u::formatNumber(long long value)
+{
+    return QLocale::system().toString(value);
+}
+
 QString u::formatNumberScientific(double value, int minDecimalPlaces, int maxDecimalPlaces,
                                   int minScientificFormattedStringDigitsThreshold,
                                   int maxScientificFormattedStringDigitsThreshold)
