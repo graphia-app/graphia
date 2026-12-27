@@ -207,20 +207,24 @@ Rectangle
         loader.item.ensurePolished();
     }
 
-    function _onModelChanged()
+    onModelChanged:
     {
         root._resetColumnWidths();
         root._resetLoadedCells();
     }
 
-    onModelChanged: { _onModelChanged(); }
-
     Connections
     {
         target: root.model
 
-        // If the underlying data model has been reset, the column widths also need to be reset
-        function onModelReset() { root._onModelChanged(); }
+        function onModelReset()
+        {
+            // Sorting or filtering resets the model, but the column widths still apply
+            if(root._columnWidths.length !== root.model.columnCount())
+                root._resetColumnWidths();
+
+            root._resetLoadedCells();
+        }
     }
 
     property Component headerDelegate: RowLayout

@@ -143,6 +143,27 @@ TestCase
         }
     }
 
+    function test_sortingAndFilteringKeepColumnWidths()
+    {
+        testHelper.fillEnrichmentTable(model);
+        tryVerify(() => table.bottomRow > 1);
+
+        dragDivider(0, 50);
+        let width = headerItem(0).width;
+
+        model.sortColumn = 1;
+        verify(waitForPolish(window));
+        compare(headerItem(0).width, width);
+
+        model.ascendingSortOrder = false;
+        verify(waitForPolish(window));
+        compare(headerItem(0).width, width);
+
+        model.enrichedOnly = false;
+        verify(waitForPolish(window));
+        compare(headerItem(0).width, width);
+    }
+
     // As when double clicking with an unsteady hand
     function test_slightMovementOnDividerKeepsColumnWidth()
     {
