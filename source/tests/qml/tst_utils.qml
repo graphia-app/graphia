@@ -55,6 +55,7 @@ TestCase
             {tag: "negative", value: -3, expected: true},
             {tag: "int as float", value: 3.0, expected: true},
             {tag: "int string", value: "3", expected: true},
+            {tag: "int beyond 32 bits", value: 3000000000, expected: true},
             {tag: "float", value: 3.5, expected: false},
             {tag: "float string", value: "3.5", expected: false},
             {tag: "text", value: "abc", expected: false},

@@ -22,6 +22,8 @@
 #include "app/transform/transformedgraph.h"
 #include "app/graph/graphmodel.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -41,7 +43,7 @@ void KNNTransform::apply(TransformedGraph& target)
 
     auto attribute = _graphModel->attributeValueByName(config().attributeNames().front());
 
-    const auto k = static_cast<size_t>(std::get<int>(config().parameterByName(u"k"_s)->_value));
+    const auto k = static_cast<size_t>(std::get<IntType>(config().parameterByName(u"k"_s)->_value));
     const bool ascending = config().parameterHasValue(u"RankOrder"_s, u"Ascending"_s);
 
     struct KnnRank

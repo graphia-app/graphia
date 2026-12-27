@@ -51,7 +51,7 @@ struct GraphTransformConfig
         std::weak_ordering operator<=>(const AttributeRef& other) const = default;
     };
 
-    using TerminalValue = std::variant<double, int, QString, AttributeRef>;
+    using TerminalValue = std::variant<double, IntType, QString, AttributeRef>;
     using TerminalOp = std::variant<ConditionFnOp::Equality, ConditionFnOp::Numerical, ConditionFnOp::String>;
 
     struct TerminalCondition
@@ -91,7 +91,7 @@ struct GraphTransformConfig
         QString opAsString() const;
     };
 
-    using ParameterValue = std::variant<double, int, QString>;
+    using ParameterValue = std::variant<double, IntType, QString>;
     struct Parameter
     {
         QString _name;

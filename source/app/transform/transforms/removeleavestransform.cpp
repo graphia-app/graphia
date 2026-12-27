@@ -21,6 +21,8 @@
 
 #include "app/transform/transformedgraph.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include <vector>
 #include <cstddef>
 #include <cstdint>
@@ -70,7 +72,7 @@ void RemoveLeavesTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Leaf Removal"));
 
-    const auto limit = static_cast<size_t>(std::get<int>(config().parameterByName(u"Limit"_s)->_value));
+    const auto limit = static_cast<size_t>(std::get<IntType>(config().parameterByName(u"Limit"_s)->_value));
     removeLeaves(target, *this, limit);
 }
 

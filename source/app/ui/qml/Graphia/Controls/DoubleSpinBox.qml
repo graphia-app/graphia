@@ -108,19 +108,12 @@ Control
                 (contentItem as TextInput).selectAll();
         }
 
-        property DoubleValidator _doubleValidator: DoubleValidator
+        validator: DoubleValidator
         {
             locale: spinBox.locale.name
             decimals: root.decimals
             notation: DoubleValidator.StandardNotation
         }
-
-        property IntValidator _intValidator: IntValidator
-        {
-            locale: spinBox.locale.name
-        }
-
-        validator: root.decimals > 0 ? _doubleValidator : _intValidator
 
         textFromValue: function(value, locale)
         {

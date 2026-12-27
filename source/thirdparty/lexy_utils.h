@@ -101,7 +101,7 @@ inline constexpr auto asNumber = lexy::callback<Value>([](const auto& lexeme) ->
     const auto bytes = byteArrayFrom(lexeme);
 
     bool isInt = false;
-    const auto integer = bytes.toInt(&isInt);
+    const auto integer = bytes.toLongLong(&isInt);
 
     if(isInt)
         return integer;

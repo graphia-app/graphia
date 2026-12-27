@@ -21,6 +21,8 @@
 
 #include "app/transform/transformedgraph.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include <random>
 #include <algorithm>
 #include <cstddef>
@@ -33,8 +35,8 @@ void EdgeReductionTransform::apply(TransformedGraph& target)
 {
     setPhase(QObject::tr("Edge Reduction"));
 
-    const auto percentage = static_cast<size_t>(std::get<int>(config().parameterByName(u"Percentage"_s)->_value));
-    const auto minimum = static_cast<size_t>(std::get<int>(config().parameterByName(u"Minimum"_s)->_value));
+    const auto percentage = static_cast<size_t>(std::get<IntType>(config().parameterByName(u"Percentage"_s)->_value));
+    const auto minimum = static_cast<size_t>(std::get<IntType>(config().parameterByName(u"Minimum"_s)->_value));
 
     EdgeArray<bool> removees(target, true);
 

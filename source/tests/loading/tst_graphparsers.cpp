@@ -310,6 +310,10 @@ private slots:
             QStringList{u"é€"_s} << QStringList{} << QStringList{};
         QTest::newRow("GML numbers") << u"GML"_s << QByteArray("graph [ node [ id 1 label \"A\" x 1e3 y .5 ] ]") <<
             QStringList{u"A"_s} << QStringList{} << QStringList{u"x|A|1000"_s, u"y|A|0.5"_s};
+        QTest::newRow("GML integers beyond 32 bits") << u"GML"_s << QByteArray(
+            "graph [ node [ id 3000000000 label \"A\" x 720575940606330726 ] node [ id 3000000001 label \"B\" ]"
+            " edge [ source 3000000000 target 3000000001 ] ]") <<
+            QStringList{u"A"_s, u"B"_s} << QStringList{u"A-B"_s} << QStringList{u"x|A|720575940606330726"_s};
         QTest::newRow("GML numeric labels") << u"GML"_s << QByteArray("graph [ node [ id 1 label 5 ] node [ id 2 label 1.5 ] ]") <<
             QStringList{u"1.5"_s, u"5"_s} << QStringList{} << QStringList{u"NodeName|5|5"_s};
         QTest::newRow("GML clashing names") << u"GML"_s <<

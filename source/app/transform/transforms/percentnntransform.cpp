@@ -22,6 +22,8 @@
 #include "app/transform/transformedgraph.h"
 #include "app/graph/graphmodel.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -39,8 +41,8 @@ void PercentNNTransform::apply(TransformedGraph& target)
         return;
     }
 
-    const auto percent = static_cast<size_t>(std::get<int>(config().parameterByName(u"Percent"_s)->_value));
-    const auto minimum = static_cast<size_t>(std::get<int>(config().parameterByName(u"Minimum"_s)->_value));
+    const auto percent = static_cast<size_t>(std::get<IntType>(config().parameterByName(u"Percent"_s)->_value));
+    const auto minimum = static_cast<size_t>(std::get<IntType>(config().parameterByName(u"Minimum"_s)->_value));
 
     auto attribute = _graphModel->attributeValueByName(config().attributeNames().front());
     const bool ascending = config().parameterHasValue(u"RankOrder"_s, u"Ascending"_s);

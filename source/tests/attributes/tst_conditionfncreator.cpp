@@ -25,6 +25,7 @@
 #include "app/graph/graphmodel.h"
 #include "app/transform/graphtransformconfigparser.h"
 
+#include "shared/attributes/valuetype.h"
 #include "shared/graph/elementid.h"
 
 #include <QTest>
@@ -43,6 +44,7 @@ constexpr size_t NumNodes = 5;
 const std::array<int, NumNodes>         intValues     = {0, 1, 2, 3, 4};
 const std::array<int, NumNodes>         int2Values    = {4, 1, 0, 3, 5};
 const std::array<int, NumNodes>         int3Values    = {1234567, 1234567, 1234567, 3, 4};
+const std::array<IntType, NumNodes>     largeIntValues = {720575940606330725, 720575940606330726, 720575940606330727, 5, -3000000000};
 const std::array<double, NumNodes>      floatValues   = {-1.5, 0.0, 2.5, 3.0, 10.25};
 const std::array<double, NumNodes>      largeFloatValues = {1234567.0, 1234567.5, 1234568.0, 3e9, -3e9};
 const std::array<QString, NumNodes>     stringValues  = {u"apple"_s, u"Banana"_s, u"cherry"_s, u""_s, u"apple pie"_s};
@@ -96,6 +98,7 @@ private slots:
         _graphModel->createAttribute(u"Int"_s).setIntValueFn(valueFnFor(intValues));
         _graphModel->createAttribute(u"Int2"_s).setIntValueFn(valueFnFor(int2Values));
         _graphModel->createAttribute(u"Int3"_s).setIntValueFn(valueFnFor(int3Values));
+        _graphModel->createAttribute(u"LargeInt"_s).setIntValueFn(valueFnFor(largeIntValues));
         _graphModel->createAttribute(u"Float"_s).setFloatValueFn(valueFnFor(floatValues));
         _graphModel->createAttribute(u"LargeFloat"_s).setFloatValueFn(valueFnFor(largeFloatValues));
         _graphModel->createAttribute(u"String"_s).setStringValueFn(valueFnFor(stringValues));
@@ -121,6 +124,8 @@ private slots:
         // Equality
         QTest::newRow("int ==")                     << uR"($"Int" == 2)"_s                      << u"00100"_s;
         QTest::newRow("int !=")                     << uR"($"Int" != 2)"_s                      << u"11011"_s;
+        QTest::newRow("large int ==")               << uR"($"LargeInt" == 720575940606330726)"_s << u"01000"_s;
+        QTest::newRow("large int !=")               << uR"($"LargeInt" != 720575940606330726)"_s << u"10111"_s;
         QTest::newRow("float ==")                   << uR"($"Float" == 2.5)"_s                  << u"00100"_s;
         QTest::newRow("string ==")                  << uR"($"String" == "apple")"_s             << u"10000"_s;
         QTest::newRow("string == is case sensitive") << uR"($"String" == "banana")"_s           << u"00000"_s;
@@ -131,6 +136,8 @@ private slots:
         QTest::newRow("int >")                      << uR"($"Int" > 2)"_s                       << u"00011"_s;
         QTest::newRow("int <=")                     << uR"($"Int" <= 2)"_s                      << u"11100"_s;
         QTest::newRow("int >=")                     << uR"($"Int" >= 2)"_s                      << u"00111"_s;
+        QTest::newRow("large int <")                << uR"($"LargeInt" < 720575940606330726)"_s << u"10011"_s;
+        QTest::newRow("large int >=")               << uR"($"LargeInt" >= 720575940606330726)"_s << u"01100"_s;
         QTest::newRow("float <")                    << uR"($"Float" < 2.5)"_s                   << u"11000"_s;
         QTest::newRow("float >=")                   << uR"($"Float" >= 2.5)"_s                  << u"00111"_s;
 

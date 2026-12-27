@@ -22,6 +22,8 @@
 #include "app/transform/graphtransformconfig.h"
 #include "app/transform/graphtransformconfigparser.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include <QTest>
 #include <QString>
 
@@ -97,7 +99,7 @@ private slots:
         QVERIFY(condition != nullptr);
         QCOMPARE(std::get<GraphTransformConfig::AttributeRef>(condition->_lhs)._name, u"Component Size"_s);
         QVERIFY(std::get<ConditionFnOp::Numerical>(condition->_op) == ConditionFnOp::Numerical::LessThanOrEqual);
-        QCOMPARE(std::get<int>(condition->_rhs), 1);
+        QCOMPARE(std::get<IntType>(condition->_rhs), 1);
     }
 
     void parsesParameters()
@@ -112,9 +114,40 @@ private slots:
 
         const auto* k = config.parameterByName(u"k"_s);
         QVERIFY(k != nullptr);
-        QCOMPARE(std::get<int>(k->_value), 5);
+        QCOMPARE(std::get<IntType>(k->_value), 5);
         QVERIFY(config.parameterHasValue(u"Rank Order"_s, u"Ascending"_s));
         QVERIFY(!config.hasParameter(u"Missing"_s));
+    }
+
+    void parsesWholeNumbers_data()
+    {
+        QTest::addColumn<QString>("number");
+        QTest::addColumn<bool>("isIntValue");
+
+        QTest::newRow("largest 64-bit integer") << u"9223372036854775807"_s << true;
+        QTest::newRow("smallest 64-bit integer") << u"-9223372036854775808"_s << true;
+        QTest::newRow("beyond 64 bits") << u"9223372036854775808"_s << false;
+    }
+
+    void parsesWholeNumbers()
+    {
+        QFETCH(const QString, number);
+        QFETCH(const bool, isIntValue);
+
+        const auto expression = u"RemoveNodes with Limit = %1 where $Id == %1"_s.arg(number);
+
+        GraphTransformConfigParser parser;
+        QVERIFY(parser.parse(expression));
+
+        const auto& config = parser.result();
+        const auto* condition = std::get_if<GraphTransformConfig::TerminalCondition>(&config._condition);
+        QVERIFY(condition != nullptr);
+
+        QCOMPARE(std::holds_alternative<IntType>(condition->_rhs), isIntValue);
+        QCOMPARE(std::holds_alternative<IntType>(config.parameterByName(u"Limit"_s)->_value), isIntValue);
+
+        if(isIntValue)
+            QCOMPARE(config.asString(), expression);
     }
 
     // A string is a value, even when it starts with $, as an attribute name does

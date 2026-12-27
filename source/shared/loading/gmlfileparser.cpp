@@ -19,6 +19,8 @@
 
 #include "gmlfileparser.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include "shared/graph/elementid.h"
 #include "shared/graph/igraphmodel.h"
 #include "shared/graph/imutablegraph.h"
@@ -56,7 +58,7 @@ namespace
 struct KeyValue;
 using List = std::vector<RecursiveValue<KeyValue>>;
 
-using Value = std::variant<double, int, QString, List>;
+using Value = std::variant<double, IntType, QString, List>;
 struct KeyValue
 {
     QString _key;
@@ -169,7 +171,7 @@ static AttributeVector processAttribute(const KeyValue& attribute)
         explicit Visitor(const QString& name) : _name(name) {}
 
         AttributeVector operator()(double v) const          { return {{_name, QString::number(v, 'g', QLocale::FloatingPointShortest)}}; }
-        AttributeVector operator()(int v) const             { return {{_name, QString::number(v)}}; }
+        AttributeVector operator()(IntType v) const         { return {{_name, QString::number(v)}}; }
         AttributeVector operator()(const QString& v) const
         {
             return {{_name, decodeEntities(v)}};
@@ -199,7 +201,7 @@ static AttributeVector processAttribute(const KeyValue& attribute)
 static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphModel,
     IUserNodeData& userNodeData, IUserEdgeData& userEdgeData)
 {
-    auto findIntValue = [](const List& list, const QString& key) -> const int*
+    auto findIntValue = [](const List& list, const QString& key) -> const IntType*
     {
         const auto keyValue = std::ranges::find_if(list, [&key](auto& item)
         {
@@ -207,12 +209,12 @@ static bool build(GmlFileParser& parser, const List& gml, IGraphModel& graphMode
         });
 
         if(keyValue != list.end())
-            return std::get_if<int>(&keyValue->get()._value);
+            return std::get_if<IntType>(&keyValue->get()._value);
 
         return nullptr;
     };
 
-    std::map<int, NodeId> gmlIdToNodeId;
+    std::map<IntType, NodeId> gmlIdToNodeId;
 
     const auto processNode = [&](const List& node)
     {

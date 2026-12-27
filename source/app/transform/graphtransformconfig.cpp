@@ -152,7 +152,7 @@ QString GraphTransformConfig::Parameter::valueAsString(NamedBool<"forExpression"
         explicit Visitor(NamedBool<"forExpression"> forExpression_) : _forExpression(forExpression_) {}
 
         QString operator()(double d) const          { return doubleAsString(d); }
-        QString operator()(int i) const             { return QString::number(i); }
+        QString operator()(IntType i) const         { return QString::number(i); }
         QString operator()(const QString& s) const
         {
             if(_forExpression)
@@ -170,7 +170,7 @@ double GraphTransformConfig::Parameter::valueAsNumber() const
     struct Visitor
     {
         double operator()(double d) const       { return d; }
-        double operator()(int i) const          { return static_cast<double>(i); }
+        double operator()(IntType i) const      { return static_cast<double>(i); }
         double operator()(const QString&) const { return std::nan(""); }
     };
 
@@ -199,7 +199,7 @@ QVariantMap GraphTransformConfig::conditionAsVariantMap() const
             struct Visitor
             {
                 QString operator()(const double& d) const       { return doubleAsString(d); }
-                QString operator()(const int& i) const          { return QString::number(i); }
+                QString operator()(const IntType& i) const      { return QString::number(i); }
                 QString operator()(const QString& s) const      { return s; }
                 QString operator()(const AttributeRef& a) const { return a._name; }
             };
@@ -275,7 +275,7 @@ QString GraphTransformConfig::conditionAsString(NamedBool<"forDisplay"> forDispl
                 AttributeDisplayNameFn _attributeDisplayName;
 
                 QString operator()(const double& d) const   { return doubleAsString(d); }
-                QString operator()(const int& i) const      { return QString::number(i); }
+                QString operator()(const IntType& i) const  { return QString::number(i); }
                 QString operator()(const QString& s) const
                 {
                     return _forDisplay ? s : LexyConfigGrammar::stringForExpression(s);

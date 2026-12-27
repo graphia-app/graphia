@@ -85,7 +85,7 @@ GridLayout
             console.log("typedValue called with non-numeric: " + n);
 
         if(valueType === ValueType.Int)
-            return Math.round(n);
+            return Utils.isInt(n) ? n : Math.round(n);
         else if(valueType === ValueType.Float && Utils.isInt(n))
             return Number(n).toFixed(1);
 

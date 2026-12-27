@@ -22,6 +22,8 @@
 #include "attribute.h"
 #include "condtionfnops.h"
 
+#include "shared/attributes/valuetype.h"
+
 #include "shared/utils/namedbool.h"
 #include "shared/utils/recursivevalue.h"
 
@@ -60,7 +62,7 @@ public:
         struct Visitor
         {
             QString operator()(double v) const          { return QString::number(v); }
-            QString operator()(int v) const             { return QString::number(v); }
+            QString operator()(IntType v) const         { return QString::number(v); }
             QString operator()(const QString& v) const  { return v; }
             QString operator()(const GraphTransformConfig::AttributeRef&) const { qFatal("Unresolved AttributeRef"); return {}; }
         };
@@ -73,7 +75,7 @@ public:
         struct Visitor
         {
             double operator()(double v) const          { return v; }
-            double operator()(int v) const             { return static_cast<double>(v); }
+            double operator()(IntType v) const         { return static_cast<double>(v); }
             double operator()(const QString& v) const  { return v.toDouble(); }
             double operator()(const GraphTransformConfig::AttributeRef&) const { qFatal("Unresolved AttributeRef"); return 0.0; }
         };
@@ -91,7 +93,7 @@ public:
         struct Visitor
         {
             ValueType operator()(double) const          { return ValueType::Float; }
-            ValueType operator()(int) const             { return ValueType::Int; }
+            ValueType operator()(IntType) const         { return ValueType::Int; }
             ValueType operator()(const QString&) const  { return ValueType::String; }
             ValueType operator()(const GraphTransformConfig::AttributeRef&) const { qFatal("Unresolved AttributeRef"); return ValueType::Unknown; }
         };
@@ -264,7 +266,7 @@ struct AttributeValueOpVistor
             switch(_lhs.valueType())
             {
             case ValueType::Float:  return comparisonFn(_lhs, &Attribute::valueOf<double, E>,  std::get<double>(*_rhs));
-            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, std::get<int>(*_rhs));
+            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, std::get<IntType>(*_rhs));
             case ValueType::String: return comparisonFn(_lhs, &Attribute::valueOf<QString, E>, std::get<QString>(*_rhs));
             default: return nullptr;
             }
@@ -326,7 +328,7 @@ struct AttributeValueOpVistor
             switch(_lhs.valueType())
             {
             case ValueType::Float:  return comparisonFn(_lhs, &Attribute::valueOf<double, E>, std::get<double>(*_rhs));
-            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, std::get<int>(*_rhs));
+            case ValueType::Int:    return comparisonFn(_lhs, &Attribute::valueOf<IntType, E>, std::get<IntType>(*_rhs));
             default: return nullptr;
             }
         }
@@ -518,7 +520,7 @@ struct ConditionVisitor
         return nullptr;
     }
 
-    using ResolvedTerminalValue = std::variant<double, int, QString, Attribute>;
+    using ResolvedTerminalValue = std::variant<double, IntType, QString, Attribute>;
 
     ResolvedTerminalValue resolvedTerminalValue(const GraphTransformConfig::TerminalValue& terminalValue) const
     {
@@ -531,7 +533,7 @@ struct ConditionVisitor
             {}
 
             ResolvedTerminalValue operator()(double v) const { return v; }
-            ResolvedTerminalValue operator()(int v) const { return v; }
+            ResolvedTerminalValue operator()(IntType v) const { return v; }
             ResolvedTerminalValue operator()(const QString& v) const { return v; }
             ResolvedTerminalValue operator()(const GraphTransformConfig::AttributeRef& v) const
             {
@@ -563,7 +565,7 @@ struct ConditionVisitor
             {}
 
             ValueType operator()(double) const          { return ValueType::Float; }
-            ValueType operator()(int) const             { return ValueType::Int; }
+            ValueType operator()(IntType) const         { return ValueType::Int; }
             ValueType operator()(const QString&) const  { return ValueType::String; }
 
             ValueType operator()(const Attribute& attribute) const

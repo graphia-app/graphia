@@ -160,6 +160,8 @@ TestCase
         return [
             {tag: "terminal condition",
                 transform: "RemoveComponents where $ComponentSize <= 1"},
+            {tag: "integer too large for a double",
+                transform: "RemoveComponents where $ComponentSize <= 720575940606330727"},
             {tag: "flags",
                 transform: "[pinned, disabled] RemoveComponents where $ComponentSize <= 1"},
             {tag: "quoted names",
