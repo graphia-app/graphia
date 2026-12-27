@@ -564,6 +564,7 @@ ApplicationWindow
         }
         property alias showMultiElementIndicators: showMultiElementIndicatorsAction.checked
         property alias showEdges: showEdgesAction.checked
+        property alias showLoopEdges: showLoopEdgesAction.checked
 
         property double defaultNormalNodeSize
         property double defaultNormalEdgeSize
@@ -1817,6 +1818,14 @@ ApplicationWindow
 
     Action
     {
+        id: showLoopEdgesAction
+        text: qsTr("Show Loop Edges")
+        checkable: true
+        enabled: showEdgesAction.checked
+    }
+
+    Action
+    {
         id: testConsoleOutputAction
         text: qsTr("Test Console Output")
         onTriggered: { application.testConsoleOutput(); }
@@ -2290,6 +2299,7 @@ ApplicationWindow
             }
             MenuItem { action: showMultiElementIndicatorsAction }
             MenuItem { action: showEdgesAction }
+            MenuItem { action: showLoopEdgesAction }
             MenuSeparator {}
             MenuItem { action: perspecitveProjectionAction }
             MenuItem { action: orthographicProjectionAction }

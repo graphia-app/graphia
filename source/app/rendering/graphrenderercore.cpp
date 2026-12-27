@@ -896,7 +896,8 @@ DetailLevels GraphRendererCore::requiredDetailLevels(const GPUGraphData& gpuGrap
     const auto anySplattedEdges = edges && narrowestShaft < thresholds._minimumApproximateTracedEdgeWidth;
     const auto approximateTracedEdges = anyTracedEdges && narrowestShaft < thresholds._minimumTracedEdgeWidth;
 
-    const bool loops = u::pref(u"visuals/showEdges"_s).toBool() && gpuGraphData.numLoops() > 0;
+    const bool loops = u::pref(u"visuals/showEdges"_s).toBool() &&
+        u::pref(u"visuals/showLoopEdges"_s).toBool() && gpuGraphData.numLoops() > 0;
     const auto narrowestLoop = 2.0f * extents._smallestLoopSize * pixelScale._minimum;
     const auto widestLoop = 2.0f * extents._largestLoopSize * pixelScale._maximum;
 
@@ -918,7 +919,8 @@ DetailLevels GraphRendererCore::allDetailLevels(const GPUGraphData& gpuGraphData
 {
     const bool nodes = gpuGraphData.numNodes() > 0;
     const bool edges = gpuGraphData.numEdges() > 0 && u::pref(u"visuals/showEdges"_s).toBool();
-    const bool loops = gpuGraphData.numLoops() > 0 && u::pref(u"visuals/showEdges"_s).toBool();
+    const bool loops = gpuGraphData.numLoops() > 0 && u::pref(u"visuals/showEdges"_s).toBool() &&
+        u::pref(u"visuals/showLoopEdges"_s).toBool();
 
     return
     {

@@ -890,6 +890,44 @@ private slots:
         QCOMPARE(edgePixelsWithin(image, {x - (r * 2.0), 0.0, r * 4.0, 1.0}), 0);
     }
 
+    void loopsAreShownOrHidden_data()
+    {
+        QTest::addColumn<float>("edgeSize");
+
+        QTest::newRow("splatted") << 0.0f;
+        QTest::newRow("traced") << 0.1f;
+    }
+
+    void loopsAreShownOrHidden()
+    {
+        QFETCH(const float, edgeSize);
+
+        QVERIFY(triangleWithALoop());
+        QVERIFY(changeVisuals([&] { _document->setEdgeSize(edgeSize); }));
+
+        const auto shown = grab();
+        const auto a = find(shown, Qt::red);
+        const auto b = find(shown, Qt::green);
+        const auto c = find(shown, Qt::yellow);
+        QVERIFY(c._pixels > 100);
+
+        const auto r = c._radius;
+        const QRectF aboveC(c._centre.x() - (r * 1.5), c._centre.y() - (r * 3.0), r * 3.0, r * 1.5);
+        const auto betweenAAndB = (a._centre + b._centre) / 2.0;
+        const QRectF acrossAB(betweenAAndB.x() - r, betweenAAndB.y() - r, r * 2.0, r * 2.0);
+
+        QVERIFY(edgePixelsWithin(shown, aboveC) > 0);
+        QVERIFY(edgePixelsWithin(shown, acrossAB) > 0);
+
+        QVERIFY(changeVisuals([this] { setPref(u"visuals/showLoopEdges"_s, false); }));
+        const auto hidden = grab();
+        QCOMPARE(edgePixelsWithin(hidden, aboveC), 0);
+        QCOMPARE(edgePixelsWithin(hidden, acrossAB), edgePixelsWithin(shown, acrossAB));
+
+        QVERIFY(changeVisuals([this] { setPref(u"visuals/showLoopEdges"_s, true); }));
+        QCOMPARE(edgePixelsWithin(grab(), aboveC), edgePixelsWithin(shown, aboveC));
+    }
+
     void loopsStandClearOfEdgesInTheWay_data()
     {
         QTest::addColumn<int>("projection");

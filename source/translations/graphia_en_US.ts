@@ -1701,6 +1701,10 @@ Process failed (%1, %2)</translation>
         <translation>Show Edges</translation>
     </message>
     <message>
+        <source>Show Loop Edges</source>
+        <translation>Show Loop Edges</translation>
+    </message>
+    <message>
         <source>Test Console Output</source>
         <translation>Test Console Output</translation>
     </message>
