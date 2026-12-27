@@ -412,7 +412,7 @@ void GraphDisplay::updateMetrics()
 {
     const auto& graph = _graphModel->graph();
     const auto& componentIds = graph.componentIds();
-    _numComponents = static_cast<qsizetype>(componentIds.size());
+    _numComponents = static_cast<int>(componentIds.size());
     _visibleComponentIndex = static_cast<int>(std::distance(componentIds.begin(),
         std::ranges::find(componentIds, _focusedComponentId)) + 1);
 
@@ -420,11 +420,11 @@ void GraphDisplay::updateMetrics()
     const auto& nodeIds = component != nullptr ? component->nodeIds() : graph.nodeIds();
     const auto& edgeIds = component != nullptr ? component->edgeIds() : graph.edgeIds();
 
-    _numNodes = static_cast<qsizetype>(nodeIds.size());
-    _numVisibleNodes = static_cast<qsizetype>(std::ranges::count_if(nodeIds,
+    _numNodes = static_cast<int>(nodeIds.size());
+    _numVisibleNodes = static_cast<int>(std::ranges::count_if(nodeIds,
         [&graph](NodeId nodeId) { return graph.typeOf(nodeId) != MultiElementType::Tail; }));
-    _numEdges = static_cast<qsizetype>(edgeIds.size());
-    _numVisibleEdges = static_cast<qsizetype>(std::ranges::count_if(edgeIds,
+    _numEdges = static_cast<int>(edgeIds.size());
+    _numVisibleEdges = static_cast<int>(std::ranges::count_if(edgeIds,
         [&graph](EdgeId edgeId) { return graph.typeOf(edgeId) != MultiElementType::Tail; }));
 
     emit visibleComponentIndexChanged();

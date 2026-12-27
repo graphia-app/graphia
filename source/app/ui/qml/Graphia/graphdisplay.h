@@ -54,11 +54,11 @@ class GraphDisplay : public QQuickFramebufferObject
     Q_PROPERTY(bool canEnterOverviewMode MEMBER _canEnterOverviewMode NOTIFY canEnterOverviewModeChanged)
     Q_PROPERTY(bool inOverviewMode MEMBER _inOverviewMode NOTIFY inOverviewModeChanged)
 
-    Q_PROPERTY(qsizetype numNodes MEMBER _numNodes NOTIFY metricsChanged)
-    Q_PROPERTY(qsizetype numVisibleNodes MEMBER _numVisibleNodes NOTIFY metricsChanged)
-    Q_PROPERTY(qsizetype numEdges MEMBER _numEdges NOTIFY metricsChanged)
-    Q_PROPERTY(qsizetype numVisibleEdges MEMBER _numVisibleEdges NOTIFY metricsChanged)
-    Q_PROPERTY(qsizetype numComponents MEMBER _numComponents NOTIFY metricsChanged)
+    Q_PROPERTY(int numNodes MEMBER _numNodes NOTIFY metricsChanged)
+    Q_PROPERTY(int numVisibleNodes MEMBER _numVisibleNodes NOTIFY metricsChanged)
+    Q_PROPERTY(int numEdges MEMBER _numEdges NOTIFY metricsChanged)
+    Q_PROPERTY(int numVisibleEdges MEMBER _numVisibleEdges NOTIFY metricsChanged)
+    Q_PROPERTY(int numComponents MEMBER _numComponents NOTIFY metricsChanged)
 
     Q_PROPERTY(int visibleComponentIndex MEMBER _visibleComponentIndex NOTIFY visibleComponentIndexChanged)
 
@@ -151,11 +151,11 @@ private:
     bool _inOverviewMode = true;
     ComponentId _focusedComponentId;
     int _visibleComponentIndex = -1;
-    qsizetype _numNodes = 0;
-    qsizetype _numVisibleNodes = 0;
-    qsizetype _numEdges = 0;
-    qsizetype _numVisibleEdges = 0;
-    qsizetype _numComponents = 0;
+    int _numNodes = 0;
+    int _numVisibleNodes = 0;
+    int _numEdges = 0;
+    int _numVisibleEdges = 0;
+    int _numComponents = 0;
     bool _updating = false;
 
     bool _rendererCreated = false;

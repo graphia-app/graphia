@@ -133,11 +133,11 @@ class Document : public QObject, public IDocument, public FailureReason
     Q_PROPERTY(bool saveRequired MEMBER _saveRequired NOTIFY saveRequiredChanged)
 
     Q_PROPERTY(int foundIndex READ foundIndex NOTIFY foundIndexChanged)
-    Q_PROPERTY(qsizetype numNodesFound READ numNodesFound NOTIFY numNodesFoundChanged)
+    Q_PROPERTY(int numNodesFound READ numNodesFound NOTIFY numNodesFoundChanged)
 
-    Q_PROPERTY(qsizetype numNodesSelected READ numNodesSelected NOTIFY numNodesSelectedChanged)
-    Q_PROPERTY(qsizetype numHeadNodesSelected READ numHeadNodesSelected NOTIFY numHeadNodesSelectedChanged)
-    Q_PROPERTY(qsizetype numInvisibleNodesSelected READ numInvisibleNodesSelected NOTIFY numInvisibleNodesSelectedChanged)
+    Q_PROPERTY(int numNodesSelected READ numNodesSelected NOTIFY numNodesSelectedChanged)
+    Q_PROPERTY(int numHeadNodesSelected READ numHeadNodesSelected NOTIFY numHeadNodesSelectedChanged)
+    Q_PROPERTY(int numInvisibleNodesSelected READ numInvisibleNodesSelected NOTIFY numInvisibleNodesSelectedChanged)
     Q_PROPERTY(bool nodesMaskActive READ nodesMaskActive NOTIFY nodesMaskActiveChanged)
 
     Q_PROPERTY(QVariantList selectedNodeIds READ selectedNodeIds NOTIFY selectedNodeIdsChanged)
@@ -322,7 +322,7 @@ private:
     void maybeEmitBusyChanged();
 
     int foundIndex() const;
-    qsizetype numNodesFound() const;
+    int numNodesFound() const;
     bool nodesMaskActive() const;
     void setFoundIt(std::vector<NodeId>::const_iterator foundIt);
     NodeId incrementFoundIt();
@@ -334,9 +334,9 @@ private:
 
     void setSaveRequired();
 
-    qsizetype numNodesSelected() const;
-    qsizetype numHeadNodesSelected() const;
-    qsizetype numInvisibleNodesSelected() const;
+    int numNodesSelected() const;
+    int numHeadNodesSelected() const;
+    int numInvisibleNodesSelected() const;
 
     QVariantList selectedNodeIds() const;
     QVariantList selectedHeadNodeIds() const;

@@ -1592,17 +1592,17 @@ void Document::setSaveRequired()
     emit saveRequiredChanged();
 }
 
-qsizetype Document::numNodesSelected() const
+int Document::numNodesSelected() const
 {
     if(_selectionManager != nullptr)
-        return static_cast<qsizetype>(_selectionManager->numNodesSelected());
+        return static_cast<int>(_selectionManager->numNodesSelected());
 
     return 0;
 }
 
-qsizetype Document::numHeadNodesSelected() const
+int Document::numHeadNodesSelected() const
 {
-    qsizetype numNodes = 0;
+    int numNodes = 0;
 
     if(_selectionManager != nullptr)
     {
@@ -1618,9 +1618,9 @@ qsizetype Document::numHeadNodesSelected() const
     return numNodes;
 }
 
-qsizetype Document::numInvisibleNodesSelected() const
+int Document::numInvisibleNodesSelected() const
 {
-    qsizetype numNodes = 0;
+    int numNodes = 0;
 
     if(_selectionManager != nullptr)
     {
@@ -1876,10 +1876,10 @@ int Document::foundIndex() const
     return -1;
 }
 
-qsizetype Document::numNodesFound() const
+int Document::numNodesFound() const
 {
     if(_searchManager != nullptr)
-        return static_cast<qsizetype>(_searchManager->foundNodeIds().size());
+        return static_cast<int>(_searchManager->foundNodeIds().size());
 
     return 0;
 }
