@@ -45,6 +45,7 @@
 #include <QVariantMap>
 
 #include <memory>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -176,6 +177,22 @@ public:
         tableModel->setSelectionDisplayNames(selectionA, selectionB);
 
         return tableModel;
+    }
+
+    // Enough significant rows to overfill a view, with selections of very different lengths
+    Q_INVOKABLE void fillEnrichmentTable(EnrichmentTableModel* tableModel) const
+    {
+        const QStringList selections{u"Fruit"_s, u"Beverages"_s, u"Fish and fish products"_s, u"Cereals and cereal products"_s};
+
+        EnrichmentTableModel::Table data;
+        data.reserve(60u);
+        for(int i = 0; i < 60; i++)
+        {
+            data.push_back({selections.at(i % selections.size()), u"Q%1"_s.arg(i),
+                u"%1 of 142"_s.arg(i), u"%1 ± 1.51 of 142"_s.arg(i * 0.37), 2.0, 0.01, 0.02});
+        }
+
+        tableModel->setTableData(std::move(data), u"A"_s, u"B"_s);
     }
 
     Q_INVOKABLE void setEnrichmentSelectionDisplayNames(EnrichmentTableModel* tableModel,

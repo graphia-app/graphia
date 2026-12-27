@@ -42,6 +42,7 @@ TestCase
     property var model: null
     property var table: null
     property var headerView: null
+    property var tableView: null
 
     function find(item, predicate)
     {
@@ -65,6 +66,8 @@ TestCase
 
         headerView = find(table, item => item instanceof TableView && !item.interactive);
         verify(headerView !== null);
+        tableView = find(table, item => item instanceof TableView && item.interactive);
+        verify(tableView !== null);
         tryVerify(() => headerItem(0) !== null);
         verify(waitForPolish(window));
     }
@@ -100,11 +103,44 @@ TestCase
         mouseRelease(table, position.x + distance, position.y);
     }
 
+    function verifyOnlyOverlongTextIsTruncated()
+    {
+        for(let row = 1; row <= table.bottomRow; row++)
+        {
+            for(let column = table.leftColumn; column <= table.rightColumn; column++)
+            {
+                let cell = tableView.itemAtCell(Qt.point(column, row));
+                verify(cell !== null);
+
+                let label = find(cell, item => item instanceof Text);
+                if(label.implicitWidth !== label.width)
+                    compare(label.truncated, label.implicitWidth > label.width, label.text);
+            }
+        }
+    }
+
     function test_draggingDividerResizesColumn()
     {
         let width = headerItem(0).width;
         dragDivider(0, 50);
         fuzzyCompare(headerItem(0).width, width + 50, 4);
+    }
+
+    function test_resizingColumnsOnlyTruncatesOverlongText()
+    {
+        testHelper.fillEnrichmentTable(model);
+        tryVerify(() => table.bottomRow > 1);
+
+        table.resizeVisibleColumnsToContents();
+        verify(waitForPolish(window));
+        verifyOnlyOverlongTextIsTruncated();
+
+        for(let i = 0; i < 3; i++)
+        {
+            dragDivider(0, 100);
+            verify(waitForPolish(window));
+            verifyOnlyOverlongTextIsTruncated();
+        }
     }
 
     // As when double clicking with an unsteady hand

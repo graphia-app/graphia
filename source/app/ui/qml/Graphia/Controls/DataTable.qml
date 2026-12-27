@@ -562,7 +562,9 @@ Rectangle
                     Loader
                     {
                         id: cellDelegateLoader
-                        anchors.fill: parent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: Math.max(parent.height, implicitHeight)
 
                         sourceComponent: root.cellDelegate
                         readonly property string value: tableViewDelegate.model[root.cellDisplayRole]
