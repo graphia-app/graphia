@@ -356,6 +356,26 @@ TestCase
         fuzzyCompare(tableView.contentX, headerView.contentX, 0.5, "The rows aren't scrolled with the header");
     }
 
+    function test_resizingColumnsToContentsIgnoresReplacedCells()
+    {
+        failOnWarning(/ReferenceError/);
+
+        testHelper.selectAllTableNodes(model);
+        tryVerify(() => view.rowCount > 0);
+        waitForLayout();
+
+        view.resizeColumnsToContents();
+
+        // Sorting replaces the cells
+        for(const columnName of model.columnNames.slice(0, 3))
+        {
+            view.sortIndicatorColumn = columnName;
+            waitForLayout();
+        }
+
+        view.resizeColumnsToContents();
+    }
+
     function test_calculatedColumnCommandsKeepOtherHiddenColumns()
     {
         let calculatedColumns = model.columnNames.filter(name => model.columnIsCalculated(name));

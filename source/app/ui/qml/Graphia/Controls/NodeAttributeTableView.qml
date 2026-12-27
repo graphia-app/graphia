@@ -1202,6 +1202,8 @@ Item
                         tableView._updateCellExtents();
                     }
 
+                    Component.onDestruction: { tableView.fetchColumnSizes.disconnect(updateColumnWidths); }
+
                     function updateColumnWidths()
                     {
                         if(typeof model === 'undefined')
