@@ -232,6 +232,10 @@ private slots:
         QTest::addColumn<double>("numUniqueEdges");
 
         QTest::newRow("Edge list") << QByteArray("0,1,1\n1,2,1\n2,0,1\n") << true << 3.0 << 3.0;
+        QTest::newRow("Edge list with nodes beyond 32 bits") << QByteArray(
+            "3000000000,3000000001,1\n"
+            "3000000001,720575940606330726,1\n"
+            "720575940606330726,3000000000,1\n") << true << 3.0 << 3.0;
 
         QTest::newRow("Weighted matrix") << QByteArray(
             "0,0.5,0\n"
@@ -307,6 +311,9 @@ private slots:
         // Duplicates are of either direction
         QTest::newRow("Edge list same direction twice") << QByteArray("0,1,1\n0,1,1\n") << true << false;
         QTest::newRow("Edge list partly duplicated") << QByteArray("0,1,1\n1,2,1\n2,1,1\n") << false << false;
+        QTest::newRow("Edge list with nodes beyond 32 bits") << QByteArray(
+            "3000000000,3000000001,1\n"
+            "3000000001,3000000002,1\n") << false << false;
     }
 
     // Loops are left out when looking for duplicates

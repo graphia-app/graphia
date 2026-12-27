@@ -27,10 +27,12 @@
 #include "shared/loading/adjacencymatrixutils.h"
 
 #include <QPoint>
+#include <QString>
 
 #include <algorithm>
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <ranges>
 #include <vector>
 
@@ -46,10 +48,14 @@ MatrixTypeResult AdjacencyMatrixTabularDataParser::onParseComplete()
 
     if(result = AdjacencyMatrixUtils::isEdgeList(data); result)
     {
+        std::map<QString, NodeId> nodeIds;
+        const auto nodeIdFor = [&nodeIds](const QString& cell)
+            { return nodeIds.try_emplace(cell, nodeIds.size()).first->second; };
+
         for(size_t rowIndex = 0; rowIndex < data.numRows(); rowIndex++)
         {
-            const NodeId source = data.valueAt(0, rowIndex).toInt();
-            const NodeId target = data.valueAt(1, rowIndex).toInt();
+            const auto source = nodeIdFor(data.valueAt(0, rowIndex));
+            const auto target = nodeIdFor(data.valueAt(1, rowIndex));
             const double weight = data.valueAt(2, rowIndex).toDouble();
             const EdgeListEdge edge{._source = source, ._target = target, ._weight = weight};
 

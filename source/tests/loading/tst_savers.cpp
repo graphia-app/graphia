@@ -25,6 +25,7 @@
 #include "app/loading/jsongraphsaver.h"
 #include "app/loading/pairwisesaver.h"
 
+#include "shared/attributes/valuetype.h"
 #include "shared/loading/gmlfileparser.h"
 #include "shared/loading/graphmlparser.h"
 #include "shared/loading/jsongraphparser.h"
@@ -60,8 +61,8 @@ std::unique_ptr<TestGraphModel> createModel()
 
     model->addNodeAttribute<QString>(u"Label Text"_s,
         {{A, u"A & B"_s}, {B, u"<tag>"_s}, {C, u"q\"q"_s}, {D, u""_s}, {E, u"plain"_s}});
-    model->addNodeAttribute<int>(u"Count"_s,
-        {{A, 1}, {B, -2}, {C, 3}, {D, 2000000001}, {E, 0}});
+    model->addNodeAttribute<IntType>(u"Count"_s,
+        {{A, 1}, {B, -2}, {C, 3}, {D, 720575940606330726}, {E, 0}});
     model->addNodeAttribute<double>(u"Score"_s,
         {{A, 0.123456789}, {B, 1e-7}, {C, 12345678.0}, {D, -0.5}, {E, 3.0}});
     model->addEdgeAttribute<double>(u"Weight"_s,
@@ -156,7 +157,7 @@ private slots:
         QCOMPARE(reloaded->nodeValue(u"LabelText"_s, E), u"plain"_s);
 
         QCOMPARE(reloaded->nodeValue(u"Count"_s, B), u"-2"_s);
-        QCOMPARE(reloaded->nodeValue(u"Count"_s, D), u"2000000001"_s);
+        QCOMPARE(reloaded->nodeValue(u"Count"_s, D), u"720575940606330726"_s);
 
         QVERIFY(exactlyEqual(reloaded->nodeNumericValue(u"Score"_s, A), 0.123456789));
         QVERIFY(exactlyEqual(reloaded->nodeNumericValue(u"Score"_s, B), 1e-7));
@@ -236,7 +237,7 @@ private slots:
         QCOMPARE(reloaded->nodeValue(u"Label Text"_s, names.at(E)), u"plain"_s);
 
         QCOMPARE(reloaded->nodeValue(u"Count"_s, names.at(B)), u"-2"_s);
-        QCOMPARE(reloaded->nodeValue(u"Count"_s, names.at(D)), u"2000000001"_s);
+        QCOMPARE(reloaded->nodeValue(u"Count"_s, names.at(D)), u"720575940606330726"_s);
 
         QVERIFY(exactlyEqual(reloaded->nodeNumericValue(u"Score"_s, names.at(A)), 0.123456789));
         QVERIFY(exactlyEqual(reloaded->nodeNumericValue(u"Score"_s, names.at(B)), 1e-7));
@@ -284,7 +285,7 @@ private slots:
         QCOMPARE(reloaded->nodeValue(u"Label Text"_s, E), u"plain"_s);
 
         QCOMPARE(reloaded->nodeValue(u"Count"_s, B), u"-2"_s);
-        QCOMPARE(reloaded->nodeValue(u"Count"_s, D), u"2000000001"_s);
+        QCOMPARE(reloaded->nodeValue(u"Count"_s, D), u"720575940606330726"_s);
 
         QVERIFY(exactlyEqual(reloaded->nodeNumericValue(u"Score"_s, A), 0.123456789));
         QVERIFY(exactlyEqual(reloaded->nodeNumericValue(u"Score"_s, B), 1e-7));

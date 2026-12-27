@@ -435,27 +435,27 @@ private slots:
         QCOMPARE(tabularData.rowTypeIdentity(3, 0).type(), Type::String);
     }
 
-    void wholeNumberBeyondFloatPrecision_data()
+    void largeWholeNumbers_data()
     {
         QTest::addColumn<QString>("value");
         QTest::addColumn<TypeIdentity::Type>("expected");
 
         using Type = TypeIdentity::Type;
 
-        QTest::newRow("Beyond int") << u"3000000000"_s << Type::Float;
-        QTest::newRow("2^53") << u"9007199254740992"_s << Type::Float;
-        QTest::newRow("-2^53") << u"-9007199254740992"_s << Type::Float;
-        QTest::newRow("2^53 + 1") << u"9007199254740993"_s << Type::String;
-        QTest::newRow("-2^53 - 1") << u"-9007199254740993"_s << Type::String;
-        QTest::newRow("Padded") << u" 9007199254740993 "_s << Type::String;
-        QTest::newRow("18 digits") << u"720575940606330726"_s << Type::String;
-        QTest::newRow("Beyond 64 bits") << u"99999999999999999999"_s << Type::String;
+        QTest::newRow("Beyond 32 bits") << u"3000000000"_s << Type::Int;
+        QTest::newRow("2^53 + 1") << u"9007199254740993"_s << Type::Int;
+        QTest::newRow("18 digits") << u"720575940606330726"_s << Type::Int;
+        QTest::newRow("2^63 - 1") << u"9223372036854775807"_s << Type::Int;
+        QTest::newRow("-2^63") << u"-9223372036854775808"_s << Type::Int;
+        QTest::newRow("2^63") << u"9223372036854775808"_s << Type::String;
+        QTest::newRow("-2^63 - 1") << u"-9223372036854775809"_s << Type::String;
+        QTest::newRow("Padded") << u" 9223372036854775808 "_s << Type::String;
         QTest::newRow("Exponent") << u"1e18"_s << Type::Float;
         QTest::newRow("Decimal point") << u"720575940606330726.0"_s << Type::Float;
     }
 
-    // Whole numbers with more digits than a double holds are identifiers rather than numbers
-    void wholeNumberBeyondFloatPrecision()
+    // Whole numbers beyond 64 bits are identifiers rather than numbers
+    void largeWholeNumbers()
     {
         QFETCH(const QString, value);
         QFETCH(const TypeIdentity::Type, expected);

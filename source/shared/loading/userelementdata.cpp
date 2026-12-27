@@ -146,7 +146,7 @@ bool UserElementData<E>::setAttributeType(IGraphModel& graphModel,
         attribute->setIntValueFn(
         [this, userDataVectorName](E elementId)
         {
-            return valueBy(elementId, userDataVectorName).toInt();
+            return valueBy(elementId, userDataVectorName).toLongLong();
         })
         .setSetValueFn([this, userDataVectorName](E elementId, const QString& value)
         {

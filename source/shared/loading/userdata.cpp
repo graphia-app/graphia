@@ -140,7 +140,7 @@ QVariant UserData::value(size_t index, const QString& name) const
             return stringValue.toDouble();
 
         case UserDataVector::Type::Int:
-            return stringValue.toInt();
+            return stringValue.toLongLong();
         }
     }
 

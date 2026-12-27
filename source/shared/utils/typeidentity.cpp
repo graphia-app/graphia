@@ -26,7 +26,6 @@
 #include <QtGlobal>
 
 #include <algorithm>
-#include <limits>
 
 static TypeIdentity::Type typeOf(const QString& value)
 {
@@ -37,29 +36,18 @@ static TypeIdentity::Type typeOf(const QString& value)
     if(u::isInteger(value))
         return TypeIdentity::Type::Int;
 
-    // A whole number with more digits than a double holds is most likely an identifier
-    const auto isWholeNumberBeyondFloatPrecision = [](const QString& number)
+    const auto isWholeNumber = [](const QString& number)
     {
-        const qint64 largestExactWholeNumber = qint64{1} << std::numeric_limits<double>::digits;
-
         auto digits = QStringView{number}.trimmed();
         if(digits.startsWith(u'-') || digits.startsWith(u'+'))
             digits = digits.sliced(1);
 
-        if(!std::ranges::all_of(digits, [](QChar c) { return c >= u'0' && c <= u'9'; }))
-            return false;
-
-        bool fits = false;
-        const auto magnitude = digits.toLongLong(&fits);
-
-        return !fits || magnitude > largestExactWholeNumber;
+        return std::ranges::all_of(digits, [](QChar c) { return c >= u'0' && c <= u'9'; });
     };
 
+    // A whole number too large for an IntType is most likely an identifier
     if(u::isNumeric(value))
-    {
-        return isWholeNumberBeyondFloatPrecision(value) ?
-            TypeIdentity::Type::String : TypeIdentity::Type::Float;
-    }
+        return isWholeNumber(value) ? TypeIdentity::Type::String : TypeIdentity::Type::Float;
 
     return TypeIdentity::Type::String;
 }

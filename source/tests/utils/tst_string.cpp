@@ -78,6 +78,10 @@ private slots:
 
         QTest::newRow("int") << u"42"_s << true << true;
         QTest::newRow("negative") << u"-42"_s << true << true;
+        QTest::newRow("largest 32-bit") << u"2147483647"_s << true << true;
+        QTest::newRow("beyond 32 bits") << u"2147483648"_s << true << true;
+        QTest::newRow("largest 64-bit") << u"9223372036854775807"_s << true << true;
+        QTest::newRow("beyond 64 bits") << u"9223372036854775808"_s << true << false;
         QTest::newRow("float") << u"1.5"_s << true << false;
         QTest::newRow("exponent") << u"1e-3"_s << true << false;
         QTest::newRow("empty") << QString() << false << false;

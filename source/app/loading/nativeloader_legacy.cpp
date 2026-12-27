@@ -29,9 +29,11 @@
 #include <QString>
 
 #include <array>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace Qt::Literals::StringLiterals;
@@ -208,6 +210,52 @@ static void renameLegacyNames(json& jsonBody, const GraphModel& graphModel)
     }
 }
 
+static bool holdsIntegersBeyond32Bits(const json& jsonVector)
+{
+    if(!jsonVector.is_object() || !jsonVector.contains("values"))
+        return false;
+
+    bool anyBeyond32Bits = false;
+    for(const auto& jsonValue : jsonVector["values"])
+    {
+        const auto value = jsonValue.get<QString>();
+        if(value.isEmpty())
+            continue;
+
+        bool isIntValue = false;
+        const auto intValue = value.toLongLong(&isIntValue);
+        if(!isIntValue)
+            return false;
+
+        anyBeyond32Bits = anyBeyond32Bits || !std::in_range<int32_t>(intValue);
+    }
+
+    return anyBeyond32Bits;
+}
+
+// Before version 9, attributes with integers beyond 32 bits were saved as Float; without
+// a saved type, their type is that of their values
+static void removeFloatTypeOfIntegers(json& jsonUserData)
+{
+    if(!isUserData(jsonUserData) || !jsonUserData.contains("attributes") || !jsonUserData["attributes"].is_object())
+        return;
+
+    for(const auto& jsonVector : jsonUserData["vectors"])
+    {
+        if(!jsonVector.is_object() || jsonVector.empty() || !holdsIntegersBeyond32Bits(jsonVector.begin().value()))
+            continue;
+
+        for(auto& jsonAttribute : jsonUserData["attributes"])
+        {
+            if(jsonAttribute.contains("vector") && jsonAttribute["vector"] == jsonVector.begin().key() &&
+                jsonAttribute.contains("type") && jsonAttribute["type"] == "Float")
+            {
+                jsonAttribute.erase("type");
+            }
+        }
+    }
+}
+
 void upgradeLegacyFormat(json& jsonBody, int version, const GraphModel& graphModel)
 {
     if(version < 2 && jsonBody.contains("ui"))
@@ -259,5 +307,13 @@ void upgradeLegacyFormat(json& jsonBody, int version, const GraphModel& graphMod
     }
 
     if(version < 9)
+    {
         renameLegacyNames(jsonBody, graphModel);
+
+        for(const auto* key : {"userNodeData", "userEdgeData"})
+        {
+            if(jsonBody.contains(key))
+                removeFloatTypeOfIntegers(jsonBody[key]);
+        }
+    }
 }

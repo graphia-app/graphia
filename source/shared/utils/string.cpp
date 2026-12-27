@@ -62,7 +62,7 @@ bool u::isInteger(const std::string& string)
     std::stringstream ss;
     ss << string;
 
-    long int value = 0;
+    long long value = 0;
     ss >> value;
 
     return !ss.fail() && ss.eof();
@@ -73,7 +73,7 @@ bool u::isInteger(const QString& string)
     bool success = false;
 
     // cppcheck-suppress ignoredReturnValue
-    string.toInt(&success); // clazy:exclude=unused-result-check
+    string.toLongLong(&success); // clazy:exclude=unused-result-check
 
     return success;
 }

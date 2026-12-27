@@ -707,13 +707,33 @@ private slots:
         QCOMPARE(model->nodeNumericValue(u"Score"_s, u"b"_s), 3000000001.0);
     }
 
-    // Whole numbers too long for a double to hold exactly are kept as strings
+    void longNumericIdentifiers_data()
+    {
+        QTest::addColumn<int>("version");
+        QTest::addColumn<QStringList>("values");
+        QTest::addColumn<ValueType>("expectedType");
+
+        const QStringList ids{u"720575940606330726"_s, u"720575940624347879"_s, u"720575940651827446"_s};
+
+        QTest::newRow("Version 8") << 8 << ids << ValueType::Int;
+        QTest::newRow("Version 8, one within 32 bits") << 8 << QStringList{u"1"_s, ids.at(1), {}} << ValueType::Int;
+        QTest::newRow("Version 8, all within 32 bits") << 8 << QStringList{u"1"_s, u"2"_s, u"3"_s} << ValueType::Float;
+        QTest::newRow("Version 8, one with decimals") << 8 << QStringList{u"0.5"_s, u"3000000000"_s, u"3"_s} << ValueType::Float;
+        QTest::newRow("Version 8, one beyond 64 bits") << 8 << QStringList{ids.at(0), u"9223372036854775808"_s, u"3"_s} << ValueType::String;
+
+        // The type is one the user chose
+        QTest::newRow("Current version") << NativeSaver::Version << ids << ValueType::Float;
+    }
+
+    // Before version 9 integers beyond 32 bits were saved as Float, which loses their last digits
     void longNumericIdentifiers()
     {
-        const auto version = NativeSaver::Version;
+        QFETCH(const int, version);
+        QFETCH(const QStringList, values);
+        QFETCH(const ValueType, expectedType);
+
         auto content = body(version);
-        content["userNodeData"]["vectors"] = json::array({{{"Id",
-            {{"values", {"720575940606330726", "720575940624347879", "720575940651827446"}}}}}});
+        content["userNodeData"]["vectors"] = json::array({{{"Id", {{"values", values}}}}});
         content["userNodeData"]["attributes"] = {{"Id", {{"type", "Float"}, {"vector", "Id"}}}};
 
         TestPluginInstance pluginInstance(&_plugin);
@@ -723,8 +743,10 @@ private slots:
 
         const auto* id = model->graphModel().attributeByName(u"Id"_s);
         QVERIFY(id != nullptr);
-        QCOMPARE(id->valueType(), ValueType::String);
-        QCOMPARE(model->nodeValue(u"Id"_s, u"b"_s), u"720575940624347879"_s);
+        QCOMPARE(id->valueType(), expectedType);
+
+        if(expectedType != ValueType::Float)
+            QCOMPARE(model->nodeValue(u"Id"_s, u"b"_s), values.at(1));
     }
 
     // Before version 6 the user data was stored in the plugin data, but some was sometimes in
