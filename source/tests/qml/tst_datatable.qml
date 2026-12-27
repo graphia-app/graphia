@@ -1,0 +1,110 @@
+/* Copyright © 2013-2025 Tim Angus
+ * Copyright © 2013-2025 Tom Freeman
+ *
+ * This file is part of Graphia.
+ *
+ * Graphia is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Graphia is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Graphia.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+import QtQuick
+import QtQuick.Window
+import QtTest
+
+import Graphia.Controls
+
+TestCase
+{
+    name: "DataTable"
+    when: windowShown
+
+    Component { id: dataTableComponent; DataTable {} }
+
+    // A TestCase is invisible, and so would be a table parented to it, receiving no input
+    Window
+    {
+        id: window
+        width: 800
+        height: 400
+        visible: true
+    }
+
+    property var model: null
+    property var table: null
+    property var headerView: null
+
+    function find(item, predicate)
+    {
+        if(predicate(item))
+            return item;
+
+        for(let child of item.children)
+        {
+            let found = find(child, predicate);
+            if(found !== null)
+                return found;
+        }
+
+        return null;
+    }
+
+    function init()
+    {
+        model = testHelper.enrichmentTableModel("Age", "Country");
+        table = dataTableComponent.createObject(window.contentItem, {model: model, width: 800, height: 400});
+
+        headerView = find(table, item => item instanceof TableView && !item.interactive);
+        verify(headerView !== null);
+        tryVerify(() => headerItem(0) !== null);
+        verify(waitForPolish(window));
+    }
+
+    function cleanup()
+    {
+        table.destroy();
+        table = null;
+        wait(0);
+
+        model.destroy();
+        model = null;
+    }
+
+    function headerItem(column) { return headerView.itemAtCell(Qt.point(column, 0)); }
+
+    function dragDivider(column, distance)
+    {
+        let divider = find(headerItem(column), item => item instanceof MouseArea && item.cursorShape === Qt.SizeHorCursor);
+        verify(divider !== null);
+        let position = divider.mapToItem(table, divider.width * 0.5, divider.height * 0.5);
+
+        mousePress(table, position.x, position.y);
+        for(let i = 1; i <= distance; i++)
+            mouseMove(table, position.x + i, position.y, -1, Qt.LeftButton);
+        mouseRelease(table, position.x + distance, position.y);
+    }
+
+    function test_draggingDividerResizesColumn()
+    {
+        let width = headerItem(0).width;
+        dragDivider(0, 50);
+        fuzzyCompare(headerItem(0).width, width + 50, 4);
+    }
+
+    // As when double clicking with an unsteady hand
+    function test_slightMovementOnDividerKeepsColumnWidth()
+    {
+        let width = headerItem(0).width;
+        dragDivider(0, 5);
+        compare(headerItem(0).width, width);
+    }
+}

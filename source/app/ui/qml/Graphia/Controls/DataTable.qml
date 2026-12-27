@@ -450,7 +450,6 @@ Rectangle
                         anchors.right: parent.right
                         drag.target: parent
                         drag.axis: Drag.XAxis
-                        drag.threshold: 0
 
                         onMouseXChanged:
                         {
