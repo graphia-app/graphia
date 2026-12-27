@@ -668,6 +668,35 @@ private slots:
         QCOMPARE(grab(), hidden);
     }
 
+    void illegibleLabelsAreShownOrHidden()
+    {
+        setPref(u"visuals/showNodeText"_s, static_cast<int>(TextState::Off));
+
+        QVERIFY(openTriangle());
+        QVERIFY(colourTriangle());
+        const auto unlabelled = grab();
+
+        // Whether text is legible depends on its height in device pixels
+        const auto illegibleTextSize = 2.0 / _window->devicePixelRatio();
+        QVERIFY(changeVisuals([&] { setPref(u"visuals/textSize"_s, illegibleTextSize); }));
+        QVERIFY(changeVisuals([this] { setPref(u"visuals/showNodeText"_s, static_cast<int>(TextState::All)); }));
+        QCOMPARE(grab(), unlabelled);
+
+        QVERIFY(changeVisuals([this] { setPref(u"visuals/showIllegibleText"_s, true); }));
+        const auto labelled = grab();
+
+        // Each label is to the right of its node
+        for(const auto& colour : {Qt::red, Qt::green, Qt::yellow})
+        {
+            const auto node = find(unlabelled, colour);
+            const auto right = node._centre + QPointF(node._radius * 1.5, 0.0);
+            QVERIFY(differences(unlabelled, labelled, right, node._radius) > 0);
+        }
+
+        QVERIFY(changeVisuals([this] { setPref(u"visuals/showIllegibleText"_s, false); }));
+        QCOMPARE(grab(), unlabelled);
+    }
+
     // A selection rebuilds only the nodes, so a preference that changes the edges must still reach them
     void edgeTypeAfterASelection()
     {

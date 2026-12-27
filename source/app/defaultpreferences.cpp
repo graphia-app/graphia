@@ -56,6 +56,7 @@ void initialisePreferences()
     u::definePref(u"visuals/textSize"_s,                        24.0f);
     u::definePref(u"visuals/edgeVisualType"_s,                  QVariant::fromValue(static_cast<int>(EdgeVisualType::Cylinder)));
     u::definePref(u"visuals/textAlignment"_s,                   QVariant::fromValue(static_cast<int>(TextAlignment::Right)));
+    u::definePref(u"visuals/showIllegibleText"_s,               false);
     u::definePref(u"visuals/showMultiElementIndicators"_s,      true);
     u::definePref(u"visuals/showEdges"_s,                       true);
     u::definePref(u"visuals/showLoopEdges"_s,                   true);

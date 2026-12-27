@@ -2399,6 +2399,10 @@ Process failed (%1, %2)</translation>
         <translation>Bottom</translation>
     </message>
     <message>
+        <source>Show Illegible Text</source>
+        <translation>Show Illegible Text</translation>
+    </message>
+    <message>
         <source>Miscellaneous</source>
         <translation>Miscellaneous</translation>
     </message>

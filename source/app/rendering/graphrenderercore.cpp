@@ -1046,7 +1046,7 @@ float GraphRendererCore::ambientOcclusionRadius() const
 
 void GraphRendererCore::renderText(GPUGraphData& gpuGraphData, const PixelScaleRange& pixelScale)
 {
-    // Text whose x-height is shorter than this on screen can't be read, so isn't drawn...
+    // Text whose x-height is shorter than this on screen can't be read, so by default isn't drawn...
     constexpr float IllegibleTextPixels = 3.5f;
 
     // ...and it fades in until it is this tall, rather than popping in
@@ -1055,7 +1055,9 @@ void GraphRendererCore::renderText(GPUGraphData& gpuGraphData, const PixelScaleR
     if(gpuGraphData.numGlyphs() == 0)
         return;
 
-    if(gpuGraphData._tallestTextHeight * pixelScale._maximum <= IllegibleTextPixels)
+    const bool showIllegibleText = u::pref(u"visuals/showIllegibleText"_s).toBool();
+
+    if(!showIllegibleText && gpuGraphData._tallestTextHeight * pixelScale._maximum <= IllegibleTextPixels)
         return;
 
     renderToLayer(gpuGraphData);
@@ -1081,6 +1083,7 @@ void GraphRendererCore::renderText(GPUGraphData& gpuGraphData, const PixelScaleR
     bindNodeGeometryTexture(GL_TEXTURE0 + 2, _textShader);
 
     _textShader.setUniformValue("viewportHeight", static_cast<float>(_height));
+    _textShader.setUniformValue("showIllegibleText", showIllegibleText ? 1 : 0);
     _textShader.setUniformValue("illegibleTextPixels", IllegibleTextPixels);
     _textShader.setUniformValue("legibleTextPixels", LegibleTextPixels);
 

@@ -53,6 +53,7 @@ Item
         property string textFont
         property real textSize
         property alias textAlignment: textAlignmentCombobox.currentIndex
+        property alias showIllegibleText: showIllegibleTextCheckbox.checked
     }
 
     Preferences
@@ -243,6 +244,12 @@ Item
                         qsTr("Bottom")
                     ]
                 }
+            }
+
+            CheckBox
+            {
+                id: showIllegibleTextCheckbox
+                text: qsTr("Show Illegible Text")
             }
 
             GridLayout

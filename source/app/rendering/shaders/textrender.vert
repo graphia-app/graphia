@@ -45,6 +45,7 @@ uniform mediump sampler2DArray tex;
 
 uniform float viewportHeight;
 
+uniform bool showIllegibleText;
 uniform float illegibleTextPixels;
 uniform float legibleTextPixels;
 
@@ -71,7 +72,7 @@ void main()
 
   float anchorW = (projectionMatrix * modelViewMatrix * vec4(anchor, 1.0)).w;
   float textPixels = (textHeight * projectionMatrix[1][1] * viewportHeight * 0.5) / anchorW;
-  legibility = smoothstep(illegibleTextPixels, legibleTextPixels, textPixels);
+  legibility = showIllegibleText ? 1.0 : smoothstep(illegibleTextPixels, legibleTextPixels, textPixels);
 
   if(legibility <= 0.0)
   {
