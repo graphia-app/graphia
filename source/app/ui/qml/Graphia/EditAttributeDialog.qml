@@ -821,7 +821,7 @@ Window
                                 anchors.rightMargin: 10
 
                                 property DoubleValidator _doubleValidator: DoubleValidator{}
-                                property IntValidator _intValidator: IntValidator{}
+                                property Int64Validator _intValidator: Int64Validator{}
 
                                 validator:
                                 {

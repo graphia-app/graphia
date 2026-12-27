@@ -15,6 +15,7 @@ qt_add_qml_module(utils_qml
         MenuUtils.js
         Utils.js
     SOURCES
+        int64validator.h int64validator.cpp
         modelcompleter.h modelcompleter.cpp
         nativeutils.h nativeutils.cpp
         nodeattributetabledisplaymodel.h nodeattributetabledisplaymodel.cpp
