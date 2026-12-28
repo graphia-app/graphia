@@ -283,6 +283,29 @@ class TestRendering : public RenderTest
         return execute([this] { _document->undo(); });
     }
 
+    // Whether the document is busy from when the view is asked to move until its transition ends
+    template<typename Fn>
+    bool busyWhileMoving(const Fn& move)
+    {
+        bool transitioned = false;
+        bool idleBeforeTransition = false;
+
+        const auto check = [&]
+        {
+            transitioned = transitioned || _graphDisplay->transitioning();
+            idleBeforeTransition = idleBeforeTransition || (!transitioned && !_document->busy());
+        };
+
+        const QObject context;
+        QObject::connect(_graphDisplay.get(), &GraphDisplay::updatingChanged, &context, check);
+        QObject::connect(_graphDisplay.get(), &GraphDisplay::transitioningChanged, &context, check);
+
+        move();
+        check();
+
+        return QTest::qWaitFor([&] { return transitioned && !_document->busy(); }, Timeout) && !idleBeforeTransition;
+    }
+
     QImage capture(QSize size, int dpi, bool fillSize, bool transparentBackground)
     {
         OpenedUrls openedUrls;
@@ -913,6 +936,74 @@ private slots:
         _document->setProjection(static_cast<int>(Projection::Orthographic));
         QVERIFY(QTest::qWaitFor([this] { return viewIsReset(); }, Timeout));
         QVERIFY(draws(grab(), {Qt::red, Qt::green, Qt::yellow}, 100));
+    }
+
+    void busyWhileTheViewIsMoved()
+    {
+        const QByteArray graph = R"(graph
+[
+    node [ id 0 label "a" ]
+    node [ id 1 label "b" ]
+    node [ id 2 label "c" ]
+    node [ id 3 label "d" ]
+    edge [ source 0 target 1 ]
+]
+)";
+
+        QVERIFY(open(graph));
+        QVERIFY(QTest::qWaitFor([this] { return inOverviewMode(); }, Timeout));
+
+        QVERIFY(busyWhileMoving([this] { _document->moveFocusToNodes({nodeId(u"c"_s), nodeId(u"d"_s)}); }));
+        QVERIFY(busyWhileMoving([this] { _document->setProjection(static_cast<int>(Projection::TwoDee)); }));
+        QVERIFY(busyWhileMoving([this] { _document->gotoNextComponent(); }));
+        QVERIFY(QTest::qWaitFor([this] { return !inOverviewMode(); }, Timeout));
+
+        QVERIFY(busyWhileMoving([this] { _document->gotoNextComponent(); }));
+        QVERIFY(busyWhileMoving([this] { _document->setProjection(static_cast<int>(Projection::Perspective)); }));
+        QVERIFY(busyWhileMoving([this] { _document->moveFocusToNode(nodeId(u"a"_s)); }));
+        QVERIFY(busyWhileMoving([this] { _document->resetView(); }));
+        QVERIFY(busyWhileMoving([this] { _document->switchToOverviewMode(); }));
+        QVERIFY(QTest::qWaitFor([this] { return inOverviewMode(); }, Timeout));
+    }
+
+    void editAsTheViewIsMoved()
+    {
+        QVERIFY(openTriangleAndSingleton());
+        QVERIFY(inOverviewMode());
+
+        _document->gotoNextComponent();
+        _document->update({uR"(RemoveNodes where $NodeName == "d")"_s});
+
+        QVERIFY(QTest::qWaitFor([this] { return !inOverviewMode(); }, Timeout));
+        QVERIFY(waitForCommands());
+        QCOMPARE(nodeNames(), (QStringList{u"a"_s, u"b"_s, u"c"_s, u"d"_s}));
+        QVERIFY(draws(grab(), {Qt::red, Qt::green, Qt::yellow}, 100));
+    }
+
+    // As when a node is double clicked in a table while a command is running
+    void viewMovedAsTheGraphChanges()
+    {
+        QVERIFY(openTriangleAndSingleton());
+        const auto d = nodeId(u"d"_s);
+
+        // The renderer draws a frame before the graph changes
+        std::atomic_bool frameDrawn = false;
+        const QObject context;
+        QObject::connect(&graph(), &Graph::graphWillChange, &context,
+            [&frameDrawn] { frameDrawn.wait(false); }, Qt::DirectConnection);
+
+        _document->update({uR"(RemoveNodes where $NodeName == "d")"_s});
+        _document->moveFocusToNode(d);
+        _window->grabWindow();
+        frameDrawn = true;
+        frameDrawn.notify_all();
+        QVERIFY(waitForCommands());
+        QVERIFY(draws(grab(), {Qt::red, Qt::green, Qt::yellow}, 20));
+
+        _document->undo();
+        _document->moveFocusToNode(d);
+        QVERIFY(waitForCommands());
+        QVERIFY(draws(grab(), {Qt::magenta}, 100));
     }
 
     void nodeSizeInTheOverview()

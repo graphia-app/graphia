@@ -624,7 +624,12 @@ void GraphRenderer::setProjection(Projection projection)
         _projection = projection;
 
         if(_scene != nullptr)
+        {
+            if(visible())
+                rendererStartedTransition();
+
             _scene->setProjection(projection);
+        }
 
         updateGPUData(When::Later, GPUDataUpdate::NodePositions);
     }
@@ -1272,7 +1277,8 @@ GraphRenderer::Mode GraphRenderer::bestFocusParameters(GraphDisplay* graphDispla
     // Tail nodes aren't visible, so they can't be focused
     std::erase_if(nodeIds, [this](auto nodeId)
     {
-        return _graphModel->graph().typeOf(nodeId) == MultiElementType::Tail;
+        return !_graphModel->graph().containsNodeId(nodeId) ||
+            _graphModel->graph().typeOf(nodeId) == MultiElementType::Tail;
     });
 
     if(nodeIds.empty())
@@ -1495,38 +1501,43 @@ void GraphRenderer::synchronize(QQuickFramebufferObject* item)
 
     auto* graphDisplay = qobject_cast<GraphDisplay*>(item);
 
-    if(graphDisplay->viewResetPending())
-        resetView();
-
-    if(graphDisplay->overviewModeSwitchPending())
-        switchToOverviewMode();
-
     setProjection(graphDisplay->projection());
     setShading(graphDisplay->projection() == Projection::TwoDee ?
         graphDisplay->shading2D() : graphDisplay->shading3D());
 
-    ComponentIdSet componentIds;
-    NodeId focusNodeId;
-    float radius = GraphComponentRenderer::COMFORTABLE_ZOOM_RADIUS;
-    const auto targetMode = bestFocusParameters(graphDisplay, componentIds, focusNodeId, radius);
-    const ComponentId focusComponentId = graphDisplay->desiredFocusComponentId();
+    bool updatePending = false;
 
-    if(mode() == Mode::Component && targetMode == Mode::Overview)
-        switchToOverviewMode("doTransition"_yes, u::vectorFrom(componentIds));
-    else if(!focusNodeId.isNull())
-        moveFocusToNode(focusNodeId, radius);
-    else if(!focusComponentId.isNull())
+    // Moving the view depends on the graph, so waits until nothing is changing it
+    ifSceneUpdateEnabled([this, graphDisplay, &updatePending]
     {
-        if(mode() == Mode::Overview)
-            switchToComponentMode("doTransition"_yes, focusComponentId);
-        else
-            moveFocusToComponent(focusComponentId);
-    }
-    else if(mode() == Mode::Overview && !componentIds.empty())
-        moveFocusToComponents(u::vectorFrom(componentIds));
+        updatePending = graphDisplay->updatePending();
 
-    ifSceneUpdateEnabled([this, &graphDisplay]
-    {
+        if(graphDisplay->viewResetPending())
+            resetView();
+
+        if(graphDisplay->overviewModeSwitchPending())
+            switchToOverviewMode();
+
+        ComponentIdSet componentIds;
+        NodeId focusNodeId;
+        float radius = GraphComponentRenderer::COMFORTABLE_ZOOM_RADIUS;
+        const auto targetMode = bestFocusParameters(graphDisplay, componentIds, focusNodeId, radius);
+        const ComponentId focusComponentId = graphDisplay->desiredFocusComponentId();
+
+        if(mode() == Mode::Component && targetMode == Mode::Overview)
+            switchToOverviewMode("doTransition"_yes, u::vectorFrom(componentIds));
+        else if(!focusNodeId.isNull())
+            moveFocusToNode(focusNodeId, radius);
+        else if(!focusComponentId.isNull())
+        {
+            if(mode() == Mode::Overview)
+                switchToComponentMode("doTransition"_yes, focusComponentId);
+            else
+                moveFocusToComponent(focusComponentId);
+        }
+        else if(mode() == Mode::Overview && !componentIds.empty())
+            moveFocusToComponents(u::vectorFrom(componentIds));
+
         auto& newEvents = graphDisplay->events();
         while(!newEvents.empty())
         {
@@ -1543,7 +1554,8 @@ void GraphRenderer::synchronize(QQuickFramebufferObject* item)
     const ComponentId focusedComponentId = mode() != Mode::Overview ? _graphComponentScene->componentId() : ComponentId();
     graphDisplay->setFocusedComponentId(focusedComponentId);
 
-    emit synchronizeComplete();
+    if(updatePending)
+        emit synchronizeComplete();
 }
 
 GraphComponentRenderer* GraphRenderer::componentRendererForId(ComponentId componentId) const

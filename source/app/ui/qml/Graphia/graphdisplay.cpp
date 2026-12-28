@@ -69,13 +69,20 @@ void GraphDisplay::initialise(GraphModel* graphModel, CommandManager* commandMan
 void GraphDisplay::resetView()
 {
     _viewResetPending = true;
-    update();
+    updateRenderer();
 }
 
 bool GraphDisplay::viewResetPending()
 {
     const bool b = _viewResetPending;
     _viewResetPending = false;
+    return b;
+}
+
+bool GraphDisplay::updatePending()
+{
+    const bool b = _updatePending;
+    _updatePending = false;
     return b;
 }
 
@@ -89,7 +96,7 @@ void GraphDisplay::setProjection(Projection projection)
     if(projection != _projection)
     {
         _projection = projection;
-        update();
+        updateRenderer();
     }
 }
 
@@ -213,7 +220,7 @@ void GraphDisplay::requestPreview(int width, int height, bool fillSize)
 void GraphDisplay::switchToOverviewMode()
 {
     _overviewModeSwitchPending = true;
-    update();
+    updateRenderer();
 }
 
 bool GraphDisplay::overviewModeSwitchPending()
@@ -226,13 +233,13 @@ bool GraphDisplay::overviewModeSwitchPending()
 void GraphDisplay::moveFocusToNode(NodeId nodeId)
 {
     _desiredFocusNodeIds = {nodeId};
-    update();
+    updateRenderer();
 }
 
 void GraphDisplay::moveFocusToNodes(const std::vector<NodeId>& nodeIds)
 {
     _desiredFocusNodeIds = nodeIds;
-    update();
+    updateRenderer();
 }
 
 std::vector<NodeId> GraphDisplay::desiredFocusNodeIds()
@@ -245,7 +252,7 @@ std::vector<NodeId> GraphDisplay::desiredFocusNodeIds()
 void GraphDisplay::moveFocusToComponent(ComponentId componentId)
 {
     _desiredFocusComponentId = componentId;
-    update();
+    updateRenderer();
 }
 
 ComponentId GraphDisplay::desiredFocusComponentId()
@@ -324,6 +331,10 @@ void GraphDisplay::onRendererInitialised()
 
 void GraphDisplay::onSynchronizeComplete()
 {
+    // The renderer has yet to synchronise with the latest update
+    if(_updatePending)
+        return;
+
     const bool changed = _updating;
 
     _updating = false;
@@ -434,6 +445,7 @@ void GraphDisplay::updateRenderer()
 {
     const bool changed = !_updating;
     _updating = true;
+    _updatePending = true;
 
     if(changed)
         emit updatingChanged();

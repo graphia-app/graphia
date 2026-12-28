@@ -383,24 +383,48 @@ private slots:
         // Largest first
         QCOMPARE(graph().componentIds(), (std::vector<ComponentId>{abc, de, f}));
 
+        const auto next = [this]
+        {
+            _document->gotoNextComponent();
+            return waitForCommands() ? _graphDisplay->desiredFocusComponentId() : ComponentId{};
+        };
+
+        const auto prev = [this]
+        {
+            _document->gotoPrevComponent();
+            return waitForCommands() ? _graphDisplay->desiredFocusComponentId() : ComponentId{};
+        };
+
         // From the overview, the first or last
-        _document->gotoNextComponent();
-        QCOMPARE(_graphDisplay->desiredFocusComponentId(), abc);
-        _document->gotoPrevComponent();
-        QCOMPARE(_graphDisplay->desiredFocusComponentId(), f);
+        QCOMPARE(next(), abc);
+        QCOMPARE(prev(), f);
 
         // From a component, the one after or before it, wrapping around
         _graphDisplay->setFocusedComponentId(abc);
-        _document->gotoNextComponent();
-        QCOMPARE(_graphDisplay->desiredFocusComponentId(), de);
-        _document->gotoPrevComponent();
-        QCOMPARE(_graphDisplay->desiredFocusComponentId(), f);
+        QCOMPARE(next(), de);
+        QCOMPARE(prev(), f);
 
         _graphDisplay->setFocusedComponentId(f);
-        _document->gotoNextComponent();
-        QCOMPARE(_graphDisplay->desiredFocusComponentId(), abc);
-        _document->gotoPrevComponent();
-        QCOMPARE(_graphDisplay->desiredFocusComponentId(), de);
+        QCOMPARE(next(), abc);
+        QCOMPARE(prev(), de);
+    }
+
+    // The display is updating until the renderer has synchronised with the latest update
+    void overlappingDisplayUpdates()
+    {
+        QVERIFY(open());
+
+        _graphDisplay->updateRenderer();
+        QVERIFY(_document->busy());
+
+        // Again, after the renderer has synchronised, but before the display is told
+        _graphDisplay->updateRenderer();
+        QMetaObject::invokeMethod(_graphDisplay.get(), "onSynchronizeComplete");
+        QVERIFY(_document->busy());
+
+        QVERIFY(_graphDisplay->updatePending());
+        QMetaObject::invokeMethod(_graphDisplay.get(), "onSynchronizeComplete");
+        QVERIFY(!_document->busy());
     }
 
     // Selecting all of what's shown: everything in the overview, or only the focused component
@@ -2039,9 +2063,9 @@ private slots:
     {
         QVERIFY(open());
 
-        _document->setProjection(static_cast<int>(Projection::TwoDee));
         _document->setShading2D(static_cast<int>(Shading::Smooth));
         _document->setShading3D(static_cast<int>(Shading::Flat));
+        _document->setProjection(static_cast<int>(Projection::TwoDee));
         QVERIFY(waitForCommands());
 
         auto url = QUrl::fromLocalFile(_dir.filePath(u"view.%1"_s.arg(Application::nativeExtension())));

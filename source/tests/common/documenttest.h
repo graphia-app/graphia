@@ -122,6 +122,16 @@ protected:
         QSignalSpy busyChanged(_document.get(), &Document::busyChanged);
         QMetaObject::invokeMethod(_graphDisplay.get(), "onRendererInitialised");
 
+        // As the renderer does with each update
+        const auto synchronise = [this]
+        {
+            if(_graphDisplay->updatePending())
+                QMetaObject::invokeMethod(_graphDisplay.get(), "onSynchronizeComplete", Qt::QueuedConnection);
+        };
+
+        QObject::connect(_graphDisplay.get(), &GraphDisplay::updatingChanged, _graphDisplay.get(), synchronise);
+        synchronise();
+
         return QTest::qWaitFor([&] { return !busyChanged.isEmpty() && !_document->busy(); }, Timeout);
     }
 

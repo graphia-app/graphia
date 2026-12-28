@@ -85,6 +85,7 @@ public:
     void setShading3D(Shading shading3D);
 
     bool updating() const { return _updating; }
+    bool updatePending();
     bool initialised() const { return _initialised; }
     bool interacting() const { return _interacting; }
     void setInteracting(bool interacting);
@@ -157,6 +158,7 @@ private:
     int _numVisibleEdges = 0;
     int _numComponents = 0;
     bool _updating = false;
+    bool _updatePending = false;
 
     bool _rendererCreated = false;
     bool _layoutInitialised = false;
