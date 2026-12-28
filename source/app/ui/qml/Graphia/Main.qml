@@ -1980,6 +1980,9 @@ ApplicationWindow
         sequence: "Esc"
         onActivated:
         {
+            if(mainWindow.currentTab.document.busy)
+                return;
+
             if(mainWindow.currentTab.document.canEnterOverviewMode)
                 overviewModeAction.trigger();
             else if(mainWindow.currentTab.document.canResetView)
