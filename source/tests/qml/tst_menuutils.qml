@@ -237,6 +237,28 @@ TestCase
         compare(menu.count, 0);
     }
 
+    function test_visibilityChangesAfterClear_data()
+    {
+        return [{tag: "hidden", wasShown: true}, {tag: "shown", wasShown: false}];
+    }
+
+    function test_visibilityChangesAfterClear(data)
+    {
+        let menu = createTemporaryObject(menuComponent, this);
+        showB = data.wasShown;
+
+        MenuUtils.showMenuItemWhen(menu, MenuUtils.addItemTo(menu, "Item"), () => root.showB);
+        MenuUtils.showMenuItemWhen(menu, MenuUtils.addSubMenuTo(menu, "Sub Menu"), () => root.showB);
+        MenuUtils.clear(menu);
+
+        // The items still exist, as they're destroyed later
+        showB = !data.wasShown;
+        compare(menu.count, 0);
+
+        wait(0);
+        compare(menu.count, 0);
+    }
+
     function test_hiddenWhenDeclared()
     {
         let menu = createTemporaryObject(declaredMenuComponent, this);

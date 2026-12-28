@@ -192,6 +192,9 @@ function showMenuItemWhen(menu, item, isShown)
         if(!shown && placeholder === null)
         {
             let index = indexOfItem(menu, itemInMenu());
+            if(index < 0)
+                return;
+
             placeholder = Qt.createQmlObject("import QtQuick\nItem { property QtObject hiddenItem }",
                 menu.contentItem);
             placeholder.hiddenItem = item;
@@ -210,6 +213,8 @@ function showMenuItemWhen(menu, item, isShown)
         else if(shown && placeholder !== null)
         {
             let index = indexOfItem(menu, placeholder);
+            if(index < 0)
+                return;
 
             if(isSubMenu)
                 menu.insertMenu(index, item);
