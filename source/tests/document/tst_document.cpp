@@ -47,6 +47,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QMetaType>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QSignalSpy>
 #include <QStandardItem>
@@ -63,6 +64,11 @@
 #include <map>
 #include <memory>
 #include <vector>
+
+#ifdef Q_OS_UNIX
+#include <csignal>
+#include <sys/resource.h>
+#endif
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -124,6 +130,21 @@ class TestDocument_ : public DocumentTest
     bool open()
     {
         return open(write(u"graph.gml"_s, Gml), u"GML"_s, u"Generic"_s);
+    }
+
+    // Whether the document was saved
+    bool save(const QString& filePath, const QString& saverName)
+    {
+        const QSignalSpy saveComplete(_document.get(), &Document::saveComplete);
+
+        return execute([&] { _document->saveFile(QUrl::fromLocalFile(filePath), saverName, {}, {}); }) &&
+            saveComplete.count() == 1 && saveComplete.at(0).at(0).toBool();
+    }
+
+    static QByteArray read(const QString& filePath)
+    {
+        QFile file(filePath);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray{};
     }
 
 private slots:
@@ -2062,23 +2083,101 @@ private slots:
     {
         QVERIFY(open());
 
-        const auto save = [this](const QString& fileName)
-        {
-            const auto url = QUrl::fromLocalFile(_dir.filePath(u"%1.%2"_s.arg(fileName, Application::nativeExtension())));
-            const QSignalSpy saveComplete(_document.get(), &Document::saveComplete);
+        const auto file = _dir.filePath(u"file"_s);
 
-            return execute([&] { _document->saveFile(url, Application::name(), {}, {}); }) &&
-                saveComplete.count() == 1 && saveComplete.at(0).at(0).toBool();
-        };
-
-        QVERIFY(save(u"file"_s));
+        QVERIFY(save(file, Application::name()));
         QVERIFY(!_document->property("saveRequired").toBool());
 
-        QVERIFY(!save(u"missing directory/file"_s));
+        QVERIFY(!save(_dir.filePath(u"missing directory/file"_s), Application::name()));
         QVERIFY(_document->property("saveRequired").toBool());
 
-        QVERIFY(save(u"file"_s));
+        QVERIFY(save(file, Application::name()));
         QVERIFY(!_document->property("saveRequired").toBool());
+    }
+
+    void failedWrite_data()
+    {
+        QTest::addColumn<QString>("saverName");
+        QTest::addColumn<int>("numNodes");
+
+        // Small files are written all at once, but large ones aren't
+        const auto saverTypes = _application->saverFileTypes();
+        for(const auto& saverType : saverTypes)
+        {
+            const auto name = saverType.toMap().value(u"name"_s).toString();
+            QTest::addRow("%s, small", qPrintable(name)) << name << 5;
+            QTest::addRow("%s, large", qPrintable(name)) << name << 3000;
+        }
+    }
+
+    // The file from the last successful save is kept
+    void failedWrite()
+    {
+#ifdef Q_OS_UNIX
+        QFETCH(const QString, saverName);
+        QFETCH(const int, numNodes);
+
+        QByteArray gml = "graph\n[\n";
+        for(int i = 0; i < numNodes; i++)
+            gml += "node [ id " + QByteArray::number(i) + " ]\n";
+        for(int i = 1; i < numNodes; i++)
+            gml += "edge [ source " + QByteArray::number(i - 1) + " target " + QByteArray::number(i) + " ]\n";
+        gml += "]\n";
+
+        QVERIFY(open(write(u"path.gml"_s, gml), u"GML"_s, u"Generic"_s));
+
+        const auto filePath = _dir.filePath(u"saved"_s);
+        QVERIFY(save(filePath, saverName));
+        const auto contents = read(filePath);
+        QVERIFY(!contents.isEmpty());
+
+        // Limiting the size of files makes writing fail, as a full disk would
+        QVERIFY(std::signal(SIGXFSZ, SIG_IGN) != SIG_ERR);
+        rlimit limit{};
+        QCOMPARE(getrlimit(RLIMIT_FSIZE, &limit), 0);
+        const auto restore = qScopeGuard([limit] { setrlimit(RLIMIT_FSIZE, &limit); });
+        limit.rlim_cur = static_cast<rlim_t>(contents.size() / 2);
+        QCOMPARE(setrlimit(RLIMIT_FSIZE, &limit), 0);
+
+        QVERIFY(!save(filePath, saverName));
+        QCOMPARE(read(filePath), contents);
+        QVERIFY(_document->property("saveRequired").toBool());
+#else
+        QSKIP("There is no way to make writing fail");
+#endif
+    }
+
+    void saveInReadOnlyDirectory_data()
+    {
+        QTest::addColumn<QString>("saverName");
+
+        const auto saverTypes = _application->saverFileTypes();
+        for(const auto& saverType : saverTypes)
+        {
+            const auto name = saverType.toMap().value(u"name"_s).toString();
+            QTest::newRow(qPrintable(name)) << name;
+        }
+    }
+
+    // The file itself can still be written to
+    void saveInReadOnlyDirectory()
+    {
+        QFETCH(const QString, saverName);
+        QVERIFY(open());
+
+        QVERIFY(QDir(_dir.path()).mkpath(u"directory"_s));
+        const auto directory = _dir.filePath(u"directory"_s);
+        const QByteArray original(10000, 'x');
+        QVERIFY(!write(u"directory/saved"_s, original).isEmpty());
+
+        const auto permissions = QFile::permissions(directory);
+        QVERIFY(QFile::setPermissions(directory, QFile::ReadOwner | QFile::ExeOwner));
+        const auto restore = qScopeGuard([&] { QFile::setPermissions(directory, permissions); });
+
+        const auto filePath = directory + u"/saved"_s;
+        QVERIFY(save(filePath, saverName));
+        QVERIFY(!read(filePath).isEmpty());
+        QVERIFY(!read(filePath).contains("xxx"));
     }
 
     // The view settings are saved with the rest of the Document, so are there when it's loaded

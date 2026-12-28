@@ -37,9 +37,9 @@
 #include <zlib.h>
 
 #include <QDataStream>
-#include <QFile>
 #include <QMetaType>
 #include <QObject>
+#include <QSaveFile>
 #include <QtGlobal>
 
 #include <algorithm>
@@ -54,7 +54,8 @@ const int NativeSaver::MaxHeaderSize = 1 << 12;
 
 static bool compress(const QByteArray& byteArray, const QString& filePath, Progressable& progressable)
 {
-    QFile file(filePath);
+    QSaveFile file(filePath);
+    file.setDirectWriteFallback(true);
 
     if(!file.open(QIODevice::WriteOnly))
         return false;
@@ -110,7 +111,7 @@ static bool compress(const QByteArray& byteArray, const QString& filePath, Progr
     } while(flush != Z_FINISH);
     Q_ASSERT(ret == Z_STREAM_END);
 
-    return true;
+    return file.commit();
 }
 
 static json bookmarksAsJson(const std::map<QString, NodeIdSet>& bookmarks)

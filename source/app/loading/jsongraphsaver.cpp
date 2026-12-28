@@ -26,16 +26,17 @@
 #include "shared/utils/json.h"
 
 #include <QByteArray>
-#include <QFile>
 #include <QObject>
+#include <QSaveFile>
 
 #include <cstddef>
 #include <string>
 
 bool JSONGraphSaver::save()
 {
-    QFile file(_url.toLocalFile());
-    if(!file.open(QIODevice::ReadWrite | QIODevice::Truncate | QIODevice::Text))
+    QSaveFile file(_url.toLocalFile());
+    file.setDirectWriteFallback(true);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
 
     json fileObject;
@@ -107,9 +108,9 @@ bool JSONGraphSaver::save()
         setProgress(static_cast<int>(runningCount * 100 / numElements));
     }
 
-    file.write(QByteArray::fromStdString(fileObject.dump()));
-    file.close();
-    return true;
+    const auto data = QByteArray::fromStdString(fileObject.dump());
+
+    return file.write(data) == data.size() && file.commit();
 }
 
 json JSONGraphSaver::graphAsJson(const IGraph& graph, Progressable& progressable)

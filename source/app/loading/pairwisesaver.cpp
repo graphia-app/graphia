@@ -23,9 +23,9 @@
 #include "shared/graph/igraph.h"
 #include "shared/graph/igraphmodel.h"
 
-#include <QFile>
 #include <QLocale>
 #include <QObject>
+#include <QSaveFile>
 #include <QTextStream>
 
 #include <algorithm>
@@ -80,8 +80,9 @@ static QString findEdgeWeightAttributeName(const IGraphModel* graphModel)
 
 bool PairwiseSaver::save()
 {
-    QFile file(_url.toLocalFile());
-    if(!file.open(QIODevice::ReadWrite | QIODevice::Truncate | QIODevice::Text))
+    QSaveFile file(_url.toLocalFile());
+    file.setDirectWriteFallback(true);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
 
     QTextStream stream(&file);
@@ -133,5 +134,7 @@ bool PairwiseSaver::save()
         setProgress(static_cast<int>(runningCount * 100 / elementCount));
     }
 
-    return true;
+    stream.flush();
+
+    return stream.status() == QTextStream::Ok && file.commit();
 }

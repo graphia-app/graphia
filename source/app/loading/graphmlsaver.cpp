@@ -24,9 +24,9 @@
 #include "shared/graph/igraph.h"
 #include "shared/attributes/iattribute.h"
 
-#include <QFile>
 #include <QLocale>
 #include <QObject>
+#include <QSaveFile>
 #include <QXmlStreamWriter>
 #include <QtGlobal>
 
@@ -60,8 +60,9 @@ bool GraphMLSaver::save()
     if(graphModel == nullptr)
         return false;
 
-    QFile file(_url.toLocalFile());
-    if(!file.open(QIODevice::ReadWrite | QIODevice::Truncate | QIODevice::Text))
+    QSaveFile file(_url.toLocalFile());
+    file.setDirectWriteFallback(true);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
 
     const size_t numElements = _graphModel->attributeNames().size() +
@@ -245,5 +246,6 @@ bool GraphMLSaver::save()
     stream.writeEndElement(); // graphml
 
     stream.writeEndDocument();
-    return true;
+
+    return !stream.hasError() && file.commit();
 }

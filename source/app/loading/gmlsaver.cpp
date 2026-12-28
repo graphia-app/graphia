@@ -23,10 +23,10 @@
 #include "shared/graph/igraph.h"
 #include "shared/graph/igraphmodel.h"
 
-#include <QFile>
 #include <QLocale>
 #include <QObject>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QTextStream>
 
 #include <cmath>
@@ -39,8 +39,9 @@ using namespace Qt::Literals::StringLiterals;
 
 bool GMLSaver::save()
 {
-    QFile file(_url.toLocalFile());
-    if(!file.open(QIODevice::ReadWrite | QIODevice::Truncate | QIODevice::Text))
+    QSaveFile file(_url.toLocalFile());
+    file.setDirectWriteFallback(true);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
 
     int level = 0;
@@ -173,6 +174,7 @@ bool GMLSaver::save()
     }
 
     stream << indent(--level) << "]\n"; // graph
+    stream.flush();
 
-    return true;
+    return stream.status() == QTextStream::Ok && file.commit();
 }
