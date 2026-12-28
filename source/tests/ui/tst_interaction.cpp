@@ -262,6 +262,35 @@ private slots:
         QVERIFY(QTest::qWaitFor([this] { return !_graphDisplay->property("interacting").toBool(); }, Timeout));
     }
 
+    void undoAfterADoubleClickDuringATransition()
+    {
+        QVERIFY(openThreeComponents());
+        QVERIFY(inOverviewMode());
+
+        {
+            u::setPref(u"visuals/transitionTime"_s, 5.0);
+            const auto restoreTransitionTime = qScopeGuard([] { u::setPref(u"visuals/transitionTime"_s, 1.0); });
+
+            _document->update({uR"(RemoveNodes where $NodeName == "d")"_s});
+            QVERIFY(QTest::qWaitFor([this]
+            {
+                return _graphDisplay->transitioning() && !_document->property("commandInProgress").toBool();
+            }, Timeout));
+
+            QTest::mouseDClick(_window.get(), Qt::LeftButton, {}, corner());
+            QVERIFY(waitForCommands());
+        }
+
+        QVERIFY(inOverviewMode());
+        auto image = grab();
+        QCOMPARE(find(image, Qt::magenta)._pixels, 0);
+        QVERIFY(draws(image, {Qt::red, Qt::green, Qt::yellow, Qt::cyan}, 20));
+
+        QVERIFY(execute([this] { _document->undo(); }));
+        image = grab();
+        QVERIFY(draws(image, {Qt::red, Qt::green, Qt::yellow, Qt::cyan, Qt::magenta}, 20));
+    }
+
     void rightDragPans()
     {
         QVERIFY(openTriangle());

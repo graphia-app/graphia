@@ -121,6 +121,7 @@ private:
     std::vector<ComponentId> _removedComponentIds;
     std::vector<ComponentMergeSet> _componentMergeSets;
     Transition& startTransition(float duration, Transition::Type transitionType);
+    void finishTransition();
     void startZoomTransition(float duration = defaultDuration);
 
     std::vector<ComponentId> _componentIds;

@@ -468,38 +468,7 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
 
         for(const auto componentId : _componentIds)
             interpolate(componentId);
-    }).then(
-    [this]
-    {
-        _previousZoomedComponentLayoutData = _zoomedComponentLayoutData;
-        _previousComponentAlpha = _componentAlpha;
-
-        for(const auto componentId : _removedComponentIds)
-        {
-            auto* renderer = _graphRenderer->componentRendererForId(componentId);
-            renderer->thaw();
-        }
-
-        for(const auto& componentMergeSet : _componentMergeSets)
-        {
-            auto* renderer = _graphRenderer->componentRendererForId(componentMergeSet.newComponentId());
-            renderer->thaw();
-        }
-
-        // Subtract the removed ComponentIds, as we no longer need to render them
-        std::vector<ComponentId> postTransitionComponentIds;
-        std::ranges::sort(_componentIds);
-        std::ranges::sort(_removedComponentIds);
-        std::ranges::set_difference(_componentIds, _removedComponentIds,
-            std::inserter(postTransitionComponentIds, postTransitionComponentIds.begin()));
-
-        _componentIds = std::move(postTransitionComponentIds);
-
-        _removedComponentIds.clear();
-        _componentMergeSets.clear();
-
-        _graphRenderer->sceneFinishedTransition();
-    });
+    }).then([this] { finishTransition(); });
 
     // Reset all components by default
     for(const auto componentId : _componentIds)
@@ -531,9 +500,45 @@ Transition& GraphOverviewScene::startTransition(float duration, Transition::Type
     return transition;
 }
 
+void GraphOverviewScene::finishTransition()
+{
+    _previousZoomedComponentLayoutData = _zoomedComponentLayoutData;
+    _previousComponentAlpha = _componentAlpha;
+
+    for(const auto componentId : _removedComponentIds)
+    {
+        auto* renderer = _graphRenderer->componentRendererForId(componentId);
+        renderer->thaw();
+    }
+
+    for(const auto& componentMergeSet : _componentMergeSets)
+    {
+        auto* renderer = _graphRenderer->componentRendererForId(componentMergeSet.newComponentId());
+        renderer->thaw();
+    }
+
+    // Subtract the removed ComponentIds, as we no longer need to render them
+    std::vector<ComponentId> postTransitionComponentIds;
+    std::ranges::sort(_componentIds);
+    std::ranges::sort(_removedComponentIds);
+    std::ranges::set_difference(_componentIds, _removedComponentIds,
+        std::inserter(postTransitionComponentIds, postTransitionComponentIds.begin()));
+
+    _componentIds = std::move(postTransitionComponentIds);
+
+    _removedComponentIds.clear();
+    _componentMergeSets.clear();
+
+    _graphRenderer->sceneFinishedTransition();
+}
+
 void GraphOverviewScene::startZoomTransition(float duration)
 {
-    _graphRenderer->transition().cancel();
+    if(_graphRenderer->transition().active())
+    {
+        _graphRenderer->transition().cancel();
+        finishTransition();
+    }
 
     ComponentLayoutData targetZoomedComponentLayoutData(_graphModel->graph());
     const ComponentArray<float> targetComponentAlpha(_graphModel->graph(), 1.0f);
