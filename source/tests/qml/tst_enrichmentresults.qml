@@ -67,6 +67,21 @@ TestCase
         return null;
     }
 
+    function findButton(item, text)
+    {
+        if(item instanceof AbstractButton && item.text === text)
+            return item;
+
+        for(let child of item.children)
+        {
+            let found = findButton(child, text);
+            if(found !== null)
+                return found;
+        }
+
+        return null;
+    }
+
     function test_sortIndicatorFollowsTabs()
     {
         let tabBar = findItem(window.contentItem, TabBar);
@@ -110,5 +125,32 @@ TestCase
         testHelper.setEnrichmentSelectionDisplayNames(models[0], "Years", "Nation");
         compare(heatmap.xAxisLabel, "Years");
         compare(heatmap.yAxisLabel, "Nation");
+    }
+
+    SignalSpy { id: showWizardSpy; signalName: "showWizard" }
+
+    function test_ignoresClicksDuringCommand()
+    {
+        let document = testHelper.clusteredDocument;
+        window.document = document;
+        window.show();
+        verify(waitForRendering(window.contentItem));
+
+        let newEnrichmentButton = findButton(window.header, qsTr("New Enrichment"));
+        verify(newEnrichmentButton !== null);
+
+        showWizardSpy.target = window;
+        showWizardSpy.clear();
+
+        document.startTestCommand();
+        mouseClick(newEnrichmentButton);
+        let clickIgnored = showWizardSpy.count === 0;
+
+        document.cancelCommand();
+        tryCompare(document, "busy", false);
+        verify(clickIgnored);
+
+        mouseClick(newEnrichmentButton);
+        compare(showWizardSpy.count, 1);
     }
 }

@@ -394,7 +394,7 @@ ApplicationWindow
 
     function find(term, options, attributeNames, findSelectStyle)
     {
-        if(!currentTab)
+        if(!currentTab || currentTab.document.busy)
             return null;
 
         currentTab.hideFind();
@@ -403,7 +403,7 @@ ApplicationWindow
 
     function selectByAttributeValue(attributeName, value)
     {
-        if(!currentTab)
+        if(!currentTab || currentTab.document.busy)
             return null;
 
         currentTab.hideFind();
@@ -2713,7 +2713,7 @@ ApplicationWindow
 
     function writeTableModelToFile(model, fileName, type, columnNames)
     {
-        if(!currentTab || currentTab.document.busy)
+        if(!currentTab)
             return;
 
         currentTab.document.writeTableModelToFile(model, fileName, type, columnNames);
@@ -2721,7 +2721,7 @@ ApplicationWindow
 
     function copyTableModelColumnToClipboard(model, column, rows)
     {
-        if(!currentTab || currentTab.document.busy)
+        if(!currentTab)
             return;
 
         currentTab.document.copyTableModelColumnToClipboard(model, column, rows);

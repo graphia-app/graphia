@@ -35,6 +35,8 @@ Item
     property int alignment
     property int count: repeater.count
 
+    property bool canMove: true
+
     signal itemMoved(int from, int to)
 
     component DragArea: MouseArea
@@ -77,6 +79,7 @@ Item
             property bool held
             onPressAndHold: (mouse) => { held = true; }
             onReleased: (mouse) => { held = false; }
+            onCanceled: { held = false; }
 
             property int _clickX
             property int _clickY
@@ -201,6 +204,10 @@ Item
                 }
                 onDragFinished:
                 {
+                    // Put the item back if its move wasn't requested
+                    if(column.dropIndex >= 0)
+                        delegateModel.items.move(column.dropIndex, column.dragFromIndex, 1);
+
                     column.dragItem = null;
                     column.dragFromIndex = column.dropIndex = -1;
                 }
@@ -286,11 +293,12 @@ Item
 
         onDropped: (drop) =>
         {
-            if(column.dragFromIndex === column.dropIndex)
+            if(!root.canMove || column.dragFromIndex === column.dropIndex)
                 return;
 
             // Request that the underlying model performs a move
             root.itemMoved(column.dragFromIndex, column.dropIndex);
+            column.dropIndex = -1;
         }
     }
 }

@@ -23,6 +23,7 @@
 
 #include "app/attributes/attributeedits.h"
 #include "app/attributes/enrichmenttablemodel.h"
+#include "app/commands/commandmanager.h"
 #include "app/layout/nodepositions.h"
 #include "app/ui/qml/Graphia/availableattributesmodel.h"
 #include "app/ui/qml/Graphia/alert.h"
@@ -1856,6 +1857,200 @@ private slots:
         QTest::ignoreMessage(QtDebugMsg, "Document::copyTableModelColumnToClipboard: requested column exceeds column count");
         _document->copyTableModelColumnToClipboard(&model, 2, {0});
         QCOMPARE(QGuiApplication::clipboard()->text(), u"20\n0\n"_s);
+    }
+
+    // As when the view is being moved
+    void ignoredWhileBusy()
+    {
+        QVERIFY(open());
+
+        QVERIFY(execute([this]
+        {
+            _document->update({u"RemoveNodes where $score > 4"_s, u"RemoveNodes where $score > 5"_s},
+                {u"score Size"_s, u"kind Colour"_s});
+        }));
+        QVERIFY(execute([this] { _document->selectNodes({nodeId(u"a"_s)}); }));
+        _document->addBookmark(u"a"_s);
+        QVERIFY(execute([this] { _document->performEnrichment(u"kind"_s, u"kind"_s); }));
+
+        const auto state = [this]
+        {
+            return QVariantList
+            {
+                _document->projection(), _document->shading2D(), _document->shading3D(),
+                _document->property("transforms"), _document->property("visualisations"),
+                _document->bookmarks(), _document->property("enrichmentTableModels").toList().size(),
+                _document->property("userLayoutPaused"), QGuiApplication::clipboard()->text()
+            };
+        };
+
+        const auto ignored = [&](const auto& fn)
+        {
+            const auto stateBefore = state();
+            fn();
+            return state() == stateBefore && !_document->property("commandInProgress").toBool();
+        };
+
+        QStandardItemModel model(1, 1);
+        model.setItem(0, 0, new QStandardItem(u"ignored"_s));
+        const auto table = QUrl::fromLocalFile(_dir.filePath(u"ignored.csv"_s));
+        const auto positions = QUrl::fromLocalFile(_dir.filePath(u"ignored.json"_s));
+
+        _graphDisplay->setInteracting(true);
+        QVERIFY(_document->busy());
+
+        QVERIFY(ignored([this] { _document->setProjection(static_cast<int>(Projection::TwoDee)); }));
+        QVERIFY(ignored([this] { _document->setShading2D(static_cast<int>(Shading::Smooth)); }));
+        QVERIFY(ignored([this] { _document->setShading3D(static_cast<int>(Shading::Flat)); }));
+
+        // As the panels edit them, which then show what they did before
+        QVERIFY(ignored([this]
+        {
+            _document->setGraphTransform(0, u"RemoveNodes where $score > 1"_s);
+            _document->update();
+        }));
+        QVERIFY(ignored([this]
+        {
+            _document->setVisualisation(0, u"score Colour"_s);
+            _document->update();
+        }));
+        QVERIFY(ignored([this] { _document->moveGraphTransform(0, 1); }));
+        QVERIFY(ignored([this] { _document->moveVisualisation(0, 1); }));
+
+        QVERIFY(ignored([this] { _document->addBookmark(u"b"_s); }));
+        QVERIFY(ignored([this] { _document->renameBookmark(u"a"_s, u"b"_s); }));
+        QVERIFY(ignored([this] { _document->removeBookmarks({u"a"_s}); }));
+
+        QVERIFY(ignored([this] { _document->performEnrichment(u"kind"_s, u"kind"_s); }));
+        QVERIFY(ignored([this] { _document->removeEnrichmentResults(0); }));
+
+        QVERIFY(ignored([&] { _document->writeTableModelToFile(&model, table, u"csv"_s); }));
+        QVERIFY(!QFile::exists(table.toLocalFile()));
+        QVERIFY(ignored([&] { _document->copyTableModelColumnToClipboard(&model, 0, {0}); }));
+        QVERIFY(ignored([&] { _document->saveNodePositionsToFile(positions); }));
+        QVERIFY(!QFile::exists(positions.toLocalFile()));
+        QVERIFY(ignored([&] { _document->loadNodePositionsFromFile(positions); }));
+
+        QVERIFY(ignored([this] { _document->startTestCommand(); }));
+    }
+
+    // Layout settings and sizes can change while the view is being moved, but not during a command
+    void layoutSettingsWhileBusy()
+    {
+        QVERIFY(open());
+
+        const auto layoutSettingName = _document->property("layoutSettingNames").toStringList().at(0);
+        const auto layoutSettingMinimum = _document->layoutSetting(layoutSettingName).value(u"minimumValue"_s).toFloat();
+
+        const auto state = [&]
+        {
+            return QVariantList
+            {
+                _document->property("nodeSize"), _document->property("edgeSize"), _document->property("textSize"),
+                _document->layoutSetting(layoutSettingName)
+            };
+        };
+
+        const auto changed = [&](const auto& fn)
+        {
+            const auto stateBefore = state();
+            fn();
+            return state() != stateBefore;
+        };
+
+        _graphDisplay->setInteracting(true);
+        QVERIFY(changed([this] { _document->setProperty("nodeSize", 0.8f); }));
+        QVERIFY(changed([this] { _document->setProperty("edgeSize", 0.8f); }));
+        QVERIFY(changed([this] { _document->setProperty("textSize", 0.8f); }));
+        QVERIFY(changed([&] { _document->setLayoutSettingNormalisedValue(layoutSettingName, 0.75f); }));
+        _graphDisplay->setInteracting(false);
+        QVERIFY(waitForCommands());
+
+        _document->startTestCommand();
+        QVERIFY(QTest::qWaitFor([this] { return _document->property("commandInProgress").toBool(); }, Timeout));
+
+        const std::vector<bool> changedDuringCommand
+        {
+            changed([this] { _document->setProperty("nodeSize", 0.9f); }),
+            changed([this] { _document->setProperty("edgeSize", 0.9f); }),
+            changed([this] { _document->setProperty("textSize", 0.9f); }),
+            changed([&] { _document->setLayoutSettingValue(layoutSettingName, layoutSettingMinimum); }),
+            changed([&] { _document->setLayoutSettingNormalisedValue(layoutSettingName, 0.25f); }),
+            changed([&] { _document->resetLayoutSettingValue(layoutSettingName); })
+        };
+
+        _document->cancelCommand();
+        QVERIFY(waitForCommands());
+        QCOMPARE(changedDuringCommand, std::vector<bool>(changedDuringCommand.size(), false));
+    }
+
+    // The nodes these select are found in the graph, so they do nothing while it's changing
+    void selectionIgnoredWhileGraphChanging()
+    {
+        QVERIFY(open());
+
+        QVERIFY(execute([this]
+        {
+            _document->find(u"[abd]"_s, static_cast<int>(FindOptions::MatchUsingRegex),
+                {u"NodeName"_s}, static_cast<int>(FindSelectStyle::None));
+        }));
+        _document->addBookmark(u"a"_s);
+
+        // The graph changes on the command thread
+        connect(_document.get(), &Document::graphChangingChanged, _document.get(), [this]
+        {
+            if(!_document->graphChanging())
+                return;
+
+            _document->selectNextFound();
+            _document->selectPrevFound();
+            _document->selectByAttributeValue(u"kind"_s, u"y"_s);
+            _document->gotoBookmark(u"a"_s);
+            _document->gotoAllBookmarks();
+        }, Qt::DirectConnection);
+
+        const QSignalSpy graphChangingChanged(_document.get(), &Document::graphChangingChanged);
+        const QSignalSpy commandCompleted(dynamic_cast<CommandManager*>(_document->commandManager()),
+            &CommandManager::commandCompleted);
+        QVERIFY(execute([this] { _document->update({u"RemoveNodes where $score > 4"_s}); }));
+        QVERIFY(!graphChangingChanged.isEmpty());
+        QCOMPARE(commandCompleted.count(), 1);
+    }
+
+    // As when a dialog's changes are applied again before they've finished being applied
+    void visualisationReplacedWhileBusy()
+    {
+        QVERIFY(open());
+
+        QVERIFY(execute([this] { _document->update({}, {u"score Size"_s}); }));
+
+        QVERIFY(execute([this]
+        {
+            _document->setVisualisation(0, u"score Colour"_s);
+            _document->update();
+            _document->setVisualisation(0, u"kind Colour"_s);
+            _document->update({}, {}, true);
+        }));
+        QCOMPARE(_document->visualisations(), QStringList{u"kind Colour"_s});
+    }
+
+    // The view settings are saved with the rest of the Document, so are there when it's loaded
+    void viewSettingsLoaded()
+    {
+        QVERIFY(open());
+
+        _document->setProjection(static_cast<int>(Projection::TwoDee));
+        _document->setShading2D(static_cast<int>(Shading::Smooth));
+        _document->setShading3D(static_cast<int>(Shading::Flat));
+        QVERIFY(waitForCommands());
+
+        auto url = QUrl::fromLocalFile(_dir.filePath(u"view.%1"_s.arg(Application::nativeExtension())));
+        QVERIFY(execute([&] { _document->saveFile(url, Application::name(), {}, {}); }));
+        QVERIFY(open(url, QString::fromLatin1(Application::NativeFileType), {}));
+
+        QCOMPARE(_document->projection(), static_cast<int>(Projection::TwoDee));
+        QCOMPARE(_document->shading2D(), static_cast<int>(Shading::Smooth));
+        QCOMPARE(_document->shading3D(), static_cast<int>(Shading::Flat));
     }
 };
 } // namespace

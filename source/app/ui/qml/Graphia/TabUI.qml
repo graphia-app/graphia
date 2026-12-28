@@ -498,12 +498,18 @@ Item
 
     function gotoBookmark(name)
     {
+        if(_document.busy)
+            return;
+
         hideFind();
         _document.gotoBookmark(name);
     }
 
     function gotoAllBookmarks()
     {
+        if(_document.busy)
+            return;
+
         hideFind();
         _document.gotoAllBookmarks();
     }
@@ -1845,6 +1851,9 @@ Item
 
     function applyTemplate(name, method)
     {
+        if(_document.busy)
+            return;
+
         let template = misc.templateFor(name);
 
         if(method !== undefined)

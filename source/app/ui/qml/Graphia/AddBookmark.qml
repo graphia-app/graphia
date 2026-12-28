@@ -49,6 +49,9 @@ Rectangle
         enabled: nameField.text.length > 0
         onTriggered:
         {
+            if(root.document.busy)
+                return;
+
             root.document.addBookmark(nameField.text);
             closeAction.trigger();
         }

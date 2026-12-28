@@ -107,7 +107,11 @@ ApplicationWindow
             ToolBarButton
             {
                 icon.name: "edit-delete"
-                onClicked: { confirmDelete.open(); }
+                onClicked:
+                {
+                    if(!root.document.busy)
+                        confirmDelete.open();
+                }
                 text: qsTr("Delete result table")
             }
 
@@ -116,7 +120,11 @@ ApplicationWindow
                 id: addEnrichment
                 icon.name: "list-add"
                 text: qsTr("New Enrichment")
-                onClicked: { root.showWizard(); }
+                onClicked:
+                {
+                    if(!root.document.busy)
+                        root.showWizard();
+                }
             }
 
             ToolBarButton { action: exportTableAction }
@@ -390,6 +398,9 @@ ApplicationWindow
             icon.name: "document-save"
             onTriggered:
             {
+                if(root.document.busy)
+                    return;
+
                 let folder = misc.fileSaveInitialFolder;
                 let path = root.saveFileName(folder);
 

@@ -711,9 +711,9 @@ bool Document::openUrl(const QUrl& url, const QString& type, QString pluginName,
                 _userLayoutPaused = completedLoader->layoutPaused();
             }
 
-            setProjection(static_cast<int>(completedLoader->projection()));
-            setShading2D(static_cast<int>(completedLoader->shading2D()));
-            setShading3D(static_cast<int>(completedLoader->shading3D()));
+            _graphDisplay->setProjection(completedLoader->projection());
+            _graphDisplay->setShading2D(completedLoader->shading2D());
+            _graphDisplay->setShading3D(completedLoader->shading3D());
 
             _uiData = completedLoader->uiData();
 
@@ -1397,6 +1397,9 @@ int Document::projection() const
 
 void Document::setProjection(int _projection)
 {
+    if(busy())
+        return;
+
     _graphDisplay->setProjection(static_cast<Projection>(_projection));
 }
 
@@ -1410,6 +1413,9 @@ int Document::shading2D() const
 
 void Document::setShading2D(int _shading2D)
 {
+    if(busy())
+        return;
+
     _graphDisplay->setShading2D(static_cast<Shading>(_shading2D));
 }
 
@@ -1423,6 +1429,9 @@ int Document::shading3D() const
 
 void Document::setShading3D(int _shading3D)
 {
+    if(busy())
+        return;
+
     _graphDisplay->setShading3D(static_cast<Shading>(_shading3D));
 }
 
@@ -1682,7 +1691,7 @@ void Document::selectFirstFound()
 
 void Document::selectNextFound()
 {
-    if(_foundNodeIds.empty())
+    if(graphChanging() || _foundNodeIds.empty())
         return;
 
     _selectionManager->setNodesMask(_searchManager->foundNodeIds());
@@ -1691,7 +1700,7 @@ void Document::selectNextFound()
 
 void Document::selectPrevFound()
 {
-    if(_foundNodeIds.empty())
+    if(graphChanging() || _foundNodeIds.empty())
         return;
 
     _selectionManager->setNodesMask(_searchManager->foundNodeIds());
@@ -1755,6 +1764,9 @@ void Document::updateFoundIndex(bool reselectIfInvalidated)
 
 void Document::selectByAttributeValue(const QString& attributeName, const QString& term)
 {
+    if(graphChanging())
+        return;
+
     std::vector<NodeId> nodeIds;
 
     const auto parsedAttributeName = Attribute::parseAttributeName(attributeName);
@@ -2454,7 +2466,7 @@ static bool transformsDiffer(const QStringList& a, const QStringList& b,
 
 void Document::moveGraphTransform(int from, int to)
 {
-    if(_graphModel == nullptr)
+    if(busy() || _graphModel == nullptr)
         return;
 
     if(from < 0 || from >= _graphTransforms.size())
@@ -2645,7 +2657,7 @@ static bool visualisationsDiffer(const QStringList& a, const QStringList& b)
 
 void Document::moveVisualisation(int from, int to)
 {
-    if(_graphModel == nullptr)
+    if(busy() || _graphModel == nullptr)
         return;
 
     if(from < 0 || from >= _visualisations.size())
@@ -2668,6 +2680,17 @@ void Document::apply(const QStringList& transforms, const QStringList& visualisa
 {
     if(_graphModel == nullptr)
         return;
+
+    // A replacement is queued behind the command it replaces
+    if(busy() && !replaceLatestCommand)
+    {
+        // The UI already shows the change, so must be reverted
+        _graphTransformsFromUI = _graphTransforms;
+        emit transformsChanged();
+        _visualisationsFromUI = _visualisations;
+        emit visualisationsChanged();
+        return;
+    }
 
     ICommandPtrsVector commands;
 
@@ -2705,7 +2728,9 @@ void Document::apply(const QStringList& transforms, const QStringList& visualisa
 
     if(visualisationsDiffer(_visualisations, visualisations))
     {
-        _graphModel->clearVisualisationInfos();
+        if(!commandInProgress())
+            _graphModel->clearVisualisationInfos();
+
         commands.emplace_back(std::make_unique<ApplyVisualisationsCommand>(
             _graphModel.get(), this,
             _visualisations, visualisations, newGraphTransformIndex));
@@ -2784,16 +2809,25 @@ QVariantMap Document::layoutSetting(const QString& name) const
 
 void Document::setLayoutSettingValue(const QString& name, float value)
 {
+    if(commandInProgress())
+        return;
+
     _layoutThread->setSettingValue(name, value);
 }
 
 void Document::setLayoutSettingNormalisedValue(const QString& name, float normalisedValue)
 {
+    if(commandInProgress())
+        return;
+
     _layoutThread->setSettingNormalisedValue(name, normalisedValue);
 }
 
 void Document::resetLayoutSettingValue(const QString& name)
 {
+    if(commandInProgress())
+        return;
+
     _layoutThread->resetSettingValue(name);
 }
 
@@ -2807,7 +2841,7 @@ float Document::nodeSize() const
 
 void Document::setNodeSize(float nodeSize)
 {
-    if(_graphModel == nullptr)
+    if(commandInProgress() || _graphModel == nullptr)
         return;
 
     if(nodeSize != _graphModel->nodeSize())
@@ -2834,7 +2868,7 @@ float Document::edgeSize() const
 
 void Document::setEdgeSize(float edgeSize)
 {
-    if(_graphModel == nullptr)
+    if(commandInProgress() || _graphModel == nullptr)
         return;
 
     if(edgeSize != _graphModel->edgeSize())
@@ -2861,7 +2895,7 @@ float Document::textSize() const
 
 void Document::setTextSize(float textSize)
 {
-    if(_graphModel == nullptr)
+    if(commandInProgress() || _graphModel == nullptr)
         return;
 
     if(textSize != _graphModel->textSize())
@@ -2895,6 +2929,9 @@ void Document::cancelCommand()
 void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& fileUrl,
     const QString& extension, const QStringList& columnHeaders)
 {
+    if(busy())
+        return;
+
     const QString localFileName = fileUrl.toLocalFile();
     if(!QFile(localFileName).open(QIODevice::ReadWrite))
     {
@@ -3011,8 +3048,11 @@ void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& file
     }, {tr("Export Table"), tr("Exporting Table"), tr("Exported Table")});
 }
 
-void Document::copyTableModelColumnToClipboard(QAbstractItemModel* model, int column, const QVector<int>& rows)
+void Document::copyTableModelColumnToClipboard(QAbstractItemModel* model, int column, const QVector<int>& rows) const
 {
+    if(busy())
+        return;
+
     if(column < 0 || column >= model->columnCount())
     {
         qDebug() << "Document::copyTableModelColumnToClipboard: requested column exceeds column count";
@@ -3032,7 +3072,7 @@ void Document::copyTableModelColumnToClipboard(QAbstractItemModel* model, int co
 
 void Document::addBookmark(const QString& name)
 {
-    if(_selectionManager == nullptr)
+    if(busy() || _selectionManager == nullptr)
         return;
 
     _bookmarks.insert({name, _selectionManager->selectedNodes()});
@@ -3042,6 +3082,9 @@ void Document::addBookmark(const QString& name)
 
 void Document::removeBookmarks(const QStringList& names)
 {
+    if(busy())
+        return;
+
     bool removed = false;
 
     for(const auto& name : names)
@@ -3063,6 +3106,9 @@ void Document::removeBookmarks(const QStringList& names)
 
 void Document::renameBookmark(const QString& from, const QString& to)
 {
+    if(busy())
+        return;
+
     if(_bookmarks.contains(from) && !_bookmarks.contains(to))
     {
         const auto it = _bookmarks.find(from);
@@ -3075,7 +3121,7 @@ void Document::renameBookmark(const QString& from, const QString& to)
 
 void Document::gotoBookmark(const QString& name)
 {
-    if(_selectionManager != nullptr && _bookmarks.contains(name))
+    if(!graphChanging() && _selectionManager != nullptr && _bookmarks.contains(name))
     {
         std::vector<NodeId> nodeIds;
         std::ranges::copy_if(_graphModel->graph().nodeIds(), std::back_inserter(nodeIds),
@@ -3088,7 +3134,7 @@ void Document::gotoBookmark(const QString& name)
 
 void Document::gotoAllBookmarks()
 {
-    if(_selectionManager != nullptr)
+    if(!graphChanging() && _selectionManager != nullptr)
     {
         NodeIdSet bookmarkedNodeIds;
 
@@ -3111,6 +3157,9 @@ void Document::dumpGraph()
 
 void Document::performEnrichment(const QString& selectedAttributeA, const QString& selectedAttributeB)
 {
+    if(busy())
+        return;
+
     if(!attributeExists(selectedAttributeA) || !attributeExists(selectedAttributeB))
     {
         qDebug() << "ERROR: performEnrichment attribute doesn't exist.";
@@ -3145,12 +3194,18 @@ void Document::performEnrichment(const QString& selectedAttributeA, const QStrin
 
 void Document::removeEnrichmentResults(int index)
 {
+    if(busy())
+        return;
+
     _enrichmentTableModels.removeAt(index);
     emit enrichmentTableModelsChanged();
 }
 
 void Document::saveNodePositionsToFile(const QUrl& fileUrl)
 {
+    if(busy())
+        return;
+
     const QString localFileName = fileUrl.toLocalFile();
     if(!QFile(localFileName).open(QIODevice::ReadWrite))
     {
@@ -3200,6 +3255,9 @@ void Document::saveNodePositionsToFile(const QUrl& fileUrl)
 
 void Document::loadNodePositionsFromFile(const QUrl& fileUrl)
 {
+    if(busy())
+        return;
+
     // If we're loading a static layout, ensure any dynamic layout is
     // stopped or the loaded layout will just get immediately replaced
     setUserLayoutPaused(true);
@@ -3355,6 +3413,9 @@ QString Document::commandStackSummary() const
 
 void Document::startTestCommand()
 {
+    if(busy())
+        return;
+
     class TestCommand : public ICommand
     {
     public:

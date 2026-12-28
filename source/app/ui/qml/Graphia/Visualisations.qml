@@ -234,6 +234,7 @@ Item
 
                 alignment: Qt.AlignRight
 
+                canMove: !root.document.busy
                 onItemMoved: (from, to) => { root.document.moveVisualisation(from, to); }
             }
         }
