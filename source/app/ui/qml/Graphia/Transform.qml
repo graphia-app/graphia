@@ -273,6 +273,13 @@ Item
             flagsString = "[" + flags.toString() + "] ";
 
         value = flagsString + expandedTemplate;
+
+        // Applying the expression destroys this item, which may still be handling the edit
+        Qt.callLater(applyExpression);
+    }
+
+    function applyExpression()
+    {
         document.setGraphTransform(index, value);
         document.update();
     }
