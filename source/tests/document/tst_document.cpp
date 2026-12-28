@@ -2058,6 +2058,29 @@ private slots:
         QCOMPARE(_document->visualisations(), QStringList{u"kind Colour"_s});
     }
 
+    void failedSave()
+    {
+        QVERIFY(open());
+
+        const auto save = [this](const QString& fileName)
+        {
+            const auto url = QUrl::fromLocalFile(_dir.filePath(u"%1.%2"_s.arg(fileName, Application::nativeExtension())));
+            const QSignalSpy saveComplete(_document.get(), &Document::saveComplete);
+
+            return execute([&] { _document->saveFile(url, Application::name(), {}, {}); }) &&
+                saveComplete.count() == 1 && saveComplete.at(0).at(0).toBool();
+        };
+
+        QVERIFY(save(u"file"_s));
+        QVERIFY(!_document->property("saveRequired").toBool());
+
+        QVERIFY(!save(u"missing directory/file"_s));
+        QVERIFY(_document->property("saveRequired").toBool());
+
+        QVERIFY(save(u"file"_s));
+        QVERIFY(!_document->property("saveRequired").toBool());
+    }
+
     // The view settings are saved with the rest of the Document, so are there when it's loaded
     void viewSettingsLoaded()
     {

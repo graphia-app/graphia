@@ -827,6 +827,10 @@ void Document::saveFile(const QUrl& fileUrl, const QString& saverName, const QBy
             saver->setProgressFn([&command](int percentage){ command.setProgress(percentage); });
             saver->setPhaseFn([&command](const QString& phase){ command.setPhase(phase); });
             const bool success = saver->save();
+
+            if(!success)
+                executeOnMainThread([this] { setSaveRequired(); }, u"setSaveRequired"_s);
+
             emit saveComplete(success, fileUrl, saverName);
             return success;
         },

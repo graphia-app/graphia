@@ -300,8 +300,13 @@ Item
         }
     }
 
-    function saveAsFile()
+    // Called when the latest save succeeds
+    property var _onSavedFunction: null
+
+    function saveAsFile(onSavedFunction = null)
     {
+        _onSavedFunction = onSavedFunction;
+
         let initialFileUrl = NativeUtils.removeExtension(root.hasBeenSaved ? root.savedFileUrl : root.url);
 
         fileSaveDialog.selectedFile = initialFileUrl;
@@ -309,12 +314,16 @@ Item
         fileSaveDialog.open();
     }
 
-    function saveFile()
+    function saveFile(onSavedFunction = null)
     {
         if(!hasBeenSaved)
-            saveAsFile();
-        else
-            saveAsNamedFile(root.savedFileUrl, savedFileSaver);
+        {
+            saveAsFile(onSavedFunction);
+            return;
+        }
+
+        _onSavedFunction = onSavedFunction;
+        saveAsNamedFile(root.savedFileUrl, savedFileSaver);
     }
 
     MessageDialog
@@ -334,21 +343,9 @@ Item
             switch(button)
             {
             case MessageDialog.Save:
-            {
-                // Capture onSaveConfirmedFunction so that it doesn't get overwritten before
-                // we use it (though in theory that can't happen)
-                const onSaveConfirmed = onSaveConfirmedFunction;
-                let proxyFn = () =>
-                {
-                    _document.saveComplete.disconnect(proxyFn);
-                    onSaveConfirmed();
-                };
+                root.saveFile(onSaveConfirmedFunction);
                 onSaveConfirmedFunction = null;
-
-                _document.saveComplete.connect(proxyFn);
-                root.saveFile();
                 break;
-            }
 
             case MessageDialog.Discard:
                 onSaveConfirmedFunction();
@@ -1958,18 +1955,26 @@ Item
 
         onSaveComplete: (success, fileUrl, saverName) =>
         {
+            const onSavedFunction = root._onSavedFunction;
+            root._onSavedFunction = null;
+
             if(!success)
             {
                 errorSavingFileMessageDialog.text = Utils.format(qsTr("{0} could not be saved."),
                     NativeUtils.baseFileNameForUrl(root.url));
                 errorSavingFileMessageDialog.open();
+                return;
             }
-            else if(Qt.platform.os !== "wasm")
+
+            if(Qt.platform.os !== "wasm")
             {
                 root.savedFileUrl = fileUrl;
                 root.savedFileSaver = saverName;
                 root.mainWindow.addToRecentFiles(fileUrl);
             }
+
+            if(onSavedFunction !== null)
+                onSavedFunction();
         }
 
         onAttributesChanged: (addedNames, removedNames, changedValuesNames, graphChanged) =>
