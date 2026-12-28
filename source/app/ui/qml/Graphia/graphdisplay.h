@@ -29,6 +29,7 @@
 #include <QEvent>
 #include <QImage>
 #include <QDesktopServices>
+#include <QUrl>
 
 #include <vector>
 #include <queue>
@@ -216,6 +217,7 @@ signals:
 
     void screenshotRequested(int width, int height, QString path, int dpi, bool fillSize, bool transparentBackground);
     void previewRequested(int width, int height, bool fillSize);
+    void screenshotFailed(const QUrl& fileUrl);
     void previewComplete(QString previewBase64);
 
     void graphChanged();

@@ -75,6 +75,7 @@
 #include <QQmlProperty>
 #include <QMetaObject>
 #include <QFile>
+#include <QSaveFile>
 #include <QAbstractItemModel>
 #include <QMessageBox>
 #include <QApplication>
@@ -960,6 +961,7 @@ void Document::onLoadComplete(const QUrl&, bool success)
     connect(_graphDisplay, &GraphDisplay::viewIsResetChanged, this, &Document::canResetViewChanged);
     connect(_graphDisplay, &GraphDisplay::canEnterOverviewModeChanged, this, &Document::canEnterOverviewModeChanged);
     connect(_graphDisplay, &GraphDisplay::fpsChanged, this, &Document::fpsChanged);
+    connect(_graphDisplay, &GraphDisplay::screenshotFailed, this, &Document::exportFailed);
     connect(_graphDisplay, &GraphDisplay::visibleComponentIndexChanged, this, &Document::numInvisibleNodesSelectedChanged);
 
     connect(&_commandManager, &CommandManager::started, this, &Document::maybeEmitBusyChanged, Qt::DirectConnection);
@@ -2930,20 +2932,37 @@ void Document::cancelCommand()
         _commandManager.cancel();
 }
 
-void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& fileUrl,
-    const QString& extension, const QStringList& columnHeaders)
+void Document::exportToFile(const QUrl& fileUrl, std::function<bool(QIODevice&, Command&)> writeFn,
+    const Command::CommandDescription& commandDescription)
 {
-    if(busy())
-        return;
-
     const QString localFileName = fileUrl.toLocalFile();
-    if(!QFile(localFileName).open(QIODevice::ReadWrite))
+    if(QFile::exists(localFileName) && !QFile(localFileName).open(QIODevice::ReadWrite))
     {
         QMessageBox::critical(nullptr, tr("File Error"),
             QString(tr("The file '%1' cannot be opened for writing. Please ensure "
             "it is not open in another application and try again.")).arg(localFileName));
         return;
     }
+
+    _commandManager.executeOnce(
+    [this, fileUrl, writeFn = std::move(writeFn)](Command& command)
+    {
+        QSaveFile file(fileUrl.toLocalFile());
+        file.setDirectWriteFallback(true);
+
+        const bool success = file.open(QIODevice::WriteOnly) && writeFn(file, command) && file.commit();
+        if(!success)
+            emit exportFailed(fileUrl);
+
+        return success;
+    }, commandDescription);
+}
+
+void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& fileUrl,
+    const QString& extension, const QStringList& columnHeaders)
+{
+    if(busy())
+        return;
 
     // It's quite unlikely, but the model may change while the file is being
     // written, so its values are copied here and moved to the writing thread
@@ -2964,18 +2983,9 @@ void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& file
         }
     }
 
-    _commandManager.executeOnce(
-    [=, values = std::move(values)](Command&)
+    exportToFile(fileUrl,
+    [=, values = std::move(values)](QIODevice& file, Command&)
     {
-        QFile file(localFileName);
-
-        if(!file.open(QIODevice::ReadWrite|QIODevice::Truncate))
-        {
-            // We should never get here normally, since this check has already been performed
-            qDebug() << "Can't open" << localFileName << "for writing.";
-            return;
-        }
-
         const auto csvEscapedString = [](const QString& string)
         {
             static const QRegularExpression re(u"[\",\r\n]"_s);
@@ -3049,6 +3059,10 @@ void Document::writeTableModelToFile(QAbstractItemModel* model, const QUrl& file
 
             stream << rowString << "\r\n";
         }
+
+        stream.flush();
+
+        return stream.status() == QTextStream::Ok;
     }, {tr("Export Table"), tr("Exporting Table"), tr("Exported Table")});
 }
 
@@ -3210,17 +3224,8 @@ void Document::saveNodePositionsToFile(const QUrl& fileUrl)
     if(busy())
         return;
 
-    const QString localFileName = fileUrl.toLocalFile();
-    if(!QFile(localFileName).open(QIODevice::ReadWrite))
-    {
-        QMessageBox::critical(nullptr, tr("File Error"),
-            QString(tr("The file '%1' cannot be opened for writing. Please ensure "
-            "it is not open in another application and try again.")).arg(localFileName));
-        return;
-    }
-
-    commandManager()->executeOnce(
-    [this, localFileName](Command& command)
+    exportToFile(fileUrl,
+    [this](QIODevice& file, Command& command)
     {
         json positions;
 
@@ -3244,16 +3249,9 @@ void Document::saveNodePositionsToFile(const QUrl& fileUrl)
 
         command.setProgress(-1);
 
-        QFile file(localFileName);
+        const auto data = QByteArray::fromStdString(positions.dump());
 
-        if(!file.open(QIODevice::ReadWrite|QIODevice::Truncate))
-        {
-            // We should never get here normally, since this check has already been performed
-            qDebug() << "Can't open" << localFileName << "for writing.";
-            return;
-        }
-
-        file.write(QByteArray::fromStdString(positions.dump()));
+        return file.write(data) == data.size();
     }, {tr("Export Node Positions"), tr("Exporting Node Positions"), tr("Exported Node Positions")});
 }
 

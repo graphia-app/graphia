@@ -46,7 +46,10 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
+#include <QMetaObject>
 #include <QMetaType>
+#include <QRandomGenerator>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QSignalSpy>
@@ -63,6 +66,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <tuple>
 #include <vector>
 
 #ifdef Q_OS_UNIX
@@ -146,6 +150,21 @@ class TestDocument_ : public DocumentTest
         QFile file(filePath);
         return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray{};
     }
+
+#ifdef Q_OS_UNIX
+    // Files can't grow past this size, as if the disk were full, until the result is destroyed
+    static auto limitFileSizes(qsizetype size)
+    {
+        std::ignore = std::signal(SIGXFSZ, SIG_IGN);
+
+        rlimit original{};
+        getrlimit(RLIMIT_FSIZE, &original);
+        const rlimit limit{.rlim_cur = static_cast<rlim_t>(size), .rlim_max = original.rlim_max};
+        setrlimit(RLIMIT_FSIZE, &limit);
+
+        return qScopeGuard([original] { setrlimit(RLIMIT_FSIZE, &original); });
+    }
+#endif
 
 private slots:
     void initTestCase()
@@ -2131,17 +2150,77 @@ private slots:
         const auto contents = read(filePath);
         QVERIFY(!contents.isEmpty());
 
-        // Limiting the size of files makes writing fail, as a full disk would
-        QVERIFY(std::signal(SIGXFSZ, SIG_IGN) != SIG_ERR);
-        rlimit limit{};
-        QCOMPARE(getrlimit(RLIMIT_FSIZE, &limit), 0);
-        const auto restore = qScopeGuard([limit] { setrlimit(RLIMIT_FSIZE, &limit); });
-        limit.rlim_cur = static_cast<rlim_t>(contents.size() / 2);
-        QCOMPARE(setrlimit(RLIMIT_FSIZE, &limit), 0);
-
+        const auto limit = limitFileSizes(contents.size() / 2);
         QVERIFY(!save(filePath, saverName));
         QCOMPARE(read(filePath), contents);
         QVERIFY(_document->property("saveRequired").toBool());
+#else
+        QSKIP("There is no way to make writing fail");
+#endif
+    }
+
+    void failedExport_data()
+    {
+        QTest::addColumn<QString>("type");
+        QTest::addColumn<int>("size");
+
+        for(const auto& type : {u"table"_s, u"positions"_s, u"screenshot"_s})
+        {
+            QTest::addRow("%s, small", qPrintable(type)) << type << 5;
+            QTest::addRow("%s, large", qPrintable(type)) << type << 1000;
+        }
+    }
+
+    void failedExport()
+    {
+#ifdef Q_OS_UNIX
+        QFETCH(const QString, type);
+        QFETCH(const int, size);
+
+        QByteArray gml = "graph\n[\n";
+        QStandardItemModel table(size, 1);
+        QImage screenshot(size, size, QImage::Format_RGB32);
+        QRandomGenerator noise(1);
+        for(int i = 0; i < size; i++)
+        {
+            gml += "node [ id " + QByteArray::number(i) + " ]\n";
+            table.setItem(i, 0, new QStandardItem(u"the value in row %1"_s.arg(i)));
+
+            // Noise stays large when it's compressed
+            for(int j = 0; j < size; j++)
+                screenshot.setPixel(i, j, noise.generate());
+        }
+        gml += "]\n";
+
+        QVERIFY(open(write(u"nodes.gml"_s, gml), u"GML"_s, u"Generic"_s));
+
+        const auto exportTo = [&](const QUrl& url)
+        {
+            if(type == u"table"_s)
+                _document->writeTableModelToFile(&table, url, u"csv"_s);
+            else if(type == u"positions"_s)
+                _document->saveNodePositionsToFile(url);
+            else
+            {
+                QMetaObject::invokeMethod(_graphDisplay.get(), "onScreenshotComplete",
+                    Q_ARG(QImage, screenshot), Q_ARG(QString, url.toString()));
+            }
+        };
+
+        const auto existing = write(u"existing.png"_s, "contents");
+        const auto missing = QUrl::fromLocalFile(_dir.filePath(u"missing.png"_s));
+        const auto limit = limitFileSizes(qsizetype{size} * 10);
+
+        for(const auto& url : {existing, missing})
+        {
+            const QSignalSpy exportFailed(_document.get(), &Document::exportFailed);
+            QVERIFY(execute([&] { exportTo(url); }));
+            QTRY_COMPARE(exportFailed.count(), 1);
+            QCOMPARE(exportFailed.at(0).at(0).toUrl(), url);
+        }
+
+        QCOMPARE(read(existing.toLocalFile()), "contents");
+        QVERIFY(!QFile::exists(missing.toLocalFile()));
 #else
         QSKIP("There is no way to make writing fail");
 #endif

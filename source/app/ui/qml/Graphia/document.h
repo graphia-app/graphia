@@ -41,6 +41,7 @@
 #include "shared/utils/qmlenum.h"
 #include "shared/utils/failurereason.h"
 
+#include <QIODevice>
 #include <QObject>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -56,6 +57,7 @@
 
 #include <vector>
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <memory>
 #include <atomic>
@@ -319,6 +321,9 @@ private:
 
     bool hasValidEdgeTextVisualisation() const;
 
+    void exportToFile(const QUrl& fileUrl, std::function<bool(QIODevice&, Command&)> writeFn,
+        const Command::CommandDescription& commandDescription);
+
     void maybeEmitBusyChanged();
 
     int foundIndex() const;
@@ -413,6 +418,7 @@ signals:
     void enrichmentAnalysisComplete();
 
     void saveComplete(bool success, QUrl fileUrl, const QString& saverName);
+    void exportFailed(const QUrl& fileUrl);
 
     void attributesChanged(const QStringList& addedNames, const QStringList& removedNames,
         const QStringList& changedValuesNames, bool graphChanged);

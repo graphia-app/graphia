@@ -26,8 +26,9 @@
 #include "app/rendering/graphrenderer.h"
 
 #include "app/commands/commandmanager.h"
+#include <QFileInfo>
+#include <QSaveFile>
 #include <QtGlobal>
-#include <QUrl>
 #include <algorithm>
 #include <iterator>
 
@@ -379,13 +380,22 @@ void GraphDisplay::onTransitionFinished()
 
 void GraphDisplay::onScreenshotComplete(const QImage& screenshot, const QString& path)
 {
-    _commandManager->executeOnce([screenshot, path](Command&)
+    _commandManager->executeOnce([this, screenshot, path](Command&)
     {
-        const auto localFile = QUrl(path).toLocalFile();
-        if(!screenshot.save(localFile))
+        const QUrl fileUrl(path);
+        const auto localFile = fileUrl.toLocalFile();
+        const auto format = QFileInfo(localFile).suffix().toLatin1();
+
+        QSaveFile file(localFile);
+        file.setDirectWriteFallback(true);
+
+        if(!file.open(QIODevice::WriteOnly) || !screenshot.save(&file, format.constData()) || !file.commit())
+        {
+            emit screenshotFailed(fileUrl);
             return false;
+        }
 #ifndef Q_OS_WASM
-        QDesktopServices::openUrl(QUrl::fromLocalFile(localFile));
+        QDesktopServices::openUrl(fileUrl);
 #endif
         return true;
     },{tr("Save Screenshot"), tr("Saving Screenshot"), tr("Screenshot Saved")});

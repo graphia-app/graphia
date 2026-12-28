@@ -1779,6 +1779,12 @@ Item
         id: errorSavingFileMessageDialog
         title: qsTr("Error Saving File")
         modality: Qt.ApplicationModal
+
+        function show(fileUrl)
+        {
+            text = Utils.format(qsTr("{0} could not be saved."), NativeUtils.baseFileNameForUrl(fileUrl));
+            open();
+        }
     }
 
     Component
@@ -1960,9 +1966,7 @@ Item
 
             if(!success)
             {
-                errorSavingFileMessageDialog.text = Utils.format(qsTr("{0} could not be saved."),
-                    NativeUtils.baseFileNameForUrl(root.url));
-                errorSavingFileMessageDialog.open();
+                errorSavingFileMessageDialog.show(root.url);
                 return;
             }
 
@@ -1976,6 +1980,8 @@ Item
             if(onSavedFunction !== null)
                 onSavedFunction();
         }
+
+        onExportFailed: (fileUrl) => { errorSavingFileMessageDialog.show(fileUrl); }
 
         onAttributesChanged: (addedNames, removedNames, changedValuesNames, graphChanged) =>
         {
