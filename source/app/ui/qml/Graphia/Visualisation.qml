@@ -537,7 +537,7 @@ Item
     function updateExpression(replaceLastCommand = false)
     {
         if(!ready)
-            return;
+            return false;
 
         let flagsString = "";
         if(flags.length > 0)
@@ -556,7 +556,7 @@ Item
 
         value = newExpression;
         document.setVisualisation(index, value);
-        document.update([], [], replaceLastCommand);
+        return document.update([], [], replaceLastCommand);
     }
 
     property var _visualisationInfo: ({})

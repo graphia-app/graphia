@@ -555,13 +555,13 @@ public:
     Q_INVOKABLE void removeVisualisation(int index);
     Q_INVOKABLE void moveVisualisation(int from, int to);
 
-    // Execute commands to apply transform and/or visualisation changes
-    Q_INVOKABLE void apply(const QStringList& transforms = {},
+    // Execute commands to apply transform and/or visualisation changes; returns true if any were
+    Q_INVOKABLE bool apply(const QStringList& transforms = {},
         const QStringList& visualisations = {},
         bool replaceLatestCommand = false,
         int newGraphTransformIndex = -1);
 
-    Q_INVOKABLE void update(const QStringList& newGraphTransforms = {},
+    Q_INVOKABLE bool update(const QStringList& newGraphTransforms = {},
         const QStringList& newVisualisations = {},
         bool replaceLatestCommand = false);
 

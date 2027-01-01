@@ -322,11 +322,7 @@ Window
             {
                 Layout.alignment: Qt.AlignRight
                 text: qsTr("Apply")
-                onClicked:
-                {
-                    root.applyClicked(root.applied);
-                    root.applied = true;
-                }
+                onClicked: { root.applyClicked(root.applied); }
             }
         }
     }

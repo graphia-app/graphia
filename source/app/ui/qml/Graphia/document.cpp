@@ -2681,11 +2681,11 @@ void Document::moveVisualisation(int from, int to)
         _visualisations, newVisualisations));
 }
 
-void Document::apply(const QStringList& transforms, const QStringList& visualisations,
+bool Document::apply(const QStringList& transforms, const QStringList& visualisations,
     bool replaceLatestCommand, int newGraphTransformIndex)
 {
     if(_graphModel == nullptr)
-        return;
+        return false;
 
     // A replacement is queued behind the command it replaces
     if(busy() && !replaceLatestCommand)
@@ -2695,7 +2695,7 @@ void Document::apply(const QStringList& transforms, const QStringList& visualisa
         emit transformsChanged();
         _visualisationsFromUI = _visualisations;
         emit visualisationsChanged();
-        return;
+        return false;
     }
 
     ICommandPtrsVector commands;
@@ -2747,6 +2747,9 @@ void Document::apply(const QStringList& transforms, const QStringList& visualisa
         emit visualisationsChanged();
     }
 
+    if(commands.empty())
+        return false;
+
     const ExecutePolicy policy = replaceLatestCommand ?
         ExecutePolicy::Replace : ExecutePolicy::Add;
 
@@ -2758,11 +2761,13 @@ void Document::apply(const QStringList& transforms, const QStringList& visualisa
                 tr("Applying Transforms and Visualisations")
             });
     }
-    else if(commands.size() == 1)
+    else
         _commandManager.execute(policy, std::move(commands.front()));
+
+    return true;
 }
 
-void Document::update(const QStringList& newGraphTransforms, const QStringList& newVisualisations, bool replaceLatestCommand)
+bool Document::update(const QStringList& newGraphTransforms, const QStringList& newVisualisations, bool replaceLatestCommand)
 {
     auto graphTransforms = graphTransformConfigurationsFromUI();
     int newGraphTransformIndex = -1;
@@ -2789,7 +2794,7 @@ void Document::update(const QStringList& newGraphTransforms, const QStringList& 
     auto visualisations = _visualisationsFromUI;
     visualisations.append(newVisualisations);
 
-    apply(graphTransforms, visualisations, replaceLatestCommand,
+    return apply(graphTransforms, visualisations, replaceLatestCommand,
         newGraphTransforms.size() == 1 ? newGraphTransformIndex : -1);
 }
 

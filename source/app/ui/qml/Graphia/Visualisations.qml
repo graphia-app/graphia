@@ -70,7 +70,8 @@ Item
             {
                 let visualisation = list.itemAt(visualisationIndex);
                 visualisation.parameters["gradient"] = root.document.stringForExpression(configuration);
-                visualisation.updateExpression(alreadyApplied);
+                if(visualisation.updateExpression(alreadyApplied))
+                    applied = true;
             }
         }
     }
@@ -105,7 +106,8 @@ Item
             {
                 let visualisation = list.itemAt(visualisationIndex);
                 visualisation.parameters["palette"] = root.document.stringForExpression(configuration);
-                visualisation.updateExpression(alreadyApplied);
+                if(visualisation.updateExpression(alreadyApplied))
+                    applied = true;
             }
         }
     }
@@ -143,7 +145,8 @@ Item
             {
                 let visualisation = list.itemAt(visualisationIndex);
                 visualisation.parameters["mapping"] = root.document.stringForExpression(configuration);
-                visualisation.updateExpression(alreadyApplied);
+                if(visualisation.updateExpression(alreadyApplied))
+                    applied = true;
             }
         }
     }
