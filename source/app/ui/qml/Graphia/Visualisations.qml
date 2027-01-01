@@ -52,12 +52,9 @@ Item
         {
             onAccepted:
             {
-                if(applied)
-                    return;
-
                 let visualisation = list.itemAt(visualisationIndex);
                 visualisation.parameters["gradient"] = root.document.stringForExpression(configuration);
-                visualisation.updateExpression();
+                visualisation.updateExpression(applied);
             }
 
             onRejected:
@@ -88,12 +85,9 @@ Item
         {
             onAccepted:
             {
-                if(applied)
-                    return;
-
                 let visualisation = list.itemAt(visualisationIndex);
                 visualisation.parameters["palette"] = root.document.stringForExpression(configuration);
-                visualisation.updateExpression();
+                visualisation.updateExpression(applied);
             }
 
             onRejected:
@@ -124,12 +118,9 @@ Item
         {
             onAccepted:
             {
-                if(applied)
-                    return;
-
                 let visualisation = list.itemAt(visualisationIndex);
                 visualisation.parameters["mapping"] = root.document.stringForExpression(configuration);
-                visualisation.updateExpression();
+                visualisation.updateExpression(applied);
             }
 
             onRejected:

@@ -95,15 +95,18 @@ TestCase
     [
         {
             tag: "gradient", attribute: "NodeDegree",
-            configuration: '{"0":"#000000","1":"#ffffff"}', otherConfiguration: '{"0":"#ff0000","1":"#0000ff"}'
+            configuration: '{"0":"#000000","1":"#ffffff"}', otherConfiguration: '{"0":"#ff0000","1":"#0000ff"}',
+            editedConfiguration: '{"0":"#00ff00","1":"#0000ff"}'
         },
         {
             tag: "palette", attribute: "LouvainCluster",
-            configuration: '{"autoColors":["#ff0000"]}', otherConfiguration: '{"autoColors":["#0000ff"]}'
+            configuration: '{"autoColors":["#ff0000"]}', otherConfiguration: '{"autoColors":["#0000ff"]}',
+            editedConfiguration: '{"autoColors":["#00ff00"]}'
         },
         {
             tag: "mapping", attribute: "NodeDegree",
-            configuration: '{"type":"stddev","exponent":1}', otherConfiguration: '{"type":"minmax","exponent":2}'
+            configuration: '{"type":"stddev","exponent":1}', otherConfiguration: '{"type":"minmax","exponent":2}',
+            editedConfiguration: '{"type":"minmax","exponent":4}'
         }
     ]
 
@@ -153,6 +156,27 @@ TestCase
         waitForCommands();
         verify(document.visualisations[0] !== configured[0]);
         click(selector, qsTr("Cancel"));
+        waitForCommands();
+        compare(document.visualisations.slice(), configured);
+    }
+
+    function test_editAfterApplying_data() { return selectors; }
+    function test_editAfterApplying(data)
+    {
+        configureVisualisation(data);
+        let configured = document.visualisations.slice();
+
+        let selector = openSelector(data.tag, data.otherConfiguration);
+        click(selector, qsTr("Apply"));
+        waitForCommands();
+
+        selector.configuration = data.editedConfiguration;
+        click(selector, qsTr("OK"));
+        waitForCommands();
+        verify(document.visualisations[0].includes(document.stringForExpression(data.editedConfiguration)));
+
+        // Both changes are undone as one
+        document.undo();
         waitForCommands();
         compare(document.visualisations.slice(), configured);
     }
