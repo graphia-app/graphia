@@ -2466,6 +2466,9 @@ void Document::moveGraphTransform(int from, int to)
     QStringList newGraphTransforms = _graphTransforms;
     newGraphTransforms.move(from, to);
 
+    _graphTransformsFromUI = newGraphTransforms;
+    emit transformsChanged();
+
     _commandManager.execute(ExecutePolicy::Add,
         std::make_unique<ApplyTransformsCommand>(
         _graphModel.get(), this,
